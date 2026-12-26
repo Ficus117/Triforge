@@ -76,7 +76,7 @@ internal static class GameSettings
     // What a phone or a tablet has not: a window, video modes, a keyboard's turbo key, the mod makers' tools (its touch
     // buttons, where a player has them, are the TOUCH tab's)
     private static readonly string[] kNotOnTouch = { "WindowSize", "WindowScale", "Fullscreen", "VSync", "TurboKey", "DebugMode" };
-    private static readonly string[] kOnlyOnTouch = { "TouchButtons", "TouchOpacity", "TouchSize", "TouchLayout", "TouchFollow", "TouchVibration", "TouchFast" };
+    private static readonly string[] kOnlyOnTouch = { "TouchButtons", "TouchOpacity", "TouchSize", "TouchLayout", "TouchFollow", "TouchVibration", "TouchFast", "Orientation", "SecondScreen", "HudOnPanel" };
 
     private static bool OnThisSystem(Setting s) => !(Input.TouchPad.Exists ? kNotOnTouch : kOnlyOnTouch).Contains(s.Key);
 
@@ -110,10 +110,10 @@ internal static class GameSettings
         (GameFileTab, "Bug fixes", new[] { "MiscBugFixes", "GameChangingBugFixes" }),
         ("TOUCH", "On the screen", new[] { "TouchButtons", "TouchOpacity", "TouchSize", "TouchLayout" }),
         ("TOUCH", "Playing", new[] { "TouchFollow", "TouchVibration", "TouchFast" }),
-        ("VIDEO", Input.TouchPad.Exists ? "The screen" : "The window", new[] { "WindowSize", "WindowScale", "Fullscreen", "FillScreen", "ExtendedAspectRatio", "ExtendY", "WideCamera" }),
+        ("VIDEO", Input.TouchPad.Exists ? "The screen" : "The window", new[] { "Orientation", "SecondScreen", "HudOnPanel", "WindowSize", "WindowScale", "Fullscreen", "FillScreen", "ExtendedAspectRatio", "ExtendY", "WideCamera" }),
         ("VIDEO", "The picture", new[] { "Filter", "ScreenEffect", "Brightness", "MotionSmoothing", "NewRenderer", "LinkHairColor" }),
         ("VIDEO", "Speed", new[] { "FpsLimit", "VSync" }),
-        ("VIDEO", "Shown on the screen", new[] { "ShowFps", "ShowUps", "ShowPlayTime" }),
+        ("VIDEO", "Shown on the screen", new[] { "HudAtEdges", "HudLayout", "ShowFps", "ShowUps", "ShowPlayTime" }),
         ("VIDEO", "Menus", new[] { "MenuTextSize" }),
         ("HD EFFECTS", "The map", new[] { "WorldMap", "MapNames", "EnhancedMode7" }),
         ("HD EFFECTS", "Water", new[] { "EnhWater", "EnhWaterSurface", "EnhWaterStyle", "EnhWaterFoam", "EnhWaterMist", "EnhReflections",
@@ -312,6 +312,14 @@ internal static class GameSettings
             "Fixes deeper bugs of the original game. Some well known tricks and glitches that speedrunners use will no longer work."),
 
         // ---- VIDEO ----
+        Pick("VIDEO", "Orientation", "Screen orientation", new[] { "Landscape", "Auto", "Portrait" },
+            new[] { ScreenTurn.Landscape, ScreenTurn.Auto, ScreenTurn.Portrait }, () => G.Display.Orientation, v => G.Display.Orientation = v,
+            "Which way you hold the screen. Auto turns with it. Held upright, the game is at the top, the buttons at the bottom, and between them the hearts, the counters, the items (touch one to put it on Y) and the map."),
+        Pick("VIDEO", "SecondScreen", "Second screen", new[] { "Auto", "Always", "Never" },
+            new[] { SecondScreenMode.Auto, SecondScreenMode.Always, SecondScreenMode.Never }, () => G.Display.SecondScreen, v => G.Display.SecondScreen = v,
+            "Shows the hearts, the counters, the items (touch one to put it on Y) and the map on the device's other screen. Auto does it on the consoles with two screens. Always does it on any screen connected, a television too: it then shows this instead of a copy of the game."),
+        Toggle("VIDEO", "HudOnPanel", "HUD beside the game", () => G.Display.HudOnPanel, v => G.Display.HudOnPanel = v,
+            "While the hearts and the counters show on the second screen, or under the game with the screen upright, they are not drawn over the game too.", original: -1),
         Pick("VIDEO", "WindowScale", "Window size", new[] { "x1", "x2", "x3", "x4", "x5", "x6" }, new[] { 1, 2, 3, 4, 5, 6 },
             () => Math.Clamp(G.Display.WindowScale, 1, 6), v => { G.Display.WindowScale = v; if (!G.Display.Fullscreen) G.Display.Resolution = "auto"; },
             "Size of the game window as a multiple of the Super Nintendo picture. Bigger values give a bigger window. Choosing one sets Resolution back to Auto."),
@@ -341,6 +349,14 @@ internal static class GameSettings
             "Shows sixteen more lines at the bottom of the picture."),
         Toggle("VIDEO", "WideCamera", "Wide camera", () => G.Effects.WideCamera, v => G.Effects.WideCamera = v,
             "With a wide or taller screen the view stays inside the current area at its edges so no black band shows. Link is then off center near the edges."),
+        Toggle("VIDEO", "HudAtEdges", "Spread the HUD", () => G.Display.HudAtEdges, v => G.Display.HudAtEdges = v,
+            "With a wide screen the magic and the item go to the left of the picture, the counters to its middle and the hearts to its right, with the same space between them, instead of staying where the 4:3 picture ends."),
+        new Setting
+        {
+            Tab = "VIDEO", Key = "HudLayout", Label = "Move the HUD", Choices = new[] { "Open" }, Get = () => 0, Set = v => { },
+            Run = () => UiScreens.Open(new HudLayoutScreen()),
+            Help = "Put each part of the game's display where you want it: the hearts, the magic, the item, the counters, the keys, and what your mods add. With the controller, the keyboard, the mouse or a finger.",
+        },
         HairColor(),
         Counter("ShowFps", "Show FPS",
             () => G.Display.ShowFps, v => G.Display.ShowFps = v,
@@ -477,8 +493,8 @@ internal static class GameSettings
         Get = () => 0, Set = v => { },
         Run = () => UiScreens.Open(new ButtonsScreen()),
         Help = Input.TouchPad.Exists
-            ? "The buttons of a controller or a keyboard connected to this device: which one does each Super Nintendo button, and which opens the pause menu. The buttons on the screen have their own tab, Touch."
-            : "The keyboard key and the controller button of each Super Nintendo button, and the inputs that open the pause menu. Every connected controller uses the same buttons. In the menus the arrows, Enter, Escape, Q and E always work too.",
+            ? "The buttons of a controller or a keyboard connected to this device: which one does each Super Nintendo button, which open the pause menu, which save and quit at once, and which confirm in the menus. The buttons on the screen have their own tab, Touch."
+            : "The keyboard key and the controller button of each Super Nintendo button. Also what opens the pause menu and what saves and quits at once (several held together), and what confirms and goes back in the menus only. Every connected controller uses the same buttons. In the menus the arrows, Enter, Escape, Q and E always work too.",
     };
 
     // The lines that only work with another one (or a choice of another): their parent's key, or a test of their own.
@@ -507,6 +523,10 @@ internal static class GameSettings
             case "MapNames":
                 s.Applies = () => G.Effects.WorldMap is WorldMapStyle.RealWorld or WorldMapStyle.Parchment;
                 s.Needs = () => EngineTexts.OptionsNeedsMap.Text;
+                break;
+            case "HudAtEdges":
+                s.Applies = () => !(G.Display.AspectRatio ?? "4:3").Split(',')[0].Trim().Equals("4:3", StringComparison.Ordinal);
+                s.Needs = () => EngineTexts.OptionsNeedsWideOnly.Text;
                 break;
             case "WideCamera":
                 s.Applies = () => G.Display.TallerScreen || !(G.Display.AspectRatio ?? "4:3").Split(',')[0].Trim().Equals("4:3", StringComparison.Ordinal);

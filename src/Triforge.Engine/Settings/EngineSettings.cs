@@ -21,6 +21,12 @@ public sealed class EngineSettings
 
 public enum CounterPlace { Off, Title, Screen }
 
+/// <summary>How a phone's screen is held: lying down, as the phone is turned, or upright.</summary>
+public enum ScreenTurn { Landscape, Auto, Portrait }
+
+/// <summary>The panel on a device's second screen: Auto, the consoles with two screens; Always, any other screen connected too.</summary>
+public enum SecondScreenMode { Auto, Always, Never }
+
 public sealed class DisplaySettings
 {
     /// <summary>"auto" (the window from WindowScale, the desktop in fullscreen) or "WxH".</summary>
@@ -39,6 +45,11 @@ public sealed class DisplaySettings
     /// <summary>Sixteen more lines at the bottom. Applied at start.</summary>
     public bool TallerScreen { get; set; }
     public bool FastRenderer { get; set; }
+    /// <summary>The game's HUD at the sides of a wide picture, not where the 4:3 one ends.</summary>
+    public bool HudAtEdges { get; set; }
+    /// <summary>The HUD's pieces the player moved ("Life:R16,T15;Rupees:C-20,T15": from the left, the right or the centre, from
+    /// the top or the bottom), "" for none.</summary>
+    public string HudLayout { get; set; } = "";
     /// <summary>A filter's name (Presentation.Shaders), "" for none.</summary>
     public string Filter { get; set; } = "";
     /// <summary>A screen effect's name, "" for none.</summary>
@@ -52,6 +63,12 @@ public sealed class DisplaySettings
     public CounterPlace ShowPlayTime { get; set; }
     /// <summary>The engine's menus' text, in percent of its design size: 100, 115 or 130.</summary>
     public int MenuTextSize { get; set; } = 100;
+    /// <summary>A phone or a tablet: which way the game is played on it.</summary>
+    public ScreenTurn Orientation { get; set; }
+    /// <summary>The hearts, the counters, the items and the map on a second screen.</summary>
+    public SecondScreenMode SecondScreen { get; set; }
+    /// <summary>The game's HUD leaves the picture while the panel shows it.</summary>
+    public bool HudOnPanel { get; set; } = true;
 }
 
 public enum WorldMapStyle { Original, OriginalHd, RealWorld, Parchment }
@@ -113,11 +130,17 @@ public sealed class ControlSettings
 {
     /// <summary>The 12 SNES buttons on the keyboard (Up, Down, Left, Right, Select, Start, A, B, X, Y, L, R), by key name; "" the defaults.</summary>
     public string Keyboard { get; set; } = "";
-    /// <summary>The pause menu's key, or two keys held together ("A & B"); "" the default.</summary>
+    /// <summary>The pause menu's key, or up to four keys held together ("A & B"); "" the default.</summary>
     public string KeyboardMenu { get; set; } = "";
     /// <summary>The 12 SNES buttons on a controller, by input name; "" the defaults.</summary>
     public string Gamepad { get; set; } = "";
     public string GamepadMenu { get; set; } = "";
+    /// <summary>What saves and goes back to the game files, held together ("L & R & ..."); "" the SNES's L, R, Start and Select, "none" nothing.</summary>
+    public string KeyboardSaveQuit { get; set; } = "";
+    public string GamepadSaveQuit { get; set; } = "";
+    /// <summary>What confirms and what goes back in the menus ("confirm, back"), where the player wants others than the game's A and B; "" theirs.</summary>
+    public string KeyboardInMenus { get; set; } = "";
+    public string GamepadInMenus { get; set; } = "";
     /// <summary>The sticks' dead zone (0-1).</summary>
     public float Deadzone { get; set; } = 0.3f;
     /// <summary>The left stick moves as the cross does.</summary>
@@ -149,6 +172,8 @@ public sealed class TouchSettings
     public bool FastForward { get; set; }
     /// <summary>The groups the player moved ("Cross 3,-10; Menu 0,5": hundredths of the screen's height); "" the usual places.</summary>
     public string Layout { get; set; } = "";
+    /// <summary>The same with the screen held upright (hundredths of the buttons' own height there).</summary>
+    public string LayoutUpright { get; set; } = "";
 }
 
 public sealed class SystemSettings
