@@ -842,10 +842,13 @@ public static partial class ZeldaRtl
         return keep;
     }
 
+    private static readonly ByteArray s_capture = new();   // (used again: a game that can go back is captured ten times a second)
+
     /// <summary>The whole game now, in memory: the same thing as a save state, without a file or the key log.</summary>
     public static GameSnapshot CaptureState()
     {
-        var arr = new ByteArray();
+        var arr = s_capture;
+        arr.size = 0;
         byte[] keep = SaveSnesStateKeepingRam(arr);
         var snes = new byte[arr.size];
         Array.Copy(arr.data, snes, arr.size);

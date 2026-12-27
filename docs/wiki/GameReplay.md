@@ -22,12 +22,16 @@ var problems = Game.Replay.Play(ReplayRecord.Load("race.tfreplay"));
 
 | Member | What it does |
 |---|---|
+| `int CanRewind { get; }` | The frames [GameReplay.Rewind](GameReplay) can go back now (they start again on the title and when a state is loaded). |
 | `GameEvent Ended { get; }` | The replay played came to its end: the player has the game from there. |
 | `bool IsPlaying { get; }` | A replay is being played (the player's buttons are not read). |
 | `bool IsRecording { get; }` | A replay is being recorded. |
+| `bool IsRewinding { get; }` | The game is going back ([GameReplay.Rewind](GameReplay)). |
 | `bool IsShowingGhost { get; }` | A track is shown ([GameReplay.ShowGhost](GameReplay)), not at its end yet. |
+| `int KeptForRewind { get; set; }` | The last game frames kept for [GameReplay.Rewind](GameReplay) (60 a second; 0, as at the start: none, and it costs nothing). One number for all the mods: raise it to what yours needs, never lower what another asked. |
 | `int Length { get; }` | The frames of the replay played (0 when none is). |
 | `int Position { get; }` | The frames recorded so far, or the frame of the replay played. |
+| `GameEvent Rewound { get; }` | The game is back where [GameReplay.Rewind](GameReplay) was asked to go: the player has it from here. |
 | `static string Folder { get; }` | The profile's replays folder. |
 
 **Methods**
@@ -38,6 +42,7 @@ var problems = Game.Replay.Play(ReplayRecord.Load("race.tfreplay"));
 | `ReplayRecord Moment()` | The game as it is now, as a replay of no frame: played ([GameReplay.Play](GameReplay)) on another PC with the same game, it puts that game at this very moment (a race's start). Records nothing; a recording going on goes on. |
 | `IReadOnlyList<string> Play(ReplayRecord replay)` | Plays a replay from its start: the game goes back to the replay's start at once. The reasons it cannot be played (another version of the game, other mods...), in words for the player; empty when it plays. |
 | `void Record()` | Records from now on (a replay played stops), Link's track with it ([ReplayRecord.Ghost](ReplayRecord)). |
+| `int Rewind(int frames)` | The player's own game goes back that many frames, shown backwards three times as fast as it was played, the game's sound off (a mod's files are heard). It goes to a moment kept (ten a second), never further than asked. Everything goes back: Link, his hearts and items, the enemies, the mods' sprites and game file data (what the song or the item that asks for it costs is taken in [GameReplay.Rewound](GameReplay)). Not what is written to the disk (the game file as last saved, the achievements earned). Each moment shown is a state loaded (`Game.Events.Game.StateLoaded`), so the achievements earned later are not clean. The frames it goes back; 0 when it cannot: nothing kept ([GameReplay.KeptForRewind](GameReplay)), a replay played or recorded, a game played together. |
 | `void ShowGhost(GhostTrack track, PlayerColor color = PlayerColor.Blue)` | Shows Link's track of a replay over the game from now (its frame 0 now), in a player's color, where he was in the place Link is in: start the replay's start first ([ReplayRecord.StartOnly](ReplayRecord)) to race it. |
 | `void StopPlaying()` | Stops the replay played: the player has the game from here. |
 | `ReplayRecord StopRecording()` | Stops recording: the replay, or null when none was recorded. |

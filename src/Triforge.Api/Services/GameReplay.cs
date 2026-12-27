@@ -114,7 +114,11 @@ public sealed class GameReplay
     /// <summary>The one GameReplay (<c>Game</c> gives it).</summary>
     internal static readonly GameReplay Instance = new();
 
-    private GameReplay() => Replay.Ended += () => Ended.Raise();
+    private GameReplay()
+    {
+        Replay.Ended += () => Ended.Raise();
+        Triforge.Engine.Play.Rewind.Ended += () => Rewound.Raise();
+    }
 
     /// <summary>The profile's replays folder.</summary>
     public static string Folder => Path.Combine(Triforge.ZeldaGame.GameFolders.Saves, "replays");
@@ -139,6 +143,33 @@ public sealed class GameReplay
     /// puts that game at this very moment (a race's start). Records nothing; a recording going on goes on.
     /// </summary>
     public ReplayRecord Moment() => new(new ReplayData { Fingerprint = SessionFingerprint.Current(), Start = Triforge.ZeldaGame.ZeldaRtl.CaptureState() });
+
+    /// <summary>
+    /// The last game frames kept for <see cref="Rewind"/> (60 a second; 0, as at the start: none, and it costs nothing).
+    /// One number for all the mods: raise it to what yours needs, never lower what another asked.
+    /// </summary>
+    public int KeptForRewind { get => Triforge.Engine.Play.Rewind.Keep; set => Triforge.Engine.Play.Rewind.Keep = value; }
+
+    /// <summary>The frames <see cref="Rewind"/> can go back now (they start again on the title and when a state is loaded).</summary>
+    public int CanRewind => Game.Net.Session.IsConnected ? 0 : Triforge.Engine.Play.Rewind.Kept;
+
+    /// <summary>The game is going back (<see cref="Rewind"/>).</summary>
+    public bool IsRewinding => Triforge.Engine.Play.Rewind.Going;
+
+    /// <summary>The game is back where <see cref="Rewind"/> was asked to go: the player has it from here.</summary>
+    public GameEvent Rewound { get; } = new("Replay.Rewound");
+
+    /// <summary>
+    /// The player's own game goes back that many frames, shown backwards three times as fast as it was played, the
+    /// game's sound off (a mod's files are heard). It goes to a moment kept (ten a second), never further than asked.
+    /// Everything goes back: Link, his hearts and items, the enemies, the mods' sprites and game file data (what the
+    /// song or the item that asks for it costs is taken in <see cref="Rewound"/>). Not what is written to the disk (the
+    /// game file as last saved, the achievements earned). Each moment shown is a state loaded
+    /// (<c>Game.Events.Game.StateLoaded</c>), so the achievements earned later are not clean.
+    /// The frames it goes back; 0 when it cannot: nothing kept (<see cref="KeptForRewind"/>), a replay played or
+    /// recorded, a game played together.
+    /// </summary>
+    public int Rewind(int frames) => Game.Net.Session.IsConnected ? 0 : Triforge.Engine.Play.Rewind.Go(frames);
 
     private GhostTrack _recording, _shown;
     private int _shownFrame;

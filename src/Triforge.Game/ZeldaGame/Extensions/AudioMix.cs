@@ -10,7 +10,10 @@ namespace Triforge.ZeldaGame;
 /// </summary>
 public static class AudioMix
 {
-    public static bool MusicOff => GameHost.PortAdditions && (!Config.Instance.Music || GameHost.Sound.MusicOff);
+    /// <summary>The game is not heard, only the mods' files are (the game goes back: its sound would be in pieces).</summary>
+    public static bool GameOff { get; set; }
+
+    public static bool MusicOff => GameHost.PortAdditions && (!Config.Instance.Music || GameHost.Sound.MusicOff || GameOff);
     public static bool EffectsOff => GameHost.PortAdditions && !Config.Instance.SoundEffects;
 
     /// <summary>The level of the sound files played over the chip (0: the sound effects are off).</summary>
@@ -29,6 +32,7 @@ public static class AudioMix
 
     public static byte MuteMask(byte sfxVoices)
     {
+        if (GameOff) return 0xff;
         byte mask = 0;
         if (MusicOff) mask |= (byte)~sfxVoices;
         if (EffectsOff) mask |= sfxVoices;

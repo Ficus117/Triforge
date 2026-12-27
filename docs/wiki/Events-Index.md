@@ -273,6 +273,7 @@ Everything a mod can listen to, under the object that has it. `Subscribe` a hand
 | Event | It gives | When |
 |---|---|---|
 | `Ended` |  | The replay played came to its end: the player has the game from there. |
+| `Rewound` |  | The game is back where [GameReplay.Rewind](GameReplay) was asked to go: the player has it from here. |
 
 ## `Game.Rules.Enemies.GroveRabbitSays`
 

@@ -80,11 +80,14 @@ public static class PortState
     // The game's memory is the console's state (in the SNES part already): written as a reference to it.
     private static object[] Roots() => new object[] { Ram.g_ram, Ram.sram, ZeldaRtl.Env?.ram, ZeldaRtl.Env?.sram, ZeldaRtl.Env?.ppu, ZeldaRtl.Env?.dma };
 
+    private static readonly MemoryStream s_capture = new();   // (used again: a game that can go back is captured ten times a second)
+
     public static byte[] Capture()
     {
         if (!GameHost.PortAdditions)
             return null;
-        var ms = new MemoryStream();
+        var ms = s_capture;
+        ms.SetLength(0);
         var w = new Writer(new BinaryWriter(ms), Roots());
         var fields = Fields();
         w.Out.Write(-fields.Count);   // (below 0: the tuples as they are written since 1.0.6)

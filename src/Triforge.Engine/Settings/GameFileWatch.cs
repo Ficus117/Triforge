@@ -77,6 +77,7 @@ public sealed class GameFileEvents : IGameEvents
 
     public void OnStateLoaded(string file)
     {
+        Play.Rewind.Forget();
         GameFileWatch.StateLoaded();
         Achievements.AchievementBook.StateLoaded();
         _inner.OnStateLoaded(file);
@@ -108,6 +109,7 @@ public sealed class GameFileEvents : IGameEvents
 
     public void OnStateRestored(byte[] part)
     {
+        Play.Rewind.Forget();   // (not while it goes back)
         byte[] inner = null;
         if (part is { Length: > 0 } && part[0] == 1)
         {
