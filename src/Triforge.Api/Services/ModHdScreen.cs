@@ -44,6 +44,14 @@ public abstract class ModHdScreen : Presentation.Ui.UiScreen
     public virtual bool MadeForTouch => false;
 
     /// <summary>
+    /// The buttons drawn on a touch screen stay as they are in the game, where the player put them and at the size they chose:
+    /// for a small screen over the game played with those buttons (an instrument), which shows the game
+    /// (<see cref="ShowsGame"/>) and draws beside them (<see cref="GameControls.ByTouch"/>). False (by default): two columns of
+    /// buttons, the screen between them. A screen <see cref="MadeForTouch"/> has no buttons, whatever this says.
+    /// </summary>
+    public virtual bool KeepsGameButtons => false;
+
+    /// <summary>
     /// The Back button a screen made for touch gets at the bottom left (from 44 * S, 46 * S high, 9 * S above the edge): a tap on
     /// it is <see cref="Presentation.Ui.UiInput.Back"/>. False when there is no way back, or when the screen has its own.
     /// </summary>
@@ -52,6 +60,6 @@ public abstract class ModHdScreen : Presentation.Ui.UiScreen
     internal override bool TouchSized => MadeForTouch;
     internal override bool TouchBack => MadeForTouch && HasTouchBack;
     // made for keys and a pointer: between the buttons; a finger's drag is the wheel's turns
-    internal override bool TouchColumns => !MadeForTouch;
+    internal override bool TouchColumns => !MadeForTouch && !KeepsGameButtons;
     internal override float DragStep => MadeForTouch ? 0 : 110 * Presentation.Ui.UiScreens.Scale;
 }
