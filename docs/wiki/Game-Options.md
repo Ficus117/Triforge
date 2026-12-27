@@ -285,6 +285,7 @@ The keys and buttons themselves are described in [Controls](Controls).
 | Option | Choices | Default | What it does |
 |---|---|---|---|
 | Speed test | Open | | Plays three places of the game by itself for about a minute and tells how well this device runs them: see [The speed test](Troubleshooting#the-speed-test). |
+| Share speed test results | Off, On | Off | Sends the results of each speed test you run to a public table, with no name. Asks first, with the list of what is sent. |
 
 ### Making mods
 

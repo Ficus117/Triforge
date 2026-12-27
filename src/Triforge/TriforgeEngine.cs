@@ -176,6 +176,9 @@ public sealed class TriforgeEngine : Game
         Recorder.Init();   // TF_REC (the trailer's rushes): every picture of the TF_SHOT run, in lockstep
         _testRun.Start(() => _runner.FrameCount);
         Presentation.Settings.GameSettings.OpenSpeedTest = () => SpeedTestScreen.Ask(NewSpeedTest());
+        if (SurveySender.Exists)
+            Presentation.Settings.GameSettings.ForgetSpeedTest = SurveySender.Forget;
+        SurveySender.SendWaiting();
     }
 
     private SpeedTest NewSpeedTest() => new(GraphicsDevice, _display, _audio.Lock, ApplyLiveSettings, () => _scenes?.Making != true);

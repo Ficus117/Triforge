@@ -247,7 +247,13 @@ internal static class EngineTexts
     public static readonly EngineText PauseNoFile = Add("pause.nofile", "No game file is played", "the pause menu: on the title and the file select");
     public static readonly EngineText PauseNotSaved = Add("pause.notsaved", "Progress not saved yet", "the pause menu: the game file changed since it was saved");
     public static readonly EngineText SpeedTitle = Add("speed.title", "Speed test", "the speed test");
-    public static readonly EngineText SpeedAsk = Add("speed.ask", "The game plays by itself for about a minute, to see how well this device runs it. Your own game waits and comes back as it was. Leave this window open, and the device plugged in if you can. Nothing is sent anywhere.", "the speed test, before it starts");
+    public static readonly EngineText SpeedAsk = Add("speed.ask", "The game plays by itself for about a minute, to see how well this device runs it. Your own game waits and comes back as it was. Leave this window open, and the device plugged in if you can.", "the speed test, before it starts");
+    public static readonly EngineText SpeedShared = Add("speed.shared", "The results are shared with the hardware survey.", "the speed test, with the results shared");
+    public static readonly EngineText SpeedPrivate = Add("speed.private", "The results stay on this device.", "the speed test, with the results not shared");
+    public static readonly EngineText ShareTitle = Add("share.title", "Share speed test results?", "the question before sharing them");
+    public static readonly EngineText ShareText = Add("share.text", "Each time you run the speed test, this is sent, and shown to everyone in a public table: a phone's model, the processor, the memory, the graphics card, the system, the size of the screen, the version of Triforge, how many mods are on, and the test's results.\n\nNo name, account, serial number, place, file or folder is sent. You can turn it off at any time, but what was sent cannot be found again to take it out, as nothing in it tells that it is yours.", "the question before sharing them");
+    public static readonly EngineText ShareYes = Add("share.yes", "Share", "the question before sharing them: a button");
+    public static readonly EngineText ShareNo = Add("share.no", "Don't share", "the question before sharing them: a button");
     public static readonly EngineText SpeedStart = Add("speed.start", "Start", "the speed test: a button");
     public static readonly EngineText SpeedReady = Add("speed.ready", "Getting ready...", "the speed test, while a place is loaded");
     public static readonly EngineText SpeedStep = Add("speed.step", "Speed test {0}/{1}: {2}", "the speed test ({0}: which part, {1}: of how many, {2}: the options tried)");

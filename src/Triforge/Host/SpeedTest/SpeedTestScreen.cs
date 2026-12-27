@@ -14,7 +14,8 @@ namespace Triforge.Host;
 
 /// <summary>
 /// Over the speed test (<see cref="SpeedTest"/>): asks first, says where it is while the game plays by itself (Back gives it
-/// up), then tells the results. They stay on the device, in the profile (<see cref="FileName"/>); the player can copy them.
+/// up), then tells the results. They stay on the device, in the profile (<see cref="FileName"/>), unless he
+/// shares them (<see cref="SurveySender"/>); he can copy them.
 /// </summary>
 internal sealed class SpeedTestScreen : UiScreen
 {
@@ -25,7 +26,7 @@ internal sealed class SpeedTestScreen : UiScreen
 
     private SpeedTestScreen(SpeedTest test) => _test = test;
 
-    public static void Ask(SpeedTest test) => UiScreens.Open(new ConfirmScreen(new Question(EngineTexts.SpeedTitle, EngineTexts.SpeedAsk, Array.Empty<(string, string)>(), EngineTexts.SpeedStart, EngineTexts.PauseBack), () => Run(test)));
+    public static void Ask(SpeedTest test) => UiScreens.Open(new ConfirmScreen(new Question(EngineTexts.SpeedTitle, EngineTexts.SpeedAsk.Text + " " + (SurveySender.On ? EngineTexts.SpeedShared : EngineTexts.SpeedPrivate).Text, Array.Empty<(string, string)>(), EngineTexts.SpeedStart, EngineTexts.PauseBack), () => Run(test)));
 
     /// <summary>Starts it. (--TF_SPEEDTEST=FRAME: with no question, from that frame of the game.)</summary>
     public static void Run(SpeedTest test)
@@ -57,6 +58,7 @@ internal sealed class SpeedTestScreen : UiScreen
         string details = JsonSerializer.Serialize(new { survey = 1, device, results = _test.Results }, s_json);
         try { File.WriteAllText(Path.Combine(GameFolders.Profile, FileName), details); }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { GameLog.Log($"[SPEED] the results were not kept: {ex.Message}"); }
+        SurveySender.Send(details);
         Tell(device, _test.Results, details, copied: false);
     }
 

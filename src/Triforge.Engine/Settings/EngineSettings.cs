@@ -199,6 +199,8 @@ public sealed class SystemSettings
     public string LinkHairColor { get; set; } = "";
     /// <summary>The debug mode: the mod makers' tools (Ctrl+I: the inspector); see <see cref="Settings.DebugMode"/>.</summary>
     public bool DebugMode { get; set; }
+    /// <summary>The speed test's results are sent to the hardware survey: only a player who said yes to it.</summary>
+    public bool ShareSpeedTest { get; set; }
 }
 
 /// <summary>

@@ -23,12 +23,15 @@ internal sealed record DeviceInfo(string Triforge, string System, string Archite
     /// <summary>The name of a phone's chip, where the system gives one (set at the game's start).</summary>
     public static string Chip { get; set; }
 
+    /// <summary>Asks for the graphics card's name where MonoGame does not tell it (Android: set at the game's start).</summary>
+    public static Func<string> GraphicsCard { get; set; }
+
     public static DeviceInfo Read(GraphicsDevice gd, Display display)
     {
         var mode = gd.Adapter.CurrentDisplayMode;
         var window = gd.PresentationParameters;
         return new DeviceInfo(CrashReport.Version, RuntimeInformation.OSDescription.Trim(), RuntimeInformation.ProcessArchitecture.ToString(), CrashReport.Device ?? "",
-            Try(ReadProcessor), Environment.ProcessorCount, Try(ReadCoreSpeeds), ReadMemory(), Try(() => gd.Adapter.Description), $"{mode.Width} x {mode.Height}",
+            Try(ReadProcessor), Environment.ProcessorCount, Try(ReadCoreSpeeds), ReadMemory(), Try(() => string.IsNullOrWhiteSpace(gd.Adapter.Description) ? GraphicsCard?.Invoke() : gd.Adapter.Description), $"{mode.Width} x {mode.Height}",
             $"{window.BackBufferWidth} x {window.BackBufferHeight}", $"{display.SnesWidth} x {display.SnesHeight}", Modding.ModLoader.Loaded.Count());
     }
 
@@ -57,7 +60,7 @@ internal sealed record DeviceInfo(string Triforge, string System, string Archite
         if (!OperatingSystem.IsLinux() && !OperatingSystem.IsAndroid())
             return "";
         var speeds = Enumerable.Range(0, Environment.ProcessorCount).Select(i => $"/sys/devices/system/cpu/cpu{i}/cpufreq/cpuinfo_max_freq").Where(File.Exists)
-            .Select(f => long.Parse(File.ReadAllText(f), CultureInfo.InvariantCulture));
+            .Select(f => long.Parse(File.ReadAllText(f), CultureInfo.InvariantCulture)).Where(kHz => kHz >= 100_000);
         return string.Join(", ", speeds.GroupBy(kHz => kHz).OrderByDescending(g => g.Key).Select(g => string.Create(CultureInfo.InvariantCulture, $"{g.Count()} x {g.Key / 1e6:0.0#} GHz")));
     }
 

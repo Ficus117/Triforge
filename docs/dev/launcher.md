@@ -49,7 +49,7 @@ never references the engine and talks to the game only through files and the gam
 - **The speed test** (`src/Triforge/Host/SpeedTest`, options, SYSTEM): `SpeedTest` plays a game that is not the player's
   (`ZeldaRtl.ForeignGame`) in three places, each from the same state for each set of options (`SettingsStore.Try`: never written), then puts the
   player's game back. `DeviceInfo` is all that is told of the device. `--TF_SPEEDTEST=<frame>` runs it from that frame of the game (60 or more); its results are
-  in the log and in `speed-test.json`.
+  in the log and in `speed-test.json`. Sharing them: [hardware-survey.md](hardware-survey.md).
 - **The title screen filmed behind the page** gives way to the player: Play stops it (`GameInstall.StopFilming`), one game
   runs at a time in a folder.
 - The page is given whole to the web view (`LoadRawString`: index.html with app.css and app.js in it, all inside the

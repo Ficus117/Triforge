@@ -166,7 +166,10 @@ The results say how many pictures a second were drawn, the speed of the game, ho
 at each of them) and how long a picture takes. **Copy the details** copies all of it as text. It is also kept as `speed-test.json` in the profile's
 folder. It holds the kind of device (a phone's model, the processor, the graphics card, the memory, the system, the screen's
 size), the version of Triforge and how many mods are on. It holds no name, no serial number, no folder and nothing of your games.
-**Nothing is sent anywhere.**
+
+**Nothing is sent unless you say so.** **Share speed test results**, under it in the options, is off. If you turn it on, the game first
+lists what it sends; from then on the results of each speed test you run go by themselves to a public table of which devices run the game well.
+Turn it off at any time. What was sent cannot be taken out, as nothing in it tells that it is yours.
 
 ## Reporting a bug
 
