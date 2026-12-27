@@ -127,6 +127,7 @@ internal static class GameSettings
         ("CONTROLS", "Controller", new[] { "StickAsDpad", "Deadzone", "Vibration" }),
         ("SYSTEM", "The game", new[] { "Autosave", "SkipIntroOnKeypress" }),
         ("SYSTEM", "Comfort", new[] { "DimFlashes" }),
+        ("SYSTEM", "This device", new[] { "SpeedTest" }),
         ("SYSTEM", "Making mods", new[] { "DebugMode" }),
     };
 
@@ -483,6 +484,7 @@ internal static class GameSettings
             "Pressing a button during the opening story and the title sequence jumps straight to the file select screen instead of waiting."),
         Toggle("SYSTEM", "DimFlashes", "Dim flashes", () => G.System.DimFlashes, v => G.System.DimFlashes = v,
             "Softens the bright full screen flashes such as lightning like in the Virtual Console releases. Easier on the eyes."),
+        SpeedTestLine(),
         DebugLine(),
     }.Where(OnThisSystem).Select(WithChoiceHelp).Select(WithStartChoice).Select(WithNeeds).ToList();
 
@@ -544,6 +546,16 @@ internal static class GameSettings
         s.AskBefore = v => v != 1 ? null : DebugQuestion();
         return s;
     }
+
+    /// <summary>Asks for the speed test and runs it (the program sets it).</summary>
+    public static Action OpenSpeedTest;
+
+    private static Setting SpeedTestLine() => new()
+    {
+        Tab = "SYSTEM", Key = "SpeedTest", Label = "Speed test", Choices = new[] { "Open" }, Get = () => 0, Set = v => { },
+        Run = () => OpenSpeedTest?.Invoke(),
+        Help = "Plays three places of the game by itself for about a minute, with the default options, the Fast renderer and all the HD effects, and tells how well this device runs each. Your game waits and comes back as it was. Nothing is sent anywhere.",
+    };
 
     // The debug mode's tools are made for 720p at least: a smaller window is made 1280 x 720 first (asked), a smaller
     // screen cannot have them.
