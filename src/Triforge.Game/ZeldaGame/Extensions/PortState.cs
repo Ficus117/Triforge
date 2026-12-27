@@ -37,7 +37,7 @@ public static class PortState
         "DungBigRoom.s_defs", "DungBigRoom.s_open", "OpenWorld.s_saveBg2",
         "OpenWorld.s_banks", "OpenWorld.s_bankCache", "OpenWorld.s_sharedWith", "OpenWorld.s_spriteColors", "OpenWorld.s_newBanks",
         "ExtSpriteSlots.OamBank", "ExtSpriteSlots.CurrentBank", "ExtSpriteSlots.CurrentColors", "ExtSpriteSlots.s_oamSave", "ExtSpriteSlots.s_oamExtSave",
-        "ExtSpriteSlots.s_trueXSave", "ExtSpriteSlots.s_trueXStampSave", "ExtSpriteSlots.s_orders", "Hud.s_keptBuffer", "Player.s_ramBeforeA",
+        "ExtSpriteSlots.s_trueXSave", "ExtSpriteSlots.s_trueXStampSave", "ExtSpriteSlots.s_orders", "Player.s_ramBeforeA",
         "PaletteFade.s_wanted", "PaletteFade.s_background", "PaletteFade.s_sprites", "PaletteFade.s_link", "PaletteFade.s_seen",
         "OwWalls.s_ground", "OwWalls.s_isReached", "OwOverlay.s_overlay", "OwOverlay.s_ramCopy",
         "OwOverlay.s_drawn", "OwOverlay.s_drawnBank", "OwOverlay.s_weighed",

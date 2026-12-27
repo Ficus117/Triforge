@@ -133,6 +133,7 @@ internal sealed class SidePanel
         try
         {
             var view = _painter.MapWanted(size, Playing);
+            _touched = _painter.Zooming;   // (drawn at each picture meanwhile)
             var ground = view is { } wanted ? shaders.PanelMap(wanted) : null;
             gd.SetRenderTarget(_picture);
             gd.Clear(UiTheme.Top);

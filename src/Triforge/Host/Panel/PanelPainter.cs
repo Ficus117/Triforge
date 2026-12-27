@@ -34,7 +34,26 @@ internal sealed class PanelPainter
             SettingsStore.Save();
         }
     }
-    private static float Closer => MathF.Pow(1.5f, Math.Max(0, Near - 1));
+
+    // Between two of these the map glides, in kGlide milliseconds.
+    private const float kGlide = 280;
+    private float _near = -1, _nearFrom, _nearTo;   // (as shown now; -1: not shown yet)
+    private long _nearSince;
+
+    /// <summary>The map is on its way to another zoom.</summary>
+    public bool Zooming { get; private set; }
+
+    private void Glide(bool shown)
+    {
+        if (!shown || _near < 0)
+            (_near, _nearFrom, _nearTo) = (shown ? Near : -1, Near, Near);
+        else if (Near != _nearTo)
+            (_nearFrom, _nearTo, _nearSince) = (_near, Near, Environment.TickCount64);
+        float left = Math.Clamp(1 - (Environment.TickCount64 - _nearSince) / kGlide, 0, 1);
+        if (shown)
+            _near = _nearTo + (_nearFrom - _nearTo) * left * left * left;
+        Zooming = shown && _near != _nearTo;
+    }
 
     /// <summary>The third page: a mod's menu.</summary>
     public PanelMenus Menus { get; } = new();
@@ -54,8 +73,9 @@ internal sealed class PanelPainter
     /// <summary>Where the menu is in a panel of that size (empty: another page shows, or there is no room for one).</summary>
     public static Rectangle MenuPlace(Point size) => Shown == PanelPage.Menu ? Page(size) : Rectangle.Empty;
 
-    /// <summary>A panel of that size shows the hearts and the counters: not where the menu needs their room (the game's picture has them then).</summary>
-    public static bool HasStatus(Point size) => Shown != PanelPage.Menu || Page(size, kStatus + kPad) is var page && (page.IsEmpty || !UiScreens.IsLow(page.Size));
+    /// <summary>A panel of that size shows the hearts and the counters: not when the player has them on the game's picture (Show the HUD on:
+    /// Upper screen), nor where the menu needs their room (the game's picture has them then too).</summary>
+    public static bool HasStatus(Point size) => SettingsStore.General.Display.HudOnPanel && (Shown != PanelPage.Menu || Page(size, kStatus + kPad) is var page && (page.IsEmpty || !UiScreens.IsLow(page.Size)));
 
     /// <summary>The hearts and the counters fit in a panel of that size.</summary>
     public static bool Fits(Point size) => size.X > 0 && size.Y >= (kStatus + kPad) * size.X / kWide;
@@ -89,10 +109,11 @@ internal sealed class PanelPainter
     public PanelMapView? MapWanted(Point size, bool playing)
     {
         var page = Page(size);
+        Glide(playing && Shown == PanelPage.Map && !page.IsEmpty);
         if (!playing || Shown != PanelPage.Map || page.IsEmpty || Config.Instance.WorldMap < 2 || PanelMaps.InDungeon != null)
             return null;
         var (dark, at) = PanelMaps.Link();
-        return PanelMapView.Of(page.Size, dark, Near == 0 ? null : at ?? (PanelMaps.WorldSide / 2, PanelMaps.WorldSide / 2), Closer);
+        return PanelMapView.Of(page.Size, dark, at ?? (PanelMaps.WorldSide / 2, PanelMaps.WorldSide / 2), _near);
     }
 
     /// <summary>Draws the panel, over <paramref name="ground"/> where it shows the map <see cref="MapWanted"/> asked for.</summary>
@@ -101,16 +122,16 @@ internal sealed class PanelPainter
         _touch.Clear();
         p.S = p.Width / kWide;
         float S = p.S, pad = kPad * S;
-        if (!playing)
+        var page = Page(new Point(p.Width, p.Height));
+        bool alone = page.IsEmpty, has = HasStatus(new Point(p.Width, p.Height));
+        if (!playing || alone && !has)
         {
             float h = Math.Min(p.Height * 0.4f, 150 * S), wide = p.Logo(0, -2 * h, h);
             p.Logo((p.Width - wide) / 2, (p.Height - h) / 2, h);
             return;
         }
         float status = kStatus * S;
-        var page = Page(new Point(p.Width, p.Height));
-        bool alone = page.IsEmpty;
-        if (HasStatus(new Point(p.Width, p.Height)))
+        if (has)
             Status(p, new Rectangle((int)pad, (int)(alone ? (p.Height - status) / 2 : pad + (kTabs + kPad * 0.75f) * S), (int)(p.Width - 2 * pad), (int)status));
         if (alone)
             return;
@@ -125,7 +146,7 @@ internal sealed class PanelPainter
             Shown = PanelPage.Menu;
         }, more: true);
         if (Shown == PanelPage.Map) Map(p, page, ground != null ? view : null, ground);
-        else if (Shown == PanelPage.Items) Items(p, page);   // (the menu is drawn over it: SidePanel)
+        else if (Shown == PanelPage.Items) PanelItems.Draw(p, page, Icon, Equips);   // (the menu is drawn over it: SidePanel)
     }
 
     private void Tab(UiPainter p, Rectangle r, string name, bool on, Action open, bool more = false)
@@ -230,81 +251,7 @@ internal sealed class PanelPainter
         return r;
     }
 
-    // ---------------------------------------------------------------- the items
-
-    private const int kMenuLeft = 1, kMenuTop = 5, kMenuWide = 30, kMenuHigh = 25, kItemsHigh = 15;   // the menu's boxes, in its tiles
-
-    private readonly List<Hud.MenuCell> _cells = new();
-    private Ppu.ExtImage _menu;
-    private ushort[] _menuTiles;
-    private int _menuGraphics, _page, _pageOfY;
-
-    // The game's own item menu: all of it, or on a panel too low for that its upper boxes alone (the items, the one on Y,
-    // the pendants or the bottles), larger.
-    private void Items(UiPainter p, Rectangle r)
-    {
-        float Scale(int high) => Math.Min(r.Width / (kMenuWide * 8f), r.Height / (high * 8f));
-        bool whole = Scale(kMenuHigh) >= 0.61f * Scale(kItemsHigh);
-        int high = whole ? kMenuHigh : kItemsHigh;
-        if (_pageOfY != Hud.MenuPageOfY)
-            _page = _pageOfY = Hud.MenuPageOfY;
-        int pages = Hud.MenuPages;
-        _page = Math.Min(_page, pages - 1);
-
-        var tiles = Hud.MenuTiles(_page, !whole, _cells);
-        int graphics = HudView.Graphics(ZeldaRtl.Env.ppu);
-        if (_menu == null || _menu.Height != high * 8 || graphics != _menuGraphics || !tiles.AsSpan().SequenceEqual(_menuTiles))
-        {
-            _menu = new Ppu.ExtImage(kMenuWide * 8, high * 8, new ushort[kMenuWide * high * 64]);
-            HudView.Paint(_menu, tiles, Hud.MenuSide, kMenuLeft, kMenuTop);
-            (_menuTiles, _menuGraphics) = (tiles, graphics);
-        }
-        float tile = 8 * Scale(high);
-        var at = new Vector2(r.Center.X - kMenuWide * tile / 2, r.Center.Y - high * tile / 2);
-        Rectangle Tiles(float x, float y, float w, float h) =>
-            new((int)(at.X + (x - kMenuLeft) * tile), (int)(at.Y + (y - kMenuTop) * tile), (int)(w * tile), (int)(h * tile));
-        p.DrawPixels(_menu, new Rectangle(0, 0, _menu.Width, _menu.Height), Tiles(kMenuLeft, kMenuTop, kMenuWide, high), fill: true);
-
-        var mods = ModItemRegistry.Instance.Owned;
-        foreach (var cell in _cells)
-        {
-            var box = Tiles(cell.X - 0.5f, cell.Y - 0.5f, 3, 3);   // (up to the next one's)
-            if (cell.OfMod > 0)
-            {
-                if (cell.OfMod > mods.Count)
-                    continue;
-                var mine = mods[cell.OfMod - 1];
-                p.Image(mine.Icon, 0, Tiles(cell.X, cell.Y, 2, 2));
-                Equips(box, () => ModItemRegistry.Instance.Equip(mine));
-            }
-            else if (cell.Bottle > 0)
-                Equips(box, () => Bag.Bottles[cell.Bottle - 1].Equip());
-            else if (Bag.YItems[cell.Item - 1] is var item)
-                Equips(box, item.YItem == ItemId.Bottle ? () => NextBottle(Bag.EquippedBottle)?.Equip() : () => item.Equip());
-        }
-        if (ModItemRegistry.Instance.Equipped is { } onY)
-            p.Image(onY.Icon, 0, Tiles(25, 6, 2, 2));
-        if (pages == 1)
-            return;
-        // the mods' items: a mark for each page on the box's lower edge, which turns to the next
-        for (int i = 0; i < pages; i++)
-        {
-            var mark = Tiles(10 - pages + 2 * i + 0.5f, 19, 1, 1);
-            p.Disc(mark.Center.ToVector2(), mark.Width * 0.6f, UiTheme.Value);
-            p.Disc(mark.Center.ToVector2(), mark.Width * 0.4f, i == _page ? UiTheme.Gold : UiTheme.Dim);
-        }
-        _touch.Add((Tiles(1, 18.5f, 20, 1.5f), () => _page = (_page + 1) % pages));
-    }
-
-    // The bottle after that one, round the four: touched again, the bottles come one after the other.
-    private static Bottle NextBottle(Bottle now)
-    {
-        int from = now?.Number ?? 0;
-        for (int i = 0; i < 4; i++)
-            if (Bag.Bottles[(from + i) % 4] is { Content: not BottleContent.None } b)
-                return b;
-        return null;
-    }
+    // ---------------------------------------------------------------- the items (PanelItems)
 
     private void Equips(Rectangle box, Action equip) => _touch.Add((box, () =>
     {
@@ -342,7 +289,8 @@ internal sealed class PanelPainter
             return;
         // (the page's part of the world, from a point that is not always a whole pixel: it glides with Link)
         const int kSide = PanelMaps.WorldSide;
-        float scale = (Near == 0 ? Math.Min(r.Width, r.Height) : Math.Max(r.Width, r.Height) * Closer) / kSide;
+        float all = Math.Min(r.Width, r.Height), round = Math.Max(r.Width, r.Height);
+        float scale = (_near < 1 ? all * MathF.Pow(round / all, _near) : round * MathF.Pow(1.5f, _near - 1)) / kSide;
         float w = Math.Min(kSide, r.Width / scale), h = Math.Min(kSide, r.Height / scale);
         float left = Math.Clamp((at?.X ?? 128) - w / 2, 0, kSide - w), top = Math.Clamp((at?.Y ?? 128) - h / 2, 0, kSide - h);
         var shown = new Rectangle(0, 0, (int)(w * scale), (int)(h * scale));
