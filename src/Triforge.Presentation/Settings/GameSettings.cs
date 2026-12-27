@@ -378,7 +378,7 @@ internal static class GameSettings
             new[] { SecondScreenMode.Auto, SecondScreenMode.Always, SecondScreenMode.Never }, () => G.Display.SecondScreen, v => G.Display.SecondScreen = v,
             "Shows the hearts, the counters, the items (touch one to put it on Y) and the map on the device's other screen. Auto does it on the consoles with two screens. Always does it on any screen connected, a television too: it then shows this instead of a copy of the game."),
         Toggle("VIDEO", "HudOnPanel", "HUD beside the game", () => G.Display.HudOnPanel, v => G.Display.HudOnPanel = v,
-            "While the hearts and the counters show on the second screen, or under the game with the screen upright, they are not drawn over the game too.", original: -1),
+            "While the hearts and the counters show on the second screen, or under the game with the screen upright, they are not drawn over the game too. Off, they are drawn over the game only.", original: -1),
         Resolution(),
         Pick("VIDEO", "RenderLines", "Render resolution", new[] { "Full", "1440p", "1080p", "720p", "540p" }, new[] { 0, 1440, 1080, 720, 540 },
             () => G.Display.RenderLines, v => G.Display.RenderLines = v,

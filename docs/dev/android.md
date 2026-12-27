@@ -38,20 +38,24 @@ The release's apk is made by `tools/package-release.sh` (`<version> android` for
   asks the system for the orientation the player chose (`Display.ScreensChosen`); the picture takes its new shape when
   the window did (`Display.Turned`).
 - **The panel** (`Host/SidePanel`, drawn by `Host/Panel`): the hearts, the counters, the items, the map, drawn into a picture
-  of its own fifteen times a second. It only reads the game, but for an item touched. The items are the menu's own drawing
-  code run into the game's buffer, which is put back (`Hud.MenuTiles`); the Real world map and the Parchment are the game's map
+  of its own fifteen times a second. It only reads the game, but for an item touched. The items (`PanelItems`) are in a
+  grid of as large cells as the page allows, each bottle and each mod's item in its own; the Real world map and the Parchment are the game's map
   shader with a view of its own (`ShaderPipeline.PanelMap`), the other two the game's flat picture. A dungeon's
   floors are drawn from the tiles of the game's own dungeon map (`Messaging.DungeonFloorTiles`). While it shows, the game's HUD is
   left out of the picture (`IHostServices.HudAway`), its tilemap put back after each frame, and with it what is drawn on its
   pieces (a mod's item on Y, the hearts past twenty); what a mod draws elsewhere on the HUD stays in the picture.
 - **The panel's map** has three buttons at its right (`PanelPainter.Zooms`): nearer, further, the whole world. The step is kept
-  in `Display.PanelMapZoom`. A dungeon's page has none.
+  in `Display.PanelMapZoom`, and the map glides to it (`PanelPainter.Glide`, drawn at each picture meanwhile). A dungeon's page has none.
 - **A menu on the panel** (`Host/Panel/PanelMenus`, `UiScreens.Beside`): its third page is a mod's screen from `ModContext.AddMenu`, HD or
   described, or the achievements, made as the options make it and not changed for it. It lives beside the game, not over it: it is
   updated after the game's frames, gets the finger and no key of its own, and a screen it opens stays there unless it needs the
   keyboard. As such a screen expects a game that is paused, an HD one is made anew when Link has a new item or opened something, but
   not within 20 seconds of a touch on it. Where the page would be too low for a mod's full layout (a phone held upright), it takes the
   place of the hearts and the counters, and those are drawn over the game again (`PanelPainter.HasStatus`).
+- **Enhanced inventory on the panel** (`Host/Panel/PanelRing`): with that mod, its ring on, the items' page is the mod's own screen
+  (`RingScreen`, found by its name: renamed, the panel's grid is there instead). The mod draws it round Link, so the panel gives it a
+  view of the game with Link in the middle of the page. It closes on each choice, and is there again at once; it does not see the
+  game's buttons (`UiScreens.BesideKeyless`), which would close it.
 - **The surface kept** (`KeptSurface`): MonoGame makes its surface again at each turn of the phone, and draws on nothing for good when
   the system refuses it once. A few times a second the game's activity looks whether there is one, of its view's size, and asks for it again.
 - **A second screen** (`SecondDisplay`): a `Presentation` that never takes the keys, holding a surface. The game's thread draws the
