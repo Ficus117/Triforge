@@ -22,23 +22,23 @@ internal readonly record struct PanelMapView(Point Size, bool Dark, Vector2 Eye,
     private static float Row(float s) => s * kDistance / (kDistance * s_cos - s * s_sin);
     private static float Depth(float y) => (kDistance + y * s_sin) / kDistance;
 
-    /// <summary>The whole world, or a part of it round a place (in the plane's pixels from the world's corner), as wide as the view
-    /// where it can be, seen <paramref name="closer"/> times nearer.</summary>
-    public static PanelMapView Of(Point size, bool dark, (float X, float Y)? near, float closer = 1)
+    /// <summary>The whole world (<paramref name="near"/> 0), or a part of it round a place (in the plane's pixels from the world's corner):
+    /// at 1 as wide as the view where it can be, half as near again at each step from there; anywhere between them.</summary>
+    public static PanelMapView Of(Point size, bool dark, (float X, float Y) at, float near)
     {
         const float close = 0.6f;
         float past = WorldMapArt.Parchment ? 24 : 12;   // round the world: the sheet's border, or the sea
         float aspect = size.X / (float)size.Y, wide = kSide + 2 * past;
         float narrowest = aspect * Depth(-s_bottom);
         float span = Math.Max(wide / (s_top + s_bottom), wide / narrowest);
-        if (near != null)
-            span = Math.Min(close * span, wide / aspect) / closer;
+        float part = Math.Min(close * span, wide / aspect);
+        span = near < 1 ? span * MathF.Pow(part / span, near) : part / MathF.Pow(1.5f, near - 1);
         float Between(float at, float before, float after)
         {
             float low = kFirst - past + before, high = kFirst + kSide + past - after;
             return low < high ? Math.Clamp(at, low, high) : (low + high) / 2;
         }
-        var (x, y) = near ?? (kSide / 2, kSide / 2);
+        float x = MathHelper.Lerp(kSide / 2, at.X, Math.Min(near, 1)), y = MathHelper.Lerp(kSide / 2, at.Y, Math.Min(near, 1));
         return new PanelMapView(size, dark, new Vector2(Between(kFirst + x, span * aspect / 2, span * aspect / 2), Between(kFirst + y, span * s_top, span * s_bottom)), span);
     }
 
