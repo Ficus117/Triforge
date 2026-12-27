@@ -357,6 +357,8 @@ be seen in a replay says `OpensInReplays`.
 - `input.Click` with `input.Mouse` is a click or a tap; `input.Wheel` and `input.Drag` scroll.
 - On a phone or a tablet, `p.Touching` is true for a screen with `MadeForTouch`: make what is tapped 44 × `p.S`
   high or more.
+- A small screen over the game that is played with the game's buttons says `KeepsGameButtons`: a phone's buttons then stay
+  as the player has them, and the screen draws beside them.
 - On the HUD, `p.FingerHeight` is the height a finger needs (0 when the game is not played by touch), and
   `Game.Controls.Fingers` gives the fingers that are on none of the game's buttons.
 
