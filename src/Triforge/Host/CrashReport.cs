@@ -59,7 +59,7 @@ internal static class CrashReport
 
     private static readonly uint? s_at = uint.TryParse(LaunchArgs.Get("TF_CRASH"), out uint n) ? n : null;
 
-    internal static string Version => typeof(CrashReport).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion.Split('+')[0] ?? "?";
+    private static string Version => typeof(CrashReport).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion.Split('+')[0] ?? "?";
 
     private static string System => $"{RuntimeInformation.OSDescription.Trim()}, {RuntimeInformation.ProcessArchitecture}{(Device == null ? "" : ", " + Device)}";
 
