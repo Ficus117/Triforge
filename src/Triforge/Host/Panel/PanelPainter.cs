@@ -23,6 +23,7 @@ internal sealed class PanelPainter
 
     private readonly List<(Rectangle Box, Action Do)> _touch = new();
     private bool _map, _wholeMap;
+    public string Extra; public bool OnExtra = true; public Rectangle ExtraPlace;
 
     /// <summary>The hearts and the counters fit in a panel of that size.</summary>
     public static bool Fits(Point size) => size.X > 0 && size.Y >= (kStatus + kPad) * size.X / kWide;
@@ -77,9 +78,12 @@ internal sealed class PanelPainter
         Status(p, new Rectangle((int)pad, (int)(alone ? (p.Height - status) / 2 : pad), (int)(p.Width - 2 * pad), (int)status));
         if (alone)
             return;
-        float y = status + 2 * pad, tab = (p.Width - 2 * pad) / 2;
-        Tab(p, new Rectangle((int)pad, (int)y, (int)tab, (int)(kTabs * S)), EngineTexts.PanelItems, !_map, () => _map = false);
-        Tab(p, new Rectangle((int)(pad + tab), (int)y, (int)tab, (int)(kTabs * S)), EngineTexts.PanelMap, _map, () => _map = true);
+        if (Extra != null && OnExtra) ExtraPlace = page;
+        float y = status + 2 * pad, tab = (p.Width - 2 * pad) / (Extra != null ? 3 : 2);
+        if (Extra != null) Tab(p, new Rectangle((int)(pad + 2 * tab), (int)y, (int)tab, (int)(kTabs * S)), Extra, OnExtra, () => OnExtra = true);
+        Tab(p, new Rectangle((int)pad, (int)y, (int)tab, (int)(kTabs * S)), EngineTexts.PanelItems, !_map && !OnExtra, () => _map = OnExtra = false);
+        Tab(p, new Rectangle((int)(pad + tab), (int)y, (int)tab, (int)(kTabs * S)), EngineTexts.PanelMap, _map && !OnExtra, () => (_map, OnExtra) = (true, false));
+        if (OnExtra) return;
         if (_map) Map(p, page, ground != null ? view : null, ground);
         else Items(p, page);
     }

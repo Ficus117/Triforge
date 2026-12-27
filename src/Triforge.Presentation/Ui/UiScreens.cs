@@ -241,6 +241,7 @@ internal static class UiScreens
     public static void Open(UiScreen screen)
     {
         ArgumentNullException.ThrowIfNull(screen);
+        if (s_hostTurn) Console.WriteLine($"HOSTED opened {screen.GetType().Name} on the main screen");
         s_stack.Add(screen);
         s_justOpened = true;
         lock (s_typed) s_typed.Clear();   // what was typed before is not the new screen's   // buttons already down (the one that opened it) do not count
@@ -436,6 +437,38 @@ internal static class UiScreens
         p.Begin();
         try { draw(p); }
         finally { p.End(); }
+    }
+
+    // PROTOTYPE: a screen hosted in a part of the target set, the game going on.
+    internal static UiScreen Hosted;
+    internal static UiInput HostedInput = new();
+    internal static float HostedZoom = 1;
+    private static bool s_hostTurn;
+
+    internal static bool UpdateHosted(double seconds, Point? tap)
+    {
+        if (Hosted == null) return false;
+        Hosted.Age += seconds;
+        var input = new UiInput { Mouse = tap ?? new Point(-1, -1), Click = tap != null, MouseMoved = tap != null, Touch = tap != null, PressedAt = tap };
+        s_hostTurn = true;
+        try { Hosted.Update(input); }
+        catch (Exception ex) { Fail(Hosted, "Update", ex); Hosted = null; return false; }
+        finally { s_hostTurn = false; }
+        if (Hosted.IsClosed) { Console.WriteLine("HOSTED closed itself"); try { Hosted.OnClose(); } catch { } Hosted = null; }
+        return true;
+    }
+
+    internal static void DrawHosted(SpriteBatch sb, GraphicsDevice gd, Rectangle place)
+    {
+        var whole = gd.Viewport;
+        gd.Viewport = new Viewport(place);
+        var p = new UiPainter(sb, gd, s_partPool, s_time) { GameView = new Rectangle(0, 0, place.Width, place.Height), TextZoom = TextZoom };
+        p.S *= HostedZoom;
+        p.Touching = Hosted.TouchSized;
+        p.Begin();
+        try { Hosted.Draw(p); }
+        catch (Exception ex) { Fail(Hosted, "Draw", ex); Hosted = null; }
+        finally { p.End(); gd.Viewport = whole; }
     }
 
     /// <summary>The P key's pause: a dark band across the game's picture with "PAUSE".</summary>

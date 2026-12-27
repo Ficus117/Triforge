@@ -46,16 +46,41 @@ internal sealed class SidePanel
 
         bool free = Playing && !UiScreens.IsOpen && !Api.ModScreens.Instance.IsOpen;
         while (SecondScreen.TakeTouch(out var at))
+            if (_place.Contains(at) && UiScreens.Hosted != null) { _tap = at - _place.Location; _touched = true; }
+            else
             if (free && second != Point.Zero)
                 _touched |= _painter.Touch(at);
         if (free && TouchPad.Finger is { Pressed: true } finger && _under.Contains(finger.At))
             _touched |= _painter.Touch(finger.At.ToPoint() - _under.Location);
     }
 
+    private Modding.IPanelEntry _entry;
+    private Rectangle _place;
+    private Point? _tap;
+    private byte _seen; private long _last; private bool _was;
+    private double _ms; private int _n;
+
+    // PROTOTYPE: --TF_PANELPAGE=Mod/Label
+    private void Host(Point second)
+    {
+        if (LaunchArgs.Get("TF_PANELPAGE") is not { } ask || !Playing) return;
+        _entry ??= Modding.PanelEntries.Find(ask);
+        if (_entry == null) return;
+        if (UiScreens.IsOpen != _was) Console.WriteLine($"main screen open: {_was = UiScreens.IsOpen} {UiScreens.TopName}");
+        if (UiScreens.Hosted == null) { UiScreens.Hosted = _entry.Make(); UiScreens.HostedZoom = float.Parse(LaunchArgs.Get("TF_PANELZOOM") ?? "1", System.Globalization.CultureInfo.InvariantCulture); _last = Environment.TickCount64; }
+        if (_seen == Ram.frame_counter && _tap == null) return;
+        _seen = Ram.frame_counter;
+        long now = Environment.TickCount64;
+        UiScreens.UpdateHosted((now - _last) / 1000.0, _tap);
+        (_last, _tap) = (now, null);
+        if (UiScreens.Hosted is { Age: > 6 } && LaunchArgs.Has("TF_GIVELAMP") && Ram.link_item_torch == 0) { Ram.link_item_torch = 1; Console.WriteLine("lamp given"); }
+    }
+
     /// <summary>Before the game's picture: the panel's own drawn again when it is time.</summary>
     public void Prepare(GraphicsDevice gd, SpriteBatch batch, ShaderPipeline shaders)
     {
         var second = Second;
+        Host(second);
         var size = second != Point.Zero ? second : _under.Size;
         if (size.X < 16 || size.Y < 16)
         {
@@ -79,7 +104,16 @@ internal sealed class SidePanel
             var ground = view is { } wanted ? shaders.PanelMap(wanted) : null;
             gd.SetRenderTarget(_picture);
             gd.Clear(UiTheme.Top);
+            _painter.Extra = _entry?.Label;
             UiScreens.PaintPart(batch, gd, p => _painter.Draw(p, Playing, view, ground));
+            if (UiScreens.Hosted != null && _painter.OnExtra && Playing)
+            {
+                long t0 = System.Diagnostics.Stopwatch.GetTimestamp();
+                UiScreens.DrawHosted(batch, gd, _place = _painter.ExtraPlace);
+                _ms += System.Diagnostics.Stopwatch.GetElapsedTime(t0).TotalMilliseconds;
+                if (++_n % 30 == 0) { Console.WriteLine($"HOSTED draw {_ms / 30:0.00} ms avg"); _ms = 0; }
+            }
+            else _place = Rectangle.Empty;
         }
         catch (Exception ex) { GameLog.LogOnce("panel", $"the panel beside the game: {ex.Message}\n{ex.StackTrace}"); }
         finally { gd.SetRenderTarget(null); }
