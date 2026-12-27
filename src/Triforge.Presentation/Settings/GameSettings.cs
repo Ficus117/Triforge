@@ -91,7 +91,7 @@ internal static class GameSettings
         string name = Tabs[tab];
         if (name == "MODS")
             return new List<Setting>(s_modLines);
-        var l = All.FindAll(s => s.Tab == name && (OriginalGame || !s.OriginalGameOnly));
+        var l = All.FindAll(s => s.Tab == name && (s.Key != "ShareSpeedTest" || ForgetSpeedTest != null) && (OriginalGame || !s.OriginalGameOnly));
         if (name != "TOUCH")   // (the original game had none of it)
             l.Add(ResetLine(tab));
         return l;
@@ -127,6 +127,7 @@ internal static class GameSettings
         ("CONTROLS", "Controller", new[] { "StickAsDpad", "Deadzone", "Vibration" }),
         ("SYSTEM", "The game", new[] { "Autosave", "SkipIntroOnKeypress" }),
         ("SYSTEM", "Comfort", new[] { "DimFlashes" }),
+        ("SYSTEM", "This device", new[] { "SpeedTest", "ShareSpeedTest" }),
         ("SYSTEM", "Making mods", new[] { "DebugMode" }),
     };
 
@@ -483,6 +484,8 @@ internal static class GameSettings
             "Pressing a button during the opening story and the title sequence jumps straight to the file select screen instead of waiting."),
         Toggle("SYSTEM", "DimFlashes", "Dim flashes", () => G.System.DimFlashes, v => G.System.DimFlashes = v,
             "Softens the bright full screen flashes such as lightning like in the Virtual Console releases. Easier on the eyes."),
+        SpeedTestLine(),
+        ShareSpeedTestLine(),
         DebugLine(),
     }.Where(OnThisSystem).Select(WithChoiceHelp).Select(WithStartChoice).Select(WithNeeds).ToList();
 
@@ -542,6 +545,35 @@ internal static class GameSettings
         var s = Toggle("SYSTEM", "DebugMode", "Debug mode", () => G.System.DebugMode, v => G.System.DebugMode = v,
             "The tools of the mod makers: the inspector over the game, live. Always on when the game is started from a mod's project in Visual Studio. While it is on, the achievements earned are not marked clean.");
         s.AskBefore = v => v != 1 ? null : DebugQuestion();
+        return s;
+    }
+
+    /// <summary>Asks for the speed test and runs it (the program sets it).</summary>
+    public static Action OpenSpeedTest;
+
+    private static Setting SpeedTestLine() => new()
+    {
+        Tab = "SYSTEM", Key = "SpeedTest", Label = "Speed test", Choices = new[] { "Open" }, Get = () => 0, Set = v => { },
+        Run = () => OpenSpeedTest?.Invoke(),
+        Help = "Plays three places of the game by itself for about a minute, with the default options, the Fast renderer and all the HD effects, and tells how well this device runs each. Your game waits and comes back as it was.",
+        HelpNote = () => (G.System.ShareSpeedTest && ForgetSpeedTest != null ? EngineTexts.SpeedShared : EngineTexts.SpeedPrivate).Text,
+    };
+
+    /// <summary>The results can be shared: throws away what waits to be sent (the program sets it; null: there is no survey, and no option).</summary>
+    public static Action ForgetSpeedTest;
+
+    // Off unless the player turns it on, and asked then: exactly what is sent.
+    private static Setting ShareSpeedTestLine()
+    {
+        var s = Toggle("SYSTEM", "ShareSpeedTest", "Share speed test results", () => G.System.ShareSpeedTest, v =>
+            {
+                G.System.ShareSpeedTest = v;
+                if (!v)
+                    ForgetSpeedTest?.Invoke();
+            },
+            "Each time you run the speed test, its results are sent to Triforge's public hardware survey, with no name and nothing that tells who you are. They help to know which devices run the game well. Off: nothing is ever sent.");
+        s.IsDependent = true;
+        s.AskBefore = v => v != 1 ? null : new Question(EngineTexts.ShareTitle, EngineTexts.ShareText, Array.Empty<(string, string)>(), EngineTexts.ShareYes, EngineTexts.ShareNo);
         return s;
     }
 
