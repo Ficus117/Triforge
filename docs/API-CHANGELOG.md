@@ -7,6 +7,8 @@ One section per version of the modding API (`ModApi.Version`). A major version m
 - **The player's own game goes back.** `Game.Replay.KeptForRewind` (how many of the last frames to keep; none until a mod asks),
   `Rewind(frames)`: the last seconds are shown backwards and the player has the game from there, still their own (it saves, it
   earns achievements). `CanRewind`, `IsRewinding`, `Rewound`.
+- **A screen played with the game's own touch buttons.** `ModHdScreen.KeepsGameButtons`: a phone's buttons stay where and as big as they
+  are in the game, instead of the two narrow columns beside a mod's screen.
 
 ## 14.12
 

@@ -37,6 +37,7 @@ Every graphic of the game and the engine ([Game.Graphics](Game)): the graphics s
 | Member | What it does |
 |---|---|
 | `ParticleSystem AddParticles(ModImage image)` | Particles: many small pictures that appear, move and go by themselves, for smoke, sparks, magic, dust or leaves. The system is there until [ParticleSystem.Remove](ParticleSystem): make one of each kind when the mod loads. `// sparks that rise from a point of the world var sparks = Game.Graphics.AddParticles(new ModImage(2, 2, new uint[] { 0xff40c0ff, 0xff40c0ff, 0xff40c0ff, 0xff40c0ff })); (sparks.X, sparks.Y, sparks.Rate, sparks.Spread, sparks.PullY, sparks.Adds) = (660, 2136, 20, 60, -15, true);` |
+| `uint[][] AreaPalette(AreaId area)` | Eight local background palette rows (RGBA, sixteen colours each), as an area draws them. Read apart from the live game graphics; the caller owns the arrays. |
 | `ModImage AreaPicture(AreaId area, int x, int y, int width, int height)` | A part of a game area as the game's data draws it, whatever is loaded now: its ground and what is built on it, no sprite. In 16 x 16 tiles from the area's top left (32 x 32, a large one 64 x 64). |
 | `ModImage Background(int x, int y, int w, int h)` | Background layers 2 then 1 (1 over 2, their color 0 left out) of a rectangle of the view, in pixels from the view's top left (as the game draws it now: its scroll; a layer the game does not show is left out). Black where neither draws. |
 | `ushort[] Colors(AreaId area)` | The 256 colors (the game's 15-bit BGR) an area draws its background with (a copy). |
