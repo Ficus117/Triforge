@@ -2,6 +2,12 @@
 
 One section per version of the modding API (`ModApi.Version`). A major version may break mods; a minor one only adds.
 
+## 14.13
+
+- **The player's own game goes back.** `Game.Replay.KeptForRewind` (how many of the last frames to keep; none until a mod asks),
+  `Rewind(frames)`: the last seconds are shown backwards and the player has the game from there, still their own (it saves, it
+  earns achievements). `CanRewind`, `IsRewinding`, `Rewound`.
+
 ## 14.12
 
 - **Shaders over the HD world map.** `ShaderStep.Map` with `ShaderPlace.After`, and in `Triforge.fxh` `MapPlaceAt(uv)` (the world's place under a

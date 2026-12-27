@@ -6,19 +6,20 @@ using Triforge.ZeldaGame;
 namespace Triforge.Host.DevTools;
 
 /// <summary>
-/// The determinism test, for games played together and replays (--TF_DETERMINISM="FRAMES[,SEED[,SNAP]]"): game file 1
+/// The determinism test, for games played together and replays (--TF_DETERMINISM="FRAMES[,SEED[,SNAP[,BACK]]]"): game file 1
 /// started from the title (A pressed on frames 100-370), then FRAMES frames of play by seeded random buttons, as fast
 /// as the PC runs them, nothing drawn; the game's hash (WRAM, SRAM) written every 60 frames to --TF_DETLOG (default
 /// determinism.log in the profile). Two games given the same seed write the same lines when the game is deterministic
 /// (tools/determinism.sh compares them). SNAP > 0: every 3 x SNAP frames, the state is captured in memory, SNAP frames
 /// run, the state put back and the same SNAP frames run again: each frame's hash must be the same (else the first
-/// frame that differs and its WRAM addresses are logged).
+/// frame that differs and its WRAM addresses are logged). BACK > 0: the last BACK frames are kept (and no SNAP check), and every
+/// 2 x BACK frames the game goes back (<see cref="Triforge.Engine.Play.Rewind"/>): it must be the player's own, at the frame told.
 /// </summary>
 public sealed class DeterminismTest
 {
     private const int kPlayFrom = 400;
 
-    private readonly int _frames, _snap;
+    private readonly int _frames, _snap, _back;
     private ulong _rng;
     private readonly StreamWriter _log;
     private int _frame, _segLeft, _segButtons, _pressLeft;
@@ -37,6 +38,10 @@ public sealed class DeterminismTest
     private ZeldaRtl.GameSnapshot _end;   // the state at the end of the frames recorded (a failed check goes on from it)
     private readonly List<string> _lines = new();   // the 60-frame lines of the frames recorded
 
+    // the way back (Rewind): the hash before each of the last frames, and where it must go
+    private readonly List<(ulong Hash, ulong Upper)> _before = new();
+    private int _nextBack, _wentBack, _backs, _backFailures;
+
     public bool Active => _log != null;
     public bool Done { get; private set; }
 
@@ -49,7 +54,11 @@ public sealed class DeterminismTest
         _frames = int.Parse(p[0]);
         _rng = p.Length > 1 ? ulong.Parse(p[1]) : 1;
         if (_rng == 0) _rng = 1;
-        _snap = p.Length > 2 ? int.Parse(p[2]) : 0;
+        _back = p.Length > 3 ? int.Parse(p[3]) : 0;
+        _snap = p.Length > 2 && _back == 0 ? int.Parse(p[2]) : 0;   // (a state put back is a new start for the way back)
+        _nextBack = kPlayFrom + 2 * _back;
+        Engine.Play.Rewind.Keep = _back;
+        Engine.Play.Rewind.Ended += WentBack;
         string path = LaunchArgs.Get("TF_DETLOG") ?? Path.Combine(GameFolders.Profile, "determinism.log");
         Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(path)));
         _log = new StreamWriter(path, false) { AutoFlush = false };
@@ -70,6 +79,8 @@ public sealed class DeterminismTest
     {
         if (_check == Check.None && _snap > 0 && _frame >= kPlayFrom && (_frame - kPlayFrom) % (3 * _snap) == 0 && _frame < kPlayFrom + _frames - _snap)
             StartCheck();
+        if (_back > 0)
+            StepBack(runner);
         int buttons = _check == Check.Replay ? _inputs[_at] : NextButtons();
         runner.RunFrame(buttons);
         ulong h = ZeldaRtl.StateHash();
@@ -121,6 +132,40 @@ public sealed class DeterminismTest
         }
     }
 
+    private void StepBack(GameRunner runner)
+    {
+        if (_frame >= _nextBack)
+        {
+            _nextBack = _frame + 2 * _back;
+            int can = Math.Min(_back, Engine.Play.Rewind.Kept);   // (fewer than asked: the file was just opened)
+            _wentBack = Engine.Play.Rewind.Go(_back);
+            _backs++;
+            if (_wentBack == 0 || _wentBack <= can - Engine.Play.Rewind.kEvery)
+                BackFailed($"it goes back {_wentBack} frames of {can}");
+            while (Engine.Play.Rewind.Going)
+                runner.RunFrame(0);   // (the last of them is the player's first)
+            _before.Clear();
+        }
+        if (_before.Count > _back)
+            _before.RemoveAt(0);
+        _before.Add((ZeldaRtl.StateHash(), UpperHash()));
+    }
+
+    private void WentBack()
+    {
+        var then = _before[^_wentBack];
+        if (ZeldaRtl.StateHash() != then.Hash || UpperHash() != then.Upper)
+            BackFailed($"the game is not as it was {_wentBack} frames before");
+        if (ZeldaRtl.ForeignGame)
+            BackFailed("the game is not the player's own any more");
+    }
+
+    private void BackFailed(string what)
+    {
+        _backFailures++;
+        _log.WriteLine($"REWIND FAILED: frame {_frame}: {what}");
+    }
+
     private void StartCheck()
     {
         _snapshot = ZeldaRtl.CaptureState();
@@ -167,7 +212,7 @@ public sealed class DeterminismTest
 
     private void Finish()
     {
-        _log.WriteLine($"# done: {_frames} frames played; {(_snap > 0 ? $"{_checks} captures put back, {_checkFailures} failed" : "no capture check")}");
+        _log.WriteLine($"# done: {_frames} frames played; {(_snap > 0 ? $"{_checks} captures put back, {_checkFailures} failed" : "no capture check")}{(_back > 0 ? $"; gone back {_backs} times, {_backFailures} failed" : "")}");
         Done = true;
         _log.Flush();
         _log.Dispose();

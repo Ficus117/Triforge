@@ -57,6 +57,7 @@ public sealed class GameRunner
             Engine.Play.Replay.Controls = Modding.ModHooks.Started ? Modding.ModControls.HeldByPlayer() : 0;
             inputs = ReplayPlayer.Before(inputs);
             inputs = Engine.Play.Replay.Frame(inputs);   // a replay played gives the frame's input; one recorded keeps it
+            inputs = Engine.Play.Rewind.Frame(inputs);   // the last seconds kept; going back, the frame is one of theirs
             long pt = Profiler.Begin();
             BugLog.Before(inputs);
             Profiler.End("bug log", pt);

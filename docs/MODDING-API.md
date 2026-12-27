@@ -709,7 +709,13 @@ awake), `Impose(shape)` / `Release()` (a game played together: the host's). `Gam
 8.11: a replay recorded keeps Link's track (`record.Ghost`, a `GhostTrack`: his place and the game's picture of him each
 frame; saved beside it as .tfghost, sent with `ToBytes`). Racing it: `Game.Replay.Play(record.StartOnly())` (its start
 alone), then `Game.Replay.ShowGhost(record.Ghost, PlayerColor.Blue)` (drawn where he was, in the place Link is in);
-`HideGhost()`, `IsShowingGhost`. mods/Multiplayer: Record from here / Stop and keep (its options page), Replays on the
+`HideGhost()`, `IsShowingGhost`.
+14.13: the player's own game goes back, for an item or a song that turns time. `Game.Replay.KeptForRewind = 600` in `Load`
+(ten seconds; ten moments a second are kept, about 3 MB), then `Game.Replay.Rewind(frames)`: the frames it will go back, 0
+when it cannot. It is shown backwards, then `Rewound` tells the player has the game again; what it costs is taken there, as
+Link's magic went back too. To stop at the room's door, ask for no more frames than since `World.RoomEntered` (the frame
+count of the events goes back with the game). Unlike a replay or a moment played, the game is still the player's.
+mods/Multiplayer: Record from here / Stop and keep (its options page), Replays on the
 title (Watch, Race ghost), `--MP_RECORD=FROM,TO` (a run recorded FROM frames after the file started, kept at TO).
 mods/Multiplayer's races: `--MP_RACE=N` (host: a race N frames after its file started, `--MP_GOAL=0-3`),
 `--MP_FINISH=N` (this player at the goal N frames after the start).

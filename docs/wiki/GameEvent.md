@@ -9,7 +9,7 @@ public sealed class GameEvent
 
 One kind of event that tells only that it happened (a person talked to, the controls changed). Mods subscribe with [GameEvent.Subscribe](GameEvent); a handler that throws is logged and skipped, as for [GameEvent](GameEvent-T).
 
-**Reached with** `Game.Controls.Changed`, `Game.Replay.Ended`, `Game.Net.Session.Connected`
+**Reached with** `Game.Controls.Changed`, `Game.Replay.Ended`, `Game.Replay.Rewound`
 
 **Properties**
 
