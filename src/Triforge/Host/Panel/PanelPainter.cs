@@ -22,40 +22,7 @@ internal sealed class PanelPainter
     private const float kWide = 620, kPad = 12, kStatus = 64, kTabs = 42, kLeast = 110;
 
     private readonly List<(Rectangle Box, Action Do)> _touch = new();
-
-    // How near the map is: 0 the whole world, 1 as wide as the page round Link, then half as near again each time.
-    private const int kNearest = 5;
-    private static int Near
-    {
-        get => Math.Clamp(SettingsStore.General.Display.PanelMapZoom, 0, kNearest);
-        set
-        {
-            SettingsStore.General.Display.PanelMapZoom = Math.Clamp(value, 0, kNearest);
-            SettingsStore.Save();
-        }
-    }
-    private static float Closer => MathF.Pow(1.5f, Math.Max(0, Near - 1));
-
-    /// <summary>The third page: a mod's menu.</summary>
-    public PanelMenus Menus { get; } = new();
-
-    private static PanelPage Shown
-    {
-        get => SettingsStore.General.Display.PanelPage;
-        set
-        {
-            if (Shown == value)
-                return;
-            SettingsStore.General.Display.PanelPage = value;
-            SettingsStore.Save();
-        }
-    }
-
-    /// <summary>Where the menu is in a panel of that size (empty: another page shows, or there is no room for one).</summary>
-    public static Rectangle MenuPlace(Point size) => Shown == PanelPage.Menu ? Page(size) : Rectangle.Empty;
-
-    /// <summary>A panel of that size shows the hearts and the counters: not where the menu needs their room (the game's picture has them then).</summary>
-    public static bool HasStatus(Point size) => Shown != PanelPage.Menu || Page(size, kStatus + kPad) is var page && (page.IsEmpty || !UiScreens.IsLow(page.Size));
+    private bool _map, _wholeMap;
 
     /// <summary>The hearts and the counters fit in a panel of that size.</summary>
     public static bool Fits(Point size) => size.X > 0 && size.Y >= (kStatus + kPad) * size.X / kWide;
@@ -73,15 +40,12 @@ internal sealed class PanelPainter
     }
 
     // The page under the tabs, in a panel of that size; empty: no room for one.
-    private static Rectangle Page(Point size) => Page(size, HasStatus(size) ? kStatus + kPad : 0);
-
-    // (over: what the hearts and the counters take, under the tabs)
-    private static Rectangle Page(Point size, float over)
+    private static Rectangle Page(Point size)
     {
         float S = size.X / kWide, pad = kPad * S;
         if (size.Y - kStatus * S - 3 * pad < kLeast * S)
             return Rectangle.Empty;
-        float y = over * S + pad + (kTabs + kPad * 0.75f) * S;
+        float y = kStatus * S + 2 * pad + (kTabs + kPad * 0.75f) * S;
         return new Rectangle((int)pad, (int)y, (int)(size.X - 2 * pad), (int)(size.Y - pad - y));
     }
 
@@ -89,10 +53,10 @@ internal sealed class PanelPainter
     public PanelMapView? MapWanted(Point size, bool playing)
     {
         var page = Page(size);
-        if (!playing || Shown != PanelPage.Map || page.IsEmpty || Config.Instance.WorldMap < 2 || PanelMaps.InDungeon != null)
+        if (!playing || !_map || page.IsEmpty || Config.Instance.WorldMap < 2 || PanelMaps.InDungeon != null)
             return null;
         var (dark, at) = PanelMaps.Link();
-        return PanelMapView.Of(page.Size, dark, Near == 0 ? null : at ?? (PanelMaps.WorldSide / 2, PanelMaps.WorldSide / 2), Closer);
+        return PanelMapView.Of(page.Size, dark, _wholeMap ? null : at ?? (PanelMaps.WorldSide / 2, PanelMaps.WorldSide / 2));
     }
 
     /// <summary>Draws the panel, over <paramref name="ground"/> where it shows the map <see cref="MapWanted"/> asked for.</summary>
@@ -110,35 +74,20 @@ internal sealed class PanelPainter
         float status = kStatus * S;
         var page = Page(new Point(p.Width, p.Height));
         bool alone = page.IsEmpty;
-        if (HasStatus(new Point(p.Width, p.Height)))
-            Status(p, new Rectangle((int)pad, (int)(alone ? (p.Height - status) / 2 : pad + (kTabs + kPad * 0.75f) * S), (int)(p.Width - 2 * pad), (int)status));
+        Status(p, new Rectangle((int)pad, (int)(alone ? (p.Height - status) / 2 : pad), (int)(p.Width - 2 * pad), (int)status));
         if (alone)
             return;
-        // (the tabs above all, so that they stay where they are from one page to the next)
-        float y = pad, tab = (p.Width - 2 * pad) * 0.28f;   // (the third one wider: a mod's name for its menu)
-        Tab(p, new Rectangle((int)pad, (int)y, (int)tab, (int)(kTabs * S)), EngineTexts.PanelItems, Shown == PanelPage.Items, () => Shown = PanelPage.Items);
-        Tab(p, new Rectangle((int)(pad + tab), (int)y, (int)tab, (int)(kTabs * S)), EngineTexts.PanelMap, Shown == PanelPage.Map, () => Shown = PanelPage.Map);
-        // (touched again, the list of the menus)
-        Tab(p, new Rectangle((int)(pad + 2 * tab), (int)y, (int)(p.Width - 2 * pad - 2 * tab), (int)(kTabs * S)), Menus.Title, Shown == PanelPage.Menu, () =>
-        {
-            if (Shown == PanelPage.Menu) Menus.Turn();
-            Shown = PanelPage.Menu;
-        }, more: true);
-        if (Shown == PanelPage.Map) Map(p, page, ground != null ? view : null, ground);
-        else if (Shown == PanelPage.Items) Items(p, page);   // (the menu is drawn over it: SidePanel)
+        float y = status + 2 * pad, tab = (p.Width - 2 * pad) / 2;
+        Tab(p, new Rectangle((int)pad, (int)y, (int)tab, (int)(kTabs * S)), EngineTexts.PanelItems, !_map, () => _map = false);
+        Tab(p, new Rectangle((int)(pad + tab), (int)y, (int)tab, (int)(kTabs * S)), EngineTexts.PanelMap, _map, () => _map = true);
+        if (_map) Map(p, page, ground != null ? view : null, ground);
+        else Items(p, page);
     }
 
-    private void Tab(UiPainter p, Rectangle r, string name, bool on, Action open, bool more = false)
+    private void Tab(UiPainter p, Rectangle r, string name, bool on, Action open)
     {
         p.Fill(r, on ? UiTheme.Bar : UiTheme.Row);
-        float mark = more ? 24 * p.S : 0;
-        var color = on ? UiTheme.BarText : UiTheme.Dim;
-        float room = r.Width - 2 * mark - 8 * p.S;
-        var size = p.Measure(name, UiTextSize.Normal).X <= room ? UiTextSize.Normal : UiTextSize.Small;   // (a mod's long name)
-        name = p.Ellipsis(name, room, size);
-        for (int i = 0; i < (int)(mark / 4); i++)   // a small triangle: more under it
-            p.Fill(new Rectangle((int)(r.Right - mark * 0.75f) - (int)(mark / 4) + i, r.Center.Y - (int)(mark / 8) + i, 2 * ((int)(mark / 4) - i), 1), color);
-        p.TextCentered(name, r.Center.X, r.Y + (r.Height - p.LineHeight(size)) / 2, color, size);
+        p.TextCentered(name, r.Center.X, r.Y + (r.Height - p.LineHeight(UiTextSize.Normal)) / 2, on ? UiTheme.BarText : UiTheme.Dim);
         _touch.Add((r, open));
     }
 
@@ -328,29 +277,28 @@ internal sealed class PanelPainter
             return;
         }
         var (dark, at) = PanelMaps.Link();
+        _touch.Add((r, () => _wholeMap = !_wholeMap));
         if (view is { } seen)
         {
             p.Picture(ground, r);
             p.Clip(r);
             Marks(p, dark, at, (x, y) => seen.PointOf(x, y) + r.Location.ToVector2());
             p.Clip(null);
-            Zooms(p, r);
             return;
         }
         if (PanelMaps.World(dark) is not { } world)
             return;
-        // (the page's part of the world, from a point that is not always a whole pixel: it glides with Link)
+        // the world as wide as the page around Link, or the whole of it
         const int kSide = PanelMaps.WorldSide;
-        float scale = (Near == 0 ? Math.Min(r.Width, r.Height) : Math.Max(r.Width, r.Height) * Closer) / kSide;
-        float w = Math.Min(kSide, r.Width / scale), h = Math.Min(kSide, r.Height / scale);
-        float left = Math.Clamp((at?.X ?? 128) - w / 2, 0, kSide - w), top = Math.Clamp((at?.Y ?? 128) - h / 2, 0, kSide - h);
+        float scale = (_wholeMap ? Math.Min(r.Width, r.Height) : Math.Max(r.Width, r.Height)) / (float)kSide;
+        int w = Math.Min(kSide, (int)(r.Width / scale)), h = Math.Min(kSide, (int)(r.Height / scale));
+        var part = new Rectangle(Math.Clamp((int)(at?.X ?? 128) - w / 2, 0, kSide - w), Math.Clamp((int)(at?.Y ?? 128) - h / 2, 0, kSide - h), w, h);
         var shown = new Rectangle(0, 0, (int)(w * scale), (int)(h * scale));
         shown.Offset(r.Center.X - shown.Width / 2, r.Center.Y - shown.Height / 2);
-        int X(float x) => (int)MathF.Round(shown.X + (x - left) * scale);
-        int Y(float y) => (int)MathF.Round(shown.Y + (y - top) * scale);
-        int x0 = (int)left, y0 = (int)top, x1 = Math.Min(kSide, (int)MathF.Ceiling(left + w)), y1 = Math.Min(kSide, (int)MathF.Ceiling(top + h));
+        p.DrawPixels(world, part, shown, fill: true);
         p.Clip(shown);
-        p.DrawPixels(world, new Rectangle(x0, y0, x1 - x0, y1 - y0), new Rectangle(X(x0), Y(y0), X(x1) - X(x0), Y(y1) - Y(y0)), fill: true);
+        int X(float x) => (int)MathF.Round(shown.X + (x - part.X) * scale);
+        int Y(float y) => (int)MathF.Round(shown.Y + (y - part.Y) * scale);
         if (SettingsStore.Current.MapFog)
             for (int s = 0; s < 64; s++)
                 if (!GameMap.Instance.IsExplored((AreaId)(s | (dark ? 0x40 : 0))))
@@ -360,42 +308,6 @@ internal sealed class PanelPainter
                 }
         Marks(p, dark, at, (x, y) => new Vector2(X(x), Y(y)));
         p.Clip(null);
-        Zooms(p, r);
-    }
-
-    // On the map's right: nearer, further, the whole world.
-    private void Zooms(UiPainter p, Rectangle r)
-    {
-        float S = p.S, gap = 6 * S, side = Math.Min(46 * S, (r.Height - 4 * gap) / 3), arm = side * 0.26f, thick = Math.Max(2, 3 * S);
-        float y = r.Center.Y - (3 * side + 2 * gap) / 2;
-        for (int i = 0; i < 3; i++, y += side + gap)
-        {
-            var box = new Rectangle((int)(r.Right - gap - side), (int)y, (int)side, (int)side);
-            bool works = i == 0 ? Near < kNearest : Near > 0;
-            int next = i switch { 0 => Near + 1, 1 => Near - 1, _ => 0 };
-            p.Fill(box, UiTheme.Row * 0.88f);
-            p.Frame(box, UiTheme.NoteBar, Math.Max(1, (int)S));
-            var c = box.Center.ToVector2();
-            var ink = works ? UiTheme.Text : UiTheme.Dim * 0.5f;
-            if (i < 2)
-            {
-                p.Fill(new Rectangle((int)(c.X - arm), (int)(c.Y - thick / 2), (int)(2 * arm), (int)thick), ink);
-                if (i == 0)
-                    p.Fill(new Rectangle((int)(c.X - thick / 2), (int)(c.Y - arm), (int)thick, (int)(2 * arm)), ink);
-            }
-            else
-                foreach (var (sx, sy) in new[] { (-1, -1), (1, -1), (-1, 1), (1, 1) })   // the four corners of a sheet
-                {
-                    float x = c.X + sx * arm, top = c.Y + sy * arm, leg = arm * 0.75f;
-                    p.Fill(new Rectangle((int)Math.Min(x, x - sx * leg), (int)(top - thick / 2), (int)leg, (int)thick), ink);
-                    p.Fill(new Rectangle((int)(x - thick / 2), (int)Math.Min(top, top - sy * leg), (int)thick, (int)leg), ink);
-                }
-            _touch.Add((box, () =>
-            {
-                if (next is >= 0 and <= kNearest && next != Near)
-                    Near = next;
-            }));
-        }
     }
 
     private const double kFrame = 1000 / 60.0;   // (milliseconds: the marks blink at the game's pace)
@@ -417,7 +329,6 @@ internal sealed class PanelPainter
             if (picture != null)
                 p.DrawPixels(picture, new Rectangle(0, 0, picture.Width, picture.Height), Around(place(mark.X / 16f, mark.Y / 16f), picture.Width));
         }
-        GameMap.Instance.PaintPanel(p, (x, y) => place(x / 16f, y / 16f));
         if (link is not var (lx, ly))
             return;
         var now = (LinkHeads.Mail, Config.Instance.LinkHairColor);

@@ -26,7 +26,6 @@ public enum ScreenTurn { Landscape, Auto, Portrait }
 
 /// <summary>The panel on a device's second screen: Auto, the consoles with two screens; Always, any other screen connected too.</summary>
 public enum SecondScreenMode { Auto, Always, Never }
-public enum PanelPage { Items, Map, Menu }
 
 public sealed class DisplaySettings
 {
@@ -70,12 +69,6 @@ public sealed class DisplaySettings
     public SecondScreenMode SecondScreen { get; set; }
     /// <summary>The game's HUD leaves the picture while the panel shows it.</summary>
     public bool HudOnPanel { get; set; } = true;
-    /// <summary>The page the panel shows.</summary>
-    public PanelPage PanelPage { get; set; }
-    /// <summary>How near its map is: 0 the whole world, 1 as wide as the page, then each time half as near again.</summary>
-    public int PanelMapZoom { get; set; } = 1;
-    /// <summary>The menu on the panel's third page ("ModId/its line on the mod's page"), "" for none chosen.</summary>
-    public string PanelMenu { get; set; } = "";
 }
 
 public enum WorldMapStyle { Original, OriginalHd, RealWorld, Parchment }
@@ -199,8 +192,6 @@ public sealed class SystemSettings
     public string LinkHairColor { get; set; } = "";
     /// <summary>The debug mode: the mod makers' tools (Ctrl+I: the inspector); see <see cref="Settings.DebugMode"/>.</summary>
     public bool DebugMode { get; set; }
-    /// <summary>The speed test's results are sent to the hardware survey: only a player who said yes to it.</summary>
-    public bool ShareSpeedTest { get; set; }
 }
 
 /// <summary>
