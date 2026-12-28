@@ -236,7 +236,7 @@ All but **HD water** act only when **HD water** is on.
 
 | Option | Choices | Default | What it does |
 |---|---|---|---|
-| No sprite limit | Off, On | Off | Removes the console's limit of sprites per line. Objects no longer flicker or vanish when many are on screen. |
+| No sprite limit | Off, On | On with a wide picture, else Off | Removes the console's limits of sprites. Objects no longer flicker or vanish when many are on screen, as they easily are in a wide picture. |
 
 ## AUDIO
 

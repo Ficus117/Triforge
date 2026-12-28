@@ -85,7 +85,10 @@ public class Config
     public byte ShowPlayTime;   // port: same choices for the time played on the game file
     public byte ExtendedAspectRatio;
     public bool ExtendY;
-    public bool NoSpriteLimits;
+    // Port: the player's choice, null: none made. A wide picture shows more enemies than the game shares its sprites out for
+    // (OamOverflow), so it has no limit then.
+    public bool? NoSpriteLimitsChosen;
+    public bool NoSpriteLimits => NoSpriteLimitsChosen ?? ExtendedAspectRatio != 0;
     public bool DisplayPerfTitle;
     public byte EnableMsu;
     public bool ResumeMsu;
@@ -674,7 +677,12 @@ public class Config
             }
             else if (Util.StringEqualsNoCase(key, "NoSpriteLimits"))
             {
-                return ParseBool(value, ref g_config.NoSpriteLimits);
+                bool chosen = false;
+                bool auto = Util.StringEqualsNoCase(value, "auto");
+                if (!auto && !ParseBool(value, ref chosen))
+                    return false;
+                g_config.NoSpriteLimitsChosen = auto ? null : chosen;
+                return true;
             }
             else if (Util.StringEqualsNoCase(key, "LinkGraphics"))
             {

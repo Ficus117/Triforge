@@ -41,7 +41,8 @@ internal sealed class Setting
     public bool IsDependent;      // drawn under the line it works with
     public bool Cards;            // its choices all shown, side by side, across the list (the picture's presets)
     public Func<int, bool> Has;   // optional: a choice that is there now (null: all of them)
-    public bool Changed => Run == null && Value == null && Original >= 0 && Original < (Choices?.Length ?? 0) && Current != Original;
+    public Func<bool> Kept;       // optional: true while a reset leaves it as it is
+    public bool Changed => Run == null && Value == null && Kept?.Invoke() != true && Original >= 0 && Original < (Choices?.Length ?? 0) && Current != Original;
     public bool Available => Applies?.Invoke() != false;
 
     public int Current => Get();
@@ -232,7 +233,7 @@ internal static class GameSettings
     public static void ResetTab(int tab)
     {
         foreach (var s in InTab(tab))
-            if (s.Original >= 0 && s.Current != s.Original)
+            if (s.Original >= 0 && s.Current != s.Original && s.Kept?.Invoke() != true)
                 s.Set(s.Original);
         ApplyChanged();
     }
@@ -502,8 +503,7 @@ internal static class GameSettings
             "Enhancement. Mist floats in the Lost Woods. Fine rain falls during the storm and the Dark World looks colder."),
         Toggle("HD EFFECTS", "EnhShadows", "Soft shadows", () => G.Effects.SoftShadows, v => G.Effects.SoftShadows = v,
             "Enhancement. Enemies and people that have no shadow of their own get a soft shadow on the ground under their feet."),
-        Toggle("HD EFFECTS", "NoSpriteLimits", "No sprite limit", () => G.Effects.NoSpriteLimit, v => G.Effects.NoSpriteLimit = v,
-            "Removes the limit of sprites per line of the console. Objects no longer flicker or vanish when many are on screen at the same time."),
+        NoSpriteLimit(),
 
         // ---- AUDIO ----
         Toggle("AUDIO", "Music", "Music", () => G.Audio.Music, v => G.Audio.Music = v,
@@ -798,6 +798,17 @@ internal static class GameSettings
                     m |= s.FeatureBit;
             return m;
         }
+    }
+
+    // On by itself with a wide picture: the choice is only kept when it is not what the picture has by itself.
+    private static Setting NoSpriteLimit()
+    {
+        static bool Wide() => Config.Instance.ExtendedAspectRatio != 0;
+        var s = Toggle("HD EFFECTS", "NoSpriteLimits", "No sprite limit", () => G.Effects.UnlimitedSprites ?? Wide(),
+            v => G.Effects.UnlimitedSprites = v == Wide() ? null : v,
+            "Removes the console's limits of sprites. Objects no longer flicker or vanish when many are on screen at the same time. On by itself with a wide picture, which shows more enemies than the original.");
+        s.Kept = Wide;
+        return s;
     }
 
     private static Setting AspectRatio() => Pick("VIDEO", "ExtendedAspectRatio", "Aspect ratio",
