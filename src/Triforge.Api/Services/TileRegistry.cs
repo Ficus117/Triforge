@@ -247,6 +247,11 @@ public sealed partial class TileRegistry
         ppu.extBgTiles = maps;
         if (maps == null)
             return;
+        PlaceLayers(ppu);
+    }
+
+    private static void PlaceLayers(Ppu ppu)
+    {
         ppu.extBgWorldX[0] = BG1HOFS_copy2;
         ppu.extBgWorldY[0] = BG1VOFS_copy2;
         ppu.extBgWorldX[1] = BG2HOFS_copy2;

@@ -7,7 +7,7 @@
 public sealed class ModImage
 ```
 
-A picture for mods' sprites, cut into frames of the same size laid out left to right, top to bottom. Any size, any colors: it does not use the Super Nintendo's video memory or palettes. Pixels more than half transparent are not drawn, the others are drawn opaque (like the game's pixel art).
+A picture for mods' sprites, cut into frames of the same size laid out left to right, top to bottom. Any size, any colors: it does not use the Super Nintendo's video memory or palettes. Pixels more than half transparent are not drawn, the others are drawn opaque (like the game's pixel art); drawn with a [PictureStyle](PictureStyle), each is as see-through as it is in the picture.
 
 **Reached with** `Game.Items.ArrowIcon`, `Game.Items.BombIcon`, `Game.Items.HeartPieceIcon`
 

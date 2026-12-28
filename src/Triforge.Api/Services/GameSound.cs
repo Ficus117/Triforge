@@ -34,6 +34,10 @@ public sealed partial class GameSound
         else if (sound_effect_2 == 0) sound_effect_2 = (byte)id;
     }
 
+    /// <summary>The player has the sound effects on (the options' Sound effects). The mods' sounds are silent by themselves when
+    /// they are off: this is for one that need not be made then.</summary>
+    public bool AreEffectsOn => !AudioMix.EffectsOff;
+
     /// <summary>
     /// The ambient sound loop (rain, wind...). The game sets it again when Link changes place: set it again on
     /// Game.Events.World.AreaEntered / RoomEntered.

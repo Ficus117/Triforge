@@ -109,7 +109,8 @@ var plank = context.LoadImage("Content/plank.png", 16, 16);
 Game.World.Areas[AreaId.LinksHouse].SetPicture(22, 30, plank, behavior: TileBehavior.Floor);
 ```
 
-`Game.World.Tiles.BehaviorAt(x, y)` says what the tile at a world pixel does, the game's or a mod's.
+`Game.World.Tiles.BehaviorAt(x, y)` says what the tile at a world pixel does, the game's or a mod's, and `ShownAt(x, y)` what it shows.
+`Game.World.Tiles.Recolor` gives the game's own tiles other colors: see [Graphics](Graphics#the-scenery-in-other-colors).
 
 ## Breaking grass, bushes and pots
 

@@ -46,6 +46,9 @@
     <Using Include="Triforge.Api.Game" Alias="Game" />
   </ItemGroup>
 
+  <!-- the shaders of the mod's Shaders folder, if any, as the mod template compiles them -->
+  <Import Project="$(MSBuildThisFileDirectory)..\tools\ModTemplate\Triforge.Shaders.targets" />
+
   <!-- Every build: a warning for each file of the original game put in the mod (a ROM, the game's data): a mod never
        holds one, and its package (.tfmod) refuses it -->
   <Target Name="TriforgeCheckFiles" AfterTargets="Build" Condition="'$(DesignTimeBuild)' != 'true'">

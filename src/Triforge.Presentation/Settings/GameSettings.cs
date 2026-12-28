@@ -41,7 +41,8 @@ internal sealed class Setting
     public bool IsDependent;      // drawn under the line it works with
     public bool Cards;            // its choices all shown, side by side, across the list (the picture's presets)
     public Func<int, bool> Has;   // optional: a choice that is there now (null: all of them)
-    public bool Changed => Run == null && Value == null && Original >= 0 && Original < (Choices?.Length ?? 0) && Current != Original;
+    public Func<bool> Kept;       // optional: true while a reset leaves it as it is
+    public bool Changed => Run == null && Value == null && Kept?.Invoke() != true && Original >= 0 && Original < (Choices?.Length ?? 0) && Current != Original;
     public bool Available => Applies?.Invoke() != false;
 
     public int Current => Get();
@@ -147,6 +148,7 @@ internal static class GameSettings
         ("CONTROLS", "Controller", new[] { "SwapButtons", "StickAsDpad", "Deadzone", "ControllerInBackground", "Vibration" }),
         ("SYSTEM", "The game", new[] { "Autosave", "SkipIntroOnKeypress", "BugLog", "DebugMenu" }),
         ("SYSTEM", "Comfort", new[] { "DimFlashes" }),
+        ("SYSTEM", "This device", new[] { "SpeedTest" }),
         ("SYSTEM", "Debug", new[] { "DebugMode", "OpenReplay" }),
     };
 
@@ -231,7 +233,7 @@ internal static class GameSettings
     public static void ResetTab(int tab)
     {
         foreach (var s in InTab(tab))
-            if (s.Original >= 0 && s.Current != s.Original)
+            if (s.Original >= 0 && s.Current != s.Original && s.Kept?.Invoke() != true)
                 s.Set(s.Original);
         ApplyChanged();
     }
@@ -374,11 +376,12 @@ internal static class GameSettings
         Pick("VIDEO", "Orientation", "Screen orientation", new[] { "Landscape", "Auto", "Portrait" },
             new[] { ScreenTurn.Landscape, ScreenTurn.Auto, ScreenTurn.Portrait }, () => G.Display.Orientation, v => G.Display.Orientation = v,
             "Which way you hold the screen. Auto turns with it. Held upright, the game is at the top, the buttons at the bottom, and between them the hearts, the counters, the items (touch one to put it on Y) and the map."),
-        Pick("VIDEO", "SecondScreen", "Second screen", new[] { "Auto", "Always", "Never" },
+        Pick("VIDEO", "SecondScreen", "Lower screen", new[] { "Auto", "Always", "Never" },
             new[] { SecondScreenMode.Auto, SecondScreenMode.Always, SecondScreenMode.Never }, () => G.Display.SecondScreen, v => G.Display.SecondScreen = v,
-            "Shows the hearts, the counters, the items (touch one to put it on Y) and the map on the device's other screen. Auto does it on the consoles with two screens. Always does it on any screen connected, a television too: it then shows this instead of a copy of the game."),
-        Toggle("VIDEO", "HudOnPanel", "HUD beside the game", () => G.Display.HudOnPanel, v => G.Display.HudOnPanel = v,
-            "While the hearts and the counters show on the second screen, or under the game with the screen upright, they are not drawn over the game too. Off, they are drawn over the game only.", original: -1),
+            "Shows the hearts, the counters, the items (touch one to put it on Y) and the map on the lower screen, while the game has the upper one. Auto does it on the consoles with two screens. Always does it on any screen connected, a television too: it then shows this instead of a copy of the game."),
+        Pick("VIDEO", "HudOnPanel", "Show the HUD on", new[] { "Upper screen", "Lower screen" }, new[] { false, true },
+            () => G.Display.HudOnPanel, v => G.Display.HudOnPanel = v,
+            "Where the hearts, the magic and the counters are: over the game on the upper screen, or on the lower screen. Never on both. With one screen held upright, the lower screen is the part under the game.", original: -1),
         Resolution(),
         Pick("VIDEO", "RenderLines", "Render resolution", new[] { "Full", "1440p", "1080p", "720p", "540p" }, new[] { 0, 1440, 1080, 720, 540 },
             () => G.Display.RenderLines, v => G.Display.RenderLines = v,
@@ -500,8 +503,7 @@ internal static class GameSettings
             "Enhancement. Mist floats in the Lost Woods. Fine rain falls during the storm and the Dark World looks colder."),
         Toggle("HD EFFECTS", "EnhShadows", "Soft shadows", () => G.Effects.SoftShadows, v => G.Effects.SoftShadows = v,
             "Enhancement. Enemies and people that have no shadow of their own get a soft shadow on the ground under their feet."),
-        Toggle("HD EFFECTS", "NoSpriteLimits", "No sprite limit", () => G.Effects.NoSpriteLimit, v => G.Effects.NoSpriteLimit = v,
-            "Removes the limit of sprites per line of the console. Objects no longer flicker or vanish when many are on screen at the same time."),
+        NoSpriteLimit(),
 
         // ---- AUDIO ----
         Toggle("AUDIO", "Music", "Music", () => G.Audio.Music, v => G.Audio.Music = v,
@@ -557,6 +559,7 @@ internal static class GameSettings
             "Keeps what happens as you play, in this profile's folder, so that a moment you mark as a bug can be reported with all it takes to find it. Nothing is sent by itself. Turn it off if the game is slow on this device."),
         Toggle("SYSTEM", "DebugMenu", "Debug menu", () => DebugMenu, v => (G.System.DebugMenu, G.System.DebugMode) = (v, v && G.System.DebugMode),
             "Shows the Debug options under this page: the mod makers' tools, and the replays of bug reports, to watch or play again. Turning it off turns the debug mode off too. You do not need it to report a bug: use Mark this moment for bug report in the pause menu."),
+        SpeedTestLine(),
         DebugLine(),
         ReplayLine(),
     }.Where(OnThisSystem).Select(WithChoiceHelp).Select(WithStartChoice).Select(WithNeeds).ToList();
@@ -634,6 +637,16 @@ internal static class GameSettings
         Tab = "SYSTEM", Key = "OpenReplay", InDebugMenu = true, Label = "Replay", Choices = new[] { "Open" }, Get = () => 0, Set = v => { },
         Run = () => OpenReplay?.Invoke(),
         Help = "Opens a replay (.tfreplay), from a bug report or from this profile's own bug log: go to any moment of it, at any speed, and play on from there. Your saves are not touched.",
+    };
+
+    /// <summary>Asks for the speed test and runs it (the program sets it).</summary>
+    public static Action OpenSpeedTest;
+
+    private static Setting SpeedTestLine() => new()
+    {
+        Tab = "SYSTEM", Key = "SpeedTest", Label = "Speed test", Choices = new[] { "Open" }, Get = () => 0, Set = v => { },
+        Run = () => OpenSpeedTest?.Invoke(),
+        Help = "Plays three busy places of the game by itself for about two minutes, with each picture quality (Fast, Balanced, Beautiful), then with Beautiful in a wide picture, and tells how well this device runs each: which one to choose. Your game waits and comes back as it was. Nothing is sent anywhere.",
     };
 
     // The debug mode's tools are made for 720p at least: a smaller window is made 1280 x 720 first (asked), a smaller
@@ -785,6 +798,17 @@ internal static class GameSettings
                     m |= s.FeatureBit;
             return m;
         }
+    }
+
+    // On by itself with a wide picture: the choice is only kept when it is not what the picture has by itself.
+    private static Setting NoSpriteLimit()
+    {
+        static bool Wide() => Config.Instance.ExtendedAspectRatio != 0;
+        var s = Toggle("HD EFFECTS", "NoSpriteLimits", "No sprite limit", () => G.Effects.UnlimitedSprites ?? Wide(),
+            v => G.Effects.UnlimitedSprites = v == Wide() ? null : v,
+            "Removes the console's limits of sprites. Objects no longer flicker or vanish when many are on screen at the same time. On by itself with a wide picture, which shows more enemies than the original.");
+        s.Kept = Wide;
+        return s;
     }
 
     private static Setting AspectRatio() => Pick("VIDEO", "ExtendedAspectRatio", "Aspect ratio",

@@ -16,6 +16,7 @@ The game's sound effects and music, and the mods' sounds.
 | Member | What it does |
 |---|---|
 | `AmbientSound Ambient { get; }` | The ambient sound loop asked for last: the one waiting to go to the sound chip this frame, else the last one it got ([AmbientSound.Stop](AmbientSound) after a stop). A mod that plays its own loop sees here when the game has put another in its place (a change of place: the Lost Woods' none, an area's own). |
+| `bool AreEffectsOn { get; }` | The player has the sound effects on (the options' Sound effects). The mods' sounds are silent by themselves when they are off: this is for one that need not be made then. |
 | `IReadOnlyList<SoundBus> Buses { get; }` | The sound buses open now, every mod's. |
 | `bool KakarikoMusicStays { get; set; }` | With [GameSound.MusicByPlace](GameSound): Kakariko keeps its song once Agahnim is beaten. |
 | `MusicTrack LastMusic { get; }` | The last music command the sound chip got: a track, or a command (fade out, lower, full volume). |

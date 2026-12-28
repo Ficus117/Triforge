@@ -20,6 +20,7 @@ public sealed class HdLayers
     private readonly HdPrep _prep;
     private Texture2D _noiseTexture;
     private float _flash, _stormFlash;
+    private uint _frame;         // the picture's
     private double _cloudTime;   // the clouds' clock (Presentation.Hd.SkyFx.Wind scales it), one step per game frame
     private float _woods;        // the Lost Woods' trees over the picture: 0 none, 1 under them; half a second between the two, as Link walks in
     private bool _wasOutdoors;
@@ -30,13 +31,18 @@ public sealed class HdLayers
     {
         _gd = gd;
         _prep = new HdPrep(gd, content);
+        Mods = new ModShaders(gd, this);
     }
+
+    /// <summary>The mods' own shaders.</summary>
+    public ModShaders Mods { get; }
 
     /// <summary>While the game loads: what the first picture outdoors needs, made ready.</summary>
     public void Warm()
     {
         _prep.Warm();
         NoiseTexture();
+        Mods.Warm();
     }
 
     public bool WaterOn { get; private set; }
@@ -60,10 +66,17 @@ public sealed class HdLayers
     public bool Incomplete => UnderOn && _underLeft > 0 && !NeedLightMap;
 
     // the light map serves the Lights, Atmosphere and Grade passes, and what is drawn under the HUD
-    private bool NeedLightMap => LightsOn || AtmosphereOn || GradeOn || _underMap;
+    private bool NeedLightMap => LightsOn || AtmosphereOn || GradeOn || _underMap || Mods.NeedLight;
+    private bool NeedWater => WaterOn || Mods.NeedWater;
 
     public bool HasLightMap => _prep.HasLightMap;
     public bool HasWater => _prep.HasWater;
+
+    /// <summary>The mods' see-through pictures of this picture, to be laid once its water is drawn (Ppu.extMix): without water in view
+    /// they are in the picture already.</summary>
+    public bool HasOver { get; private set; }
+    private readonly TextureRing _over = new();
+    public Texture2D Over => _over.Now;
 
     /// <summary>Before the PPU draws: which passes this picture has, and what the PPU must capture for them.</summary>
     public void Choose()
@@ -80,9 +93,11 @@ public sealed class HdLayers
         _underMap = UnderOn && _underLeft > 0;
         if (_underLeft > 0)
             _underLeft--;
+        Mods.Choose(GameHost.PortAdditions && !IsPreview, !WorldMapArt.Drawn && !ZeldaRtl.DungeonMapShown, WorldMapArt.Drawn);
         var ppu = ZeldaRtl.Env.ppu;
-        ppu.enhCapture = WaterOn || NeedLightMap;
-        ppu.enhNoMath = LightsOn && HdScene.InDarkRoom() || HdScene.GameRainHidden()
+        ppu.enhCapture = NeedWater || NeedLightMap || Mods.NeedScene;
+        ppu.extMixKept = WaterOn || Mods.AtWater;   // (the water is drawn over the picture: what is see-through goes over it)
+        ppu.enhNoMath = (LightsOn || Mods.Takes(FxStep.Lights)) && HdScene.InDarkRoom() || HdScene.GameRainHidden()
             || HdScene.SunHidden();   // (the rain overlay and the woods' sunlit canopy are the color math)
     }
 
@@ -93,10 +108,15 @@ public sealed class HdLayers
         if (ZeldaRtl.Env.ppu.enhCapture)
         {
             var cfg = Config.Instance;
-            HdScene.Update(ZeldaRtl.Env.ppu, snesHeight, (int)frame, pixels, pitch, scale, WaterOn, NeedLightMap,
-                cfg.EnhShadows, cfg.EnhReflections);
+            HdScene.Update(ZeldaRtl.Env.ppu, snesHeight, (int)frame, pixels, pitch, scale, NeedWater, NeedLightMap,
+                cfg.EnhShadows, cfg.EnhReflections || Mods.NeedWater);
         }
         Profiler.End("HD scene (CPU)", pt);
+        var ppu = ZeldaRtl.Env.ppu;
+        HasOver = ppu.extMixed && ppu.extMixKept && ppu.enhCapture && HdScene.HasWater;
+        if (ppu.extMixed && ppu.extMixKept && !HasOver)
+            ppu.LayMix(pixels, pitch, scale);
+        _frame = frame;
         if (firstPicture)
         {
             _stormFlash = HdScene.StormLightning(_stormFlash);
@@ -119,8 +139,11 @@ public sealed class HdLayers
         long pt = Profiler.Begin();
         if (ZeldaRtl.Env.ppu.enhCapture)
         {
-            _prep.Run(picture, scale, NeedLightMap, WaterOn);
+            _prep.Run(picture, scale, NeedLightMap, NeedWater, Mods.NeedDepths);
         }
+        if (HasOver)
+            _over.Next(_gd, Snes.Ppu.kPpuXPixels, 240).SetData(ZeldaRtl.Env.ppu.extMix);
+        Mods.DrawMaps(picture, _frame, picture.Width / scale, picture.Height / scale);
         Profiler.End("HD maps (GPU calls)", pt);
     }
 
@@ -174,7 +197,7 @@ public sealed class HdLayers
     private Texture2D _noHud;
 
     // Weather and sky of the picture, for the cloud shadows and the sky mirrored in the water.
-    private void SetSkyParameters(Effect fx, uint frame)
+    internal void SetSkyParameters(Effect fx, uint frame)
     {
         fx.Parameters["NoiseTexture"]?.SetValue(NoiseTexture());
         fx.Parameters["Time"]?.SetValue((float)(frame / 60.0 % 3600.0));
@@ -185,6 +208,19 @@ public sealed class HdLayers
         fx.Parameters["RainFalls"]?.SetValue(HdScene.Raining && !HdScene.Sheltered ? 1f : 0f);   // none under the bridge
         fx.Parameters["CloudTime"]?.SetValue((float)(_cloudTime % 3600.0));
         fx.Parameters["CloudCover"]?.SetValue(Presentation.Hd.SkyFx.CloudCover is float cc ? Math.Clamp(cc, 0f, 1f) : -1f);
+    }
+
+    /// <summary>The maps a mod's shader reads, by their names in Triforge.fxh; <paramref name="none"/> for one this picture has not.</summary>
+    internal void SetMapParameters(Effect fx, Texture2D none)
+    {
+        fx.Parameters["LightMapTexture"]?.SetValue(HasLightMap ? _prep.LightMap : none);
+        fx.Parameters["LayerTexture"]?.SetValue(HasLightMap ? _prep.Capture : none);
+        fx.Parameters["LayerPlace"]?.SetValue(HasLightMap ? new Vector3(HdPrep.CaptureColumn, _prep.Capture.Width, _prep.Capture.Height) : Vector3.Zero);
+        fx.Parameters["WaterInfoTexture"]?.SetValue(HasWater ? _prep.WaterInfo : none);
+        fx.Parameters["WaterTintTexture"]?.SetValue(HasWater ? _prep.WaterTint : none);
+        fx.Parameters["WaterReflectionTexture"]?.SetValue(HasWater ? _prep.WaterReflection : none);
+        fx.Parameters["WaterDeepTexture"]?.SetValue(HasWater && _prep.HasDepths ? _prep.WaterDeep : none);
+        fx.Parameters["WaterShallowTexture"]?.SetValue(HasWater && _prep.HasDepths ? _prep.WaterShallow : none);
     }
 
     /// <summary>The HD pass's own parameters (nothing for the filters and screen effects).</summary>
@@ -208,8 +244,16 @@ public sealed class HdLayers
                 fx.Parameters["EnhTexture"].SetValue(_prep.LightMap);
                 SetSkyParameters(fx, frame);
                 fx.Parameters["WorldOrigin"].SetValue(new Vector2(HdScene.WorldLeft % 4096, HdScene.WorldTop % 4096));
-                fx.Parameters["LostWoods"].SetValue(_woods);
+                // (beside the woods and the swamp in the open world: their mist and rain end softly, as the overlay does)
+                int shown = ZeldaGame.OwOverlay.Shown;
+                bool isSwampNear = shown == ZeldaGame.OwOverlay.kRain;
+                fx.Parameters["LostWoods"].SetValue(shown != 0 && !isSwampNear ? 1f : _woods);
+                fx.Parameters["Raining"]?.SetValue(HdScene.Raining || isSwampNear ? 1f : 0f);
+                fx.Parameters["RainFalls"]?.SetValue((HdScene.Raining || isSwampNear) && !HdScene.Sheltered ? 1f : 0f);
+                var (edge, start) = ZeldaGame.OwOverlay.Edge;
+                fx.Parameters["WeatherEdge"]?.SetValue(new Vector4(edge.X, edge.Y, start.X, start.Y));
                 fx.Parameters["CloudStrength"].SetValue(cfg.EnhAtmosphere ? 1f : 0f);
+                fx.Parameters["MistShows"]?.SetValue(Presentation.Hd.SkyFx.HideMist ? 0f : 1f);
                 fx.Parameters["CloudShadowStrength"].SetValue(cfg.EnhCloudShadows ? 1f : 0f);
                 fx.Parameters["MiasmaStrength"].SetValue(cfg.EnhDarkMiasma ? 1f : 0f);
                 fx.Parameters["ShadowStrength"].SetValue(cfg.EnhShadows ? 1f : 0f);
@@ -269,7 +313,7 @@ public sealed class HdLayers
     public bool Night => Darkness > 0f;
 
     // the picture's corner in the world
-    private static (int Left, int Top) Corner
+    internal static (int Left, int Top) Corner
     {
         get
         {

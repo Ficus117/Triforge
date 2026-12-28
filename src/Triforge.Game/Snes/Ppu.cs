@@ -17,7 +17,7 @@ namespace Triforge.Snes
         public ushort tileAdr;
     }
 
-    public class Ppu
+    public partial class Ppu
     {
         public const int kEnableLargeScreen = 1;
         // The C allows 96 extra columns per side (2:1). The port goes to 160 (576 wide, about 2.4:1 at 240 lines)
@@ -251,6 +251,7 @@ namespace Triforge.Snes
             renderFlags = (byte)render_flags;
             renderPitch = (uint)pitch;
             renderBuffer = pixels;
+            BeginMix();
             if (enhCapture)
                 Array.Fill(enhInfo, 0xfu);   // lines not drawn by the line renderer stay "nothing"
 
@@ -453,7 +454,7 @@ namespace Triforge.Snes
             int subIdx = sub ? 1 : 0;
             if (!IsScreenEnabled(subIdx, layer))
             {
-                if (layer == 0 && extBgTiles != null && (!sub || IsScreenEnabled(1, 1)))
+                if (layer == 0 && (extBgTiles != null || extRecolored != null) && (!sub || IsScreenEnabled(1, 1)))
                     DrawColorTilesOnly(y, sub, zhi, zlo);   // port: the mods' foreground tiles where the game has no BG1
                 return;
             }
@@ -468,7 +469,7 @@ namespace Triforge.Snes
             int tp1base = (sc_offs + (bglayer.tilemapWider ? 0x400 : 0)) & 0x7fff;
             bool ext = layer == extLayer && extTileSource != null && bglayer.tilemapWider && PatchExtRow(bglayer, yy, tp0base, tp1base, shiftX)
                 || layer < 2 && roomTileSource != null && bglayer.tilemapWider && PatchRoomRow(layer, bglayer, yy, tp0base, tp1base, shiftX);   // port: a mod's big room
-            ExtBgTile[] cl = layer < 2 && extBgTiles != null ? ColorTileRow(layer, bglayer, yy, shiftX) : null;   // port: mods' tiles
+            ExtBgTile[] cl = layer < 2 && (extBgTiles != null || extGroundTiles != null || extRecolored != null) ? ColorTileRow(layer, bglayer, yy, shiftX) : null;   // port: mods' tiles
             int crow = yy & 7;
             int tileadr = bgLayer[layer].tileAdr;
             int tileadr1 = tileadr + 7 - (yy & 0x7);
@@ -507,7 +508,7 @@ namespace Triforge.Snes
                     cti++;
                     if (ct0 != null)
                     {
-                        DrawColorTile(ct0, crow, x & 7, curw, ct0.High ? zhi : zlo, dstz, dstzBase, subIdx);
+                        DrawColorTile(ct0, crow, x & 7, curw, ct0.High ? zhi : zlo, dstz, dstzBase, subIdx, zlo);
                         dstzBase += curw;
                         goto middle;
                     }
@@ -571,7 +572,7 @@ namespace Triforge.Snes
                     cti++;
                     if (ct != null)
                     {
-                        DrawColorTile(ct, crow, 0, 8, ct.High ? zhi : zlo, dstz, dstzBase, subIdx);
+                        DrawColorTile(ct, crow, 0, 8, ct.High ? zhi : zlo, dstz, dstzBase, subIdx, zlo);
                         dstzBase += 8;
                         w -= 8;
                         continue;
@@ -624,7 +625,7 @@ namespace Triforge.Snes
                     ExtBgTile ct1 = cl != null && (uint)cti < (uint)extLineLen ? cl[cti] : null;
                     if (ct1 != null)
                     {
-                        DrawColorTile(ct1, crow, 0, w, ct1.High ? zhi : zlo, dstz, dstzBase, subIdx);
+                        DrawColorTile(ct1, crow, 0, w, ct1.High ? zhi : zlo, dstz, dstzBase, subIdx, zlo);
                         continue;
                     }
                     if (bk != null && tile != ExtNone)
@@ -835,6 +836,7 @@ namespace Triforge.Snes
             int tp1base = (sc_offs + (bglayer.tilemapWider ? 0x400 : 0)) & 0x7fff;
             bool ext = layer == extLayer && extTileSource != null && bglayer.tilemapWider && PatchExtRow(bglayer, yy, tp0base, tp1base, shiftX)
                 || layer < 2 && roomTileSource != null && bglayer.tilemapWider && PatchRoomRow(layer, bglayer, yy, tp0base, tp1base, shiftX);   // port: a mod's big room
+            ExtBgTile[] cl = layer < 2 && extRecolored?[layer] != null ? ColorTileRow(layer, bglayer, yy, shiftX) : null;   // port: a mod's colors
             int tileadr = bgLayer[layer].tileAdr;
             int tileadr1 = tileadr + 7 - (yy & 0x7);
             int tileadr0 = tileadr + (yy & 0x7);
@@ -853,6 +855,7 @@ namespace Triforge.Snes
                 int tp_last = (tpIdx == 0 ? tp0base : tp1base) + 31;
                 int tp_next = (tpIdx == 0 ? tp1base : tp0base);
                 int li = ext ? ((extWorldLeft + shiftX + sx) >> 3) - extFirst : 0;   // port: extended tilemap
+                int cti = cl != null ? ((colorWorldLeft + shiftX + sx) >> 3) - colorFirst : 0;
                 x &= 7;
                 // (port: left of the SNES screen, sx < 0, its own place in the mosaic's block - the table starts at 0 -
                 // not the first pixel's: the wide picture's left columns streaked)
@@ -877,7 +880,18 @@ namespace Triforge.Snes
                         bits <<= x;
                         pixel = (int)((bits >> 7) & 1 | (bits >> 14) & 2 | (bits >> 21) & 4 | (bits >> 28) & 8);
                     }
-                    if (pixel != 0)
+                    if (cl != null && (uint)cti < (uint)extLineLen && cl[cti] is { } ct)
+                    {
+                        ushort px = ct.Pixels[(yy & 7) * 8 + x];
+                        z = ct.High ? zhi : zlo;
+                        for (int i = 0; i < w && (px & 0x8000) != 0; i++)
+                            if (z > dstz[dstzBase + i])
+                            {
+                                dstz[dstzBase + i] = z;
+                                extBgColor[subIdx][dstzBase + i] = (ushort)(px & 0x7fff);
+                            }
+                    }
+                    else if (pixel != 0)
                     {
                         pixel += (int)((tile & 0x1c00) >> 6);
                         for (int i = 0; i < w; i++)
@@ -892,6 +906,7 @@ namespace Triforge.Snes
                     {
                         if (tp != tp_last) tp += 1; else tp = tp_next;
                         li++;
+                        cti++;
                     }
                     w = mosaicSize;
                 } while (dstzEnd - dstzBase != 0);
@@ -1150,6 +1165,14 @@ namespace Triforge.Snes
             /// (<see cref="extBankBlend"/>). The palette of another picture holds other things' colors there: a hedge
             /// would turn as blue as the river.</summary>
             public bool[] Shared = new bool[BgWords / 16];
+            /// <summary>It is Link's area's: its graphics and colors are the console's own.</summary>
+            public bool IsLive;
+            /// <summary>Optional: the neighbour that has the same trees in other palettes. Beside their border the two go over
+            /// to each other by the place alone, wherever Link is: a color would change all at once as he crosses else.</summary>
+            public AreaBank Next;
+            /// <summary><see cref="Next"/>'s palette for each of the bank's, and the tiles both have.</summary>
+            public readonly int[] NextRows = { 0, 1, 2, 3, 4, 5, 6, 7 };
+            public readonly bool[] SharedWithNext = new bool[BgWords / 16];
             public ushort[][] ObjRows = new ushort[8][];             // the sprite palettes as true colors (| 0x8000)
             public void MakeRows()
             {
@@ -1166,7 +1189,8 @@ namespace Triforge.Snes
         public BankSource extBankSource;
         /// <summary>
         /// How much a bank's background takes the colors the game shows (Link's area's) at a world place, 0-256: 256 at
-        /// the border with Link's area, down to 0 farther in, so two areas' colors never meet on a hard line.
+        /// the border with Link's area, down to 0 farther in, so two areas' colors never meet on a hard line. Below 0: how
+        /// much of <see cref="AreaBank.Next"/>'s instead.
         /// </summary>
         public delegate int BankBlendSource(int worldX, int worldY);
         public BankBlendSource extBankBlend;
@@ -1202,6 +1226,13 @@ namespace Triforge.Snes
             /// <summary>The color (BGR555) as it is shown.</summary>
             public ushort Of(ushort c) => (ushort)(Levels[0][c & 31] | Levels[1][c >> 5 & 31] << 5 | Levels[2][c >> 10 & 31] << 10);
 
+            /// <summary>A color that is shown as this one (the darkest there is, where the fade brings several together).</summary>
+            public ushort Before(ushort c)
+            {
+                int Level(int channel) { int shown = c >> channel * 5 & 31, l = 0; while (l < 31 && Levels[channel][l] < shown) l++; return l; }
+                return (ushort)(Level(0) | Level(1) << 5 | Level(2) << 10);
+            }
+
             /// <summary>How far black is on its way to white (0-1): the mirror's passage, a flash; 0 when a level gets darker.</summary>
             public float White
             {
@@ -1233,11 +1264,11 @@ namespace Triforge.Snes
             (OfLink(place) ? linkFade : objFade) is { } fade ? fade.Of(c) : (ushort)(c & 0x7fff);
 
         // a + (b - a) * w / 256 on each channel (BGR555)
-        private static ushort BlendColor(ushort a, ushort b, int w)
+        private static ushort BlendColor(ushort a, ushort b, int w, int round = 0)
         {
-            int r = (a & 31) + (((b & 31) - (a & 31)) * w >> 8);
-            int g = (a >> 5 & 31) + (((b >> 5 & 31) - (a >> 5 & 31)) * w >> 8);
-            int bl = (a >> 10 & 31) + (((b >> 10 & 31) - (a >> 10 & 31)) * w >> 8);
+            int r = (a & 31) + (((b & 31) - (a & 31)) * w + round >> 8);
+            int g = (a >> 5 & 31) + (((b >> 5 & 31) - (a >> 5 & 31)) * w + round >> 8);
+            int bl = (a >> 10 & 31) + (((b >> 10 & 31) - (a >> 10 & 31)) * w + round >> 8);
             return (ushort)(r | g << 5 | bl << 10);
         }
 
@@ -1254,6 +1285,11 @@ namespace Triforge.Snes
             if (mods != null)
             {
                 mods.Pixels.CopyTo(colors, 0);
+                return true;
+            }
+            if (layer == extLayer && extGroundTiles != null && extGroundTiles.TryGetValue(ExtBgKey(wx >> 3, wy >> 3), out var ground))
+            {
+                ground.Pixels.CopyTo(colors, 0);
                 return true;
             }
             var map = bgLayer[layer];
@@ -1284,15 +1320,204 @@ namespace Triforge.Snes
                 Array.Clear(colors, 0, 64);
                 return true;
             }
+            EntryColors(map, bank, tile, wx, wy, colors);
+            return true;
+        }
+
+        /// <summary>What a tile shows is: the game's, one the open world laid (<see cref="extGroundTiles"/>), a mod's picture.</summary>
+        public enum TileOrigin { Game, Laid, Picture }
+
+        /// <summary>A background's tile as it is drawn, read by <see cref="ReadTile"/>.</summary>
+        public sealed class TileReading
+        {
+            /// <summary>BGR555 | 0x8000 a pixel (0: transparent): as shown this frame, and before the fade the game plays.</summary>
+            public readonly ushort[] Shown = new ushort[64], Wanted = new ushort[64];
+            /// <summary>Each pixel's place in the 256 colors (a tile of the game's only).</summary>
+            public readonly byte[] Indexes = new byte[64];
+            public TileOrigin Source;
+            public int Entry;      // the tilemap's word, -1 for a picture
+            public bool High;
+            public ushort Empty;   // (ExtBgTile.Empty)
+            internal AreaBank Bank;
+            internal int Blend;
+        }
+
+        /// <summary>A background layer is on the main screen or the sub screen.</summary>
+        public bool IsShown(int layer) => IsScreenEnabled(0, layer) || IsScreenEnabled(1, layer);
+
+        /// <summary>The game lays a picture over the backdrop alone (the pyramid's sky): no plain color is seen through BG2's tiles.</summary>
+        public bool IsPictureBehind => addSubscreen && IsScreenEnabled(1, 0) && (mathEnabled & 0x22) == 0x20;
+
+        /// <summary>Whether the mods' BG1 tiles are drawn on the ground's scroll on one of the screens (DrawColorTilesOnly).</summary>
+        public bool HasColorTilesOnly => !IsScreenEnabled(0, 0) || !IsScreenEnabled(1, 0) && IsScreenEnabled(1, 1);
+
+        /// <summary>The colors the game wants, by their place, before the fade it plays (PaletteFade).</summary>
+        public ushort[] wantedColors;
+
+        /// <summary>
+        /// BG1's (layer 0) or BG2's (1) tile at a world place as the lines draw it, a mod's recoloring apart. False where
+        /// nothing is drawn.
+        /// </summary>
+        public bool ReadTile(int layer, int wx, int wy, int scrollX, int scrollY, TileReading r)
+        {
+            r.Empty = 0;
+            r.Entry = -1;
+            r.Bank = null;
+            r.Blend = 0;
+            ExtBgTile placed = null;
+            long key = ExtBgKey(wx >> 3, wy >> 3);
+            extBgTiles?[layer]?.TryGetValue(key, out placed);
+            r.Source = placed != null ? TileOrigin.Picture : TileOrigin.Laid;
+            if (placed == null && layer == extLayer)
+                extGroundTiles?.TryGetValue(key, out placed);
+            if (placed != null)
+            {
+                placed.Pixels.CopyTo(r.Shown, 0);
+                for (int i = 0; i < 64; i++)
+                    r.Wanted[i] = r.Source == TileOrigin.Laid && r.Shown[i] != 0 && bankFade != null ? (ushort)(bankFade.Before(r.Shown[i]) | 0x8000) : r.Shown[i];
+                r.High = placed.High;
+                return true;
+            }
+            r.Source = TileOrigin.Game;
+            var map = bgLayer[layer];
+            int tile = -1;
+            if (layer == extLayer && extTileSource != null)
+            {
+                // (as PatchExtRow: the video memory's on the console's own screen, unless the open world draws all of it)
+                if (extCoreToo || (uint)((wx & ~7) - scrollX) >= 256 || (wy & ~7) + 7 < scrollY || (wy & ~7) >= scrollY + 224)
+                {
+                    tile = extTileSource(wx, wy);
+                    if (tile < 0)
+                        return false;
+                    r.Bank = extBankSource?.Invoke(wx, wy);
+                }
+            }
+            else if (roomTileSource != null)
+                tile = roomTileSource(layer, wx, wy);
+            if (tile < 0)
+            {
+                int at = map.tilemapAdr + (wy >> 3 & 31) * 32 + (wx >> 3 & 31);
+                if ((wx & 0x100) != 0 && map.tilemapWider)
+                    at += 0x400;
+                if ((wy & 0x100) != 0 && map.tilemapHigher)
+                    at += map.tilemapWider ? 0x800 : 0x400;
+                tile = vram[at & 0x7fff];
+            }
+            else if (tile == ExtNone)
+                return false;
+            r.Entry = tile;
+            r.High = (tile & 0x2000) != 0;
+            r.Blend = r.Bank != null && extBankBlend != null ? extBankBlend((wx & ~7) + 4, wy) : 0;
+            int first = (map.tileAdr + (tile & 0x3ff) * 16 & 0x7fff) - AreaBank.BgFirst;
+            if (r.Bank != null && (uint)first < AreaBank.BgWords && !IsBlended(r.Bank, r.Blend, first >> 4))
+                r.Blend = 0;
+            var look = (layer, tile, r.Blend, r.Bank);
+            if (readTiles != null && readTiles.TryGetValue(look, out var same))
+            {
+                Array.Copy(same.Shown, r.Shown, 64);
+                Array.Copy(same.Wanted, r.Wanted, 64);
+                Array.Copy(same.Indexes, r.Indexes, 64);
+                r.Empty = same.Empty;
+                return true;
+            }
+            EntryColors(map, r.Bank, tile, wx, wy, r.Shown, r.Indexes);
+            for (int i = 0; i < 64; i++)
+            {
+                if ((r.Indexes[i] & 15) != 0)
+                {
+                    r.Wanted[i] = bankFade == null ? r.Shown[i] : (ushort)(WantedColor(r, r.Indexes[i]) | 0x8000);
+                    continue;
+                }
+                r.Empty |= r.Shown[i];   // (the same for all: the ground's color where a bank's tile is empty)
+                r.Shown[i] = r.Wanted[i] = 0;
+            }
+            if (readTiles != null)
+            {
+                if (readTilesUsed == readTilesMade.Count)
+                    readTilesMade.Add(new TileReading());
+                var kept = readTilesMade[readTilesUsed++];
+                Array.Copy(r.Shown, kept.Shown, 64);
+                Array.Copy(r.Wanted, kept.Wanted, 64);
+                Array.Copy(r.Indexes, kept.Indexes, 64);
+                kept.Empty = r.Empty;
+                readTiles[look] = kept;
+            }
+            return true;
+        }
+
+        // The game's tiles ReadTile has read for this picture: most are there many times. Null while nothing keeps them.
+        private System.Collections.Generic.Dictionary<(int, int, int, AreaBank), TileReading> readTiles;
+        private readonly System.Collections.Generic.Dictionary<(int, int, int, AreaBank), TileReading> readTilesKept = new();
+        private readonly System.Collections.Generic.List<TileReading> readTilesMade = new();
+        private int readTilesUsed;
+
+        /// <summary>From here to the end (<paramref name="on"/> false) nothing changes what the tiles show: each is read once.</summary>
+        public void KeepReadTiles(bool on)
+        {
+            readTilesKept.Clear();
+            readTilesUsed = 0;
+            readTiles = on ? readTilesKept : null;
+        }
+
+        /// <summary>A color of the palettes a tile was read with, by its place in the 256, before the fade the game plays.</summary>
+        public ushort WantedColor(TileReading r, int index)
+        {
+            ushort own = Of(r.Bank);
+            return r.Blend == 0 ? own
+                : r.Blend > 0 ? BlendColor(own, Of(null), r.Blend)
+                : BlendColor(own, ColorOfNext(), -r.Blend, 64);
+
+            ushort Of(AreaBank bank, int at = -1)
+            {
+                at = at < 0 ? index : at;
+                return (ushort)((bank is { IsLive: false } && !bank.Kept[at] ? bank.Colors[at]
+                    : bankFade != null && wantedColors != null && at >= 0x20 && (at & 15) != 0 ? wantedColors[at] : cgram[at]) & 0x7fff);
+            }
+            ushort ColorOfNext() => Of(r.Bank.Next, r.Bank.NextRows[index >> 4] << 4 | index & 15);
+        }
+
+        /// <summary>The 64 colors, as <see cref="TileColorsAt"/> gives them, a tilemap entry of the ground (BG2) would have at a world place.</summary>
+        public void GroundColors(int tile, int wx, int wy, ushort[] colors, byte[] indexes = null) =>
+            EntryColors(bgLayer[extLayer], extBankSource?.Invoke(wx, wy), tile, wx, wy, colors, indexes);
+
+        /// <summary>A background color of an area's, as the game's own are shown this frame.</summary>
+        public ushort ColorOf(AreaBank bank, int index) => bank.IsLive || bank.Kept[index] ? (ushort)(cgram[index] & 0x7fff) : BankColor(bank.Colors[index]);
+
+        // A bank's background color with as much of the neighbour's as its place takes (extBankBlend).
+        private ushort BlendedColor(AreaBank bank, int index, int blend)
+        {
+            ushort own = ColorOf(bank, index);
+            return blend == 0 ? own
+                : blend > 0 ? BlendColor(own, (ushort)(cgram[index] & 0x7fff), blend)
+                : BlendColor(own, ColorOf(bank.Next, bank.NextRows[index >> 4] << 4 | index & 15), -blend, 64);   // (rounded so that both sides meet in the same color)
+        }
+
+        private static bool IsBlended(AreaBank bank, int blend, int tile) => blend < 0 ? bank.SharedWithNext[tile] : bank.Shared[tile];
+
+        /// <summary>The 64 places in the 256 colors of a tilemap entry's pixels, with an area's graphics.</summary>
+        public void TileIndexes(AreaBank bank, int tile, byte[] indexes)
+        {
+            int pal = (tile & 0x1c00) >> 6;
+            for (int i = 0; i < 64; i++)
+            {
+                int row = (tile & 0x8000) != 0 ? 7 - i / 8 : i / 8, bit = (tile & 0x4000) != 0 ? i % 8 : 7 - i % 8;
+                int vi = (bgLayer[extLayer].tileAdr + (tile & 0x3ff) * 16 + row) & 0x7fff, bi = vi - AreaBank.BgFirst;
+                uint bits = (uint)bi < AreaBank.BgWords - 8 ? (uint)(bank.BgChars[bi] | bank.BgChars[bi + 8] << 16) : (uint)(vram[vi] | vram[(vi + 8) & 0x7fff] << 16);
+                indexes[i] = (byte)(pal | (bits >> bit & 1) | (bits >> bit + 8 & 1) << 1 | (bits >> bit + 16 & 1) << 2 | (bits >> bit + 24 & 1) << 3);
+            }
+        }
+
+        private void EntryColors(BgLayer map, AreaBank bank, int tile, int wx, int wy, ushort[] colors, byte[] indexes = null)
+        {
             int blend = bank != null && extBankBlend != null ? extBankBlend((wx & ~7) + 4, wy) : 0;
             int pal = (tile & 0x1c00) >> 6;
             for (int row = 0; row < 8; row++)
             {
                 int vi = (map.tileAdr + (tile & 0x3ff) * 16 + ((tile & 0x8000) != 0 ? 7 - row : row)) & 0x7fff;
                 int bi = vi - AreaBank.BgFirst;
-                if (bank != null && (uint)bi < AreaBank.BgWords && !bank.Shared[bi >> 4])
+                if (bank != null && (uint)bi < AreaBank.BgWords && !IsBlended(bank, blend, bi >> 4))
                     blend = 0;
-                uint bits = bank != null && (uint)bi < AreaBank.BgWords - 8
+                uint bits = bank is { IsLive: false } && (uint)bi < AreaBank.BgWords - 8
                     ? (uint)(bank.BgChars[bi] | (bank.BgChars[bi + 8] << 16))
                     : (uint)(vram[vi] | (vram[(vi + 8) & 0x7fff] << 16));
                 for (int i = 0; i < 8; i++)
@@ -1301,13 +1526,14 @@ namespace Triforge.Snes
                     int pixel = (int)((b & 1) | (b >> 7) & 2 | (b >> 14) & 4 | (b >> 21) & 8);
                     int ci = (pal + pixel) & 0xff;
                     ushort own = (ushort)(cgram[ci] & 0x7fff);
-                    if (bank != null && !bank.Kept[ci])
-                        own = blend == 0 ? BankColor(bank.Colors[ci]) : BlendColor(BankColor(bank.Colors[ci]), own, blend);
+                    if (bank != null)
+                        own = BlendedColor(bank, ci, blend);
                     colors[row * 8 + i] = pixel != 0 ? (ushort)(own | 0x8000)
                         : bank != null && extBankGround >= 0 ? (ushort)(BankColor((ushort)extBankGround) | 0x8000) : (ushort)0;
+                    if (indexes != null)
+                        indexes[row * 8 + i] = (byte)ci;
                 }
             }
-            return true;
         }
 
         // One 8-pixel row of a background tile from an area bank, drawn as true colors (as DrawColorTile).
@@ -1317,9 +1543,9 @@ namespace Triforge.Snes
             int ta = (tile & 0x8000) != 0 ? tileadr1 : tileadr0;
             int vi = (ta + (int)(tile & 0x3ff) * 16) & 0x7fff;
             int bi = vi - AreaBank.BgFirst;
-            if ((uint)bi < AreaBank.BgWords && !bank.Shared[bi >> 4])
+            if ((uint)bi < AreaBank.BgWords && !IsBlended(bank, blend, bi >> 4))
                 blend = 0;
-            uint bits = (uint)bi < AreaBank.BgWords - 8
+            uint bits = !bank.IsLive && (uint)bi < AreaBank.BgWords - 8
                 ? (uint)(bank.BgChars[bi] | (bank.BgChars[bi + 8] << 16))
                 : (uint)(vram[vi] | (vram[(vi + 8) & 0x7fff] << 16));
             bool ground = extBankGround >= 0 && screen == 0;
@@ -1339,8 +1565,7 @@ namespace Triforge.Snes
                 {
                     dstz[dst] = z;
                     int ci = (pal + pixel) & 0xff;
-                    ushort own = bank.Kept[ci] ? (ushort)(cgram[ci] & 0x7fff) : BankColor(bank.Colors[ci]);
-                    colors[dst] = blend == 0 ? own : BlendColor(own, (ushort)(cgram[ci] & 0x7fff), blend);
+                    colors[dst] = BlendedColor(bank, ci, blend);
                 }
                 else if (ground && pixel == 0 && dstz[dst] == kBackdrop)
                 {
@@ -1426,9 +1651,17 @@ namespace Triforge.Snes
         {
             public ushort[] Pixels;   // 64, BGR555 | 0x8000 where opaque
             public bool High;         // the layer's high priority (BG1 high: over Link)
+            public ushort Empty;      // what shows behind everything where it is transparent (extBankGround), | 0x8000; 0: nothing
+            public ushort Behind;     // a mod's own color there (TileRecolor), | 0x8000, at the pixels set in BehindAt
+            public ulong BehindAt;
         }
 
         public System.Collections.Generic.Dictionary<long, ExtBgTile>[] extBgTiles;
+        /// <summary>Port: the open world's own tiles on the ground (BG2), under the mods' (ZeldaGame.OwBlends); null without any.</summary>
+        public System.Collections.Generic.Dictionary<long, ExtBgTile> extGroundTiles;
+        /// <summary>Port: tiles of each layer as a mod recolors them this picture (Api: TileRecolor), over the game's, the open world's and the mods'; null without any.
+        /// The third: the mods' BG1 tiles on a screen that has no BG1, by the place on the ground they follow (DrawColorTilesOnly).</summary>
+        public System.Collections.Generic.Dictionary<long, ExtBgTile>[] extRecolored;
         /// <summary>World position of each layer's scroll this frame (BG1, BG2), as the game keeps it (BGnHOFS_copy2).</summary>
         public readonly int[] extBgWorldX = new int[2], extBgWorldY = new int[2];
         private readonly ExtBgTile[] colorLine = new ExtBgTile[extLineLen];
@@ -1477,8 +1710,10 @@ namespace Triforge.Snes
         // The mods' tiles of line yy of a layer, from the left edge of the picture (null: none on this row).
         private ExtBgTile[] ColorTileRow(int layer, BgLayer bglayer, int yy, int shiftX)
         {
-            var map = extBgTiles[layer];
-            if (map == null || map.Count == 0)
+            var map = extBgTiles?[layer];
+            var ground = layer == extLayer ? extGroundTiles : null;
+            var recolored = extRecolored?[layer];
+            if ((map == null || map.Count == 0) && ground == null && recolored == null)
                 return null;
             int wy0 = extBgWorldY[layer] + (((bglayer.vScroll - extBgWorldY[layer]) << 22) >> 22);
             int wy = wy0 + (yy - bglayer.vScroll);
@@ -1489,15 +1724,19 @@ namespace Triforge.Snes
             int ty = wy >> 3;
             for (int n = 0; n < extLineLen; n++)
             {
-                map.TryGetValue(ExtBgKey(colorFirst + n, ty), out var t);
+                ExtBgTile t = null;
+                if ((recolored == null || !recolored.TryGetValue(ExtBgKey(colorFirst + n, ty), out t))
+                    && (map == null || !map.TryGetValue(ExtBgKey(colorFirst + n, ty), out t)))
+                    ground?.TryGetValue(ExtBgKey(colorFirst + n, ty), out t);
                 colorLine[n] = t;
                 any |= t != null;
             }
             return any ? colorLine : null;
         }
 
-        private void DrawColorTile(ExtBgTile t, int row, int col0, int count, ushort z, ushort[] dstz, int dst, int screen)
+        private void DrawColorTile(ExtBgTile t, int row, int col0, int count, ushort z, ushort[] dstz, int dst, int screen, ushort zlo)
         {
+            bool empty = (t.Empty != 0 || t.BehindAt != 0) && screen == 0;
             var colors = extBgColor[screen];
             // z's low byte is 0: index 0 of a BG palette, which the layer never draws, marks a true color pixel.
             int src = row * 8 + col0;
@@ -1509,6 +1748,14 @@ namespace Triforge.Snes
                     dstz[dst] = z;
                     colors[dst] = (ushort)(px & 0x7fff);
                 }
+                else if (empty && px == 0 && dstz[dst] == kBackdrop)
+                {
+                    ushort behind = (t.BehindAt >> src + i & 1) != 0 && !(extBackLine && extBackColor[dst] != 0) ? t.Behind : t.Empty;
+                    if (behind == 0)
+                        continue;
+                    dstz[dst] = (ushort)(zlo & 0x0f00);   // (as DrawBankTile: the layer's, behind everything)
+                    colors[dst] = (ushort)(behind & 0x7fff);
+                }
             }
         }
 
@@ -1519,8 +1766,9 @@ namespace Triforge.Snes
         // BG2 there (they stand on it).
         private void DrawColorTilesOnly(int y, bool sub, ushort zhi, ushort zlo)
         {
-            var map = extBgTiles[0];
-            if (map == null || map.Count == 0)
+            var map = extBgTiles?[0];
+            var recolored = extRecolored?[2];
+            if ((map == null || map.Count == 0) && recolored == null)
                 return;
             var bg2 = bgLayer[1];
             int yy = y - viewShiftY + bg2.vScroll;
@@ -1531,7 +1779,8 @@ namespace Triforge.Snes
             for (int i = 0; i < kPpuXPixels; i++)
             {
                 int wx = wx0 + i - kPpuExtraLeftRight;
-                if (!map.TryGetValue(ExtBgKey(wx >> 3, wy >> 3), out var t))
+                ExtBgTile t = null;
+                if ((recolored == null || !recolored.TryGetValue(ExtBgKey(wx >> 3, wy >> 3), out t)) && (map == null || !map.TryGetValue(ExtBgKey(wx >> 3, wy >> 3), out t)))
                 {
                     i += 7 - (wx & 7);   // on to the next tile
                     continue;
@@ -1551,13 +1800,17 @@ namespace Triforge.Snes
         private bool ColorTilePixelHit(int layer, int x, int y, bool priority, out int color)
         {
             color = -1;
-            var map = extBgTiles[layer];
-            if (map == null || map.Count == 0)
+            var map = extBgTiles?[layer];
+            var ground = layer == extLayer ? extGroundTiles : null;
+            var recolored = extRecolored?[layer];
+            if ((map == null || map.Count == 0) && ground == null && recolored == null)
                 return false;
             var bglayer = bgLayer[layer];
             int wx = extBgWorldX[layer] + (((bglayer.hScroll - extBgWorldX[layer]) << 22) >> 22) + x;
             int wy = extBgWorldY[layer] + (((bglayer.vScroll - extBgWorldY[layer]) << 22) >> 22) + y;
-            if (!map.TryGetValue(ExtBgKey(wx >> 3, wy >> 3), out var t))
+            ExtBgTile t = null;
+            if ((recolored == null || !recolored.TryGetValue(ExtBgKey(wx >> 3, wy >> 3), out t))
+                && (map == null || !map.TryGetValue(ExtBgKey(wx >> 3, wy >> 3), out t)) && (ground == null || !ground.TryGetValue(ExtBgKey(wx >> 3, wy >> 3), out t)))
                 return false;
             ushort px = t.Pixels[(wy & 7) * 8 + (wx & 7)];
             if (t.High == priority && (px & 0x8000) != 0)
@@ -1565,18 +1818,29 @@ namespace Triforge.Snes
             return true;
         }
 
+        // The old renderer: the color a mod gives the ground seen through BG2's tile there, | 0x8000; 0: none.
+        private ushort BehindTilePixel(int x, int y)
+        {
+            var bg2 = bgLayer[1];
+            int wx = extBgWorldX[1] + (((bg2.hScroll - extBgWorldX[1]) << 22) >> 22) + x;
+            int wy = extBgWorldY[1] + (((bg2.vScroll - extBgWorldY[1]) << 22) >> 22) + y;
+            return IsScreenEnabled(0, 1) && extRecolored[1].TryGetValue(ExtBgKey(wx >> 3, wy >> 3), out var t) && (t.BehindAt >> ((wy & 7) * 8 + (wx & 7)) & 1) != 0 ? t.Behind : (ushort)0;
+        }
+
         // The old renderer: a mods' BG1 tile's pixel where the game shows no BG1, following BG2's scroll (the ground it
         // stands on), of the priority asked; color: its pixel. False where there is none or it is transparent.
         private bool ColorTileOnlyPixel(int x, int y, bool priority, out int color)
         {
             color = -1;
-            var map = extBgTiles[0];
-            if (map == null || map.Count == 0)
+            var map = extBgTiles?[0];
+            var recolored = extRecolored?[2];
+            if ((map == null || map.Count == 0) && recolored == null)
                 return false;
             var bg2 = bgLayer[1];
             int wx = extBgWorldX[1] + (((bg2.hScroll - extBgWorldX[1]) << 22) >> 22) + x;
             int wy = extBgWorldY[1] + (((bg2.vScroll - extBgWorldY[1]) << 22) >> 22) + y;
-            if (!map.TryGetValue(ExtBgKey(wx >> 3, wy >> 3), out var t) || t.High != priority)
+            ExtBgTile t = null;
+            if ((recolored == null || !recolored.TryGetValue(ExtBgKey(wx >> 3, wy >> 3), out t)) && (map == null || !map.TryGetValue(ExtBgKey(wx >> 3, wy >> 3), out t)) || t.High != priority)
                 return false;
             ushort px = t.Pixels[(wy & 7) * 8 + (wx & 7)];
             if ((px & 0x8000) == 0)
@@ -1866,7 +2130,8 @@ namespace Triforge.Snes
             if (enhCapture)
                 CaptureEnhLine(y);
 
-            uint math_enabled = enhNoMath ? 0u : mathEnabled;   // port: HD lights draws dark rooms itself
+            // port: HD lights draws dark rooms itself; the open world its overlay
+            uint math_enabled = enhNoMath || LaidOverlay is { ReplacesGame: true } ? 0u : mathEnabled;
 
             bool rendered_subscreen = false;
             if (preventMathMode != 3 && addSubscreen && math_enabled != 0)
@@ -1966,11 +2231,118 @@ namespace Triforge.Snes
                 windex++;
             } while (windex < cwin.nr);
 
+            if (LaidOverlay != null && !enhNoMath)
+                LayOverlay(y);
+
             if (extraLeftRight - extraLeftCur != 0)
                 Array.Clear(renderBuffer, dstOrg, 4 * (extraLeftRight - extraLeftCur));
             if (extraLeftRight - extraRightCur != 0)
                 Array.Clear(renderBuffer, dstOrg + 4 * (256 + extraLeftRight * 2 - (extraLeftRight - extraRightCur)),
                     4 * (extraLeftRight - extraRightCur));
+        }
+
+        // ---- Port: an overlay with a place in the world ----
+
+        /// <summary>
+        /// Port (the open world, ZeldaGame/Extensions/OwOverlay.cs): a picture mixed with the ground and most sprites as the
+        /// console's color math does it, but as strong at each place of the world as its weights say.
+        /// </summary>
+        public sealed class PlacedOverlay
+        {
+            public byte[] Pixels;                                 // 512 x 512, repeating: indexes into Colors
+            public readonly ushort[] Colors = new ushort[256];    // BGR555; the first of each 16 is see-through
+            public ushort[] WeightX, WeightY;                     // 0-256 by world x and by world y, multiplied
+            public int X, Y;                                      // its scroll: from the picture's corner, or the world's
+            public bool IsOnGround;                               // from the world's
+            public bool IsHalf;                                   // the mean of the two colors, else their sum
+            public bool ReplacesGame;                             // the game shows the same one: its color math not drawn
+        }
+        public PlacedOverlay placedOverlay;
+        // (a mod that hides the game's foreground, the overlay's layer, hides it too: it draws a fog or rain of its own)
+        private PlacedOverlay LaidOverlay => ((extHiddenLayers | recHiddenLayers) & 1) != 0 ? null : placedOverlay;
+        private const uint kPlacedOverlayLayers = 0x32;   // BG2, the sprites' palettes 4-7, the backdrop: the game's own choice
+
+        /// <summary>Its 64 x 64 tiles as a mod recolors them this picture (Api: TileRecolor), null each where it does not; null without any.</summary>
+        public ExtBgTile[] overlayRecolored;
+
+        /// <summary>An overlay is laid over this picture (<see cref="placedOverlay"/>), and takes the place of the game's own.</summary>
+        public bool IsOverlayLaid => LaidOverlay != null && !enhNoMath;
+        public bool IsGameOverlayReplaced => IsOverlayLaid && placedOverlay.ReplacesGame;
+
+        /// <summary>The place in the laid overlay's 512 x 512 pixels (repeating) of the picture's pixel (x, y).</summary>
+        public (int X, int Y) OverlayPlace(int x, int y)
+        {
+            var o = placedOverlay;
+            if (o.IsOnGround)
+            {
+                x += extWorldX + (((bgLayer[extLayer].hScroll - extWorldX) << 22) >> 22) + viewShiftX;
+                y += extWorldY + (((bgLayer[extLayer].vScroll - extWorldY) << 22) >> 22) - viewShiftY;
+            }
+            return (x + o.X & 511, y + o.Y & 511);
+        }
+
+        /// <summary>One of the laid overlay's tiles, by its place in the picture's pixels, as <see cref="ReadTile"/>.</summary>
+        public void ReadOverlayTile(int px, int py, TileReading r)
+        {
+            var o = placedOverlay;
+            r.Empty = 0;
+            r.Entry = -1;
+            r.Bank = null;
+            r.Blend = 0;
+            r.High = false;
+            r.Source = TileOrigin.Laid;
+            for (int i = 0; i < 64; i++)
+            {
+                int at = o.Pixels[((py & 511 & ~7) + (i >> 3)) << 9 | (px & 511 & ~7) + (i & 7)];
+                ushort color = (at & 15) == 0 ? (ushort)0 : (ushort)(o.Colors[at] | 0x8000);
+                r.Shown[i] = color;
+                r.Wanted[i] = color != 0 && bankFade != null ? (ushort)(bankFade.Before(color) | 0x8000) : color;
+            }
+        }
+
+        // The overlay's color at a picture's place and its weight there (0: none).
+        private int OverlayAt(PlacedOverlay o, int x, int y, out uint color)
+        {
+            int left = extWorldX + (((bgLayer[extLayer].hScroll - extWorldX) << 22) >> 22);
+            int top = extWorldY + (((bgLayer[extLayer].vScroll - extWorldY) << 22) >> 22);
+            int wx = left + viewShiftX + x, wy = top - viewShiftY + y;
+            int weight = o.WeightX[Math.Clamp(wx, 0, o.WeightX.Length - 1)] * o.WeightY[Math.Clamp(wy, 0, o.WeightY.Length - 1)] >> 8;
+            color = 0;
+            if (weight == 0)
+                return 0;
+            int px = (o.IsOnGround ? wx : x) + o.X & 511, py = (o.IsOnGround ? wy : y) + o.Y & 511;
+            if (overlayRecolored?[(py >> 3) << 6 | px >> 3] is { } recolored)
+            {
+                ushort own = recolored.Pixels[(py & 7) << 3 | px & 7];
+                color = own & 0x7fffu;
+                return (own & 0x8000) != 0 ? weight : 0;
+            }
+            int at = o.Pixels[py << 9 | px];
+            color = o.Colors[at];
+            return (at & 15) != 0 ? weight : 0;
+        }
+
+        private void LayOverlay(int y)
+        {
+            var o = LaidOverlay;
+            byte[] mix = o.IsHalf ? brightnessMultHalf : brightnessMult;
+            int dst = (y - 1) * (int)renderPitch + (extraLeftRight - extraLeftCur) * 4;
+            for (int x = -extraLeftCur; x < 256 + extraRightCur; x++, dst += 4)
+            {
+                int i = x + kPpuExtraLeftRight;
+                ushort main = bgBuffers[0][i];
+                if ((kPlacedOverlayLayers >> (main >> 8 & 0xf) & 1) == 0)
+                    continue;
+                int weight = OverlayAt(o, x, y, out uint over);
+                if (weight == 0)
+                    continue;
+                uint under = Color(main, i);
+                renderBuffer[dst] = Mix(under >> 10 & 31, over >> 10 & 31);
+                renderBuffer[dst + 1] = Mix(under >> 5 & 31, over >> 5 & 31);
+                renderBuffer[dst + 2] = Mix(under & 31, over & 31);
+
+                byte Mix(uint a, uint b) => (byte)(brightnessMult[a] + ((mix[a + b] - brightnessMult[a]) * weight >> 8));
+            }
         }
 
         // ---- Old (per-pixel) renderer ----
@@ -2034,7 +2406,7 @@ namespace Triforge.Snes
                     r = g = b = 0;
                 }
                 int secondLayer = 5;
-                bool mathEnabledFlag = mainLayer < 6 && (mathEnabled & (1 << mainLayer)) != 0 && !(
+                bool mathEnabledFlag = mainLayer < 6 && LaidOverlay is not { ReplacesGame: true } && (mathEnabled & (1 << mainLayer)) != 0 && !(
                     preventMathMode == 3 ||
                     (preventMathMode == 2 && colorWindowState) ||
                     (preventMathMode == 1 && !colorWindowState)
@@ -2069,6 +2441,15 @@ namespace Triforge.Snes
                     if (r < 0) r = 0;
                     if (g < 0) g = 0;
                     if (b < 0) b = 0;
+                }
+                if (LaidOverlay is { } placed && (kPlacedOverlayLayers >> mainLayer & 1) != 0
+                    && OverlayAt(placed, x, y, out uint over) is var weight and > 0)
+                {
+                    r += (Mixed(r, over & 31) - r) * weight >> 8;
+                    g += (Mixed(g, over >> 5 & 31) - g) * weight >> 8;
+                    b += (Mixed(b, over >> 10 & 31) - b) * weight >> 8;
+
+                    int Mixed(int a, uint c) => placed.IsHalf ? a + (int)c >> 1 : Math.Min(a + (int)c, 31);
                 }
                 if (!(mode == 5 || mode == 6))
                 {
@@ -2108,7 +2489,7 @@ namespace Triforge.Snes
                     layerActive = IsScreenEnabled(1, curLayer) &&
                         (!IsScreenWindowed(1, curLayer) || !GetWindowState(curLayer, x));
                 }
-                if (!layerActive && curLayer == 0 && mode != 7 && extBgTiles != null && !IsScreenEnabled(sub ? 1 : 0, 0)
+                if (!layerActive && curLayer == 0 && mode != 7 && (extBgTiles != null || extRecolored != null) && !IsScreenEnabled(sub ? 1 : 0, 0)
                     && (!sub || IsScreenEnabled(1, 1)) && ColorTileOnlyPixel(x, y, curPriority != 0, out int oc))
                 {
                     // port: the mods' BG1 tiles where the game shows no BG1 (most of the overworld), as DrawColorTilesOnly
@@ -2138,7 +2519,7 @@ namespace Triforge.Snes
                         {
                             pixel = GetPixelForMode7(lx, curLayer, curPriority != 0);
                         }
-                        else if (extBgTiles != null && curLayer < 2 && ColorTilePixelHit(curLayer, lx, ly, curPriority != 0, out int ec))
+                        else if ((extBgTiles != null || extGroundTiles != null || extRecolored != null) && curLayer < 2 && ColorTilePixelHit(curLayer, lx, ly, curPriority != 0, out int ec))
                         {
                             // port: a mods' tile replaces the layer's tile there
                             pixel = 0;
@@ -2186,6 +2567,8 @@ namespace Triforge.Snes
             }
             if (layer == 5 && extBackLine && extBackColor[x + kPpuExtraLeftRight] != 0)   // port: the mods' backdrop layer
                 color = (ushort)(extBackColor[x + kPpuExtraLeftRight] & 0x7fff);
+            else if (layer == 5 && !sub && extRecolored != null && BehindTilePixel(x, y) is not 0 and var behind)   // port: a mod's color for the ground behind BG2's tiles
+                color = (ushort)(behind & 0x7fff);
             r = color & 0x1f;
             g = (color >> 5) & 0x1f;
             b = (color >> 10) & 0x1f;
@@ -2562,7 +2945,12 @@ namespace Triforge.Snes
         {
             public readonly int Width, Height;
             public readonly ushort[] Pixels;
-            public ExtImage(int width, int height, ushort[] pixels) { Width = width; Height = height; Pixels = pixels; }
+            /// <summary>For an <see cref="ExtStyle"/>, when some pixels are only partly there (else null): every pixel's color, and how
+            /// much of it there is (0-255). Drawn without a style, <see cref="Pixels"/> says it all.</summary>
+            public readonly ushort[] Soft;
+            public readonly byte[] Alpha;
+            public ExtImage(int width, int height, ushort[] pixels, ushort[] soft = null, byte[] alpha = null)
+            { Width = width; Height = height; Pixels = pixels; Soft = soft; Alpha = alpha; }
         }
 
         /// <summary>One picture to draw: X, Y in OAM coordinates (screen pixels before the wide view shift).</summary>
@@ -2580,6 +2968,8 @@ namespace Triforge.Snes
             public int[] FrontRects;               // in front of them only in these rectangles (x0, y0, x1, y1 each, as X, Y)
             public string Of;                      // on the HUD: what it is a part of there (IHostServices.HudPicturePlace); null: nothing told
             public bool OnlyTold;                  // among hudPieces, not drawn: the program draws it (hudSheet)
+            public ExtStyle Style;                 // turned, resized, see-through (extObjs only); null: as it is
+            public int Id;                         // the same thing from frame to frame (a particle); 0: not told
         }
 
         /// <summary>Front to back. Filled by the mod layer during a game frame, emptied before the next one.</summary>
@@ -2662,6 +3052,8 @@ namespace Triforge.Snes
                         if ((px & 0x8000) == 0)
                             continue;
                         uint color = hudAlways ? Bright(px) : Rgb((ushort)(px & 0x7fff));
+                        if (extMixed && line <= 240)
+                            extMix[(line - 1) * kPpuXPixels + x + kPpuExtraLeftRight] = 0;
                         if (enhCapture && line <= 240)
                         {
                             ref uint info = ref enhInfo[(line - 1) * kPpuXPixels + x + kPpuExtraLeftRight];
@@ -2774,7 +3166,7 @@ namespace Triforge.Snes
 
         // A mods' tile pixel on BG1 / BG2: palette index 0, never drawn by the layer itself (the backdrop is 0x0500).
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        private bool IsColorTilePixel(ushort v) => (v & 0x0eff) == 0 && (extBgTiles != null || m7Tiles != null || extBankSource != null);   // (port: the open world's banks too)
+        private bool IsColorTilePixel(ushort v) => (v & 0x0eff) == 0 && (extBgTiles != null || extGroundTiles != null || extRecolored != null || m7Tiles != null || extBankSource != null);   // (port: the open world's banks too)
 
         // ---- Port: the mods' backdrop layer ----
         // Pictures behind every layer of the game, seen wherever the game shows its backdrop color (nothing drawn
@@ -2877,10 +3269,18 @@ namespace Triforge.Snes
         private bool EvaluateExtObjs(int line)
         {
             var span = CollectionsMarshal.AsSpan(extObjs);
+            var rows = _extRows.AsSpan(0, Math.Min(_extRowCount, span.Length));
             for (int n = 0; n < span.Length; n++)
             {
+                if (n < rows.Length && (uint)(line - rows[n].Top) >= rows[n].Height)
+                    continue;   // (hundreds of particles: most are on other lines)
                 ref var o = ref span[n];
                 int row = line - (o.Screen ? o.Y - viewShiftY : o.Y);   // the HUD: placed with this picture's view shift
+                if (o.Style != null && o.Image != null)
+                {
+                    EvaluateStyled(ref o, o.X - viewShiftX, row, line, (ushort)(0x80 + (SpritePrioToPrio(o.Priority & 3, true) << 8)));
+                    continue;
+                }
                 if ((uint)row >= (uint)o.Height || o.Image == null)
                     continue;
                 int x0 = o.Screen ? o.X : o.X - viewShiftX;
@@ -2917,7 +3317,7 @@ namespace Triforge.Snes
         // Port: what only the line renderer knows makes it draw whatever the option says: the open world (the world's map and
         // the neighbours' own graphics) and what the effects read of the picture (enhInfo: a mod's color grade leaves the HUD and
         // Link as they are). Not in mode 7, whose picture's size comes from the option (GetCurrentRenderScale).
-        private bool ByLines => (renderFlags & kPpuRenderFlags_NewRenderer) != 0 || mode != 7 && (extCoreToo || enhCapture);
+        private bool ByLines => (renderFlags & kPpuRenderFlags_NewRenderer) != 0 || mode != 7 && (extCoreToo || enhCapture || _mixUsed != 0);
 
         // ---- Public API ----
 
@@ -2951,6 +3351,8 @@ namespace Triforge.Snes
                     int clrLen = 4 * (256 + extraLeftRight * 2);
                     if (clrOfs >= 0 && clrOfs + clrLen <= renderBuffer.Length)
                         Array.Clear(renderBuffer, clrOfs, clrLen);
+                    if (_mixUsed != 0)
+                        EndMixLine(0);   // (nothing of the world is shown there)
                     if (hudPieces.Count != 0)
                         DrawHudPieces(line);   // (under a picture shorter than the screen: Link's death on a taller one)
                     return;
@@ -2978,6 +3380,8 @@ namespace Triforge.Snes
                             Array.Clear(renderBuffer, clr2Ofs, clr1Len);
                     }
                 }
+                if (_mixUsed != 0)
+                    EndMixLine(line);
                 if (hudPieces.Count != 0)
                     DrawHudPieces(line);
                 if (extTopLine)
@@ -2997,6 +3401,8 @@ namespace Triforge.Snes
                 if (c == 0)
                     continue;
                 extTopColor[i] = 0;
+                if (extMixed && line >= 1 && line <= 240)
+                    extMix[(line - 1) * kPpuXPixels + i] = 0;
                 if (enhCapture && line >= 1 && line <= 240)
                     enhInfo[(line - 1) * kPpuXPixels + i] = enhInfo[(line - 1) * kPpuXPixels + i] & ~0xfu | 2;   // like the HUD: the HD effects leave it as it is
                 int x = i - kPpuExtraLeftRight + extraLeftRight;

@@ -247,6 +247,9 @@ is false.
 | `void Progress(string step, int done = 0, int total = 0)` | what the mod is doing, under its name on the loading screen |
 | `string PathOf(string relative)` | path inside the mod folder |
 | `ModImage LoadImage(string relative, int frameW = 0, int frameH = 0)` | PNG cut into frames |
+| `ModShader AddShader(string file, ShaderStep step, ShaderPlace place = Instead)` | a shader in the game's picture, before, after or in place of a step (docs/wiki/Shaders.md; ModApi 14.6) |
+| `ShaderMap AddShaderMap(string file, float scale = 1, bool precise = false)`, `(file, width, height, precise)` | a picture a shader draws first, for the others to read |
+| `ShaderTexture LoadShaderTexture(string relative)` | PNG for the shaders, its channels as they are |
 | `T RegisterSprite<T>(T type)` | registers a `ModSpriteType` |
 | `T RegisterItem<T>(T item)` | registers a `ModItemType` (Link's item menu) |
 | `void AddMenu(string label, Func<ModMenu> build)` / `(label, Func<ModHdScreen>)` / `(label, Func<ModScreen>)` | a line on the mod's page (Options > Mods > the mod) opening a described menu, an HD screen or a retro screen |
@@ -707,7 +710,7 @@ awake), `Impose(shape)` / `Release()` (a game played together: the host's). `Gam
 frame; saved beside it as .tfghost, sent with `ToBytes`). Racing it: `Game.Replay.Play(record.StartOnly())` (its start
 alone), then `Game.Replay.ShowGhost(record.Ghost, PlayerColor.Blue)` (drawn where he was, in the place Link is in);
 `HideGhost()`, `IsShowingGhost`.
-14.6: the player's own game goes back, for an item or a song that turns time. `Game.Replay.KeptForRewind = 600` in `Load`
+14.13: the player's own game goes back, for an item or a song that turns time. `Game.Replay.KeptForRewind = 600` in `Load`
 (ten seconds; ten moments a second are kept, about 3 MB), then `Game.Replay.Rewind(frames)`: the frames it will go back, 0
 when it cannot. It is shown backwards, then `Rewound` tells the player has the game again; what it costs is taken there, as
 Link's magic went back too. To stop at the room's door, ask for no more frames than since `World.RoomEntered` (the frame
@@ -1180,8 +1183,18 @@ Game.Graphics.Sky {   // a Sky
     void Flash(float strength = 1);   // lightning over the picture, fades in ~0.5 s
     bool HideGameRain;            // 3.5: the story's rainy night not drawn (its overlay = drops, dark, flashes: the color
                                   // math outdoors), the mod draws its own; drawing only, the game's sounds kept, Mire's rain kept
+    bool HideMist;                // 14.12: the HD atmosphere's mist in the Lost Woods not drawn (the game's own fog there stays)
+    float FlashScale;             // 14.12: 1, or 3/14 with the player's Dim flashes: multiply a flashing light of the mod's own by it
+    float FlashLevel;             // 14.12: what is left of the last Flash, 0 .. 1.5
     void Reset();
 }
+Game.World.Map {   // 14.12: the world map on the picture being drawn (docs/wiki/Shaders.md#over-the-world-map for a shader over it)
+    MapStyle Style;               // the player's: Original, OriginalHd, RealWorld, Parchment
+    Vector2? PlaceAt(UiPainter painter, Vector2 at);   // the world's point under a point of the window, on all four (PointOn the other way round)
+    float SkyPresence;            // Real world: 0..1 as its sky comes, before the marks do (Presence)
+    MapLook Look { float Clouds; bool AreaWeather; }   // 0: not one cloud; false: no fog over the woods, no rain over the swamp
+}
+Game.Sound.AreEffectsOn;          // 14.12: the player has the sound effects on
 Game.Graphics.Grade {   // a ScreenGrade: over the game's picture, never the HUD / text boxes
     float Red, Green, Blue;       // multiply (1)
     float Saturation;             // 1; 0 grey .. 2
@@ -1786,6 +1799,35 @@ becomes part of one of the game's layers at a world place, replacing the game's 
 pixels show what is behind that layer); it scrolls and sits under or over Link as that layer. Outdoors the
 foreground ones show even where the game has no BG1 (they follow the ground's scroll). Engine: `Ppu.extBgTiles`
 (both renderers, main and sub screens: where the game puts that layer on the sub screen for its color math, the blend mixes the mod's tile).
+
+```csharp
+TileRecolor Game.World.Tiles.Recolor(Func<uint, uint> color, Func<ShownTile, bool> where = null);
+TileRecolor RecolorOutdoors(ModWorld world, int x, int y, int width, int height /*world px*/, Func<uint, uint> color, bool darkWorld = false);
+TileRecolor RecolorInRoom(RoomId room, int x, int y, int width, int height /*room px*/, Func<uint, uint> color);
+TileRecolor RecolorTiles(Action<ShownTile> paint, Func<ShownTile, bool> where = null);      // pixel by pixel
+ShownTile ShownAt(int x, int y, TileLayer layer = Ground);  bool ReadShown(int x, int y, ShownTile into, TileLayer layer = Ground);
+```
+ModApi 14.7: the game's own tiles in other colors than their palettes hold (`TileRecolor`: `On`, `Overlays`, `Refresh()`, `Remove()`), and read as they
+are shown (`ShownTile`). Engine: `Ppu.ReadTile`, `Ppu.extRecolored`, made again just before each picture's lines (`TileRegistry.BeforeLines`) from what
+is shown at that moment, so that animations and palettes changed by the game follow; the colors given to a mod are those
+before `PaletteFade`'s fade, played on its answers. Nothing is done without a `TileRecolor` that is on. The Super Nintendo's mosaic shows them too.
+
+```csharp
+void Game.Graphics.DrawWorld(ModImage, int frame, double x, double y, PictureStyle style);    // DrawScreen: the same on the screen
+ParticleSystem Game.Graphics.AddParticles(ModImage image);                                    // Rate, Emit(count[, x, y]), Clear(), Remove()
+```
+ModApi 14.9: pictures see-through, as light, turned, resized, tinted (`PictureStyle`) and particles (`ParticleSystem`, moved once a game frame in
+`GraphicsRegistry.RunParticles`, with their own random numbers so that replays hold). Engine: `Ppu.ExtObj.Style`, `Ppu.Mix.cs`: what is
+opaque goes among the line's sprites as any mod's picture; the rest is kept in `Ppu.extMix`, a pixel of the console's each, and laid over the
+finished picture (`Ppu.EndDrawing`), or after the HD water where some is in view (`HdLayers.HasOver`, `ShaderPipeline.DrawOver`).
+
+```csharp
+LinkMove ctx.AddMove(string id);                  // Control, CanStart, WhileDashing, Started, Moving, Ended, Start(), End(), IsRunning
+bool Game.Link.CanStandAt(int x, int y);          // Game.Link.CurrentMove: the move that has him
+```
+ModApi 14.11: moves of a mod's own for Link (`LinkMove`, `LinkMoves`). Engine: `Player.Link_ControlHandler` asks `GameHost.Player.RunMove` after the
+damage and before its own handlers; `LinkMoving.Step` moves him through the game's collisions. The game's memory stays that of a Link on the
+ground, so a state saved in a move is good without the mod. What he goes over is hidden from him in `TileDetect.TileDetection_Execute` alone.
 
 Any picture with any behavior: draw it with Game.Graphics.DrawWorld and give its tiles the matching behavior (null
 puts the game's back). Outdoors through GameHost.World.TileAttrAt (Link, enemies, shots); in a room written into

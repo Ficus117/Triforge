@@ -6,10 +6,23 @@ using static Triforge.ZeldaGame.Ram;
 
 namespace Triforge.Api;
 
+/// <summary>The maps of the world the player can choose (<see cref="GameMap.Style"/>).</summary>
+public enum MapStyle
+{
+    /// <summary>The game's own.</summary>
+    Original,
+    /// <summary>The game's own, drawn finer.</summary>
+    OriginalHd,
+    /// <summary>The world seen from the sky, with its clouds.</summary>
+    RealWorld,
+    /// <summary>A drawing on an old sheet.</summary>
+    Parchment,
+}
+
 /// <summary>
 /// The game's own map of the world (X outdoors), for a mod's marks on it: whether it is shown, and where
 /// a world point shows on it now (zoomed in or out, scrolled), as the game places its crystals' and pendants' marks.
-/// Marks in pixel art: <see cref="GraphicsRegistry.DrawScreen"/> at <see cref="ScreenPoint"/> while <see cref="IsOpen"/>; marks at
+/// Marks in pixel art: <see cref="GraphicsRegistry.DrawScreen(ModImage, int, int, int, int, bool, bool, bool)"/> at <see cref="ScreenPoint"/> while <see cref="IsOpen"/>; marks at
 /// the window's size: a drawing of the HUD, at <see cref="PointOn"/> with <see cref="Presence"/> as its opacity. Read only.
 /// </summary>
 public sealed partial class GameMap
@@ -83,6 +96,28 @@ public sealed partial class GameMap
             return WorldMapView.At(x, y) is { } part ? painter.PicturePoint(part) : null;
         return InOriginal && WorldMapView.Flat(ZeldaRtl.Env.ppu.m7Plane, 0, x, y) is { } at ? painter.GamePoint(at.X, at.Y) : null;
     }
+
+    /// <summary>
+    /// The world point (overworld pixels, the same in both worlds) under a point of the window, on the map <paramref name="painter"/>
+    /// draws over: <see cref="PointOn"/> the other way round, for a pointer or a picture made pixel by pixel. Outside 0 .. 4095 it is
+    /// past the world's edges. Null when there is no map there. A shader finds it by itself (<see cref="ShaderStep.Map"/>).
+    /// </summary>
+    public Vector2? PlaceAt(UiPainter painter, Vector2 at)
+    {
+        System.ArgumentNullException.ThrowIfNull(painter);
+        return WorldMapView.Drawn ? WorldMapView.PlaceAt(painter.PictureOf(at))
+            : InOriginal ? WorldMapView.Unflat(ZeldaRtl.Env.ppu.m7Plane, 0, painter.GameOf(at)) : null;
+    }
+
+    /// <summary>The map the player chose in the options (World map): the one drawn when it is opened.</summary>
+    public MapStyle Style => GameHost.PortAdditions ? (MapStyle)Config.Instance.WorldMap : MapStyle.Original;
+
+    /// <summary>
+    /// How much of the sky over the map is to be seen on the picture being drawn, 0 to 1: in Real world it comes before the marks do
+    /// (<see cref="Presence"/>), as the camera rises from the place Link is in. The opacity of what a mod draws of a weather. 0 on the
+    /// other maps, which have none.
+    /// </summary>
+    public float SkyPresence => Style == MapStyle.RealWorld ? WorldMapView.SkyShown : 0;
 
     /// <summary>
     /// How much of the map is to be seen on the picture being drawn, 0 (none) to 1: its fades, and in Real world and Parchment

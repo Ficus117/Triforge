@@ -26,12 +26,30 @@ public sealed partial class GraphicsRegistry
         var key = ((int)area, tile, transparent);
         if (s_tiles.TryGetValue(key, out var known))
             return known;
-        var (vram, cg) = Area((int)area);
+        return s_tiles[key] = DrawTile((int)area, tile, transparent, -1, -1);
+    }
+
+    /// <summary>The same, not kept, with one of its palettes changed for another.</summary>
+    internal uint[] TilePixels(AreaId area, int tile, bool transparent, int palette, int with) =>
+        DrawTile((int)area & 0x7f, tile, transparent, palette, with);
+
+    /// <summary>Whether a quarter (0-3) of a map16 tile has the same picture in two areas, whatever its colors.</summary>
+    internal bool IsSamePicture(AreaId a, AreaId b, int tile, int quarter)
+    {
+        int at = 0x2000 + (GetAssetU16(kMap16ToMap8_idx, (tile & 0xfff) * 4 + quarter) & 0x3ff) * 16;
+        return Area((int)a & 0x7f).vram.AsSpan(at, 16).SequenceEqual(Area((int)b & 0x7f).vram.AsSpan(at, 16));
+    }
+
+    private uint[] DrawTile(int area, int tile, bool transparent, int palette, int with)
+    {
+        var (vram, cg) = Area(area);
         var px = new uint[256];
         for (int q = 0; q < 4; q++)
         {
             int w = GetAssetU16(kMap16ToMap8_idx, (tile & 0xfff) * 4 + q);
             int ch = w & 0x3ff, pal = w >> 10 & 7;
+            if (pal == palette)
+                pal = with;
             bool h = (w & 0x4000) != 0, v = (w & 0x8000) != 0;
             int ox = (q & 1) * 8, oy = (q >> 1) * 8;
             for (int y = 0; y < 8; y++)
@@ -47,7 +65,7 @@ public sealed partial class GraphicsRegistry
                 }
             }
         }
-        return s_tiles[key] = px;
+        return px;
     }
 
     /// <summary>The 256 colors (the game's 15-bit BGR) an area draws its background with (a copy).</summary>
@@ -74,6 +92,20 @@ public sealed partial class GraphicsRegistry
                     Array.Copy(tile, row * 16, px, (ty * 16 + row) * width * 16 + tx * 16, 16);
             }
         return new ModImage(width * 16, height * 16, px);
+    }
+
+    /// <summary>Eight local background palette rows (RGBA, sixteen colours each), as an area draws them.
+    /// Read apart from the live game graphics; the caller owns the arrays.</summary>
+    public uint[][] AreaPalette(AreaId area)
+    {
+        var c = Area((int)area & 0x7f).cgram;
+        var rows = new uint[8][];
+        for(int p=0;p<8;p++)
+        {
+            rows[p]=new uint[16];
+            for(int i=0;i<16;i++)rows[p][i]=Rgba(c[i==0?0:p*16+i]);
+        }
+        return rows;
     }
 
     // A palette of the game's changed: what was drawn from the data is drawn again with it.

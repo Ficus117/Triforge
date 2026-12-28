@@ -20,7 +20,7 @@ public static class PortState
 {
     private static readonly Type[] kTypes =
     {
-        typeof(OpenWorld), typeof(OwExtTilemap), typeof(OwLayout), typeof(OwBigArea), typeof(ExtSpriteSlots),
+        typeof(OpenWorld), typeof(OwWalls), typeof(OwOverlay), typeof(OwExtTilemap), typeof(OwLayout), typeof(OwBigArea), typeof(ExtSpriteSlots),
         typeof(ExtAncillaSlots), typeof(DoorSlots), typeof(DungBigRoom), typeof(RoomStore), typeof(RoomFrame),
         typeof(PaletteFade), typeof(ViewReach), typeof(DungeonWideView), typeof(ExtCamera), typeof(ExtStats),
         typeof(HeldItem), typeof(ItemOrigin), typeof(OamOwners), typeof(Hud), typeof(Ending), typeof(Player), typeof(SpriteTrails),
@@ -39,6 +39,8 @@ public static class PortState
         "ExtSpriteSlots.OamBank", "ExtSpriteSlots.CurrentBank", "ExtSpriteSlots.CurrentColors", "ExtSpriteSlots.s_oamSave", "ExtSpriteSlots.s_oamExtSave",
         "ExtSpriteSlots.s_trueXSave", "ExtSpriteSlots.s_trueXStampSave", "ExtSpriteSlots.s_orders", "Player.s_ramBeforeA",
         "PaletteFade.s_wanted", "PaletteFade.s_background", "PaletteFade.s_sprites", "PaletteFade.s_link", "PaletteFade.s_seen",
+        "OwWalls.s_ground", "OwWalls.s_isReached", "OwOverlay.s_overlay", "OwOverlay.s_ramCopy",
+        "OwOverlay.s_drawn", "OwOverlay.s_drawnBank", "OwOverlay.s_weighed",
     };
 
     // The states of the versions before are read too (a player's report, replayed here): a static is found by its name, but
@@ -47,6 +49,10 @@ public static class PortState
     private static readonly HashSet<FieldInfo> kAddedSince = new()
     {
         typeof(Triforge.Snes.Ppu.AreaBank).GetField(nameof(Triforge.Snes.Ppu.AreaBank.ObjLeft)),
+        typeof(Triforge.Snes.Ppu.AreaBank).GetField(nameof(Triforge.Snes.Ppu.AreaBank.IsLive)),
+        typeof(Triforge.Snes.Ppu.AreaBank).GetField(nameof(Triforge.Snes.Ppu.AreaBank.Next)),
+        typeof(Triforge.Snes.Ppu.AreaBank).GetField(nameof(Triforge.Snes.Ppu.AreaBank.NextRows)),
+        typeof(Triforge.Snes.Ppu.AreaBank).GetField(nameof(Triforge.Snes.Ppu.AreaBank.SharedWithNext)),
     };
 
     // The statics they kept that are no more (a value by its type), and what an object of a class that is no more held: read, and dropped.

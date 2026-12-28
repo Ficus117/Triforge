@@ -48,8 +48,8 @@ jobs:
         run: |
           dotnet tool restore
           dotnet publish src/Triforge.Android -c Release -o out -p:ApplicationVersion=${{ github.run_number }} "-p:AndroidSdkDirectory=$ANDROID_HOME" "-p:JavaSdkDirectory=$JAVA_HOME"
-          mkdir -p apk && cp out/*-Signed.apk apk/Triforge-Trial-Menus.apk && ls -la apk
+          mkdir -p apk && cp out/*-Signed.apk apk/Triforge-Trial.apk && ls -la apk
       - uses: actions/upload-artifact@v4
         with:
-          name: Triforge-Trial-Menus
+          name: Triforge-Trial
           path: apk/*.apk

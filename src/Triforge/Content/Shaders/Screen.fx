@@ -1017,6 +1017,17 @@ technique Lights { pass P0 { VertexShader = compile VS_SHADERMODEL QuadVS(); Pix
 // Atmosphere: same map as Lights (B = soft contact shadows, A = HUD). Cloud shadows drift over the overworld, mist
 // in the Lost Woods, fine rain during the storm, a colder grade in the Dark World. All pinned to the world.
 float LostWoods, CloudStrength, CloudShadowStrength, ShadowStrength, MiasmaStrength;
+float MistShows;   // 0: a mod hides the woods' mist (Game.Graphics.Sky.HideMist), 1: as ever
+// Where the rain or the woods' mist ends beside a neighbour area (the open world), as the game's overlay there does: per
+// direction, how much a world pixel adds and its start; both 0 and 1: everywhere.
+float4 WeatherEdge;   // x, y: the growth a pixel east, south; z, w: the values at the world's corner
+
+float WeatherAt(float2 wp)
+{
+    float2 e = saturate(wp * WeatherEdge.xy + WeatherEdge.zw);
+    e = e * e * (3.0 - 2.0 * e);
+    return e.x * e.y;
+}
 
 // Dark World miasma, sparks: soft points of light rising slowly and swaying, each fading in and out. Two layers
 // of cells (one spark at most per cell), pinned to the world. Returns their light.
@@ -1047,6 +1058,7 @@ float4 AtmospherePSFull(VertexShaderOutput input)
         return float4(c, 1.0);
     float2 wp = uv * SourceSize + WorldOrigin;
     float t = Time;
+    float weather = WeatherAt(wp), rain = Raining * weather;
 
     c *= 1.0 - L.b * ShadowStrength;
 
@@ -1054,20 +1066,14 @@ float4 AtmospherePSFull(VertexShaderOutput input)
     // no sun to cast them; the moon shines through where the clouds part, pale patches drifting over the ground.
     if (Outdoors > 0.5 && CloudShadowStrength > 0.0)
     {
-        if (Raining > 0.5)
-        {
-            // a cold night under the rain's clouds: no moonlight comes through
-            float3 night = c * float3(0.80, 0.84, 1.0);
-            c = lerp(c, night, CloudShadowStrength);
-        }
-        else
-        {
-            // a clear shadow with a soft edge, a little blue; the ground in the sun a touch warmer
-            float sh = saturate(CloudDensity(wp) * 0.78 + CloudSoft(wp) * 0.22);
-            // Under the Lost Woods' trees no cloud's shape is seen: the light only goes down as a mod's sky gets covered.
-            sh = lerp(sh, smoothstep(0.5, 1.0, CloudCover), LostWoods) * CloudShadowStrength;
-            c *= lerp(lerp(float3(1.0, 1.0, 1.0), float3(1.025, 1.015, 0.985), CloudShadowStrength), float3(0.64, 0.68, 0.80), sh);
-        }
+        // in the rain a cold night under its clouds: no moonlight comes through
+        float3 night = lerp(c, c * float3(0.80, 0.84, 1.0), CloudShadowStrength);
+        // else a clear shadow with a soft edge, a little blue; the ground in the sun a touch warmer
+        float sh = saturate(CloudDensity(wp) * 0.78 + CloudSoft(wp) * 0.22);
+        // Under the Lost Woods' trees no cloud's shape is seen: the light only goes down as a mod's sky gets covered.
+        sh = lerp(sh, smoothstep(0.5, 1.0, CloudCover), LostWoods * weather) * CloudShadowStrength;
+        c *= lerp(lerp(float3(1.0, 1.0, 1.0), float3(1.025, 1.015, 0.985), CloudShadowStrength), float3(0.64, 0.68, 0.80), sh);
+        c = lerp(c, night, rain);
     }
 
     // Dark World miasma: a purple haze creeping over the ground, sparks of dark magic floating up.
@@ -1084,7 +1090,7 @@ float4 AtmospherePSFull(VertexShaderOutput input)
         if (LostWoods > 0.0)
         {
             float mist = Fbm(wp / 80.0 + float2(t * 0.05, -t * 0.02));
-            c = lerp(c, float3(0.86, 0.92, 0.86), smoothstep(0.40, 0.90, mist) * 0.22 * CloudStrength * LostWoods);
+            c = lerp(c, float3(0.86, 0.92, 0.86), smoothstep(0.40, 0.90, mist) * 0.22 * CloudStrength * LostWoods * weather * MistShows);
         }
         if (RainFalls > 0.5)   // the drops, their splashes (not under cover)
         {
@@ -1095,9 +1101,9 @@ float4 AtmospherePSFull(VertexShaderOutput input)
             float pos = (q.y - t * speed) / 140.0 + Hash(float2(lane, 7.0));   // falling: the pattern moves down the screen
             float drop = step(0.86, Hash(float2(lane, floor(pos))));
             float streak = drop * step(frac(pos), 0.18) * step(frac(q.x / 5.0), 0.22);
-            c = c * 0.93 + streak * 0.10 * CloudStrength;
+            c = c * (1.0 - 0.07 * weather) + streak * 0.10 * CloudStrength * weather;
             if (L.a < 0.2)   // the ground, not the characters: drops splash
-                c += RainSplash(wp, t, 0.8) * float3(0.55, 0.60, 0.68) * 0.45 * CloudStrength;
+                c += RainSplash(wp, t, 0.8) * float3(0.55, 0.60, 0.68) * 0.45 * CloudStrength * weather;
         }
         if (DarkWorld > 0.5)
         {

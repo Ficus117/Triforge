@@ -355,7 +355,9 @@ public sealed partial class MainWindow
                     for (int y = 0; y < now.GetLength(0); y++)
                         for (int x = 0; x < now.GetLength(1); x++)
                             if (now[y, x] != tiles[y, x]) changes.Add((x, y, tiles[y, x]));
-                    Apply(changes);
+                    var activeLayer = _layer;
+                    try { _layer = EditLayer.Lower; Apply(changes); }
+                    finally { _layer = activeLayer; }
                 }
                 else { _work[id] = tiles; _drawn.Remove(DrawnKey(id)); if (_strips.Any(s => s.Area == id)) ShowBeside(); }
                 StoreTiles(id, _work[id]);
@@ -453,6 +455,7 @@ public sealed partial class MainWindow
     internal int MarkedMaps { get { int n = 0; void W(IEnumerable<MapNode> l) { foreach (var m in l) { if (m.Changed) n++; W(m.Children); } } W(Maps); return n; } }
     internal MapNode OpenMap => _open;
     internal int JournalCount => _journal.Count;
+    internal long JournalPosition => Position;
     internal string OpenSessions => string.Join(" | ", _sessions.Select(s => s.Label + " " + s.Origin));
     internal int JournalAt => _at;
     internal bool IsSavedState => AtSaved;

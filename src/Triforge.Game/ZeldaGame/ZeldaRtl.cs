@@ -176,6 +176,7 @@ public static partial class ZeldaRtl
             Env.ppu.bgLayer[0].vScroll = (ushort)(fogV + Ram.BG2VOFS_copy2);
         }
 
+        GameHost.World.TilesDrawing(Env.ppu);   // port: the tiles a mod gives other colors
         HudView.BeginDrawing(Env.ppu);   // port: the HUD's pieces the player (or a wide picture) has elsewhere
         for (int i = 0; i <= height; i++)
         {
@@ -196,6 +197,7 @@ public static partial class ZeldaRtl
             WindowLine(hdmaChans[1], i);
         }
         HudView.EndDrawing(Env.ppu);
+        Env.ppu.EndDrawing();   // port: the mods' see-through pictures
         if (fog)
         {
             Env.ppu.bgLayer[0].hScroll = fogH;

@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.IO;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Content;
@@ -95,7 +96,7 @@ public sealed partial class ShaderPipeline
         if (lines <= 0 || shown.Y <= lines || _screenEffectFailed || !GameHost.PortAdditions)
             return shown;
         var cfg = Config.Instance;
-        if (Shaders.Passes(cfg.Filter, cfg.ScreenEffect).Count == 0 && WorldMapArt.Texture == null && !_hd.UnderOn
+        if (Shaders.Passes(cfg.Filter, cfg.ScreenEffect).Count == 0 && !_hd.Mods.Any && WorldMapArt.Texture == null && !_hd.UnderOn
             && !(_hd.WaterOn && _hd.HasWater) && !((_hd.LightsOn || _hd.AtmosphereOn || _hd.GradeOn) && _hd.HasLightMap))
             return shown;
         int scale = Math.Max(1, lines / snesHeight);
@@ -135,19 +136,37 @@ public sealed partial class ShaderPipeline
         var cfg = Config.Instance;
         var passes = Shaders.Passes(cfg.Filter, cfg.ScreenEffect);
         int at = Shaders.FilterIndex(cfg.Filter) > 0 ? 1 : 0;   // enhancements go after the filter
-        if (_hd.WaterOn && _hd.HasWater)
-            passes.Insert(at++, "Water");
-        if (_hd.LightsOn && _hd.HasLightMap)
-            passes.Insert(at++, "Lights");
-        if (_hd.AtmosphereOn && _hd.HasLightMap)
-            passes.Insert(at++, "Atmosphere");
-        if (_hd.GradeOn && _hd.HasLightMap)
-            passes.Insert(at++, "Grade");
+        var mods = _hd.Mods;
+        // the mods' shaders before a step, in its place or after it (what they draw before the filter: BeforeFilter)
+        bool modFilter = mods.Takes(FxStep.Filter) && !_screenEffectFailed;
+        if (modFilter)
+        {
+            passes.RemoveRange(0, at);
+            at = 0;
+            Add(mods.At(FxStep.Filter, FxPlace.Instead));
+        }
+        Add(mods.At(FxStep.Filter, FxPlace.After));
+        int before = at;
+        Step(FxStep.Water, "Water", _hd.WaterOn && _hd.HasWater);
+        string water = _hd.HasOver && at > before ? passes[at - 1] : null;   // (the mods' see-through pictures go over it)
+        Step(FxStep.Lights, "Lights", _hd.LightsOn && _hd.HasLightMap);
+        Step(FxStep.Atmosphere, "Atmosphere", _hd.AtmosphereOn && _hd.HasLightMap);
+        Step(FxStep.Grade, "Grade", _hd.GradeOn && _hd.HasLightMap);
         if (_underPainted != dest.Size)
             PaintUnder(dest.Size, snesWidth, snesHeight);
         _underPainted = Point.Zero;
         if (_underAmount > 0f)
             passes.Insert(at++, "Under");
+        Add(mods.At(FxStep.Hud, FxPlace.Before));
+        var over = new List<string>(mods.At(FxStep.Hud, FxPlace.After));   // (over the HUD: from `at` on)
+        over.AddRange(mods.At(FxStep.Screen, FxPlace.Before));
+        if (mods.At(FxStep.Screen, FxPlace.Instead) is { Count: > 0 } screen)
+        {
+            passes.RemoveRange(at, passes.Count - at);
+            passes.AddRange(screen);
+        }
+        passes.InsertRange(at, over);
+        passes.AddRange(mods.At(FxStep.Screen, FxPlace.After));
         if (Brightness != 100 && GameHost.PortAdditions)
             passes.Add("Brightness");   // the whole picture, once, after everything
         if (_screenEffectFailed)
@@ -155,7 +174,24 @@ public sealed partial class ShaderPipeline
             passes.Clear();
             at = 0;
         }
-        Texture2D src = picture;
+
+        void Add(IReadOnlyList<string> some)
+        {
+            passes.InsertRange(at, some);
+            at += some.Count;
+        }
+
+        void Step(FxStep step, string engine, bool on)
+        {
+            Add(mods.At(step, FxPlace.Before));
+            if (mods.At(step, FxPlace.Instead) is { Count: > 0 } instead)
+                Add(instead);
+            else if (on)
+                passes.Insert(at++, engine);
+            Add(mods.At(step, FxPlace.After));
+        }
+
+        Texture2D src = BeforeFilter(picture);
         bool filtered = false;
         if (WorldMapArt.Texture != null && WorldMap(picture, dest.Width, dest.Height) is { } map)
         {
@@ -163,13 +199,16 @@ public sealed partial class ShaderPipeline
             // screen effect
             src = map;
             filtered = true;
-            if (Shaders.FilterIndex(cfg.Filter) > 0 && passes.Count != 0)
+            if (Shaders.FilterIndex(cfg.Filter) > 0 && passes.Count != 0 && !modFilter)
             {
                 passes.RemoveAt(0);
                 at--;
             }
+            var onMap = _screenEffectFailed || !WorldMapView.Drawn ? Array.Empty<string>() : mods.At(FxStep.Map, FxPlace.After);
+            passes.InsertRange(0, onMap);   // the mods' own over it, before all else
+            at += onMap.Count;
         }
-        else if (!_screenEffectFailed && Shaders.Chain(cfg.Filter) is { } chain)
+        else if (!_screenEffectFailed && !modFilter && Shaders.Chain(cfg.Filter) is { } chain)
             src = RunChain(chain, src, _chainTargets);
         if (_hd.Night && passes.Contains("Grade") && Pass("NightLights", picture, _snesWidth * 2, _snesHeight * 2, false) is { } night)
         {
@@ -195,7 +234,9 @@ public sealed partial class ShaderPipeline
             var rt = PassTarget(ref (drawn++ % 2 == 0 ? ref _passTarget0 : ref _passTarget1), dest.Width, dest.Height);
             _gd.SetRenderTarget(rt);
             var fx = Pass(passes[i], src, dest.Width, dest.Height, filtered);
-            if (IsHdPass(passes[i]))
+            if (ModShaders.IsMods(passes[i]) && fx != null)
+                mods.DrawPass(passes[i], fx, new Rectangle(0, 0, dest.Width, dest.Height), dest.Width, dest.Height);
+            else if (IsHdPass(passes[i]))
                 DrawQuad(fx, new Rectangle(0, 0, dest.Width, dest.Height), dest.Width, dest.Height);
             else
             {
@@ -205,7 +246,9 @@ public sealed partial class ShaderPipeline
             }
             src = rt;
             filtered = true;
-            GpuTimes.Mark(passes[i]);
+            GpuTimes.Mark(mods.NameOf(passes[i]));
+            if (water != null && passes[i] == water)
+                DrawOver(rt.Bounds);
             if (hud != null && i == at - 1)
             {
                 DrawHud(hud.Value, rt.Bounds, rt.Width, rt.Height);
@@ -219,7 +262,9 @@ public sealed partial class ShaderPipeline
         WindowPicture.Set(_gd, target);
         _gd.Clear(Color.Black);
         Effect last = passes.Count != 0 ? Pass(passes[^1], src, dest.Width, dest.Height, filtered) : null;
-        if (passes.Count != 0 && IsHdPass(passes[^1]))
+        if (last != null && ModShaders.IsMods(passes[^1]))
+            mods.DrawPass(passes[^1], last, into, keep ? dest.Width : _gd.Viewport.Width, keep ? dest.Height : _gd.Viewport.Height);
+        else if (passes.Count != 0 && IsHdPass(passes[^1]))
             DrawQuad(last, into, keep ? dest.Width : _gd.Viewport.Width, keep ? dest.Height : _gd.Viewport.Height);
         else
         {
@@ -228,7 +273,9 @@ public sealed partial class ShaderPipeline
             _spriteBatch.Draw(src, into, Color.White);
             _spriteBatch.End();
         }
-        GpuTimes.Mark(passes.Count != 0 ? passes[^1] : "the picture as it is");
+        GpuTimes.Mark(passes.Count != 0 ? mods.NameOf(passes[^1]) : "the picture as it is");
+        if (water != null && passes.Count != 0 && passes[^1] == water)
+            DrawOver(into);
         if (hud != null && at == passes.Count)
         {
             DrawHud(hud.Value, into, keep ? dest.Width : _gd.Viewport.Width, keep ? dest.Height : _gd.Viewport.Height);
@@ -250,6 +297,36 @@ public sealed partial class ShaderPipeline
             _spriteBatch.Draw(_stillTarget, dest, new Color(1f, 1f, 1f, WorldMapZoom.StillAlpha));
             _spriteBatch.End();
         }
+    }
+
+    // The mods' see-through pictures over the water just drawn, each of the game's pixels as it is.
+    private void DrawOver(Rectangle at)
+    {
+        _spriteBatch.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend, SamplerState.PointClamp);
+        _spriteBatch.Draw(_hd.Over, at, new Rectangle((Snes.Ppu.kPpuXPixels - _snesWidth) / 2, 0, _snesWidth, _snesHeight), Color.White);
+        _spriteBatch.End();
+        GpuTimes.Mark("see-through pictures");
+    }
+
+    private readonly RenderTarget2D[] _beforeTargets = new RenderTarget2D[2];
+
+    // The game's picture after the mods' shaders that go before the filter, at its own size.
+    private Texture2D BeforeFilter(Texture2D picture)
+    {
+        if (_screenEffectFailed)
+            return picture;
+        int drawn = 0;
+        foreach (string pass in _hd.Mods.At(FxStep.Filter, FxPlace.Before))
+        {
+            if (Pass(pass, picture, picture.Width, picture.Height, false) is not { } fx)
+                continue;
+            var rt = PassTarget(ref _beforeTargets[drawn++ % 2], picture.Width, picture.Height);
+            _gd.SetRenderTarget(rt);
+            _hd.Mods.DrawPass(pass, fx, rt.Bounds, rt.Width, rt.Height);
+            GpuTimes.Mark(_hd.Mods.NameOf(pass));
+            picture = rt;
+        }
+        return picture;
     }
 
     private Point _underPainted;   // the size of what the next Draw finds painted, zero: nothing painted for it
@@ -293,6 +370,8 @@ public sealed partial class ShaderPipeline
     // Sets the screen effect's technique and sizes for one pass, reading `input`.
     private Effect Pass(string technique, Texture2D input, int outW, int outH, bool filtered)
     {
+        if (ModShaders.IsMods(technique))
+            return _hd.Mods.Pass(technique, input, outW, outH, filtered, _frame, _snesWidth, _snesHeight);
         if (_screenEffectFailed)
             return null;
         if (_screenEffect == null)
@@ -437,7 +516,7 @@ public sealed partial class ShaderPipeline
         fx.Parameters["PropsTexture"]?.SetValue(Props());
         var look = Api.Game.World.Map.Look;   // (a mod's: the hour, the season, the weather)
         fx.Parameters["MapNight"]?.SetValue(Math.Clamp(look.Night, 0f, 1f));
-        fx.Parameters["MapClouds"]?.SetValue(Math.Clamp(look.Clouds, 0f, 1f));
+        fx.Parameters["MapClouds"]?.SetValue(Math.Min(look.Clouds, 1f) - Math.Max(0f, 0.05f - look.Clouds) * 80f);   // (its scale leaves some at 0: far below it, none)
         fx.Parameters["MapOvercast"]?.SetValue(Math.Clamp(look.Overcast, 0f, 1f));
         fx.Parameters["MapRain"]?.SetValue(Math.Clamp(look.Rain, 0f, 1f));
         fx.Parameters["MapSnow"]?.SetValue(Math.Clamp(look.Snow, 0f, 1f));
@@ -447,6 +526,7 @@ public sealed partial class ShaderPipeline
         fx.Parameters["NoiseTexture"]?.SetValue(_hd.NoiseTexture());
         fx.Parameters["CloudTime"]?.SetValue(_hd.CloudTime);
         fx.Parameters["DarkWorld"]?.SetValue(dark ? 1f : 0f);
+        fx.Parameters["AreaWeather"]?.SetValue(look.AreaWeather ? new Vector2(WorldMapArt.HasWoodsFog ? 1f : 0f, WorldMapArt.HasSwampRain ? 1f : 0f) : Vector2.Zero);
         fx.Parameters["WorldMargin"]?.SetValue((float)WorldMapArt.Margin / WorldMapArt.TextureSize);
         fx.Parameters["Units"]?.SetValue(new Vector2(1f / WorldMapArt.TextureSize, 1f / 256));
         var names = Engine.Settings.SettingsStore.General.Effects.MapNames;

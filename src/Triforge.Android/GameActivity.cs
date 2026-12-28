@@ -34,6 +34,8 @@ public sealed class GameActivity : AndroidGameActivity
             LaunchArgs.Use(args);
             ProgramRun.Read(args);
             CrashReport.Device = $"{Android.OS.Build.Manufacturer} {Android.OS.Build.Model}";
+            DeviceInfo.Chip = OperatingSystem.IsAndroidVersionAtLeast(31) ? $"{Android.OS.Build.SocManufacturer} {Android.OS.Build.SocModel}" : Android.OS.Build.Hardware;
+            DeviceInfo.GraphicsCard = () => Android.Opengl.GLES20.GlGetString(Android.Opengl.GLES20.GlRenderer);
             CrashReport.Watch();
             if (!ZeldaGame.GameFolders.Chosen || !System.IO.File.Exists(ZeldaGame.GameFolders.AssetsFile))
             {
@@ -43,6 +45,7 @@ public sealed class GameActivity : AndroidGameActivity
             TriforgeEngine.Ended = () => RunOnUiThread(Finish);
             _engine = new TriforgeEngine();
             _engine.Content = new EsContent(_engine.Services, _engine.Content.RootDirectory);
+            Presentation.Hd.ShaderFx.Prepared = EsContent.ForPhones;   // (the mods' shaders too)
             var view = (View)_engine.Services.GetService(typeof(View));
             SetContentView(view);
             if (view is SurfaceView shown && view is ISurfaceHolderCallback game)

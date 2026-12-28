@@ -54,6 +54,9 @@ internal static class SkyFx
     /// </summary>
     public static bool HideGameRain { get; set; }
 
+    /// <summary>The mist the HD atmosphere drifts through the Lost Woods not drawn, a mod drawing its own.</summary>
+    public static bool HideMist { get; set; }
+
     /// <summary>A rainbow: the centre of its circle in the world (pixels), its radius and its strength (0: none).</summary>
     public static float RainbowX, RainbowY, RainbowRadius, RainbowStrength;
 
@@ -68,7 +71,7 @@ internal static class SkyFx
     /// <summary>Back to the engine's sky.</summary>
     public static void Reset()
     {
-        HideGameRain = false;
+        HideGameRain = HideMist = false;
         RainbowStrength = 0f;
         CloudCover = null;
         Wind = 1f;

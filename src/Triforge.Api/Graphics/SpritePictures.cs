@@ -670,7 +670,7 @@ public sealed class SpriteFrame
             : GraphicsRegistry.SpriteChars(SpriteVram, ((ch & 0x100) << 4) - 0x400, Colours, 0, ch, size, palette & 7, flipX);   // (from the word 0x4400 on)
 
     /// <summary>Draws it this frame where the game would draw the sprite at world (<paramref name="x"/>, <paramref name="y"/>),
-    /// <paramref name="z"/> pixels above the ground, mirrored with <paramref name="flipX"/> (see <see cref="GraphicsRegistry.DrawWorld"/>).</summary>
+    /// <paramref name="z"/> pixels above the ground, mirrored with <paramref name="flipX"/> (see <see cref="GraphicsRegistry.DrawWorld(ModImage, int, int, int, int, bool, bool, bool)"/>).</summary>
     public void Draw(int x, int y, int z = 0, bool flipX = false, int priority = 2) =>
         GraphicsRegistry.Instance.DrawWorld(Image, 0, x - OriginX, y - OriginY - z, priority, flipX);
 

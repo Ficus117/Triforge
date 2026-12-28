@@ -39,7 +39,7 @@ The release's apk is made by `tools/package-release.sh` (`<version> android` for
   the window did (`Display.Turned`).
 - **The panel** (`Host/SidePanel`, drawn by `Host/Panel`): the hearts, the counters, the items, the map, drawn into a picture
   of its own fifteen times a second. It only reads the game, but for an item touched. The items (`PanelItems`) are in a
-  grid of as large cells as the page allows, each bottle and each mod's item in its own; the Real world map and the Parchment are the game's map
+  grid of as large cells as the page allows, each bottle and each mod's item in its own, on several pages when they would get smaller than a finger (`kFinger`); the Real world map and the Parchment are the game's map
   shader with a view of its own (`ShaderPipeline.PanelMap`), the other two the game's flat picture. A dungeon's
   floors are drawn from the tiles of the game's own dungeon map (`Messaging.DungeonFloorTiles`). While it shows, the game's HUD is
   left out of the picture (`IHostServices.HudAway`), its tilemap put back after each frame, and with it what is drawn on its
@@ -52,10 +52,6 @@ The release's apk is made by `tools/package-release.sh` (`<version> android` for
   keyboard. As such a screen expects a game that is paused, an HD one is made anew when Link has a new item or opened something, but
   not within 20 seconds of a touch on it. Where the page would be too low for a mod's full layout (a phone held upright), it takes the
   place of the hearts and the counters, and those are drawn over the game again (`PanelPainter.HasStatus`).
-- **Enhanced inventory on the panel** (`Host/Panel/PanelRing`): with that mod, its ring on, the items' page is the mod's own screen
-  (`RingScreen`, found by its name: renamed, the panel's grid is there instead). The mod draws it round Link, so the panel gives it a
-  view of the game with Link in the middle of the page. It closes on each choice, and is there again at once; it does not see the
-  game's buttons (`UiScreens.BesideKeyless`), which would close it.
 - **The surface kept** (`KeptSurface`): MonoGame makes its surface again at each turn of the phone, and draws on nothing for good when
   the system refuses it once. A few times a second the game's activity looks whether there is one, of its view's size, and asks for it again.
 - **A second screen** (`SecondDisplay`): a `Presentation` that never takes the keys, holding a surface. The game's thread draws the

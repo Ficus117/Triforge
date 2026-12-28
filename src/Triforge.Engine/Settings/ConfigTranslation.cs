@@ -54,7 +54,7 @@ public static class ConfigTranslation
             ("Graphics", "EnhShadows", B(e.SoftShadows)),
             ("Graphics", "WorldMap", Config.kWorldMapNames[(int)e.WorldMap]),
             ("Graphics", "EnhancedMode7", B(e.ZoomEffects)),
-            ("Graphics", "NoSpriteLimits", B(e.NoSpriteLimit)),
+            ("Graphics", "NoSpriteLimits", e.UnlimitedSprites is { } any ? B(any) : "auto"),
             ("Graphics", "WideCamera", B(e.WideCamera)),
 
             ("Sound", "EnableAudio", B(a.Enabled)),

@@ -47,6 +47,9 @@ internal static partial class ModHooks
     internal static int PreviousButtons => (int)s_prevButtons;
     internal static void SetFrame(long frame, int previous) => (s_frame, s_prevButtons) = (frame, (Buttons)previous);
 
+    /// <summary>A state was loaded and the mods are not told yet (Game.Events.Game.StateLoaded comes after the next frame).</summary>
+    internal static bool StateLoadedWaits => s_stateLoaded;
+
     /// <summary>What the hooks saw at the end of the last frame (the place, Link's counters...), kept in the states held in memory.</summary>
     internal static (int[] Seen, string World) SaveSeen() =>
         (System.Linq.Enumerable.ToArray(System.Linq.Enumerable.Concat(
@@ -80,6 +83,7 @@ internal static partial class ModHooks
         if (!withMods)
         {
             ModSpriteRunner.Instance.Clear();
+            LinkMoves.PutBack(null);
             int file = srm_var1 >> 1;   // the state's game file: its data as last saved
             if (file >= 1 && file <= 3)
                 foreach (var d in ModLoader.FileStores)
@@ -379,6 +383,7 @@ internal static partial class ModHooks
     public static int BeforeFrame(int inputs)
     {
         GraphicsRegistry.Instance.BeginFrame();
+        LinkMoves.BeforeFrame();
         RawPrevious = HeldButtons;
         HeldButtons = (Buttons)(inputs & 0xfff);
         ModControls.BeforeFrame();
@@ -607,6 +612,7 @@ internal static partial class ModHooks
         WorldBook.AfterFrame();                 // the game data's own maps: their music and weather
         TextRegistry.Instance.AfterFrame();
         Snapshot();
+        GraphicsRegistry.Instance.RunParticles();
         GraphicsRegistry.Instance.SortForDrawing();
         s_frame++;
     }

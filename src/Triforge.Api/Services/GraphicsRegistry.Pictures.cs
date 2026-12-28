@@ -65,7 +65,7 @@ public sealed partial class GraphicsRegistry
         }
     }
 
-    /// <summary>Same as <see cref="DrawWorld"/> with a position on the screen (0, 0 = top left of the game's view).</summary>
+    /// <summary>Same as <see cref="DrawWorld(ModImage, int, int, int, int, bool, bool, bool)"/> with a position on the screen (0, 0 = top left of the game's view).</summary>
     public void DrawScreen(ModImage image, int frame, int x, int y, int priority = 2, bool flipX = false,
                                   bool flipY = false, bool flash = false)
     {
@@ -83,7 +83,7 @@ public sealed partial class GraphicsRegistry
     }
 
     /// <summary>
-    /// Same as <see cref="DrawWorld"/>, in front of the game's own sprites (Link included) where both
+    /// Same as <see cref="DrawWorld(ModImage, int, int, int, int, bool, bool, bool)"/>, in front of the game's own sprites (Link included) where both
     /// overlap, as a post Link stands behind; among the mods' pictures the order by their foot stays.
     /// </summary>
     public void DrawWorldInFront(ModImage image, int frame, int x, int y, int priority = 2, bool flipX = false,
@@ -96,7 +96,7 @@ public sealed partial class GraphicsRegistry
     }
 
     /// <summary>
-    /// Same as <see cref="DrawWorld"/> for scenery standing on the ground with its foot at world
+    /// Same as <see cref="DrawWorld(ModImage, int, int, int, int, bool, bool, bool)"/> for scenery standing on the ground with its foot at world
     /// <paramref name="footY"/> (default: the picture's bottom), a post, a statue, a sign: in front of the game's
     /// sprites (Link, people, enemies) whose feet are above its foot, behind those below; among the mods' pictures
     /// the order by their foot stays.
@@ -148,7 +148,7 @@ public sealed partial class GraphicsRegistry
         or 0x11 or 0x12 or 0x13 or 0x15 or 0x16;
 
     /// <summary>
-    /// Same as <see cref="DrawScreen"/> on the HUD layer (the game's status bar and menus, which stay put when
+    /// Same as <see cref="DrawScreen(ModImage, int, int, int, int, bool, bool, bool)"/> on the HUD layer (the game's status bar and menus, which stay put when
     /// the wide camera moves the world), above everything (the HUD's tiles included). Draw it while
     /// <see cref="IsHudShown"/> for a part of the game's HUD. The player can move it (the options' Move the HUD): a picture on
     /// a part of the game's HUD goes with it (out of the picture too, when that HUD is on a panel beside the game), the others
@@ -258,6 +258,15 @@ public sealed partial class GraphicsRegistry
         for (int i = mark; i < s_queue.Count; i++)
         {
             var (depth, seq, o) = s_queue[i];
+            if (o.Style is { } style)
+            {
+                // (turned or see-through: its pivot moved from the point, itself resized)
+                o.Style = style.Resized(o.Width, o.Height, (float)scale);
+                o.X = (int)Math.Floor(anchorX + (o.X + style.PivotX - anchorX) * scale - style.PivotX);
+                o.Y = (int)Math.Floor(anchorY + (o.Y + style.PivotY - anchorY) * scale - style.PivotY);
+                s_queue[i] = (anchorY + (int)Math.Round((depth - anchorY) * scale), seq, o);
+                continue;
+            }
             int x0 = anchorX + (int)Math.Floor((o.X - anchorX) * scale), y0 = anchorY + (int)Math.Floor((o.Y - anchorY) * scale);
             int x1 = anchorX + (int)Math.Floor((o.X + o.Width - anchorX) * scale), y1 = anchorY + (int)Math.Floor((o.Y + o.Height - anchorY) * scale);
             int w = Math.Max(1, x1 - x0), h = Math.Max(1, y1 - y0);

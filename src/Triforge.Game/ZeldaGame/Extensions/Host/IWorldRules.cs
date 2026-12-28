@@ -143,6 +143,9 @@ public interface IWorldRules
     /// <summary>The ground's colour behind an area (15 bits), the game's given.</summary>
     ushort GroundColor(ushort game);
 
+    /// <summary>Just before the picture's lines are drawn, everything of this frame set: the backgrounds' tiles may be given other colors (Ppu.extRecolored).</summary>
+    void TilesDrawing(Triforge.Snes.Ppu ppu);
+
     /// <summary>How much is seen of a dark room without a torch nor the lamp: 0 (the game: nothing) .. 1.</summary>
     float DarkRoomLight { get; }
 

@@ -234,6 +234,15 @@ Everything a mod can listen to, under the object that has it. `Subscribe` a hand
 | `TerrainBroken` | [TerrainArgs](TerrainArgs) | Raised at once when something of the ground is broken: Link cuts grass or a bush, lifts a bush or a rock, breaks or lifts a pot, or a mod's attack breaks them ([WorldRegistry.Break](WorldRegistry)). To gather something there, for instance. |
 | `WhirlpoolEntering` | [WhirlpoolArgs](WhirlpoolArgs) | Raised at once when a whirlpool is about to swallow Link: set [WhirlpoolArgs.Cancel](WhirlpoolArgs) to keep it from taking him (it asks again once he has left it and come back); [GameMap.TakeWhirlpool](GameMap) then takes him where the mod wants. |
 
+## `Game.Link.CurrentMove.Control`
+
+[ModControl](ModControl)
+
+| Event | It gives | When |
+|---|---|---|
+| `Pressed` |  | It has just been pressed (as the coming frame of the game begins, never while the game is paused). |
+| `Released` |  | It has just been let go. |
+
 ## `Game.Link.Type`
 
 [ActorType](ActorType)
@@ -283,15 +292,6 @@ Everything a mod can listen to, under the object that has it. `Subscribe` a hand
 |---|---|---|
 | `Showing` | [MessageShowingArgs](MessageShowingArgs) | It is about to show (in play): change [MessageShowingArgs.Text](MessageShowingArgs) for this showing only, or skip it. |
 | `Shown` | [MessageShowingArgs](MessageShowingArgs) | Its box opened. |
-
-## ModControl
-
-[ModControl](ModControl): each one of them has these events.
-
-| Event | It gives | When |
-|---|---|---|
-| `Pressed` |  | It has just been pressed (as the coming frame of the game begins, never while the game is paused). |
-| `Released` |  | It has just been let go. |
 
 ## ModServer
 

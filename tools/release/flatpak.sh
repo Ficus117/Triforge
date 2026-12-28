@@ -63,8 +63,8 @@ with gzip.open(f'{files}/share/app-info/xmls/{app}.xml.gz', 'wt', encoding='utf-
 PY
 
 # What it may use: the screen (X11: the launcher moves its own window), the sound, the controllers, the network (the
-# catalogue, playing together); of the player's files, those they choose in the system's dialog - and the downloads and
-# memory cards to read, for a desktop whose dialog does not give them (a Steam Deck in Gaming Mode).
+# catalogue, playing together); of the player's files, those they choose in the system's dialog - and, for a desktop whose
+# dialog does not give them (a Steam Deck in Gaming Mode), the downloads, where bug reports are kept too, and memory cards to read.
 cat > "$A/metadata" <<META
 [Application]
 name=$ID
@@ -73,7 +73,7 @@ sdk=org.gnome.Sdk/x86_64/51
 command=triforge
 META
 flatpak build-finish "$A" --share=network --share=ipc --socket=x11 --socket=pulseaudio --device=all \
-  --filesystem=xdg-download:ro --filesystem=/run/media:ro > "$W/log" 2>&1 || { cat "$W/log"; exit 1; }
+  --filesystem=xdg-download --filesystem=/run/media:ro > "$W/log" 2>&1 || { cat "$W/log"; exit 1; }
 flatpak build-export --arch=x86_64 --subject="Triforge $V" "$W/repo" "$A" stable > "$W/log" 2>&1 || { cat "$W/log"; exit 1; }
 flatpak build-bundle --arch=x86_64 --runtime-repo=https://dl.flathub.org/repo/flathub.flatpakrepo "$W/repo" "$W/out.flatpak" "$ID" stable > "$W/log" 2>&1 || { cat "$W/log"; exit 1; }
 cp "$W/out.flatpak" "$OUT"

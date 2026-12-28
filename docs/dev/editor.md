@@ -132,6 +132,17 @@ Each map drawn is kept. Every version the game plays draws (checked: USA, France
   the map, Ctrl+G the grid, 1 / 2 / 3 (T, M) the tabs, F5 Test here, F9 the database, Ctrl+P the properties.
 
 ## Painting (the overworld's areas)
+- **Terrain brush** (Azakaela Redfire): right-drag a filled 3 x 3 sample on a lower-layer map
+  (corners, edges and centre). Choose Terrain brush beside Fill, then drag to grow a patch. Joining strokes
+  with the same sample updates old borders locally. Unrelated tiles stay untouched outside the stroke.
+  One drag is one undo step; the editor keeps tags in its objects book. The game receives ordinary tiles.
+  Use a sample compatible with the map's look.
+  Optional **5 x 3 sample**: keep the normal 3 x 3 block at the left, and put the four inward
+  corners at the right in a 2 x 2 block (top-left, top-right / bottom-left, bottom-right);
+  the two unused cells below these are ignored. The brush still paints a 3 x 3 footprint.
+  It picks the inward corner when all four sides are occupied and exactly one diagonal is missing.
+  Drag over an old matching 3 x 3 terrain patch with this sample to refine its nearby corners.
+
 - The brush: a click in the palette (a tile) or a drag (a block of tiles), or Alt+click on the map. A changed map has a
   dot in the tree, the title a star; closing asks Save / Don't save / Cancel.
 - **Save** (Ctrl+S) writes into the game data open; a launcher's original game data gets rom.json `edited: true` (the
@@ -1082,3 +1093,9 @@ The overhaul (2026-11-16, I Wanna Maker's way):
    this map" and `--testhere8` are gone; `TestHere(tile)` stays for the self tests and tools/editor-play only.
    `--projects` checks each refusal and the arguments (45 OK), `--fix11` the real game's project (15 OK); the real game
    run hidden with them: `testhere: ready: at the game's start (map 1, Link on tile 5,6)`.
+
+### Surface blends (local-recipe prototype)
+
+In a project field on the Lower layer, select Blend surfaces beside the Terrain brush. The palette's surface dropdown offers the six original surface textures (dirty grass, dry dirt, rocky ground, gravel, sand and mud), and Restore local ground. Drag to paint walkable ground. Adjacent materials share a quadratic, dithered seam derived from the original terrain tool and the local palette. For a sampled surface, choose a static tile from the palette (the artwork is used, not its collision), or right-drag a two-tile ground/material sample. Existing events, the start tile, occupied upper layers, other scenery, and imported PNG tilesets are protected. One stroke is one undo. The sampled edge brush and surface material brush are deliberately separate styles in this prototype.
+
+Generated tilesets contain versioned source tile numbers, material codes, positions and neighbor masks instead of raster art. Both the editor and game reconstruct them from the player's own compatible local data; the save and Share my game (.tfgame) store recipes and map IDs only. Generated pictures never enter project resources. The existing map-only .tfmap command handles native areas and rooms, not project fields; use .tfgame for this work. This is a local implementation candidate; wider biome, cliff/lake, elevation and generator integration is subsequent work. No existing project or game installation is replaced.

@@ -35,12 +35,75 @@ Game.Events.Frame.Ended.Subscribe(e =>
 | Method | Where it draws |
 |---|---|
 | `DrawWorld` | At a world position, among the game's sprites. `priority` puts it under or over them. |
+| `DrawWorld`, `DrawScreen` with a `PictureStyle` | The same see-through, turned, resized or as light: see [below](#see-through-turned-resized). |
 | `DrawWorldStanding` | The same, sorted as something standing on the ground: Link walks behind it and in front of it. |
 | `DrawWorldInFront` | At a world position, over everything of the world. |
 | `DrawScreen`, `DrawScreenInFront` | At a screen position. |
 | `DrawHud` | With the game's HUD, hidden when it is. |
 | `DrawBackdrop`, `DrawBackdropTiled`, `DrawBackdropWorld` | Behind the game's picture. |
 | `DrawShadow` | The game's small shadow, at a world position. |
+
+## See-through, turned, resized
+
+`DrawWorld` and `DrawScreen` take a [PictureStyle](PictureStyle) in place of a priority:
+
+```csharp
+var ghost = context.LoadImage("Content/ghost.png");
+var style = new PictureStyle();
+Game.Events.Frame.Ended.Subscribe(e =>
+{
+    if (!Game.World.IsPlaying) return;
+    double time = e.Frame / 60.0;
+    style.Opacity = 0.5 + 0.2 * Math.Sin(time * 2);      // half seen, more and less
+    style.Angle = 10 * Math.Sin(time * 3);               // it sways (degrees, clockwise)
+    style.Scale = 2;                                     // twice its size
+    Game.Graphics.DrawWorld(ghost, 0, Game.Link.X, Game.Link.Y - 40, style);
+});
+```
+
+| Property | What it does |
+|---|---|
+| `Opacity` | 1 as it is, 0.5 half seen, 0 not at all. |
+| `Adds` | Its colors are added to what is under it, as light: a flame, a spark, magic. |
+| `Angle`, `Scale`, `ScaleX`, `ScaleY` | Turned and resized around its middle, or around `PivotX`, `PivotY` (pixels from its top left corner). |
+| `Tint` | Its colors multiplied by this one: one white picture gives sparks of every color. |
+| `Priority`, `InFront`, `FlipX`, `FlipY`, `Flash` | As for the other ways of drawing. |
+
+- With a style, a PNG's half-transparent pixels are half seen: soft edges, a glow. Without one, a pixel is drawn or not.
+- The place given is that of the picture's top left corner as it is, before it is turned or resized.
+- The pixels stay the game's: what is turned or resized is made of the same squares as the rest of the picture.
+- The dark of a dungeon and the game's rain do not darken these pictures, nor any other a mod draws: a spark shines there, and
+  so does smoke, unless its `Tint` or its `Opacity` says less.
+
+## Particles
+
+Smoke, sparks, leaves, dust, magic: a [ParticleSystem](ParticleSystem) makes many small pictures that appear, move, change and go by
+themselves. Make one of each kind when the mod loads, set it, and it runs.
+
+```csharp
+var smoke = Game.Graphics.AddParticles(context.LoadImage("Content/puff.png"));
+smoke.X = 660; smoke.Y = 2136;                           // where they appear: a chimney in Kakariko (world pixels)
+smoke.Rate = 7;                                          // so many a second
+smoke.Life = 3; smoke.Speed = 14;                        // seconds; pixels a second
+smoke.Direction = 270; smoke.Spread = 25;                // up, a little to each side
+smoke.PullX = 5;                                         // a light wind
+smoke.StartOpacity = 0.7; smoke.EndOpacity = 0;
+smoke.StartScale = 0.5; smoke.EndScale = 2;
+smoke.AnyAngle = true; smoke.Priority = 3;
+```
+
+For a burst, leave `Rate` at 0 and call `Emit(20)`, or `Emit(20, x, y)` for another place. `Width` and `Height` spread them over a
+box, `OnScreen` keeps them on the screen, `Adds` makes them light, and `PlaysFrames` plays the picture's frames over their life.
+
+`Appearing` and `Moving` are called with each [Particle](Particle), to move it any other way:
+
+```csharp
+var leaves = Game.Graphics.AddParticles(context.LoadImage("Content/leaves.png", 8, 8));
+leaves.Moving = p => p.SpeedX += Math.Cos((p.Age + p.Luck * 6) * 2.4);    // each sways in its own time
+```
+
+They stand still behind the game's menus and go when Link enters or leaves a building. There are 300 at most in a system unless `Max`
+says more: a cloud over all the screen takes time to draw, a few chimneys hardly any.
 
 ## The look of an actor
 
@@ -79,6 +142,60 @@ Game.Events.Frame.Ended.Subscribe(e =>
 
 `Frame(n).SpriteChars(tile, size, palette)` gives any other square of the graphics the picture was made from: a boss's arm, a flame, to be put
 together by the mod at places of its own.
+
+## The scenery in other colors
+
+A palette's color changes everything that uses it. `Game.World.Tiles` gives other colors to the tiles a mod chooses, and to nothing else:
+the player's own graphics are drawn, animated as they are, in any of the 32768 colors the game can show, whatever is in their palette.
+
+```csharp
+// every bush red, the grass around it as it is
+var bushes = Game.World.Tiles.Recolor(
+    c => Recolor.Green(c) > Recolor.Red(c) && Recolor.Green(c) < 140 ? Recolor.Rgb(Recolor.Green(c) + 60, Recolor.Red(c), 40) : c,   // (the grass is brighter)
+    t => t.MapTile == OverworldTile.Bush);
+
+// an area in autumn; a corner of a room in blue
+Game.World.Tiles.Recolor(c => Recolor.Rgb(Recolor.Green(c), Recolor.Green(c) / 2, 20), t => t.Area == AreaId.LinksHouse);
+Game.World.Tiles.RecolorInRoom(RoomId.EasternPalace1FEntrance, 0, 0, 128, 128, c => Recolor.Rgb(0, 0, Recolor.Red(c)));
+
+bushes.On = false;       // the game's again; Remove() takes it away for good
+```
+
+| Method | What it changes |
+|---|---|
+| `Recolor(color, where)` | Each tile `where` says yes to ([ShownTile](ShownTile): its place, area, room, map tile, graphics, palette). |
+| `RecolorOutdoors(world, x, y, width, height, color)` | A rectangle of a world, to the pixel. |
+| `RecolorInRoom(room, x, y, width, height, color)` | A rectangle of a room, to the pixel. |
+| `RecolorTiles(paint, where)` | Each pixel by itself: `paint` sets those it wants. |
+
+- `color` is asked once for each color and its answer kept. When it would answer something else, call `Refresh()`.
+- `where` is asked for each tile of each picture, about two thousand times: keep it short.
+- The colors a mod sees are those before the game's fades (a door, a hole), and its answers fade as the game's do.
+- Several changes of one tile follow each other, in the order they were made.
+- The fog, the rain and the canopy over the land are left alone unless `Overlays` is set.
+- Through the transparent pixels of a tile outdoors the plain ground is seen (the grass around a tree): `Recolor` changes it as any
+  other color, `RecolorTiles` with `ShownTile.Behind`.
+- The world map keeps the game's colors.
+
+`RecolorTiles` works with the pixels' numbers in their palette too, when the colors do not tell enough:
+
+```csharp
+// where the palette of a tile's picture holds its color 5, its color 6 instead
+Game.World.Tiles.RecolorTiles(t =>
+{
+    for (int y = 0; y < ShownTile.Size; y++)
+        for (int x = 0; x < ShownTile.Size; x++)
+            if (t.NumberAt(x, y) == 5)
+                t[x, y] = t.PaletteColor(6);
+}, t => t.Palette == 2);
+```
+
+To read the scenery without changing it, ask for a tile: its colors now, what it shows, where it comes from.
+
+```csharp
+if (Game.World.Tiles.ShownAt(Game.Link.X + 8, Game.Link.Y + 12) is { } under)
+    context.Log($"Link stands on {under}, its first pixel is {under[0, 0]:x8}");
+```
 
 ## A room as a picture
 
@@ -156,5 +273,5 @@ Game.World.Lights.GameFires = true;             // the game's own fires light th
 
 - Colors are RGBA as `0xAABBGGRR`; [Colors](Colors) converts from red, green, blue and from the game's 15-bit
   colors.
-- A mod cannot add its own rendering passes (shaders): it draws pictures and changes colors and light.
+- To work on the finished picture itself, pixel by pixel, a mod adds [shaders](Shaders).
 - Never ship graphics taken out of the game: make them at run time from the game the player has.

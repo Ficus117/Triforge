@@ -131,9 +131,10 @@ float4 FireCellsPS(QuadOutput input) : COLOR
         for (int dx = 0; dx < 4; dx++)
         {
             float2 p = cell * CELL + float2(dx, dy);
-            if (p.x >= PictureSize.x || p.y >= PictureSize.y || LayerAt(p) == 2 || LayerAt(p) == 4 || LayerAt(p) == 7)
-                continue;   // the HUD, the sprites (an enemy flashing as it is hit, Link's hair, a soldier: not a flame), the
-                            // mods' pictures (a bird's orange feet, a butterfly: not a flame either)
+            if (p.x >= PictureSize.x || p.y >= PictureSize.y || LayerAt(p) == 2 || LayerAt(p) == 4 || LayerAt(p) >= 6)
+                continue;   // the HUD, the sprites (layer 4, and 6 with palettes 0 to 3: an enemy flashing as it is hit, Link's
+                            // hair, a red soldier: not a flame), the mods' pictures (a bird's orange feet, a butterfly: not a
+                            // flame either)
             float3 c = Picture(p);
             // (in whole bytes: the same decision as on any GPU or CPU, ties included)
             float3 k = floor(c * 255.0 + 0.5);

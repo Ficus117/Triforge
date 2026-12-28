@@ -7,7 +7,8 @@ namespace Triforge.Api;
 /// <summary>
 /// A picture for mods' sprites, cut into frames of the same size laid out left to right, top to bottom.
 /// Any size, any colors: it does not use the Super Nintendo's video memory or palettes. Pixels more than half
-/// transparent are not drawn, the others are drawn opaque (like the game's pixel art).
+/// transparent are not drawn, the others are drawn opaque (like the game's pixel art); drawn with a
+/// <see cref="PictureStyle"/>, each is as see-through as it is in the picture.
 /// </summary>
 public sealed class ModImage
 {
@@ -33,15 +34,27 @@ public sealed class ModImage
         if (width <= 0 || height <= 0 || rgba == null || rgba.Length < width * height)
             throw new ArgumentException("Bad picture size");
         var px = new ushort[width * height];
+        ushort[] soft = null;
+        byte[] alpha = null;
         for (int i = 0; i < px.Length; i++)
         {
-            uint c = rgba[i];
-            if ((c >> 24) < 128)
+            uint c = rgba[i], a = c >> 24;
+            if (a == 0)
                 continue;
             int r = (int)(c & 0xff) >> 3, g = (int)(c >> 8 & 0xff) >> 3, b = (int)(c >> 16 & 0xff) >> 3;
-            px[i] = (ushort)(0x8000 | r | g << 5 | b << 10);
+            ushort color = (ushort)(0x8000 | r | g << 5 | b << 10);
+            if (a != 255 && alpha == null)
+            {
+                (soft, alpha) = (new ushort[px.Length], new byte[px.Length]);   // (those before it: all or nothing)
+                for (int k = 0; k < i; k++)
+                    (soft[k], alpha[k]) = (px[k], (byte)(px[k] != 0 ? 255 : 0));
+            }
+            if (alpha != null)
+                (soft[i], alpha[i]) = (color, (byte)a);
+            if (a >= 128)
+                px[i] = color;
         }
-        Pixels = new Ppu.ExtImage(width, height, px);
+        Pixels = new Ppu.ExtImage(width, height, px, soft, alpha);
         FrameWidth = frameWidth > 0 ? Math.Min(frameWidth, width) : width;
         FrameHeight = frameHeight > 0 ? Math.Min(frameHeight, height) : height;
     }
@@ -67,10 +80,23 @@ public sealed class ModImage
         return r;
     }
 
+    // The same with each pixel's own alpha, for the pictures made from this one.
+    private uint[] SoftPixels()
+    {
+        var r = GetPixels();
+        if (Pixels.Alpha is { } alpha)
+            for (int i = 0; i < r.Length; i++)
+            {
+                uint c = Pixels.Soft[i], cr = c & 31, cg = c >> 5 & 31, cb = c >> 10 & 31;
+                r[i] = alpha[i] == 0 ? 0 : (uint)alpha[i] << 24 | (cb << 3 | cb >> 2) << 16 | (cg << 3 | cg >> 2) << 8 | (cr << 3 | cr >> 2);
+            }
+        return r;
+    }
+
     /// <summary>A rectangle of the picture (outside it: transparent).</summary>
     public ModImage Crop(int x, int y, int width, int height, bool flipX = false)
     {
-        var src = GetPixels();
+        var src = SoftPixels();
         var r = new uint[width * height];
         for (int j = 0; j < height; j++)
             for (int i = 0; i < width; i++)
@@ -114,7 +140,7 @@ public sealed class ModImage
         var r = new uint[fw * frames.Length * fh];
         for (int f = 0; f < frames.Length; f++)
         {
-            var px = frames[f].GetPixels();
+            var px = frames[f].SoftPixels();
             for (int y = 0; y < fh; y++)
                 for (int x = 0; x < fw; x++)
                     r[y * fw * frames.Length + f * fw + x] = px[y * frames[f].Width + x];
@@ -125,10 +151,10 @@ public sealed class ModImage
     /// <summary>Every drawn pixel's color changed (e.g. an ice version: <c>c => Tint(c, ...)</c>), transparent kept.</summary>
     public ModImage Recolor(Func<uint, uint> color)
     {
-        var px = GetPixels();
+        var px = SoftPixels();
         for (int i = 0; i < px.Length; i++)
-            if (px[i] >> 24 != 0)
-                px[i] = color(px[i]) | 0xff000000u;
+            if (px[i] >> 24 is not 0 and var alpha)
+                px[i] = color(px[i] | 0xff000000u) & 0xffffff | alpha << 24;
         return new ModImage(Width, Height, px, FrameWidth, FrameHeight);
     }
 
@@ -174,7 +200,7 @@ public sealed class ModImage
     /// <summary>
     /// A line of text in the game's 8x8 letters (A-Z, 0-9 and a few signs), white on a black outline unless
     /// <paramref name="rgba"/> says another color (0xAABBGGRR). Make it once and draw it each frame, e.g. with
-    /// <see cref="GraphicsRegistry.DrawScreen"/> for a counter on the screen.
+    /// <see cref="GraphicsRegistry.DrawScreen(ModImage, int, int, int, int, bool, bool, bool)"/> for a counter on the screen.
     /// </summary>
     public static ModImage Text(string text, uint rgba = 0xfff8f8f8)
     {

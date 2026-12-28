@@ -33,8 +33,8 @@ internal sealed class SidePanel
 
     private static Point Second => SettingsStore.General.Display.SecondScreen == SecondScreenMode.Never || SecondScreen.Show == null ? Point.Zero : SecondScreen.Size;
 
-    /// <summary>Link is in the game (not the title, the choice of the game file, the ending).</summary>
-    private static bool Playing => SettingsStore.CurrentFile != 0 && Ram.main_module_index is >= 0x06 and < 0x19 and not 0x14;
+    /// <summary>Link is in the game (not the title, the choice of the game file, the ending), and the game is the player's (not the speed test's).</summary>
+    private static bool Playing => SpeedTest.Running == null && SettingsStore.CurrentFile != 0 && Ram.main_module_index is >= 0x06 and < 0x19 and not 0x14;
 
     /// <summary>Once an update, after the fingers are read: where the panel is, and what is touched on it.</summary>
     public void Update(Viewport window, int gameWidth, int gameHeight)
@@ -47,7 +47,8 @@ internal sealed class SidePanel
         HasHud = shown && Playing && SettingsStore.General.Display.HudOnPanel && PanelPainter.HasStatus(second != Point.Zero ? second : _under.Size);
 
         _menuPlace = shown && Playing ? PanelPainter.MenuPlace(second != Point.Zero ? second : _under.Size) : Rectangle.Empty;
-        LeaveOthers();
+        if (_menuPlace.IsEmpty)
+            _painter.Menus.Leave();
 
         // (a replay plays by itself: nothing to touch)
         bool free = Playing && !UiScreens.IsOpen && !Api.ModScreens.Instance.IsOpen && (!ReplayPlayer.Active || ReplayPlayer.Live);
@@ -63,17 +64,7 @@ internal sealed class SidePanel
         }
     }
 
-    private Rectangle _menuPlace;   // a mod's screen's, in the panel: the menu's or the ring of items' (empty: another page)
-
-    // One mod's screen at a time beside the game: the page's.
-    private void LeaveOthers()
-    {
-        if (_menuPlace.IsEmpty || PanelPainter.RingShows)
-            _painter.Menus.Leave();
-        if (_menuPlace.IsEmpty || !PanelPainter.RingShows)
-            _painter.Ring.Leave();
-    }
-
+    private Rectangle _menuPlace;   // the menu's, in the panel (empty: another page)
     private readonly List<TouchPad.FingerState> _fingers = new();   // on the menu, since the game's last frame
     private long _updated;
 
@@ -100,13 +91,12 @@ internal sealed class SidePanel
         _updated = now;
         if (_menuPlace.IsEmpty || !Playing)
             return;
-        LeaveOthers();   // (a finger may just have turned the page)
-        Action<double, TouchPad.FingerState, float> update = PanelPainter.RingShows ? _painter.Ring.Update : _painter.Menus.Update;
+        var menus = _painter.Menus;
         float density = Second != Point.Zero ? SecondScreen.Density : TouchPad.Density;
         for (int i = 0; i < _fingers.Count - 1; i++)
-            update(0, _fingers[i], density);
-        update(seconds, _fingers.Count != 0 ? _fingers[^1] : _held, density);
-        _painter.Menus.TakeChosen();
+            menus.Update(0, _fingers[i], density);
+        menus.Update(seconds, _fingers.Count != 0 ? _fingers[^1] : _held, density);
+        menus.TakeChosen();
         _touched |= _fingers.Count != 0 || UiScreens.BesideRuns;
         if (_fingers.Count != 0)
             _held = _fingers[^1] with { Pressed = false, Released = false };
@@ -134,10 +124,6 @@ internal sealed class SidePanel
         // and the two share what they draw (the Randomizer's tracker: one picture of the world, made again for each size).
         if (!resized && !_menuPlace.IsEmpty && UiScreens.IsOpen)
             return;
-        // (the ring's pictures of the items are drawn with the HUD's own graphics, away while the game's map is open)
-        bool ring = !_menuPlace.IsEmpty && PanelPainter.RingShows;
-        if (!resized && ring && !HudView.HasOwnGraphics(ZeldaRtl.Env.ppu))
-            return;
         (_drawn, _touched, _fresh) = (now, false, true);
         if (resized)
         {
@@ -153,7 +139,7 @@ internal sealed class SidePanel
             gd.Clear(UiTheme.Top);
             UiScreens.PaintPart(batch, gd, p => _painter.Draw(p, Playing, view, ground));
             if (Playing)
-                UiScreens.DrawBeside(batch, gd, _menuPlace, ring ? PanelRing.Place : null);
+                UiScreens.DrawBeside(batch, gd, _menuPlace);
         }
         catch (Exception ex) { GameLog.LogOnce("panel", $"the panel beside the game: {ex.Message}\n{ex.StackTrace}"); }
         finally { WindowPicture.Set(gd); }

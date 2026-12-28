@@ -37,8 +37,10 @@ public static class OpenWorld
     public static bool PlainFade;
 
     /// <summary>The option is on for the game file being played (port additions on, the game's own world).</summary>
-    public static bool Enabled =>
-        GameHost.PortAdditions && (Features.enhanced_features0 & Features.kFeatures0_OpenWorld) != 0 && GameHost.InModWorld == null;
+    public static bool Enabled => Chosen && GameHost.InModWorld == null;
+
+    /// <summary>The option alone, whatever world Link is in.</summary>
+    public static bool Chosen => GameHost.PortAdditions && (Features.enhanced_features0 & Features.kFeatures0_OpenWorld) != 0;
 
     /// <summary>On, outdoors in the Light or Dark World, with the world's map built.</summary>
     public static bool Active => Holds(overworld_area_index);
@@ -56,7 +58,7 @@ public static class OpenWorld
     private static int AreaY(int area) => (area >> 3 & 7) * 512;
     private static int AreaSize(int area) => IsBig(area) ? 1024 : 512;
 
-    /// <summary>The overlay an area has (Overworld_LoadOverlays2): two areas with different ones never join.</summary>
+    /// <summary>The overlay an area has (Overworld_LoadOverlays2): two areas with different ones join only where LooksAlike says so.</summary>
     private static int OverlayKind(int area)
     {
         int a = area & 0x7f;
@@ -75,9 +77,13 @@ public static class OpenWorld
         if (from == seen)
             return true;
         // Each area is drawn with its own graphics and colors (its bank; its colors meet Link's area's in a gradient,
-        // BankBlendAt): only an overlay (the woods' fog, the
-        // mountain's clouds, the swamp's) cannot be shown for two areas at once.
-        return (from & 0x40) == (seen & 0x40) && OverlayKind(from) == OverlayKind(seen);
+        // BankBlendAt): only an overlay is one for the whole picture. The woods' and the swamp's end at their border
+        // (OwOverlay), but in the story's rain, which falls everywhere.
+        int a = OverlayKind(from), b = OverlayKind(seen);
+        return (from & 0x40) == (seen & 0x40) && (a == b || EndsAtBorder(a) && EndsAtBorder(b) && !OwOverlay.IsRainEverywhere);
+
+        // The mountain's clouds cannot: they lie behind the ground, seen through its holes.
+        static bool EndsAtBorder(int kind) => kind is 0 or 1 or 4;
     }
 
     // ---- The world's map ----
@@ -139,6 +145,7 @@ public static class OpenWorld
     // variables put back after).
     private static void BuildWorld(int world)
     {
+        OwWalls.Forget();
         s_world = world;
         Array.Clear(s_lists);
         for (int cell = 0; cell < 64; cell++)
@@ -181,7 +188,7 @@ public static class OpenWorld
         int n = AreaSize(area) >> 4, x0 = AreaX(area) >> 4, y0 = AreaY(area) >> 4;
         for (int r = 0; r < n; r++)
             for (int c = 0; c < n; c++)
-                s_map[(y0 + r) * kTiles + x0 + c] = Get_dung_bg2(r * 64 + c);
+                s_map[(y0 + r) * kTiles + x0 + c] = OwBorders.ShowFromOutside(area, c, r, Get_dung_bg2(r * 64 + c));
     }
 
     private static void CopyToBg2(int area)
@@ -189,7 +196,7 @@ public static class OpenWorld
         int n = AreaSize(area) >> 4, x0 = AreaX(area) >> 4, y0 = AreaY(area) >> 4;
         for (int r = 0; r < n; r++)
             for (int c = 0; c < n; c++)
-                Set_dung_bg2(r * 64 + c, s_map[(y0 + r) * kTiles + x0 + c]);
+                Set_dung_bg2(r * 64 + c, OwBorders.ShowFromInside(area, c, r, s_map[(y0 + r) * kTiles + x0 + c]));
     }
 
     // The live area's map (what the game changed: cut bushes, bombed doors...) into s_map.
@@ -219,6 +226,16 @@ public static class OpenWorld
         return true;
     }
 
+    /// <summary>The same as the picture shows it: another tile in a few places (<see cref="OwBorders.Picture"/>).</summary>
+    public static bool TryReadPicture(int wx, int wy, out ushort m16)
+    {
+        if (!TryRead(wx, wy, out m16))
+            return false;
+        if (s_liveArea >= 0)
+            m16 = OwBorders.Picture(s_liveArea, wx >> 4, wy >> 4, m16);
+        return true;
+    }
+
     /// <summary>A tile lookup of the game's (x in 8-pixel units, y in pixels) past the live area: the world's map (the game's buffer would wrap).</summary>
     public static bool TryReadOutside(int x8, int y, out ushort m16)
     {
@@ -231,6 +248,13 @@ public static class OpenWorld
         return TryRead(wx, y, out m16);
     }
 
+    /// <summary>
+    /// What Link walks on at the mouths of the woods' three tunnels, in both worlds: their first 8 pixels are solid, since the
+    /// game's transition carried Link over them. These two tiles are nowhere else.
+    /// </summary>
+    public static byte TunnelAttr(int m16, int wy, byte attr) =>
+        m16 is 0x32b or 0x32c && attr == 2 && Active && wy >> 3 == 1024 >> 3 ? (byte)0 : attr;
+
     // ---- The camera ----
 
     /// <summary>
@@ -240,12 +264,14 @@ public static class OpenWorld
     /// </summary>
     public static void SetCameraBounds()
     {
+        OwWalls.Undo();
         if (!Active)
         {
             BackToOneArea();
             return;
         }
         TickMusic();
+        OwOverlay.Tick();
         RegrowUnseen();
         LoadNeighbours();
         SetBounds();
@@ -314,6 +340,13 @@ public static class OpenWorld
         WriteU16(0x602, ye);
         WriteU16(0x604, xs);
         WriteU16(0x606, xe);
+    }
+
+    /// <summary>After the camera moved: the picture kept from showing two areas across a border Link cannot walk over (<see cref="OwWalls"/>).</summary>
+    public static void KeepToWalls()
+    {
+        if (Active)
+            OwWalls.Apply();
     }
 
     private static bool CellsOk(int world, int area, int c0, int c1, int r0, int r1)
@@ -839,7 +872,7 @@ public static class OpenWorld
         if (s_world < 0 || (uint)wx >= kCells * 512 || (uint)wy >= kCells * 512)
             return null;
         int area = AreaOfCell(s_world, (wy >> 9) * 8 + (wx >> 9));
-        return area == s_liveArea ? null : s_banks[area & 0x3f];
+        return area == s_liveArea && WoodsBlendAt(wx, wy) == 0 ? null : s_banks[area & 0x3f];
     }
 
     private static bool SameSpriteSet(int a, int b) =>
@@ -870,6 +903,8 @@ public static class OpenWorld
     {
         if (s_liveArea < 0)
             return 0;
+        if (WoodsBlendAt(wx, wy) is > 0 and int woods)
+            return -woods;
         int cell = s_liveArea & 0x3f, size = AreaSize(s_liveArea);
         int x0 = (cell & 7) * 512, y0 = (cell >> 3) * 512;
         int d = Math.Max(Math.Max(x0 - wx, wx - (x0 + size - 1)), Math.Max(y0 - wy, wy - (y0 + size - 1)));
@@ -878,11 +913,47 @@ public static class OpenWorld
 
     private static Triforge.Snes.Ppu.AreaBank s_sharedWith;   // the bank of Link's area the others' Shared are for
 
+    // The palettes the trees and the ground under them have in the Skull Woods, and in the Dark World around them.
+    public const int kSkullWoodsRow = 7, kDarkWorldRow = 4;
+
+    // How much a place beside the Skull Woods' border takes of the colors across it (0-256): half at the border, on both sides.
+    private static int WoodsBlendAt(int wx, int wy)
+    {
+        const int kWoods = 1024;
+        if (s_world != 0x40 || s_banks[0] == null || s_banks[2] == null)
+            return 0;
+        int d = Math.Max(wx, wy) - kWoods;
+        d = d >= 0 ? d : -d - 1;
+        return d >= kBlendBand ? 0 : 128 - d * 128 / kBlendBand;
+    }
+
+    /// <summary>A tree's tilemap entry for a world place: in the Skull Woods with the palette the trees have there.</summary>
+    public static int TreeEntry(int entry, int wx, int wy) =>
+        s_world == 0x40 && wx < 1024 && wy < 1024 && (entry >> 10 & 7) == kDarkWorldRow ? entry & ~0x1c00 | kSkullWoodsRow << 10 : entry;
+
+    // The Skull Woods' trees and those around them: the same pictures in two palettes.
+    private static void FindWoodsTiles()
+    {
+        var skull = s_world == 0x40 ? s_banks[0] : null;
+        var outside = skull != null ? s_banks[2] : null;
+        foreach (var bank in s_banks)
+        {
+            if (bank == null)
+                continue;
+            bank.Next = bank == skull ? outside : skull;
+            bank.NextRows[kSkullWoodsRow] = bank == skull ? kDarkWorldRow : kSkullWoodsRow;
+            bank.NextRows[kDarkWorldRow] = bank != skull && skull != null ? kSkullWoodsRow : kDarkWorldRow;
+            for (int t = 0; t < bank.SharedWithNext.Length; t++)
+                bank.SharedWithNext[t] = bank.Next != null && bank.BgChars.AsSpan(t * 16, 16).SequenceEqual(bank.Next.BgChars.AsSpan(t * 16, 16));
+        }
+    }
+
     private static void FindSharedTiles(Triforge.Snes.Ppu.AreaBank live)
     {
         if (live == s_sharedWith)
             return;
         s_sharedWith = live;
+        FindWoodsTiles();
         foreach (var bank in s_banks)
             if (bank != null)
                 for (int t = 0; t < bank.Shared.Length; t++)
@@ -920,6 +991,9 @@ public static class OpenWorld
         {
             FindSharedTiles(s_banks[s_liveArea & 0x3f]);
             FollowSpriteColors();
+            foreach (var bank in s_banks)
+                if (bank != null)
+                    bank.IsLive = bank == s_banks[s_liveArea & 0x3f];
         }
         ppu.extBankSource = on ? s_bankSource : null;
         ppu.extBankBlend = on ? s_bankBlend : null;
@@ -927,8 +1001,8 @@ public static class OpenWorld
         // of the two for the whole picture, by the area Link is in: the other one here.
         ppu.extBankGround = on && s_liveArea == kPyramid
             ? GameHost.World.GroundColor(VersionTables.Word("kSetFixedCol_Dark", 0x2A32)) : -1;
-        ppu.extSkyBank = null;
-        if (on && s_liveArea != kPyramid && LooksAlike(s_liveArea, kPyramid) && (byte)overlay_index == 0x96)
+        ppu.extSkyBank = null;   // (in the game's own world a river shows there instead: OwBorders.ShowSky)
+        if (on && OwLayout.Custom && s_liveArea != kPyramid && LooksAlike(s_liveArea, kPyramid) && (byte)overlay_index == 0x96)
         {
             // the view as this picture shows it (between two frames of the game: the smooth motion's)
             int x = BG2HOFS_copy2 + ((ppu.bgLayer[1].hScroll - BG2HOFS_copy2 << 22) >> 22);
@@ -941,6 +1015,8 @@ public static class OpenWorld
             ppu.extSkyX = x - (x - 0x778 >> 1);
             ppu.extSkyY = y < 0x600 ? y : Math.Min(0x600 + (y - 0x600 >> 1), 0x6c0);
         }
+        OwBlends.BeforeDraw(ppu, on);   // (after the banks: it takes its colors from them)
+        OwOverlay.BeforeDraw(ppu, on, s_banks[0], s_banks[0x30]);
     }
 
     private const int kPyramid = 0x5b;
@@ -1062,6 +1138,9 @@ public static class OpenWorld
         s_liveArea = to;
         s_dirty[to & 0x3f] = false;
         num_memorized_tiles = 0;
+        OwOverlay.OnSwitchArea(from, to);
+        if (from == OwBorders.kPyramid)
+            OwOverlay.ShowSky(false);
 
         // The sprites' tiles (LoadNewSpriteGFXSet, then Graphics_IncrementalVRAMUpload's 16 parts at once)
         LoadGfx.LoadNewSpriteGFXSet();
@@ -1079,6 +1158,7 @@ public static class OpenWorld
 
         Overworld.Overworld_SetCameraBoundaries(overworld_area_is_big != 0 ? 1 : 0, to & 0x3f);
         SetCameraBounds();
+        OwWalls.Apply(again: true);
         // As the C's transition ends: the man whose sign Link took and Kiki go no further (no door opens with them)
         Tagalong.Follower_Disable();
     }

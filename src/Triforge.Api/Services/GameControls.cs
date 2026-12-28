@@ -89,7 +89,7 @@ public sealed partial class GameControls
     public ControlInput Listen() => ControlInput.From(InputBindings.DetectPress());
 
     /// <summary>Every SNES button held now, as the player bound them (keyboard and every controller).</summary>
-    public Buttons Held => Presentation.Ui.UiScreens.BesideKeyless ? Buttons.None :
+    public Buttons Held =>
         (Buttons)(InputBindings.KeyboardBits(PlayerKeys.State) | InputBindings.ControllerBits());
 
     /// <summary>The SNES button held now, as the player bound it (keyboard or any controller).</summary>

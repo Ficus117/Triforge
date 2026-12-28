@@ -63,12 +63,14 @@ public sealed class HdPrep
 
     public bool HasLightMap { get; private set; }
     public bool HasWater { get; private set; }
+    /// <summary>The deep's and the shallows' colors apart are made (<see cref="WaterDeep"/>, <see cref="WaterShallow"/>).</summary>
+    public bool HasDepths { get; private set; }
 
     /// <summary>
     /// The maps of the picture just drawn (<paramref name="picture"/>, <paramref name="scale"/> times its size), for
     /// the scene <see cref="HdScene.Update"/> made of it.
     /// </summary>
-    public void Run(Texture2D picture, int scale, bool lights, bool water)
+    public void Run(Texture2D picture, int scale, bool lights, bool water, bool depths = false)
     {
         HasLightMap = false;
         HasWater = false;
@@ -84,6 +86,7 @@ public sealed class HdPrep
         }
         if (water && HdScene.HasWater)
         {
+            HasDepths = depths || Triforge.ZeldaGame.Config.Instance.EnhWaterStyle == 1;
             RunWater(w, h);
             HasWater = true;
         }
@@ -114,6 +117,10 @@ public sealed class HdPrep
     }
 
     // ---- inputs
+
+    /// <summary>What drew each pixel, as the PPU's lines have it, and the column of the picture's first one in it.</summary>
+    public Texture2D Capture => _capture;
+    public static float CaptureColumn => Ppu.kPpuExtraLeftRight - ZeldaRtl.Env.ppu.extraLeftRight;
 
     private void UploadInputs(int h)
     {
@@ -155,7 +162,7 @@ public sealed class HdPrep
         p["CaptureTexture"]?.SetValue(_capture);
         p["ObjTexture"]?.SetValue(_obj);
         p["CaptureTexSize"]?.SetValue(new Vector2(_capture.Width, _capture.Height));
-        p["CaptureColumn"]?.SetValue((float)(Ppu.kPpuExtraLeftRight - ZeldaRtl.Env.ppu.extraLeftRight));
+        p["CaptureColumn"]?.SetValue(CaptureColumn);
         p["TileTexture"]?.SetValue(_tiles);
         p["TileOrigin"]?.SetValue(new Vector2(HdScene.TileLeft, HdScene.TileTop));
         p["TileTexSize"]?.SetValue(new Vector2(HdScene.TileColumns, HdScene.TileRows));
@@ -303,7 +310,7 @@ public sealed class HdPrep
         Pass("WaterInfo", Target(ref WaterInfo, w, h, SurfaceFormat.Color), mask, _edgeRows, _distColumns);
         Pass("TintRows", Target(ref _tintRows, w, h, SurfaceFormat.Vector4), mask);
         Pass("WaterTint", Target(ref WaterTint, w, h, SurfaceFormat.Color), _tintRows);
-        if (Triforge.ZeldaGame.Config.Instance.EnhWaterStyle == 1)
+        if (HasDepths)
         {
             p["TintDeep"]?.SetValue(1f);
             Pass("DepthRows", Target(ref _depthRows, w, h, SurfaceFormat.Vector4), mask);

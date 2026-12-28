@@ -27,6 +27,7 @@ Link, the player's character ([Game.Link](Game)): where he is (world pixels, on 
 | `int BombUpgrades { get; set; }` | The bombs he can carry more than the game's 10 (the fairy's upgrades, and a mod's), 0-99. |
 | `int BonusHealth { get; }` | All the hearts lent by mods now (eighths). |
 | `bool CanOpenMenu { get; }` | Start would open the item menu now: he walks around and is free (no medallion spell, not held still, the menu not blocked, outdoors no special entrance opening). Where he is: [Game.World](Game). |
+| `LinkMove CurrentMove { get; }` | The move of a mod's that carries him now ([ModContext.AddMove](ModContext)); null: none. [PlayerCharacter.State](PlayerCharacter) is then [LinkState.Ground](LinkState). |
 | `int DashCharge { get; set; }` | The Pegasus dash's charge, the frames left before he runs (29 as it starts, while [PlayerCharacter.State](PlayerCharacter) is StartDash). Lower it to make the dash charge faster. |
 | `override bool Exists { get; }` | Always true: Link is never removed. |
 | `override Facing Facing { get; set; }` | The way Link faces. Set: he turns at once. |
@@ -77,6 +78,7 @@ Link, the player's character ([Game.Link](Game)): where he is (world pixels, on 
 |---|---|
 | `void Bonk()` | Link running hits something a mod put in his way (a post, a statue): the game's own bonk, as against a wall or a solid sprite (the tremor, the sound, the rebound). Nothing when he is not dashing. |
 | `int BonusHealthOf(ModContext ctx, string name)` | The health a mod gave him under a name ([PlayerCharacter.SetBonusHealth](PlayerCharacter)), in eighths of a heart. |
+| `bool CanStandAt(int x, int y)` | His feet would stand on floor with his body's top left at (`x`, `y`), world pixels of the place he is in: no wall, ledge, door, pit, deep water or spikes there. For a [LinkMove](LinkMove) to know where it may end. |
 | `override void Damage(int amount)` | Hurt as a sprite's touch hurts him, on the game's next frame (blinking, the sound, the game over at 0); his mail does not lessen it. |
 | `void ForceBunny()` | He is a bunny at once, as he is in the Dark World without the Moon Pearl, and until something ends it. |
 | `void ForceNotBunny()` | He is no longer a bunny, at once (the game's own way out of it). |
@@ -96,4 +98,4 @@ Link, the player's character ([Game.Link](Game)): where he is (world pixels, on 
 
 **From [Actor](Actor):** `ActiveBehavior`, `ActiveLook`, `ActiveScale`, `Behavior`, `BreakTerrain()`, `Center`, `DistanceTo()`, `Exists`, `FaceMovement()`, `Facing`, `FacingToward()`, `Floor`, `HitBox`, `IsAlive`, `Kind`, `Look`, `Move()`, `Name`, `Properties`, `Removed`, `RunOriginal()`, `Scale`, `SetVelocityAwayFrom()`, `SetVelocityToward()`, `ShownAt`, `Step()`, `ToString()`, `Touches()`, `TouchesWall()`, `Type`, `VelocityX`, `VelocityY`, `VelocityZ`, `X`, `Y`, `Z`
 
-**Types used here:** [Actor](Actor), [ActorKind](ActorKind), [ActorPicture](ActorPicture), [ActorType](ActorType), [BodyPose](BodyPose), [Box](Box), [Equipment](Equipment), [Facing](Facing), [Follower](Follower), [ItemId](ItemId), [LinkAction](LinkAction), [LinkLimits](LinkLimits), [LinkSpeeds](LinkSpeeds), [LinkState](LinkState), [ModContext](ModContext), [ModImage](ModImage), [ModItemType](ModItemType), [ReceiptId](ReceiptId)
+**Types used here:** [Actor](Actor), [ActorKind](ActorKind), [ActorPicture](ActorPicture), [ActorType](ActorType), [BodyPose](BodyPose), [Box](Box), [Equipment](Equipment), [Facing](Facing), [Follower](Follower), [ItemId](ItemId), [LinkAction](LinkAction), [LinkLimits](LinkLimits), [LinkMove](LinkMove), [LinkSpeeds](LinkSpeeds), [LinkState](LinkState), [ModContext](ModContext), [ModImage](ModImage), [ModItemType](ModItemType), [ReceiptId](ReceiptId)

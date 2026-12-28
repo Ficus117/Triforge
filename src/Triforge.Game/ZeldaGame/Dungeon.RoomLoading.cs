@@ -620,6 +620,7 @@ public static partial class Dungeon
         }
         else
         {
+            OwWalls.GiveBack();   // port: the camera to come back to is the game's own
             overworld_area_index_exit = overworld_area_index;
             TM_copy_exit = (ushort)(TM_copy | (TS_copy << 8));
             BG2VOFS_copy2_exit = BG2VOFS_copy2;

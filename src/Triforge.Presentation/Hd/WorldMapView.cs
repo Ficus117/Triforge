@@ -29,6 +29,17 @@ internal static class WorldMapView
     /// <summary>How much of what lies on the map shows, 0 to 1 (the shader's MarksShow, and the game's fade).</summary>
     public static float Shown => Drawn ? MathHelper.Clamp(Smooth((s_amount - 0.85f) / 0.15f) * s_fade, 0, 1) : 0;
 
+    /// <summary>How much of its sky shows, 0 to 1 (the shader's SkyShows, and the game's fade): it comes as the camera rises.</summary>
+    public static float SkyShown => Drawn ? MathHelper.Clamp(Smooth((s_amount - 0.25f) / 0.6f) * s_fade, 0, 1) : 0;
+
+    /// <summary>What it is drawn with, for the mods' shaders over it.</summary>
+    public static float[] Plane => s_m;
+    public static float Side => s_side;
+    public static float Fade => Drawn ? s_fade : 0;
+    public static float Amount => s_amount;
+    public static Vector2 Pan => s_pan;
+    public static Vector4 Place => s_place;
+
     /// <summary>The player's zoom over the game's own view of its map.</summary>
     public static float Zoom => s_zoom;
 
@@ -51,6 +62,9 @@ internal static class WorldMapView
         s_scale = MathF.Exp(MathHelper.Lerp(MathF.Log(near), MathF.Log(s_eyeScale), amount));
         s_middle = Vector2.Lerp(new Vector2(place.X + place.Z / 2, place.Y + place.W / 2), s_eye, (s_scale - near) / (s_eyeScale - near));
     }
+
+    /// <summary>The world's point (its pixels) at a part of the picture; null: not this map.</summary>
+    public static Vector2? PlaceAt(Vector2 part) => !Drawn ? null : (s_amount >= 0.9999f ? Own(part) : Moving(part)) * World;
 
     /// <summary>Where a world's point (its pixels) is on the picture, in parts of it (0 to 1 when it is there); null: past the horizon.</summary>
     public static Vector2? At(float x, float y)
@@ -120,6 +134,18 @@ internal static class WorldMapView
             line = py / a - 0.5f - plane[4];
         }
         return new Vector2(px / a + side + 0.5f - plane[3] + 0.125f, line + 0.125f);
+    }
+
+    /// <summary>The other way round of <see cref="Flat"/>: the world's point at one of the flat picture; null: no such plane.</summary>
+    public static Vector2? Unflat(float[] plane, float side, Vector2 at)
+    {
+        if (plane[1] != 0 || plane[2] != 0 || plane[7] <= 0 && plane[0] <= 0)
+            return null;
+        float line = at.Y - 0.125f, inverse = plane[7] > 0 ? plane[7] + (plane[8] - plane[7]) / 223f * line : 1f / plane[0];
+        if (inverse <= 0)
+            return null;
+        float px = (at.X - 0.125f - side - 0.5f + plane[3]) / inverse, py = (line + 0.5f + plane[4]) / inverse;
+        return new Vector2(px + plane[5] - 128, py + plane[6] - 128) * 16;
     }
 
     // The other way: from the world to the part of the picture.

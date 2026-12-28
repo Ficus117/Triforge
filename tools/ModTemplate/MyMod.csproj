@@ -19,4 +19,6 @@
   </ItemGroup>
 
   <Import Project="Triforge.Mod.targets" />
+  <!-- the shaders of the Shaders folder, if any -->
+  <Import Project="Triforge.Shaders.targets" />
 </Project>

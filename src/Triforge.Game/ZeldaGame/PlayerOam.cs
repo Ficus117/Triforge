@@ -863,7 +863,7 @@ public static partial class PlayerOam
                 }
                 else
                 {
-                    int shadow_idx = (link_auxiliary_state != 0) && (link_auxiliary_state != 1 || link_cape_mode == 0) ? 1 : 0;
+                    int shadow_idx = (link_auxiliary_state != 0) && (link_auxiliary_state != 1 || link_cape_mode == 0) || GameHost.Player.LinkInAir ? 1 : 0;   // port: or a mod's move
                     ushort shadow_oam_y = (ushort)(link_y_coord - BG2VOFS_copy2 + kOffsToShadowGivenDir_Y[link_direction_facing_mirror >> 1]);
                     if (shadow_oam_y < 256)
                     {

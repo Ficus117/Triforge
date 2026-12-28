@@ -20,6 +20,10 @@ All behind `GameHost.PortAdditions` and their own [Graphics] option; ZeldaDiff n
   a tablet fell from 60 pictures a second to 20). What the final passes work out for each pixel is what a phone pays: anything
   soft goes in a small picture of its own. Compared with the pictures of before: a level at most, but for the very point of the
   lamp's cone, on Link.
+- **The mods' shaders** (`Host/Rendering/ModShaders.cs`, `Presentation/Hd/ShaderFx.cs`; API `ModContext.AddShader`, guide `docs/wiki/Shaders.md`):
+  passes put before, after or in place of the engine's in `ShaderPipeline`. The maps are made when a mod's shader reads them, whatever the
+  player's own options. What a shader may read is `tools/ModTemplate/Shaders/Triforge.fxh`: a name taken out of it, or whose meaning
+  changes, breaks compiled mods.
 - **The window** (`Triforge.Presentation/WindowPicture.cs`): each picture is drawn aside and given to the screen whole, in one
   copy. Whoever draws into a target of their own comes back with `WindowPicture.Set(gd)`, never `SetRenderTarget(null)`, and
   reads what was drawn with `WindowPicture.Read`, never `GetBackBufferData`. Drawn on the window itself, the picture was wiped

@@ -31,7 +31,7 @@ public static class WorldMapArt
     private static readonly bool[] s_failed = new bool[2];
     // (kept with the textures themselves: put back alone after an options' preview made the map, the same texture was taken
     // again as the spare one, filled, then disposed as the old one: a black map until the game was restarted)
-    [KeptThrough] private static readonly int[] s_builtVersion = { -1, -1 };   // the mods' tiles the texture was made with (OverworldMap.TilesVersion)
+    [KeptThrough] private static readonly int[] s_builtVersion = { -1, -1 };   // what each texture was made with (Version)
 
     /// <summary>The world's texture for this picture (null: the game draws its own map).</summary>
     public static Texture2D Texture { get; private set; }
@@ -48,6 +48,15 @@ public static class WorldMapArt
 
     /// <summary>The Dark World's map is shown.</summary>
     public static bool DarkWorld { get; private set; }
+
+    /// <summary>
+    /// The map draws fog over the woods, as the game has it there now: the Lost Woods' until the Master Sword is taken (the
+    /// canopy after it is not drawn), the Skull Woods' always. (Public: a mod drawing its own weather on the map can ask.)
+    /// </summary>
+    public static bool HasWoodsFog => Drawn && OwOverlay.IsFoggy(DarkWorld ? 0x40 : 0);
+
+    /// <summary>The map draws rain over the Dark World's swamp, while it rains there in the game.</summary>
+    public static bool HasSwampRain => Drawn && DarkWorld && OwOverlay.IsRainy(0x70);
 
     /// <summary>The world map is on the screen (module 0x0E, the messaging module: submodule 7 the X map, 0x0A the flute's).
     /// Not while the game fades the place Link is in, unless the zoom covers that.</summary>
@@ -111,6 +120,7 @@ public static class WorldMapArt
     private sealed class Build
     {
         public uint[] Raw = new uint[WorldSize * WorldSize];
+        public readonly int[] Tiles = new int[256 * 256];
         public int NextScreen;
         public System.Threading.Tasks.Task Work;
         public uint[][] Mips;
@@ -119,6 +129,9 @@ public static class WorldMapArt
         public int Level, Row;
         public int Version;   // the mods' tiles it is made with
     }
+
+    // What the picture is made with: the mods' tiles, and whether the open world's mended ground is in it.
+    private static int Version => OverworldMap.Instance.TilesVersion * 2 + (OpenWorld.Chosen ? 1 : 0);
     private static readonly Build[] s_builds = new Build[2];
 
     /// <summary>Each picture: while Link plays in the overworld with the Real world or Parchment map chosen, a little
@@ -164,14 +177,16 @@ public static class WorldMapArt
     // The next part of world w's map (all that is left with finish).
     private static void Step(GraphicsDevice gd, int w, bool finish)
     {
-        if (s_failed[w] || s_textures[w] != null && s_builtVersion[w] == OverworldMap.Instance.TilesVersion && s_builds[w] == null)
+        if (s_failed[w] || s_textures[w] != null && s_builtVersion[w] == Version && s_builds[w] == null)
             return;
-        var b = s_builds[w] ??= new Build { Version = OverworldMap.Instance.TilesVersion, Tex = TakeTexture(gd) };
+        var b = s_builds[w] ??= new Build { Version = Version, Tex = TakeTexture(gd) };
         try
         {
             while (b.NextScreen < 64)
             {
-                RenderScreen(w, b.Raw, b.NextScreen++);
+                RenderScreen(w, b.Raw, b.NextScreen++, b.Tiles);
+                if (b.NextScreen == 64 && OpenWorld.Chosen)
+                    LayTrees(w, b.Raw, b.Tiles);
                 if (!finish && b.NextScreen % 4 == 0)
                     return;
             }
@@ -338,9 +353,12 @@ public static class WorldMapArt
     // A large area's four screens are drawn with its first one's graphics and colors (its top left): each screen's.
     private static int[] s_parent;
 
+    internal static AreaId AreaOf(int w, int screen) => (AreaId)(s_parent[screen] | w << 6);
+
     /// <summary>Screen <paramref name="s"/> (0-63) of world <paramref name="w"/> (0 Light, 1 Dark) drawn into the whole
-    /// world's picture <paramref name="px"/> (4096 x 4096 at the game's own scale, 0xAABBGGRR).</summary>
-    public static void RenderScreen(int w, uint[] px, int s)
+    /// world's picture <paramref name="px"/> (4096 x 4096 at the game's own scale, 0xAABBGGRR), its map16 tiles into the
+    /// world's <paramref name="tiles"/> (256 x 256).</summary>
+    public static void RenderScreen(int w, uint[] px, int s, int[] tiles)
     {
         if (s_parent == null)
         {
@@ -358,22 +376,94 @@ public static class WorldMapArt
         }
         int screen = s | w << 6, area = s_parent[s] | w << 6;
         var map = OverworldMap.Instance.GameScreenMap((AreaId)screen);
-        // the mods' tiles over the game's (theirs are kept by area: this screen's place in its area)
+        // the open world's mended ground, then the mods' tiles, over the game's (kept by area: this screen's place in its area)
         int ax = ((s & 7) - (s_parent[s] & 7)) * 32, ay = ((s >> 3) - (s_parent[s] >> 3)) * 32;
+        OwBorders.MendMap(area, OverworldMap.Instance.KnownAreaMap((AreaId)area), ax, ay, map);
         for (int ty = 0; ty < 32; ty++)
             for (int tx = 0; tx < 32; tx++)
                 if (OverworldMap.Instance.PatchedTile(area, ax + tx, ay + ty) is int t and >= 0)
                     map[ty, tx] = t;
+        // (behind the pyramid the ground of the areas around it, as they show it: its own is the black behind the sky)
+        uint backdrop = area == OwBorders.kPyramid && OpenWorld.Chosen
+            ? GraphicsRegistry.Rgba(GraphicsRegistry.Instance.Colors((AreaId)(area - 1))[0]) : 0;
         int ox = (s & 7) * 512, oy = (s >> 3) * 512;
         for (int ty = 0; ty < 32; ty++)
             for (int tx = 0; tx < 32; tx++)
             {
-                var tile = GraphicsRegistry.Instance.TilePixels((AreaId)area, map[ty, tx], false);
+                tiles[((s >> 3) * 32 + ty) * 256 + (s & 7) * 32 + tx] = map[ty, tx];
+                var tile = (OpenWorld.Chosen ? WorldMapFade.Pixels(w, (s & 7) * 32 + tx, (s >> 3) * 32 + ty, map[ty, tx], isLaid: false) : null)
+                    ?? GraphicsRegistry.Instance.TilePixels((AreaId)area, map[ty, tx], backdrop != 0);
                 int d = (oy + ty * 16) * WorldSize + ox + tx * 16;
                 for (int y = 0; y < 16; y++, d += WorldSize)
                     for (int x = 0; x < 16; x++)
-                        px[d + x] = tile[y * 16 + x] | 0xff000000;
+                        px[d + x] = (tile[y * 16 + x] is var c and not 0 ? c : backdrop) | 0xff000000;
             }
+    }
+
+    // The open world's trees that stand over another area's cliffs and trees (OwBlends), without the grass around them, the
+    // parts of tiles laid along the palaces' cliffs, and the Skull Woods' tufts thinned towards the border, as the game shows them.
+    private static void LayTrees(int w, uint[] px, int[] tiles)
+    {
+        var isGrass = new bool[256];
+        var next = new System.Collections.Generic.Stack<int>();
+        foreach (var (x, y, under, tree, sides) in OwBlends.OnMap(w != 0, tiles))
+        {
+            var area = AreaOf(w, y / 32 * 8 + x / 32);
+            var ground = under == OwBlends.kOnTop ? null
+                : WorldMapFade.Pixels(w, x, y, under, isLaid: false) ?? GraphicsRegistry.Instance.TilePixels(area, under, false);
+            // (the Skull Woods have the trees' colors in another palette)
+            var side = w != 0 && x < 64 && y < 64
+                ? GraphicsRegistry.Instance.TilePixels(area, tree, true, OpenWorld.kDarkWorldRow, OpenWorld.kSkullWoodsRow)
+                : GraphicsRegistry.Instance.TilePixels(area, tree);
+            var shown = WorldMapFade.Pixels(w, x, y, tree, isLaid: true) ?? side;
+            uint grass = side[OwBlends.GrassAt(tree, sides)];
+            bool isCutAtBlack = OwBlends.IsCutAtBlack(tree);
+            Array.Clear(isGrass);
+            for (int i = 0; i < 16; i++)
+            {
+                if ((sides & 1) != 0)
+                    Take(0, i);
+                if ((sides & 2) != 0)
+                    Take(15, i);
+                if ((sides & 4) != 0)
+                    Take(i, 0);
+            }
+            while (next.TryPop(out int at))
+            {
+                Take(at % 16 - 1, at / 16);
+                Take(at % 16 + 1, at / 16);
+                Take(at % 16, at / 16 - 1);
+                Take(at % 16, at / 16 + 1);
+            }
+            for (int i = 0; i < 256; i++)
+            {
+                bool isTree = !isGrass[i] && side[i] != 0;
+                if (isTree || ground != null)
+                    px[(y * 16 + i / 16) * WorldSize + x * 16 + i % 16] = (isTree ? shown[i] : ground[i]) | 0xff000000;
+            }
+
+            void Take(int tx, int ty)
+            {
+                int at = ty * 16 + tx;
+                if ((uint)tx >= 16 || (uint)ty >= 16 || isGrass[at] || (side[at] == grass || side[at] == 0) == isCutAtBlack)
+                    return;
+                isGrass[at] = true;
+                next.Push(at);
+            }
+        }
+        foreach (var (x, y, tile, left, top, right, bottom, isUpsideDown) in OwBlends.EdgesOnMap(w != 0, tiles))
+        {
+            var part = GraphicsRegistry.Instance.TilePixels(AreaOf(w, y / 32 * 8 + x / 32), tile, false);
+            for (int py = top; py < bottom; py++)
+                for (int px16 = left; px16 < right; px16++)
+                    px[(y * 16 + py) * WorldSize + x * 16 + px16] = part[(isUpsideDown ? 15 - py : py) * 16 + px16];
+        }
+        if (w == 0)
+            return;
+        uint backdrop = GraphicsRegistry.Rgba(GraphicsRegistry.Instance.Colors((AreaId)0x40)[0]);
+        foreach (var (x, y) in OwBlends.TuftsGoneOnMap(tiles))
+            for (int row = 0; row < 4; row++)
+                Array.Fill(px, backdrop, (y + row) * WorldSize + x, 8);
     }
 
     // The land around each 8 x 8 pixels of the texture, blurred over about 100 pixels (a box blur run twice each way).

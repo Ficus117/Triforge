@@ -182,7 +182,7 @@ public readonly record struct GamePiece
     /// <summary>Its colors: one of the eight sprite palettes, 0-7.</summary>
     public int Palette { get; init; }
 
-    /// <summary>In front of what (0-3, as <see cref="GraphicsRegistry.DrawWorld"/>).</summary>
+    /// <summary>In front of what (0-3, as <see cref="GraphicsRegistry.DrawWorld(ModImage, int, int, int, int, bool, bool, bool)"/>).</summary>
     public int Priority { get; init; }
 
     /// <summary>Turned left to right.</summary>

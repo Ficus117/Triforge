@@ -3863,6 +3863,8 @@ The game's own map of the world (X outdoors), for a mod's marks on it: whether i
 | `Func<bool, IEnumerable<MapMark>> MarksNow { get; set; }` | The marks a world's map shows, asked each time it is drawn (true: the Dark World's; up to 7), whatever the step of the story; null, or an answer of null: those of the story ([GameMap.Marks](#gamemap)). |
 | `float Presence { get; }` | How much of the map is to be seen on the picture being drawn, 0 (none) to 1: its fades, and in Real world and Parchment its camera coming up from the place Link is in and going back down. The opacity of what a mod draws over it. |
 | `int Scale { get; }` | World pixels a pixel of the map's own picture stands for (the map shows the world at 1 / 16). |
+| `float SkyPresence { get; }` | How much of the sky over the map is to be seen on the picture being drawn, 0 to 1: in Real world it comes before the marks do ([GameMap.Presence](#gamemap)), as the camera rises from the place Link is in. The opacity of what a mod draws of a weather. 0 on the other maps, which have none. |
+| `MapStyle Style { get; }` | The map the player chose in the options (World map): the one drawn when it is opened. |
 | `IReadOnlyList<AreaId> Whirlpools { get; }` | The areas that have a whirlpool, in the game's order. |
 | `float Zoom { get; }` | How large the map shows the world on the picture being drawn: 1 the game's map of the whole world, 4 its map close on Link; in Real world and Parchment all between and beyond, as the player zooms (R and L; a little more than 1 there for the whole world, that fills the view). |
 
@@ -3887,6 +3889,7 @@ The game's own map of the world (X outdoors), for a mod's marks on it: whether i
 | `IReadOnlyList<MapMark> Marks(int step)` | The world map's marks at a step of the story (0-8; up to 7). |
 | `(int, int) OriginalFluteIcon(int spot)` | The game's own flute map icon of place `spot`. |
 | `IReadOnlyList<MapMark> OriginalMarks(int step)` | The game's own marks at a step of the story. |
+| `Vector2? PlaceAt(UiPainter painter, Vector2 at)` | The world point (overworld pixels, the same in both worlds) under a point of the window, on the map `painter` draws over: [GameMap.PointOn](#gamemap) the other way round, for a pointer or a picture made pixel by pixel. Outside 0 .. 4095 it is past the world's edges. Null when there is no map there. A shader finds it by itself ([ShaderStep.Map](#shaderstep)). |
 | `IReadOnlyList<MapPlaceName> PlaceNames(bool darkWorld)` | The places' names of a world on the world map (the Place names effect): the Light World's or the Dark World's. |
 | `Vector2? PointOn(UiPainter painter, int x, int y)` | Where world point (`x`, `y`) (overworld pixels, the same in both worlds) is in the window on the picture `painter` draws over, whichever map the player chose: the game's own, Original HD, Real world or Parchment, zoomed, moved and tilted as it is now. Null when it is not there (no map, or past its horizon); a point off the view is out of the window. `using Triforge.Presentation.Ui; Game.Ui.Hud.AddFixed(p => { var map = Game.World.Map; if (map.Presence > 0 && map.PointOn(p, 2304, 2640) is { } at) // Link's house p.Circle(at, 5, UiTheme.Gold * map.Presence); });` |
 | `void ResetFluteIcons()` | The flute map's icons back to the game's. |
@@ -6697,6 +6700,7 @@ The game's sound effects and music, and the mods' sounds.
 | | |
 |---|---|
 | `AmbientSound Ambient { get; }` | The ambient sound loop asked for last: the one waiting to go to the sound chip this frame, else the last one it got ([AmbientSound.Stop](#ambientsound) after a stop). A mod that plays its own loop sees here when the game has put another in its place (a change of place: the Lost Woods' none, an area's own). |
+| `bool AreEffectsOn { get; }` | The player has the sound effects on (the options' Sound effects). The mods' sounds are silent by themselves when they are off: this is for one that need not be made then. |
 | `IReadOnlyList<SoundBus> Buses { get; }` | The sound buses open now, every mod's. |
 | `bool KakarikoMusicStays { get; set; }` | With [GameSound.MusicByPlace](#gamesound): Kakariko keeps its song once Agahnim is beaten. |
 | `MusicTrack LastMusic { get; }` | The last music command the sound chip got: a track, or a command (fade out, lower, full volume). |
@@ -6978,6 +6982,8 @@ Every graphic of the game and the engine ([Game.Graphics](#game)): the graphics 
 
 | | |
 |---|---|
+| `ParticleSystem AddParticles(ModImage image)` | Particles: many small pictures that appear, move and go by themselves, for smoke, sparks, magic, dust or leaves. The system is there until [ParticleSystem.Remove](#particlesystem): make one of each kind when the mod loads. `// sparks that rise from a point of the world var sparks = Game.Graphics.AddParticles(new ModImage(2, 2, new uint[] { 0xff40c0ff, 0xff40c0ff, 0xff40c0ff, 0xff40c0ff })); (sparks.X, sparks.Y, sparks.Rate, sparks.Spread, sparks.PullY, sparks.Adds) = (660, 2136, 20, 60, -15, true);` |
+| `uint[][] AreaPalette(AreaId area)` | Eight local background palette rows (RGBA, sixteen colours each), as an area draws them. Read apart from the live game graphics; the caller owns the arrays. |
 | `ModImage AreaPicture(AreaId area, int x, int y, int width, int height)` | A part of a game area as the game's data draws it, whatever is loaded now: its ground and what is built on it, no sprite. In 16 x 16 tiles from the area's top left (32 x 32, a large one 64 x 64). |
 | `ModImage Background(int x, int y, int w, int h)` | Background layers 2 then 1 (1 over 2, their color 0 left out) of a rectangle of the view, in pixels from the view's top left (as the game draws it now: its scroll; a layer the game does not show is left out). Black where neither draws. |
 | `ushort[] Colors(AreaId area)` | The 256 colors (the game's 15-bit BGR) an area draws its background with (a copy). |
@@ -6987,9 +6993,11 @@ Every graphic of the game and the engine ([Game.Graphics](#game)): the graphics 
 | `void DrawGamePicture()` | Inside a look's drawing ([ILook](#ilook)): the game's own picture of the actor, as the game drew it this frame (its pieces, hidden for the look), drawn again (a look that adds to the game's picture instead of replacing it). |
 | `void DrawGamePicture(Func<GamePiece, GamePiece?> change)` | Inside a look's drawing: the game's picture of the actor with its pieces changed: each goes through `change`, which gives it back as it is, moved, turned, in other colors (`piece with { X = piece.X + 8 }`), or null to leave it out (a shadow, a weapon). |
 | `void DrawHud(ModImage image, int frame, int x, int y)` | Same as [GraphicsRegistry.DrawScreen](#graphicsregistry) on the HUD layer (the game's status bar and menus, which stay put when the wide camera moves the world), above everything (the HUD's tiles included). Draw it while [GraphicsRegistry.IsHudShown](#graphicsregistry) for a part of the game's HUD. The player can move it (the options' Move the HUD): a picture on a part of the game's HUD goes with it (out of the picture too, when that HUD is on a panel beside the game), the others are a part of their own under the mod's name (or the one it gives: [HudDrawings.AddPart](#huddrawings)). |
+| `void DrawScreen(ModImage image, int frame, double x, double y, PictureStyle style)` | The same at a position on the screen (0, 0 = top left of the game's view). |
 | `void DrawScreen(ModImage image, int frame, int x, int y, int priority = 2, bool flipX = false, bool flipY = false, bool flash = false)` | Same as [GraphicsRegistry.DrawWorld](#graphicsregistry) with a position on the screen (0, 0 = top left of the game's view). |
 | `void DrawScreenInFront(ModImage image, int x, int y)` | A picture on the screen in front of everything the game draws there but its HUD (an event's picture). |
 | `void DrawShadow(int x, int y)` | A small round shadow centerd on a world position. |
+| `void DrawWorld(ModImage image, int frame, double x, double y, PictureStyle style)` | Draws a frame of a picture with its top left corner at a world position, in a style: see-through, as light, turned, resized, tinted ([PictureStyle](#picturestyle)). It is turned and resized around its middle unless the style says otherwise, so its place stays that of the picture as it is. As the others, it lasts one game frame. `// the arrow of the HUD over Link, half seen, twice its size, turning int turn = 0; Game.Events.Frame.Ended.Subscribe(_ => Game.Graphics.DrawWorld(Game.Items.ArrowIcon, 0, Game.Link.X, Game.Link.Y - 24, new PictureStyle { Opacity = 0.5, Scale = 2, Angle = turn++ }));` |
 | `void DrawWorld(ModImage image, int frame, int x, int y, int priority = 2, bool flipX = false, bool flipY = false, bool flash = false)` | Draws a frame of a picture with its top left corner at a world position. Priority 0-3 like the game's sprites (2: in front of most scenery, 3: in front of everything, 0-1: behind some walls and roofs). |
 | `void DrawWorldInFront(ModImage image, int frame, int x, int y, int priority = 2, bool flipX = false, bool flipY = false, bool flash = false)` | Same as [GraphicsRegistry.DrawWorld](#graphicsregistry), in front of the game's own sprites (Link included) where both overlap, as a post Link stands behind; among the mods' pictures the order by their foot stays. |
 | `void DrawWorldStanding(ModImage image, int frame, int x, int y, int footY = -2147483648, int priority = 2, bool flipX = false)` | Same as [GraphicsRegistry.DrawWorld](#graphicsregistry) for scenery standing on the ground with its foot at world `footY` (default: the picture's bottom), a post, a statue, a sign: in front of the game's sprites (Link, people, enemies) whose feet are above its foot, behind those below; among the mods' pictures the order by their foot stays. |
@@ -8257,6 +8265,104 @@ Link's counters past the game's limits: more hearts, a bigger magic meter, more 
 | `int MaxMagic { get; set; }` | Magic units in a full meter (game: 128). Items cost what they cost in the game (the fire rod 8, half with the magic upgrade), so a bigger meter lasts longer; jars and refills fill the same share of the meter. |
 | `int MaxRupees { get; set; }` | Most rupees (game: 999, or 9999 with the "carry more rupees" option); the HUD shows as many digits. |
 
+<a id="linkmove"></a>
+## LinkMove
+
+```csharp
+public sealed class LinkMove
+```
+
+A move of a mod's own for Link ([ModContext.AddMove](#modcontext)): a jump, a roll, a climb, a glide. It starts with its [LinkMove.Control](#linkmove) or [LinkMove.Start](#linkmove), when he is on his feet with his hands free, and has him frame after frame until it ends. [LinkMove.Moving](#linkmove) says how fast he goes and in which pose; the game keeps him out of walls. On the ground, pits, water, doors and ledges take him as when he walks; in the air he goes over what [LinkMove.Over](#linkmove) says. His sword and items wait until it is over. Its speeds, height, pose and [LinkMove.Untouchable](#linkmove) are nothing again at each start.
+
+```csharp
+// a roll, twice as fast as he walks, that nothing harms
+var roll = ctx.AddMove("roll");
+roll.Started = m => { m.Untouchable = true; m.Steer(3); };
+roll.Moving = m => { if (m.Frame == 16) m.End(); };
+```
+
+**Properties**
+
+| | |
+|---|---|
+| `Func<bool> CanStart { get; set; }` | May it start now, besides what every move needs (an item owned, magic left)? Null: always. |
+| `ModControl Control { get; set; }` | What the player presses for it ([ModContext.AddControl](#modcontext)); null: only [LinkMove.Start](#linkmove) starts it. |
+| `Action<LinkMove, LinkMoveEnd> Ended { get; set; }` | It is over, and how. He is the game's again. |
+| `bool EndsOnLanding { get; set; }` | Back on the ground from the air, it is over (true at first). False: [LinkMove.IsLanding](#linkmove) tells, and the mod ends it. |
+| `int Frame { get; }` | How many frames it has run: 0 in [LinkMove.Started](#linkmove) and at the first. |
+| `bool FromDash { get; }` | He was running with the boots when it started. |
+| `double Gravity { get; set; }` | What pulls him down (0.15). With a [LinkMove.Rise](#linkmove) of 2.5, a jump of 33 frames, 21 pixels high. |
+| `double Height { get; set; }` | How high he is above the ground, pixels (0 to [LinkMove.MaxHeight](#linkmove)). |
+| `int HeldX { get; }` | The way the player holds: -1 left, 1 right, 0 neither. |
+| `int HeldY { get; }` | The way the player holds: -1 up, 1 down, 0 neither. |
+| `bool Hovers { get; set; }` | He goes over it on the ground too: hover boots, a climb. |
+| `string Id { get; }` | Its name among the mod's moves. |
+| `bool IsBlockedX { get; }` | Something stopped him along x with the last frame. |
+| `bool IsBlockedY { get; }` | Something stopped him along y with the last frame. |
+| `bool IsLanding { get; }` | He came back to the ground with the last frame. |
+| `bool IsRunning { get; }` | It has him now. |
+| `Mod Mod { get; }` | The mod that added it. |
+| `Action<LinkMove> Moving { get; set; }` | Each frame of it, before he moves: the first right after [LinkMove.Started](#linkmove). |
+| `LinkOver Over { get; set; }` | What he goes over while he is in the air ([LinkOver.Floors](#linkover) at first), on the ground too with [LinkMove.Hovers](#linkmove). |
+| `BodyPose? Pose { get; set; }` | The body pose he is drawn in, over [PlayerCharacter.Pose](#playercharacter); null: the game's walk. |
+| `int PoseStep { get; set; }` | The step of [LinkMove.Pose](#linkmove), from 0; past its last ([PlayerCharacter.StepsOf](#playercharacter)), from its first again: a growing number plays it. |
+| `double Rise { get; set; }` | How fast he rises, pixels a frame (less than 0: he falls). Each frame takes [LinkMove.Gravity](#linkmove) from it while he is in the air. |
+| `double SpeedX { get; set; }` | His speed to the right, pixels a frame (his walk: 1.5). It stays until changed. |
+| `double SpeedY { get; set; }` | His speed down, pixels a frame. |
+| `Action<LinkMove> Started { get; set; }` | It starts: the speeds, the sound. |
+| `bool Untouchable { get; set; }` | Enemies, their shots and traps go through him. |
+| `bool WhileDashing { get; set; }` | It also starts while he runs with the boots; [LinkMove.FromDash](#linkmove) tells. |
+
+**Fields**
+
+| | |
+|---|---|
+| `public const double MaxHeight` | The highest he goes, pixels. |
+| `public const double MaxSpeed` | The fastest he goes along each way, pixels a frame. |
+
+**Methods**
+
+| | |
+|---|---|
+| `void End()` | Ends it with this frame. In the air, he is on the ground at once: let him fall for a landing. |
+| `bool Start()` | Starts it at the coming frame, without its [LinkMove.Control](#linkmove). False: he cannot now (in the air, hurt, carrying, swimming, in a doorway, a bunny, another move going on, or [LinkMove.CanStart](#linkmove) refuses). |
+| `void Steer(double speed, bool always = false)` | Goes the way the player holds at this speed, the same in the eight directions, and faces it; nothing held: the way he faces (`always`), or he stays where he is. |
+| `override string ToString()` | Its mod's name and its own. |
+
+<a id="linkmoveend"></a>
+## LinkMoveEnd
+
+```csharp
+public enum LinkMoveEnd
+```
+
+How a [LinkMove](#linkmove) ended.
+
+| Value | | |
+|---|---|---|
+| `Done` | 0 | The mod ended it ([LinkMove.End](#linkmove)). |
+| `Landed` | 1 | He came down on his feet. |
+| `Water` | 2 | He is in deep water: he swims, or goes under without the flippers. |
+| `Pit` | 3 | He falls into a pit. |
+| `Hurt` | 4 | Something hurt him. |
+| `Interrupted` | 5 | The game took him for something else: a door, the next area, a ledge he hops from. |
+
+<a id="linkover"></a>
+## LinkOver
+
+```csharp
+public enum LinkOver
+```
+
+What a [LinkMove](#linkmove) goes over instead of being stopped or taken by it ([LinkMove.Over](#linkmove)).
+
+| Value | | |
+|---|---|---|
+| `None` | 0 | Nothing: as when he walks. |
+| `Floors` | 1 | What is flat: pits, water, spikes, ice, belts, warps. Doors and stairs are then walls. |
+| `Ledges` | 2 | The edges of the high ground, which stop him from below and make him hop from above. |
+| `Walls` | 4 | Everything, walls too: the mod says where he may go ([PlayerCharacter.CanStandAt](#playercharacter)). |
+
 <a id="linkspeeds"></a>
 ## LinkSpeeds
 
@@ -8474,9 +8580,10 @@ Game.World.Map.Look.Snow = 1f;      // the land under the snow
 
 | | |
 |---|---|
+| `bool AreaWeather { get; set; }` | The weather that lasts in a place of the game, on the map for as long as it does: the fog over the Lost Woods, the rain over the Dark World's swamp. False: neither, on the Parchment too. |
 | `float Autumn { get; set; }` | The greens turned to autumn's yellows and reds, 0 .. 1. |
 | `float Blue { get; set; }` | The map's blue multiplied (1: as it is). |
-| `float Clouds { get; set; }` | How much of the sky the clouds over the map cover, 0 none .. 1 all. |
+| `float Clouds { get; set; }` | How much of the sky the clouds over the map cover, 0 none (not one, for a mod that draws its own) .. 1 all. |
 | `float Green { get; set; }` | The map's green multiplied (1: as it is). |
 | `float Night { get; set; }` | The night over the map: 0 day .. 1 deep night. |
 | `float Overcast { get; set; }` | A grey, heavy sky: the clouds darker, the land dimmer, 0 .. 1. |
@@ -8575,6 +8682,22 @@ A place's name on the world map (the Place names effect): the middle of the name
 | `string Name { get; init; }` | The name. |
 | `int X { get; init; }` | The name's middle, x (world pixels). |
 | `int Y { get; init; }` | The name's middle, y (world pixels). |
+
+<a id="mapstyle"></a>
+## MapStyle
+
+```csharp
+public enum MapStyle
+```
+
+The maps of the world the player can choose ([GameMap.Style](#gamemap)).
+
+| Value | | |
+|---|---|---|
+| `Original` | 0 | The game's own. |
+| `OriginalHd` | 1 | The game's own, drawn finer. |
+| `RealWorld` | 2 | The world seen from the sky, with its clouds. |
+| `Parchment` | 3 | A drawing on an old sheet. |
 
 <a id="medallion"></a>
 ## Medallion
@@ -9323,15 +9446,20 @@ What the game gives a mod: its folder, a log, saved settings and data, and the w
 | `void AddMenu(string label, Func<ModMenu> build)` | A line on the mod's page (Options > Mods > the mod) opening a menu the mod describes (switches, choices, sliders, buttons, submenus...) and the engine draws and runs (see [ModMenu](#modmenu)). Built each time it opens. |
 | `void AddMenu(string label, Func<ModScreen> open)` | Adds an entry to the mod's page (the options' MODS tab, title screen and in game). Choosing it pauses the game and shows the screen `open` returns, until that screen closes itself. |
 | `void AddMenu(string label, Func<ModHdScreen> open)` | A line on the mod's page (Options > Mods > the mod) opening an HD screen the mod draws itself. |
+| `LinkMove AddMove(string id)` | A move of the mod's own for Link: a jump, a roll, a climb ([LinkMove](#linkmove)). The mod says when it starts, how he moves and in which pose; the game keeps him out of walls, and pits, water and enemies take him as ever. `using Microsoft.Xna.Framework.Input; var jump = ctx.AddMove("jump"); jump.Control = ctx.AddControl("jump", "Jump", "Link jumps.", ControlInput.OfKey(Keys.Space), ControlInput.OfController("R3")); jump.Started = m => m.Rise = 2.5; jump.Moving = m => m.Steer(1.5);` `id`: Its name in save states: letters, digits and '_', never changed once the mod is out. |
 | `void AddOption(OptionsPage page, string label, string help, Func<ModMenu> build)` | The same, opening a menu the mod describes. |
 | `void AddOption(OptionsPage page, string label, string help, Func<ModHdScreen> open)` | A line of the mod's in one of the options' pages, under the mod's name, that opens its screen: for what the player looks for there (its keys in Controls, its picture in Video). The mod's other settings are on its own page ([ModContext.AddMenu](#modcontext)). `help`: What it is for, shown beside the list when the line is chosen. |
 | `void AddOption(OptionsPage page, string label, string help, Func<bool> get, Action<bool> set)` | A line of the mod's in one of the options' pages, changed there: off or on. |
 | `void AddOption(OptionsPage page, string label, string help, string[] choices, Func<int> get, Action<int> set)` | A line of the mod's in one of the options' pages, changed there: one of several choices. `get`: The choice now, its number in `choices`. `set`: Keeps the choice (in the mod's settings). |
+| `ModShader AddShader(string relativePath, ShaderStep step, ShaderPlace place = ShaderPlace.Instead)` | Adds a shader of the mod to the game's picture, in place of one of its steps, before it or after it. When several mods take the same step's place, the last one added that is on is drawn. See [ModShader](#modshader). `relativePath`: The compiled shader in the mod's folder ("Shaders/Water.mgfx"). |
+| `ShaderMap AddShaderMap(string relativePath, float scale = 1f, bool precise = false)` | Adds a picture that a shader of the mod draws before the game's picture goes through its steps, for its other shaders to read ([ShaderMap](#shadermap)), drawn in the order they are added. `scale`: Its size: 1 as many pixels as the game's picture, 0.5 half as many each way... `precise`: 16-bit numbers, below 0 and above 1 too, rather than 8 bits from 0 to 1. |
+| `ShaderMap AddShaderMap(string relativePath, int width, int height, bool precise = false)` | The same with a size of its own, in pixels, whatever the game's picture is. |
 | `void AddStartupScreen(Func<ModMenu> build)` | Same as [ModContext.AddStartupScreen](#modcontext) with a menu the mod describes (Back closes it). |
 | `void AddStartupScreen(Func<ModHdScreen> open)` | A screen in the game's startup: once every mod is loaded, before the title screen, the game waits until it closes (the mods' startup screens come one after the other, in load order). For what must be chosen before playing (a mode, a seed, a difficulty) and then holds for the whole run. |
 | `ModDungeon CreateDungeon(string id)` | Creates a dungeon of the mod with its own keys, big key, map and compass (see [ModDungeon](#moddungeon)). |
 | `ModWorld CreateWorld(string id)` | Creates a new overworld of the mod (see [ModWorld](#modworld)). |
 | `ModImage LoadImage(string relativePath, int frameWidth = 0, int frameHeight = 0)` | Loads a PNG of the mod's folder, cut in frames of frameWidth x frameHeight (0 = whole picture). |
+| `ShaderTexture LoadShaderTexture(string relativePath, bool mipmaps = false)` | Loads a PNG of the mod's folder for its shaders, its four channels as they are. `mipmaps`: Smaller copies are made too, for a picture drawn smaller than it is. |
 | `void Log(string message)` | Writes a line to Mods/mods.log under the mod's id. |
 | `void LogError(string message, Exception exception = null)` | An error in the mods' log, with the exception's stack if given (shown on the loading screen while the mods load). |
 | `void LogWarning(string message)` | A warning in the mods' log (shown on the loading screen while the mods load). |
@@ -9511,7 +9639,7 @@ A part a mod adds to the HUD, that the player can move: the pictures of a box ([
 public sealed class ModImage
 ```
 
-A picture for mods' sprites, cut into frames of the same size laid out left to right, top to bottom. Any size, any colors: it does not use the Super Nintendo's video memory or palettes. Pixels more than half transparent are not drawn, the others are drawn opaque (like the game's pixel art).
+A picture for mods' sprites, cut into frames of the same size laid out left to right, top to bottom. Any size, any colors: it does not use the Super Nintendo's video memory or palettes. Pixels more than half transparent are not drawn, the others are drawn opaque (like the game's pixel art); drawn with a [PictureStyle](#picturestyle), each is as see-through as it is in the picture.
 
 **Constructors**
 
@@ -9764,6 +9892,49 @@ public sealed class ModSettings : ModValues
 ```
 
 A mod's settings, in its folder (settings.json); written at once when changed.
+
+<a id="modshader"></a>
+## ModShader
+
+```csharp
+public sealed class ModShader
+```
+
+A shader of a mod, compiled with MonoGame's effect compiler (a .mgfx file for OpenGL; the mod template compiles the .fx files of the mod's Shaders folder). The engine draws it over the whole picture at its step and gives it what it asks for: any of the values and pictures of Shaders/Triforge.fxh it uses (the picture so far, the water's mask, the light, the time, where the view is in the world...). The mod gives it its own with `Set`. It changes the picture only, never the game.
+
+```csharp
+ModShader water = ctx.AddShader("Shaders/Water.mgfx", ShaderStep.Water);   // in place of the HD water
+water.Set("Depth", 0.8f).Set("WavesTexture", ctx.LoadShaderTexture("Content/waves.png"));
+water.Drawing = s => s.Set("Dark", (float)Game.Time.SunDarkness);                             // just before each picture
+water.On = ctx.Settings.Get("Water", true);
+```
+
+**Properties**
+
+| | |
+|---|---|
+| `Action<ModShader> Drawing { get; set; }` | Called just before the shader is drawn, at every picture, for the values that follow it. A picture may show more or fewer times than the game runs: keep the state in the mod's frame updates. One that throws is logged, and the shader left out. |
+| `bool Failed { get; }` | It could not be read or drawn (the mods' log says why) and is left out, until [ModShader.Reload](#modshader). |
+| `string File { get; }` | Its file, in the mod's folder. |
+| `Mod Mod { get; }` | The mod it is of. |
+| `bool On { get; set; }` | It is drawn (true at first). Off, it costs nothing, and the step it takes the place of is the engine's again. |
+| `ShaderPlace Place { get; }` | Before the step, after it or in its place. |
+| `ShaderStep Step { get; }` | The step of the picture it goes by. |
+| `string Technique { get; set; }` | The technique drawn, by its name in the file (null: the first one). All its passes are drawn, one over the other. |
+
+**Methods**
+
+| | |
+|---|---|
+| `void Reload()` | Reads the file again (after compiling it anew while the game runs). |
+| `ModShader Set(string name, float value)` | Gives a value of the shader, by its name there; kept until changed. |
+| `ModShader Set(string name, Matrix value)` | Gives a float4x4. |
+| `ModShader Set(string name, Vector2 value)` | Gives a float2. |
+| `ModShader Set(string name, Vector3 value)` | Gives a float3 (a color: `color.ToVector3()`). |
+| `ModShader Set(string name, Vector4 value)` | Gives a float4. |
+| `ModShader Set(string name, float[] values)` | Gives an array of floats, as long as the shader's or shorter. |
+| `ModShader Set(string name, Vector4[] values)` | Gives an array of float4, as long as the shader's or shorter. |
+| `ModShader Set(string name, ShaderPicture picture)` | Gives a picture to read: the mod's own ([ShaderTexture](#shadertexture)) or one another shader draws ([ShaderMap](#shadermap)). |
 
 <a id="modslog"></a>
 ## ModsLog
@@ -10772,6 +10943,107 @@ What a command's number is: how the editor offers it, how a line shows it. Most 
 | `Equipment` | 24 |  |
 | `OwnItem` | 25 |  |
 
+<a id="particle"></a>
+## Particle
+
+```csharp
+public sealed class Particle
+```
+
+One of a [ParticleSystem](#particlesystem)'s particles: to be read or changed in [ParticleSystem.Moving](#particlesystem).
+
+**Constructors**
+
+| | |
+|---|---|
+| `Particle()` |  |
+
+**Properties**
+
+| | |
+|---|---|
+| `double Luck { get; }` | A number of its own, 0 to 1, drawn as it appears: for what differs from one to the next. |
+| `double Part { get; }` | How much of its life is over: 0 to 1. |
+
+**Fields**
+
+| | |
+|---|---|
+| `public double Age` | How old it is, and how old it gets: seconds. |
+| `public double Angle` | Its angle in degrees, and how fast it turns (degrees a second). |
+| `public int Frame` | The frame of the picture it shows. |
+| `public double Life` | How old it is, and how old it gets: seconds. |
+| `public double Opacity` | Its opacity, multiplied by the system's. |
+| `public double Scale` | Its size, multiplied by the system's ([ParticleSystem.StartScale](#particlesystem) to [ParticleSystem.EndScale](#particlesystem)). |
+| `public double SpeedX` | How fast it moves: pixels a second. |
+| `public double SpeedY` | How fast it moves: pixels a second. |
+| `public double Spin` | Its angle in degrees, and how fast it turns (degrees a second). |
+| `public uint Tint` | Its colors multiplied by this one, and by the system's (0xAABBGGRR). |
+| `public double X` | Where its middle is: world pixels, or the screen's ([ParticleSystem.OnScreen](#particlesystem)). |
+| `public double Y` | Where its middle is: world pixels, or the screen's ([ParticleSystem.OnScreen](#particlesystem)). |
+
+**Methods**
+
+| | |
+|---|---|
+| `void End()` | Ends it now. |
+
+<a id="particlesystem"></a>
+## ParticleSystem
+
+```csharp
+public sealed class ParticleSystem
+```
+
+Smoke, sparks, magic, dust, leaves: many small pictures that appear at a place, move, change and go ([GraphicsRegistry.AddParticles](#graphicsregistry)). Set what they do, then let it run ([ParticleSystem.Rate](#particlesystem)) or ask for some ([ParticleSystem.Emit](#particlesystem)). They stand still while the game does (its menus), go when Link enters or leaves a building, and never touch the game's own chance, so replays hold.
+
+**Properties**
+
+| | |
+|---|---|
+| `bool Adds { get; set; }` | Their colors are added, as light ([PictureStyle.Adds](#picturestyle)). |
+| `bool AnyAngle { get; set; }` | They appear turned any way. |
+| `Action<Particle> Appearing { get; set; }` | Called for each as it appears, everything of it set: to change it (its speed, its place in a ring...). |
+| `int Count { get; }` | How many there are now. |
+| `double Direction { get; set; }` | Which way they start, degrees clockwise from the right: 0 right, 90 down, 180 left, 270 (the default) up. |
+| `double Drag { get; set; }` | What slows them: about this part of their speed lost each second (0: nothing). |
+| `double EndOpacity { get; set; }` | And as they go (0 at first: they fade away). |
+| `double EndScale { get; set; }` | And as they go. |
+| `uint EndTint { get; set; }` | And by this one as they go. |
+| `double Height { get; set; }` | And this high. |
+| `ModImage Image { get; set; }` | The picture of each. |
+| `bool InFront { get; set; }` | As [PictureStyle.InFront](#picturestyle). |
+| `double Life { get; set; }` | How long each lasts, seconds. |
+| `double LifeVaries { get; set; }` | More or less by up to this part: 0.3 for 70 % to 130 % (the default 0.25). |
+| `int Max { get; set; }` | No more than so many at once (300). |
+| `Action<Particle> Moving { get; set; }` | Called for each in each frame once it has moved: for a way of moving of the mod's own. |
+| `bool On { get; set; }` | It runs and shows (true at first). Off, its particles wait. |
+| `bool OnScreen { get; set; }` | Places are pixels of the screen, from the top left of the game's view, and the particles stay on it. |
+| `bool PlaysFrames { get; set; }` | They show the picture's frames one after the other over their life; else each has one, by chance. |
+| `int Priority { get; set; }` | As [PictureStyle.Priority](#picturestyle). |
+| `double PullX { get; set; }` | What pulls them to the right (negative: to the left), pixels a second gained each second: a wind. |
+| `double PullY { get; set; }` | What pulls them down (negative: up, as smoke), pixels a second gained each second. |
+| `double Rate { get; set; }` | How many appear each second (0, the default: only those asked for with [ParticleSystem.Emit](#particlesystem)). |
+| `double Speed { get; set; }` | How fast they start, pixels a second. |
+| `double SpeedVaries { get; set; }` | More or less by up to this part (the default 0.25). |
+| `double Spin { get; set; }` | How fast they turn, degrees a second (each one way or the other when [ParticleSystem.AnyAngle](#particlesystem)). |
+| `double Spread { get; set; }` | How wide they spread around it, degrees: 0 all the same way, 360 (the default) every way. |
+| `double StartOpacity { get; set; }` | Their opacity as they appear, 0 to 1. |
+| `double StartScale { get; set; }` | Their size as they appear (1: the picture's). |
+| `uint StartTint { get; set; }` | Their colors multiplied by this one as they appear (0xAABBGGRR; white: as the picture is). |
+| `double Width { get; set; }` | They appear anywhere in a box this wide around that point (0: at the point). |
+| `double X { get; set; }` | The middle of where they appear: world pixels, as Game.Link.X (or the screen's: [ParticleSystem.OnScreen](#particlesystem)). |
+| `double Y { get; set; }` | The same down the world. |
+
+**Methods**
+
+| | |
+|---|---|
+| `void Clear()` | All of them gone at once. |
+| `void Emit(int count)` | So many appear at once, at its place. |
+| `void Emit(int count, double x, double y)` | So many appear at once around that point. |
+| `void Remove()` | Takes the system away, with its particles. |
+
 <a id="peer"></a>
 ## Peer
 
@@ -11016,6 +11288,40 @@ public sealed class PickupType : SpriteType
 
 A sprite type of the game whose sprites are things Link picks up ([ActorKind.Pickup](#actorkind)).
 
+<a id="picturestyle"></a>
+## PictureStyle
+
+```csharp
+public sealed record PictureStyle : IEquatable<PictureStyle>
+```
+
+How [GraphicsRegistry.DrawWorld](#graphicsregistry) draws a picture: see-through, as light, turned, resized, tinted. A picture drawn with one shows its half-transparent pixels as they are too (soft edges, smoke, a glow), which the other ways of drawing do not. Keep one and change it from frame to frame, or make another from it (`style with { Angle = 90 }`).
+
+**Constructors**
+
+| | |
+|---|---|
+| `PictureStyle()` |  |
+
+**Properties**
+
+| | |
+|---|---|
+| `bool Adds { get; set; }` | Its colors are added to what is under it, as light does (a flame, a spark, magic): black adds nothing, and what is bright under it gets brighter. |
+| `double Angle { get; set; }` | Turned by so many degrees, clockwise. |
+| `bool Flash { get; set; }` | Drawn lighter, as a sprite that is hit. |
+| `bool FlipX { get; set; }` | Mirrored from left to right, before it is turned. |
+| `bool FlipY { get; set; }` | Mirrored from top to bottom, before it is turned. |
+| `bool InFront { get; set; }` | In front of the game's own sprites, Link included, where both are. |
+| `double Opacity { get; set; }` | How much of it is seen: 0 (nothing) to 1 (all, the default). |
+| `double? PivotX { get; set; }` | The point it is turned and resized around, which stays where it is: pixels from its left. Null: its middle. |
+| `double? PivotY { get; set; }` | The same from its top. Null: its middle (its height: a thing that grows from the ground). |
+| `int Priority { get; set; }` | 0-3 as the game's sprites: 2 in front of most scenery (the default), 3 of all of it, 0-1 behind some walls and roofs. |
+| `double Scale { get; set; }` | Its size: 1 as it is, 2 twice as wide and as high, 0.5 half. The game's pixels stay whole. |
+| `double ScaleX { get; set; }` | Its width alone, multiplied by [PictureStyle.Scale](#picturestyle) (a picture stretched, a coin that spins). |
+| `double ScaleY { get; set; }` | Its height alone, multiplied by [PictureStyle.Scale](#picturestyle). |
+| `uint Tint { get; set; }` | Its colors multiplied by this one (0xAABBGGRR, alpha left out): white, the default, leaves them as they are. |
+
 <a id="placekind"></a>
 ## PlaceKind
 
@@ -11102,6 +11408,7 @@ Link, the player's character ([Game.Link](#game)): where he is (world pixels, on
 | `int BombUpgrades { get; set; }` | The bombs he can carry more than the game's 10 (the fairy's upgrades, and a mod's), 0-99. |
 | `int BonusHealth { get; }` | All the hearts lent by mods now (eighths). |
 | `bool CanOpenMenu { get; }` | Start would open the item menu now: he walks around and is free (no medallion spell, not held still, the menu not blocked, outdoors no special entrance opening). Where he is: [Game.World](#game). |
+| `LinkMove CurrentMove { get; }` | The move of a mod's that carries him now ([ModContext.AddMove](#modcontext)); null: none. [PlayerCharacter.State](#playercharacter) is then [LinkState.Ground](#linkstate). |
 | `int DashCharge { get; set; }` | The Pegasus dash's charge, the frames left before he runs (29 as it starts, while [PlayerCharacter.State](#playercharacter) is StartDash). Lower it to make the dash charge faster. |
 | `override bool Exists { get; }` | Always true: Link is never removed. |
 | `override Facing Facing { get; set; }` | The way Link faces. Set: he turns at once. |
@@ -11152,6 +11459,7 @@ Link, the player's character ([Game.Link](#game)): where he is (world pixels, on
 |---|---|
 | `void Bonk()` | Link running hits something a mod put in his way (a post, a statue): the game's own bonk, as against a wall or a solid sprite (the tremor, the sound, the rebound). Nothing when he is not dashing. |
 | `int BonusHealthOf(ModContext ctx, string name)` | The health a mod gave him under a name ([PlayerCharacter.SetBonusHealth](#playercharacter)), in eighths of a heart. |
+| `bool CanStandAt(int x, int y)` | His feet would stand on floor with his body's top left at (`x`, `y`), world pixels of the place he is in: no wall, ledge, door, pit, deep water or spikes there. For a [LinkMove](#linkmove) to know where it may end. |
 | `override void Damage(int amount)` | Hurt as a sprite's touch hurts him, on the game's next frame (blinking, the sound, the game over at 0); his mail does not lessen it. |
 | `void ForceBunny()` | He is a bunny at once, as he is in the Dark World without the Moon Pearl, and until something ends it. |
 | `void ForceNotBunny()` | He is no longer a bunny, at once (the game's own way out of it). |
@@ -13491,6 +13799,95 @@ How a server is, as a server list shows it (Minecraft's: its message, its player
 | `int Ping { get; set; }` | The round trip measured, milliseconds. |
 | `int Players { get; set; }` | How many players are on it now (a dedicated server itself is not counted). |
 
+<a id="shadermap"></a>
+## ShaderMap
+
+```csharp
+public sealed class ShaderMap : ShaderPicture
+```
+
+A picture drawn by a shader of its own, before the game's picture goes through its steps, for the other shaders to read ([ModContext.AddShaderMap](#modcontext)): a light worked out once, a blur, waves that spread. Its shader may read what it drew the time before (PreviousTexture), and so carry on from it.
+
+**Properties**
+
+| | |
+|---|---|
+| `ModShader Shader { get; }` | The shader that draws it: its values, whether it is on. |
+
+<a id="shaderpicture"></a>
+## ShaderPicture
+
+```csharp
+public abstract class ShaderPicture
+```
+
+A picture a mod's shader reads ([ModShader.Set](#modshader)).
+
+<a id="shaderplace"></a>
+## ShaderPlace
+
+```csharp
+public enum ShaderPlace
+```
+
+Where a mod's shader goes by its [ShaderStep](#shaderstep).
+
+| Value | | |
+|---|---|---|
+| `Before` | 0 | Just before the step. |
+| `Instead` | 1 | In its place: the engine's own is not drawn while the shader is on, and comes back when it is off or fails. It is drawn whether or not the player has the engine's effect on. |
+| `After` | 2 | Just after the step. |
+
+<a id="shaderstep"></a>
+## ShaderStep
+
+```csharp
+public enum ShaderStep
+```
+
+The steps the game's picture goes through on its way to the screen, in their order. A mod's shader goes before one, after one or in its place ([ModContext.AddShader](#modcontext)). Those up to [ShaderStep.Hud](#shaderstep) work on the world: they are drawn where Link is, never over the maps, the title screen or the file select.
+
+| Value | | |
+|---|---|---|
+| `Filter` | 0 | The player's filter (Sharp, xBRZ...), which takes the game's pixels to the screen's size. Before it, a shader works on the game's own pixels, one by one. |
+| `Water` | 1 | The HD water. The shaders of this step are drawn only when there is water in the picture. |
+| `Lights` | 2 | The light of the flames and the lamp, the dark rooms. |
+| `Atmosphere` | 3 | The clouds' shadows, the mist, the rain, the shadows under the characters. |
+| `Grade` | 4 | The mods' colors, night, weather and fog ([GraphicsRegistry.Grade](#graphicsregistry), [GraphicsRegistry.Sky](#graphicsregistry)). |
+| `Hud` | 5 | The HUD laid over the finished world: before it, the whole world with what mods draw in it ([HudDrawings.AddUnder](#huddrawings)); after it, the whole picture. Nothing goes in its place. |
+| `Screen` | 6 | The player's screen effect (CRT, Scanlines...), over everything, the maps and the title screen too. |
+| `Map` | 7 | The HD map of the world (Real world, Parchment), with the game's marks on it and before the HUD: a weather, a light, a border of a mod's own. After it alone. Drawn while that map shows ([GameMap.Style](#gamemap)), where the steps from the filter to the colors are not; `MapPlaceAt` of Triforge.fxh says which place of the world is under a pixel. |
+
+<a id="shadertexture"></a>
+## ShaderTexture
+
+```csharp
+public sealed class ShaderTexture : ShaderPicture
+```
+
+A picture for shaders made of the mod's own pixels: every color and the four channels whole, unlike [ModImage](#modimage)'s, so that it may hold anything (waves, a table, a noise). Its pixels may change while the game runs.
+
+**Constructors**
+
+| | |
+|---|---|
+| `ShaderTexture(int width, int height, uint[] rgba, bool mipmaps = false)` | A picture of that size, from its pixels (0xAABBGGRR, row by row). `mipmaps`: Smaller copies are made too, so that it stays clean where it is drawn smaller than it is (read it with tex2D). For a picture that seldom changes: they are made again each time. |
+| `ShaderTexture(int width, int height, Vector4[] numbers, bool mipmaps = false)` | A picture of that size made of numbers, any four for each pixel. `mipmaps`: Smaller copies are made too. |
+
+**Properties**
+
+| | |
+|---|---|
+| `int Height { get; }` | Its height, pixels. |
+| `int Width { get; }` | Its width, pixels. |
+
+**Methods**
+
+| | |
+|---|---|
+| `void SetPixels(uint[] rgba)` | Changes all its pixels (0xAABBGGRR, row by row). |
+| `void SetPixels(Vector4[] numbers)` | Changes all its numbers. |
+
 <a id="sheetkind"></a>
 ## SheetKind
 
@@ -13701,6 +14098,52 @@ A ware of the game's shops (the shopkeeper's subtype, [ShopPlace.Ware](#shopplac
 | `WitchGreenPotion` | 15 | The witch's green potion (60 rupees), in the middle. |
 | `WitchBluePotion` | 16 | The witch's blue potion (160 rupees), right of her. |
 
+<a id="showntile"></a>
+## ShownTile
+
+```csharp
+public sealed class ShownTile
+```
+
+An 8 x 8 tile of the scenery as it is on the screen now: where it is, which of the game's graphics it shows, and the color of each of its pixels ([TileRegistry.ShownAt](#tileregistry), [TileRegistry.Recolor](#tileregistry)). Its colors are those before the fades the game plays (a door, a hole), so that what is decided by them holds through a fade.
+
+**Properties**
+
+| | |
+|---|---|
+| `AreaId? Area { get; }` | The area of the game's overworld it is in; null in a room and in a mod's world. |
+| `uint Behind { get; set; }` | The plain ground's color (0xAABBGGRR), seen wherever the tile is transparent: the grass around a tree. 0 where there is none (a room, a layer over the ground, the pyramid with its sky). Setting it changes the picture only inside [TileRegistry.RecolorTiles](#tileregistry); [TileRegistry.Recolor](#tileregistry) gives it its color as any other. |
+| `bool FlipX { get; }` | The game shows its picture turned left to right. |
+| `bool FlipY { get; }` | The game shows its picture upside down. |
+| `int Graphics { get; }` | The number of its picture among the scenery's graphics loaded for its place (0-1023); -1 when it is not the game's ([ShownTile.IsPicture](#showntile), [ShownTile.IsLaid](#showntile)). Places with other graphics loaded show another picture for the same number. |
+| `bool IsDarkWorld { get; }` | It is outdoors in the Dark World. |
+| `bool IsLaid { get; }` | The open world laid it over the game's map (trees where two areas meet): it is in no map of the game. |
+| `bool IsOverlay { get; }` | It is of a picture the game lays over the land or behind it (the woods' fog and canopy, the rain, the clouds): its place is that picture's own, not the land's under it. |
+| `bool IsPicture { get; }` | A mod put this picture there ([TileRegistry.SetPicture](#tileregistry)). |
+| `uint this[int x, int y] { get; set; }` | The color of a pixel (0-7 across, 0-7 down) as RGBA (0xAABBGGRR), 0 where the tile is transparent. Setting it changes the picture only inside [TileRegistry.RecolorTiles](#tileregistry); the nearest color the game can show is taken (5 bits a channel). |
+| `TileLayer Layer { get; }` | The layer it is on, and whether that is over Link. |
+| `OverworldTile? MapTile { get; }` | The 16 x 16 tile of the overworld's map it is a quarter of; null in a room and where the map is not known. |
+| `int Palette { get; }` | Which of the scenery's eight palettes it takes its colors from; -1 when it is not the game's. |
+| `RoomId? Room { get; }` | The room it is in; null outdoors. |
+| `ModWorld World { get; }` | The mod's world it is in; null in the game's own, and in a room. |
+| `int X { get; }` | Its left side, in world pixels (as Game.Link.X). |
+| `int Y { get; }` | Its top, in world pixels. |
+
+**Fields**
+
+| | |
+|---|---|
+| `public const int Size` | A tile's width and height, in pixels. |
+
+**Methods**
+
+| | |
+|---|---|
+| `bool LooksLike(ShownTile other)` | The same picture of the game's in the same palette, flipped or not. |
+| `int NumberAt(int x, int y)` | A pixel's number in its palette (1-15, 0: transparent), as the game's graphics hold it; -1 when the tile is not the game's. |
+| `uint PaletteColor(int number)` | Another color of the palette it is drawn with (1-15), as this place has it now; 0 when the tile is not the game's. |
+| `override string ToString()` | Where it is and what it shows, for logs. |
+
 <a id="sidequests"></a>
 ## SideQuests
 
@@ -13754,7 +14197,10 @@ The sky over the game ([GraphicsRegistry.Sky](#graphicsregistry)), set by a mod 
 | `float Amount { get; }` | How much falls, 0 .. 1: a few drops .. a downpour ([Sky.SetFall](#sky)). |
 | `float? CloudCover { get; set; }` | How much of the sky the clouds cover, 0 clear (no cloud at all) .. 1 overcast (no gap left: no sun anywhere); null: the engine's own (a few clouds). Under the trees of the Lost Woods no cloud's shadow is seen: the light only goes down as the sky gets covered. |
 | `Precipitation Fall { get; }` | What falls ([Sky.SetFall](#sky)). |
+| `float FlashLevel { get; }` | What is left now of the last [Sky.Flash](#sky), already softened for the player: 0 none .. 1.5. |
+| `float FlashScale { get; }` | How strong the player lets a flash be: 1, or 3/14 with the options' "Dim flashes". [Sky.Flash](#sky) sees to it itself; a mod multiplies its own flashing lights by it (a shader, a picture). |
 | `bool HideGameRain { get; set; }` | The game's own rain on the story's rainy night (its overlay added over the picture: the drops, the dark of the night and the flashes of lightning) not drawn, a mod drawing its own instead ([Sky.SetFall](#sky), [ScreenGrade.Darkness](#screengrade), [Sky.Flash](#sky)). Drawing only: the game runs as it does (its thunder heard, Misery Mire's rain kept). |
+| `bool HideMist { get; set; }` | The mist the HD atmosphere drifts through the Lost Woods (and the Dark World's woods) not drawn, a mod drawing its own. The rest of the player's Atmosphere stays, and so does the game's own fog there. |
 | `float Rainbow { get; }` | The rainbow's strength now, 0: none ([Sky.SetRainbow](#sky)). |
 | `float Wind { get; set; }` | The wind: how fast the clouds drift and how slanted the rain and snow fall (1 the engine's, 0 calm, up to 4), blowing to the right; negative, to the left (the clouds, the rain and the snow all go that way). |
 
@@ -15312,6 +15758,29 @@ The game's layer a mod's tile picture goes on (see [TileRegistry.SetPicture](#ti
 | `Upper` | 2 | The foreground (BG1: a room's upper layer, the overworld's overlays), under Link. |
 | `Top` | 3 | The foreground with its high priority: over Link (roofs, tree tops, arches). |
 
+<a id="tilerecolor"></a>
+## TileRecolor
+
+```csharp
+public sealed class TileRecolor
+```
+
+Other colors for tiles of the scenery ([TileRegistry.Recolor](#tileregistry) and the methods beside it): the game's own graphics are drawn, with the colors a mod gives them, any of the 32768 the console knows, whatever their palette has. It lasts until it is off ([TileRecolor.On](#tilerecolor)) or taken away ([TileRecolor.Remove](#tilerecolor)); the game's data never changes.
+
+**Properties**
+
+| | |
+|---|---|
+| `bool On { get; set; }` | Whether it shows (true at first). |
+| `bool Overlays { get; set; }` | It changes the pictures the game lays over the land or behind it too: the woods' fog and canopy, the rain, the clouds ([ShownTile.IsOverlay](#showntile)). False at first. |
+
+**Methods**
+
+| | |
+|---|---|
+| `void Refresh()` | Asks for the colors again: a color function is asked once for each color, and its answer kept. To be called when it would answer something else (the season changed, a slider moved). |
+| `void Remove()` | Takes it away: the game's colors are back. |
+
 <a id="tileregistry"></a>
 ## TileRegistry
 
@@ -15328,11 +15797,17 @@ Tiles of the mods: behaviors and pictures, per 8-pixel tile, beyond the game's g
 | `TileBehavior? BehaviorAt(int x, int y)` | What the 8-pixel tile at world pixel (x, y) of the place Link is in does (the game's or a mod's): outdoors anywhere in the area loaded, indoors in the room (either level: water and pits win). Null where nothing is known (outside the area). Read only: e.g. to find ground to spawn on. |
 | `void ClearPicture(ModWorld world, int x, int y, int w, int h, bool darkWorld = false)` | Takes away the pictures' tiles of a w x h pixel rectangle outdoors (both layers): the game's show again. |
 | `void ClearPictureInRoom(RoomId room, int x, int y, int w, int h)` | Takes away the pictures' tiles of a w x h pixel rectangle of a room (both layers). |
+| `bool ReadShown(int x, int y, ShownTile into, TileLayer layer = TileLayer.Ground)` | The same into a tile there is already (from [TileRegistry.ShownAt](#tileregistry)), for a mod that reads hundreds each frame. False where nothing is shown: the tile then holds nothing to go by. |
+| `TileRecolor Recolor(Func<uint, uint> color, Func<ShownTile, bool> where = null)` |  |
+| `TileRecolor RecolorInRoom(RoomId room, int x, int y, int width, int height, Func<uint, uint> color)` | Other colors for a rectangle of a room, in the room's pixels (0-511), on both its layers. |
+| `TileRecolor RecolorOutdoors(ModWorld world, int x, int y, int width, int height, Func<uint, uint> color, bool darkWorld = false)` | Other colors for a rectangle outdoors, in world pixels (as Game.Link.X / Y) of a world (null: the game's overworld; `darkWorld`: its Dark World side). |
+| `TileRecolor RecolorTiles(Action<ShownTile> paint, Func<ShownTile, bool> where = null)` | The same pixel by pixel: `paint` gets each tile shown that `where` takes, in each picture, and sets the pixels it wants others ([ShownTile.Item](#showntile)). |
 | `void SetInRoom(RoomId room, int x, int y, TileBehavior? behavior, bool upper = false)` | In a room: the 8-pixel tile (x, y) (0-63, room tiles like RoomObject) of the lower layer (or the upper one) behaves as `behavior` from the next time Link enters it; null puts the game's back. |
 | `void SetOutdoors(ModWorld world, int x, int y, TileBehavior? behavior)` | Outdoors: the 8-pixel tile at world pixel (x, y) (as Game.Link.X / Y) of a world (null: the game's overworld) behaves as `behavior`; null puts the game's back. |
 | `void SetOutdoors(ModWorld world, int x, int y, int w, int h, TileBehavior? behavior)` | Outdoors: a rectangle of 8-pixel tiles from world pixel (x, y), w x h tiles. |
 | `void SetPicture(ModWorld world, int x, int y, ModImage image, int frame = 0, TileLayer layer = TileLayer.Ground, TileBehavior? behavior = null, bool darkWorld = false)` | Outdoors: a frame of a picture with its top left at world pixel (x, y) (multiples of 8, as Game.Link.X / Y) of a world (null: the game's overworld; `darkWorld`: its Dark World side), on a layer of the game, replacing the game's tiles it covers (its transparent pixels show what is behind that layer). Any size (cut in 8 x 8 tiles). `behavior`: the behavior of the tiles it covers (null: the game's). Placing another picture over it replaces those tiles; [TileRegistry.ClearPicture](#tileregistry) takes them away. |
 | `void SetPictureInRoom(RoomId room, int x, int y, ModImage image, int frame = 0, TileLayer layer = TileLayer.Ground, TileBehavior? behavior = null)` | In a room: a frame of a picture with its top left at room pixel (x, y) (multiples of 8; a room is 512 x 512), as [TileRegistry.SetPicture](#tileregistry). `behavior` goes to the tiles it covers in the layer's behavior table (the lower one for Ground, the upper one for Upper / Top) from the next time Link enters. |
+| `ShownTile ShownAt(int x, int y, TileLayer layer = TileLayer.Ground)` | The tile shown at world pixel (x, y) of the place Link is in, as the game, the open world or a mod's picture has it (what a [TileRecolor](#tilerecolor) makes of it apart): its picture and its colors now. Null where nothing is shown (past the areas that are loaded, no such layer, a map or the title on the screen). Best asked from Game.Events.Frame.Ended. `x`: World pixels, as Game.Link.X. `y`: World pixels, as Game.Link.Y. `layer`: The ground (Ground, GroundHigh: whichever is there) or the layer over it (Upper, Top). |
 
 <a id="timechangedargs"></a>
 ## TimeChangedArgs

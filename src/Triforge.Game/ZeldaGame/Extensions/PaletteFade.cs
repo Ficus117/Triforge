@@ -57,6 +57,7 @@ public static class PaletteFade
         ppu.bankFade = Read(ppu, kBackground, s_background);
         ppu.objFade = Read(ppu, kSprites, s_sprites);
         ppu.linkFade = Read(ppu, kLink, s_link);
+        ppu.wantedColors = s_wanted;
         ppu.enhWhite = ppu.bankFade?.White ?? 0f;
     }
 

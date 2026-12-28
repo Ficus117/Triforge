@@ -76,6 +76,7 @@ float SideSpace;      // one side's width (Ppu.extraLeftRight)
 float Fade;           // the game's screen brightness (0 black .. 1)
 float CloudTime;      // the clouds' clock (seconds, scaled by the wind)
 float DarkWorld;      // 1: the Dark World's map
+float2 AreaWeather;   // the shown world's own weather, 0 or 1: the fog over its woods (x), the rain over its swamp (y)
 float WorldMargin;    // the land past the world's edges, a part of the texture's width on each side
 float2 Units;         // 1 / 5120 (the world's texture: a pixel of its uv), 1 / 256 (the plane: a pixel of the world's uv). Given:
                       // of a constant written here the compiled shader keeps six decimals (the land was drawn 0.16 % too large)
@@ -485,6 +486,43 @@ float GameWater(float3 c)
     return max(blue, teal);
 }
 
+// The fog lying on the woods (the world's top left 1024 x 1024 pixels) at its point w (uv; p: the plane's pixels): x how
+// thick, its edge ragged, y how lit its folds are. time: 0 on the Parchment, where it is drawn, not drifting.
+float2 WoodsFog(float2 w, float2 p, float time)
+{
+    if (AreaWeather.x <= 0.0 || w.x > 0.30 || w.y > 0.30)
+        return float2(0.0, 0.0);
+    float2 q = p / 46.0 + float2(time * 0.0022, time * 0.0009);
+    float2 r = p / 17.0 - float2(time * 0.0016, time * -0.0024) + 0.37;
+    float n = NoiseA(q) * 0.62 + NoiseA(r) * 0.38;
+    float up = NoiseA(q + float2(-0.03, -0.04)) * 0.62 + NoiseA(r + float2(-0.05, -0.07)) * 0.38;
+    float inside = min(0.25 - max(w.x, w.y), min(w.x, w.y) + 0.02) + (n - 0.5) * 0.045;
+    float thick = smoothstep(-0.012, 0.035, inside) * (0.46 + 0.42 * smoothstep(0.28, 0.72, n));
+    return float2(thick * AreaWeather.x, saturate(0.6 + (n - up) * 3.0));
+}
+
+// How much the swamp's rain falls at the world's point w (its bottom left 1024 x 1024 pixels), its edge soft.
+float SwampRain(float2 w, float2 p)
+{
+    if (AreaWeather.y <= 0.0 || w.x > 0.30 || w.y < 0.70)
+        return 0.0;
+    float inside = min(0.25 - max(w.x, 1.0 - w.y), min(w.x, 1.0 - w.y) + 0.008) + (NoiseA(p / 31.0 + 0.13) - 0.5) * 0.035;
+    return smoothstep(-0.012, 0.03, inside) * AreaWeather.y;
+}
+
+// Falling drops at s (a unit: a SNES pixel of the picture): short slanted lines, each column its own beat. 0 .. 1.
+float Drops(float2 s, float time)
+{
+    s.x += s.y * 0.35;
+    float column = floor(s.x / 3.0);
+    float h = Hash1(column + 0.5);
+    float y = s.y / 17.0 - time * (3.2 + 1.2 * h) + h * 31.0;
+    float drop = Hash1(column * 1.7 + floor(y) * 5.3);
+    float across = abs(frac(s.x / 3.0) - 0.5) * 3.0;
+    float along = frac(y);
+    return step(0.45, drop) * (1.0 - smoothstep(0.25, 0.6, across)) * smoothstep(0.35, 0.8, along) * (1.0 - smoothstep(0.88, 0.95, along));
+}
+
 // The night over the map: dim and blue, darker with a grey sky.
 float3 Night(float3 c)
 {
@@ -583,6 +621,15 @@ float4 WorldMapPS(VertexShaderOutput input) : COLOR
     // Rain: a grey veil under the clouds.
     float veil = MapRain * (0.55 + 0.45 * NoiseA(p / 30.0 + float2(CloudTime * 0.02, CloudTime * 0.05)));
     c = lerp(c, float3(0.46, 0.50, 0.56), veil * 0.35);
+
+    // The fog on the woods and the rain over the swamp, for as long as the game has them (AreaWeather). The drops fall
+    // before the eye, a little larger as the view comes down.
+    float2 mist = WoodsFog(w, p, CloudTime);
+    c = lerp(c, lerp(lerp(float3(0.60, 0.68, 0.68), float3(0.42, 0.42, 0.50), DarkWorld),
+                     lerp(float3(0.86, 0.91, 0.88), float3(0.68, 0.68, 0.74), DarkWorld), mist.y), mist.x * seen * sky);
+    float wet = SwampRain(w, p) * seen * sky;
+    c = lerp(c, float3(0.24, 0.27, 0.33), wet * (0.34 + 0.22 * NoiseA(p / 26.0 + float2(EventNow * 0.010, EventNow * 0.004))));
+    c = lerp(c, float3(0.74, 0.80, 0.90), Drops((uv - 0.5) * PictureSize / sqrt(CameraZoom), EventNow) * wet * 0.60);
 
     // Far is hazier.
     float haze = saturate((depth - 1.0) * 1.1) * 0.30 * MapZoom;
@@ -689,6 +736,14 @@ float4 ParchmentPS(VertexShaderOutput input) : COLOR
     float lum = dot(land, float3(0.30, 0.59, 0.11));
     float3 inked = lerp(land, lum * float3(1.10, 0.95, 0.72), 0.30) * (paper / float3(0.93, 0.85, 0.67)) * 1.02;
     float3 c = lerp(paper, inked, inWorld * 0.97 * Explored(w, p));   // (the places not seen yet: not drawn)
+
+    // The woods' fog, the paper left pale there, and the swamp's rain, pale strokes on darkened land (both as the game has them now).
+    float drawn = inWorld * Explored(w, p) * SkyShows();
+    float2 mist = WoodsFog(w, p, 0.0);
+    c = lerp(c, paper * lerp(0.82, 1.04, mist.y), mist.x * 0.76 * drawn);
+    float wet = SwampRain(w, p) * drawn;
+    c *= 1.0 - 0.32 * wet;
+    c = lerp(c, paper * 1.02, Drops((p - 128.0) * 1.9, 0.0) * wet * 0.62);
 
     // The places' names, inked (only those seen, with the fog).
     float2 lab = Label(w) * Explored(w, p) * MarksShow();

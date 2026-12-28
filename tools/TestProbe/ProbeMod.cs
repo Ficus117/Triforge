@@ -52,6 +52,10 @@ public sealed class ProbeMod : Mod
         ProbeStates.Start(ctx);
         ProbeBreak.Start(ctx);
         ProbeUnder.Start(ctx);
+        ProbeShaders.Start(ctx);
+        ProbeColors.Start(ctx);
+        ProbeStyles.Start(ctx);
+        ProbeMoves.Start(ctx);
         ProbeDungeonMap.Start(ctx);
         ProbeDrawings.Start(ctx);
         ProbeSlots.Start(ctx);

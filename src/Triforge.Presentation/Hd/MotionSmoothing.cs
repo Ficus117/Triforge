@@ -32,7 +32,7 @@ internal static class MotionSmoothing
         public readonly bool[] ObjOn = new bool[Objects];
         public bool Mode7;
         // the mods' pictures (Ppu.extObjs but the HUD's and the menus'): picture, world x, y, screen x, y
-        public readonly System.Collections.Generic.List<(Snes.Ppu.ExtImage Image, int X, int Y, int SX, int SY)> Ext = new();
+        public readonly System.Collections.Generic.List<(Snes.Ppu.ExtImage Image, int X, int Y, int SX, int SY, int Id)> Ext = new();
     }
 
     private const int ExtObjects = 28, Objects = ExtObjects + OamOwners.SpriteSlots - ExtSpriteSlots.First;
@@ -177,7 +177,7 @@ internal static class MotionSmoothing
         s_cur.Ext.Clear();
         foreach (var o in ppu.extObjs)
             if (!o.Screen && !o.Top)
-                s_cur.Ext.Add((o.Image, o.X + s_cur.Bg2X, o.Y + s_cur.Bg2Y, o.X, o.Y));
+                s_cur.Ext.Add((o.Image, o.X + s_cur.Bg2X, o.Y + s_cur.Bg2Y, o.X, o.Y, o.Id));
         s_haveCur = true;
     }
 
@@ -345,7 +345,7 @@ internal static class MotionSmoothing
             bool onScreen = false;
             foreach (var p in s_prev.Ext)
             {
-                if (p.Image != o.Image) continue;
+                if (p.Image != o.Image || p.Id != o.Id) continue;
                 if (p.SX == o.X && p.SY == o.Y && (p.X != wx || p.Y != wy)) onScreen = true;
                 int d = Math.Abs(p.X - wx) + Math.Abs(p.Y - wy);
                 if (d < bestD) { bestD = d; mx = p.X - wx; my = p.Y - wy; }

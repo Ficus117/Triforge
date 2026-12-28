@@ -101,6 +101,10 @@ public interface IPlayerHost
     /// <summary>The body pose Link is drawn in, in place of the one the game chooses: its row of the game's poses (kPlayerOam_Main,
     /// as yt in LinkOam_Main) times 256, plus its step; -1: the game's.</summary>
     int LinkPose { get; }
+    /// <summary>A mod's move has a frame of Link's: started now, or going on. True: it moved him, the game's own handler does not run.</summary>
+    bool RunMove();
+    /// <summary>A mod's move holds him above the ground (his shadow is the small one).</summary>
+    bool LinkInAir { get; }
     /// <summary>Link is about to lose <paramref name="damage"/> health (eighths of a heart): the amount he loses (0: none), null the game's.</summary>
     byte? DamageToLink(byte damage);
     /// <summary>Sprite k just pushed Link back (link_actual_vel_x / y / z set): they may be changed.</summary>

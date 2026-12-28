@@ -23,6 +23,8 @@ The game's own map of the world (X outdoors), for a mod's marks on it: whether i
 | `Func<bool, IEnumerable<MapMark>> MarksNow { get; set; }` | The marks a world's map shows, asked each time it is drawn (true: the Dark World's; up to 7), whatever the step of the story; null, or an answer of null: those of the story ([GameMap.Marks](GameMap)). |
 | `float Presence { get; }` | How much of the map is to be seen on the picture being drawn, 0 (none) to 1: its fades, and in Real world and Parchment its camera coming up from the place Link is in and going back down. The opacity of what a mod draws over it. |
 | `int Scale { get; }` | World pixels a pixel of the map's own picture stands for (the map shows the world at 1 / 16). |
+| `float SkyPresence { get; }` | How much of the sky over the map is to be seen on the picture being drawn, 0 to 1: in Real world it comes before the marks do ([GameMap.Presence](GameMap)), as the camera rises from the place Link is in. The opacity of what a mod draws of a weather. 0 on the other maps, which have none. |
+| `MapStyle Style { get; }` | The map the player chose in the options (World map): the one drawn when it is opened. |
 | `IReadOnlyList<AreaId> Whirlpools { get; }` | The areas that have a whirlpool, in the game's order. |
 | `float Zoom { get; }` | How large the map shows the world on the picture being drawn: 1 the game's map of the whole world, 4 its map close on Link; in Real world and Parchment all between and beyond, as the player zooms (R and L; a little more than 1 there for the whole world, that fills the view). |
 
@@ -47,6 +49,7 @@ The game's own map of the world (X outdoors), for a mod's marks on it: whether i
 | `IReadOnlyList<MapMark> Marks(int step)` | The world map's marks at a step of the story (0-8; up to 7). |
 | `(int, int) OriginalFluteIcon(int spot)` | The game's own flute map icon of place `spot`. |
 | `IReadOnlyList<MapMark> OriginalMarks(int step)` | The game's own marks at a step of the story. |
+| `Vector2? PlaceAt(UiPainter painter, Vector2 at)` | The world point (overworld pixels, the same in both worlds) under a point of the window, on the map `painter` draws over: [GameMap.PointOn](GameMap) the other way round, for a pointer or a picture made pixel by pixel. Outside 0 .. 4095 it is past the world's edges. Null when there is no map there. A shader finds it by itself ([ShaderStep.Map](ShaderStep)). |
 | `IReadOnlyList<MapPlaceName> PlaceNames(bool darkWorld)` | The places' names of a world on the world map (the Place names effect): the Light World's or the Dark World's. |
 | `Vector2? PointOn(UiPainter painter, int x, int y)` | Where world point (`x`, `y`) (overworld pixels, the same in both worlds) is in the window on the picture `painter` draws over, whichever map the player chose: the game's own, Original HD, Real world or Parchment, zoomed, moved and tilted as it is now. Null when it is not there (no map, or past its horizon); a point off the view is out of the window. `using Triforge.Presentation.Ui; Game.Ui.Hud.AddFixed(p => { var map = Game.World.Map; if (map.Presence > 0 && map.PointOn(p, 2304, 2640) is { } at) // Link's house p.Circle(at, 5, UiTheme.Gold * map.Presence); });` |
 | `void ResetFluteIcons()` | The flute map's icons back to the game's. |
@@ -63,4 +66,4 @@ The game's own map of the world (X outdoors), for a mod's marks on it: whether i
 | `bool TakeWhirlpool(AreaId to, int x, int y)` | A whirlpool swallows Link here and now (outdoors, in play) and leaves him at (x, y), world pixels, of area `to`, in either world: in the water he swims (with the flippers), on a bank he stands. The passage is the game's own (the whirl's sound, all blue, the other place). What whirlpools do when he touches them: [WorldEvents.WhirlpoolEntering](EventHub.WorldEvents). False: not now (indoors, a text, a transition). |
 | `(AreaId, int, int)? WhirlpoolDestination(AreaId from)` | Where the whirlpool of an area leads (the area and Link's place, world pixels), or null when it has none. |
 
-**Types used here:** [AreaId](AreaId), [DungeonId](DungeonId), [MapLook](MapLook), [MapMark](MapMark), [MapPlaceName](MapPlaceName), [ModImage](ModImage), [UiPainter](UiPainter)
+**Types used here:** [AreaId](AreaId), [DungeonId](DungeonId), [MapLook](MapLook), [MapMark](MapMark), [MapPlaceName](MapPlaceName), [MapStyle](MapStyle), [ModImage](ModImage), [UiPainter](UiPainter)

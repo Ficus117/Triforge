@@ -38,6 +38,13 @@ public sealed class Sky
     /// <summary>A flash of lightning over the whole picture, fading in about half a second (<paramref name="strength"/> 0 .. 1.5); the player's "Dim flashes" softens it.</summary>
     public void Flash(float strength = 1f) => SkyFx.Flash(strength);
 
+    /// <summary>How strong the player lets a flash be: 1, or 3/14 with the options' "Dim flashes". <see cref="Flash"/> sees to it itself; a
+    /// mod multiplies its own flashing lights by it (a shader, a picture).</summary>
+    public float FlashScale => SkyFx.FlashScale;
+
+    /// <summary>What is left now of the last <see cref="Flash"/>, already softened for the player: 0 none .. 1.5.</summary>
+    public float FlashLevel => SkyFx.FlashLevel;
+
     /// <summary>
     /// The game's own rain on the story's rainy night (its overlay added over the picture: the drops, the dark of the
     /// night and the flashes of lightning) not drawn, a mod drawing its own instead (<see cref="SetFall"/>,
@@ -45,6 +52,12 @@ public sealed class Sky
     /// heard, Misery Mire's rain kept).
     /// </summary>
     public bool HideGameRain { get => SkyFx.HideGameRain; set => SkyFx.HideGameRain = value; }
+
+    /// <summary>
+    /// The mist the HD atmosphere drifts through the Lost Woods (and the Dark World's woods) not drawn, a mod drawing its own. The rest
+    /// of the player's Atmosphere stays, and so does the game's own fog there.
+    /// </summary>
+    public bool HideMist { get => SkyFx.HideMist; set => SkyFx.HideMist = value; }
 
     /// <summary>
     /// A rainbow drawn in HD over the land (the game's sprites and the HUD stay clear of it): the circle it is part of,

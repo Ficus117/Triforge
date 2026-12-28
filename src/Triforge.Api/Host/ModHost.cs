@@ -237,6 +237,12 @@ internal sealed class ModPlayerHost : IPlayerHost
 {
     public bool LinkHidden { get; set; }
     public int LinkPose { get; set; } = -1;
+    /// <summary>The pose of the move that runs (LinkMove.Pose), over the one a mod set; -1: none.</summary>
+    public int MovePose = -1;
+    int IPlayerHost.LinkPose => MovePose >= 0 ? MovePose : LinkPose;
+    public Func<bool> LinkMoved;
+    public bool RunMove() => LinkMoved?.Invoke() == true;
+    public bool LinkInAir { get; set; }
     public Func<byte, byte> LinkDamage;
     public byte? DamageToLink(byte damage) => LinkDamage?.Invoke(damage);
     public Action<int> LinkRecoil;
@@ -298,6 +304,7 @@ internal sealed class ModWorldRules : IWorldRules
     public float DarkRoomLight { get; set; }
     public bool FlashesOff { get; set; }
     public Func<uint, uint> OwnGroundColor;
+    public void TilesDrawing(Triforge.Snes.Ppu ppu) => Triforge.Api.TileRegistry.Instance.BeforeLines(ppu);
     public ushort GroundColor(ushort game) => OwnGroundColor == null ? game : (ushort)Triforge.Api.Colors.ToSnes(OwnGroundColor(Triforge.Api.Colors.FromSnes(game)));
     public bool PowderAnyTime { get; set; }
     public Func<bool, bool> LampCone;

@@ -23,7 +23,7 @@ public sealed class MyMod : Mod
 }
 ```
 
-**Reached with** `context.Mod`, `context.Server.Mod`, `Game.World.ModWorld.Mod`
+**Reached with** `context.Mod`, `context.Server.Mod`, `Game.Link.CurrentMove.Mod`
 
 **Properties**
 

@@ -58,14 +58,6 @@ internal sealed class PanelPainter
     /// <summary>The third page: a mod's menu.</summary>
     public PanelMenus Menus { get; } = new();
 
-    /// <summary>The first page, when it is a mod's: Enhanced inventory's ring.</summary>
-    public PanelRing Ring { get; } = new();
-
-    /// <summary>The page shown is the ring of items.</summary>
-    public static bool RingShows => Shown == PanelPage.Items && PanelRing.There;
-
-    private static bool OfMod => Shown == PanelPage.Menu || RingShows;
-
     private static PanelPage Shown
     {
         get => SettingsStore.General.Display.PanelPage;
@@ -78,12 +70,12 @@ internal sealed class PanelPainter
         }
     }
 
-    /// <summary>Where the menu, or the ring of items, is in a panel of that size (empty: another page shows, or there is no room for one).</summary>
-    public static Rectangle MenuPlace(Point size) => OfMod ? Page(size) : Rectangle.Empty;
+    /// <summary>Where the menu is in a panel of that size (empty: another page shows, or there is no room for one).</summary>
+    public static Rectangle MenuPlace(Point size) => Shown == PanelPage.Menu ? Page(size) : Rectangle.Empty;
 
-    /// <summary>A panel of that size shows the hearts and the counters: not when the player has them on the game's picture (HUD beside the
-    /// game), nor where the menu needs their room (the game's picture has them then too).</summary>
-    public static bool HasStatus(Point size) => SettingsStore.General.Display.HudOnPanel && (!OfMod || Page(size, kStatus + kPad) is var page && (page.IsEmpty || !UiScreens.IsLow(page.Size)));
+    /// <summary>A panel of that size shows the hearts and the counters: not when the player has them on the game's picture (Show the HUD on:
+    /// Upper screen), nor where the menu needs their room (the game's picture has them then too).</summary>
+    public static bool HasStatus(Point size) => SettingsStore.General.Display.HudOnPanel && (Shown != PanelPage.Menu || Page(size, kStatus + kPad) is var page && (page.IsEmpty || !UiScreens.IsLow(page.Size)));
 
     /// <summary>The hearts and the counters fit in a panel of that size.</summary>
     public static bool Fits(Point size) => size.X > 0 && size.Y >= (kStatus + kPad) * size.X / kWide;
@@ -154,7 +146,7 @@ internal sealed class PanelPainter
             Shown = PanelPage.Menu;
         }, more: true);
         if (Shown == PanelPage.Map) Map(p, page, ground != null ? view : null, ground);
-        else if (Shown == PanelPage.Items && !RingShows) PanelItems.Draw(p, page, Icon, Equips);   // (a mod's screen is drawn over it: SidePanel)
+        else if (Shown == PanelPage.Items) PanelItems.Draw(p, page, Icon, Equips);   // (the menu is drawn over it: SidePanel)
     }
 
     private void Tab(UiPainter p, Rectangle r, string name, bool on, Action open, bool more = false)

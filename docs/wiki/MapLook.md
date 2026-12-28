@@ -20,9 +20,10 @@ Game.World.Map.Look.Snow = 1f;      // the land under the snow
 
 | Member | What it does |
 |---|---|
+| `bool AreaWeather { get; set; }` | The weather that lasts in a place of the game, on the map for as long as it does: the fog over the Lost Woods, the rain over the Dark World's swamp. False: neither, on the Parchment too. |
 | `float Autumn { get; set; }` | The greens turned to autumn's yellows and reds, 0 .. 1. |
 | `float Blue { get; set; }` | The map's blue multiplied (1: as it is). |
-| `float Clouds { get; set; }` | How much of the sky the clouds over the map cover, 0 none .. 1 all. |
+| `float Clouds { get; set; }` | How much of the sky the clouds over the map cover, 0 none (not one, for a mod that draws its own) .. 1 all. |
 | `float Green { get; set; }` | The map's green multiplied (1: as it is). |
 | `float Night { get; set; }` | The night over the map: 0 day .. 1 deep night. |
 | `float Overcast { get; set; }` | A grey, heavy sky: the clouds darker, the land dimmer, 0 .. 1. |

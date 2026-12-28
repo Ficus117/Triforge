@@ -121,6 +121,23 @@ public sealed partial class PlayerCharacter
     public int AnimationStep => link_animation_steps;
     /// <summary>He is walking (a direction held and moving).</summary>
     public bool IsWalking => link_direction != 0 && State == LinkState.Ground;
+    /// <summary>The move of a mod's that carries him now (<see cref="ModContext.AddMove"/>); null: none. <see cref="State"/> is then
+    /// <see cref="LinkState.Ground"/>.</summary>
+    public LinkMove CurrentMove => LinkMoves.Running;
+    /// <summary>
+    /// His feet would stand on floor with his body's top left at (<paramref name="x"/>, <paramref name="y"/>), world pixels of the
+    /// place he is in: no wall, ledge, door, pit, deep water or spikes there. For a <see cref="LinkMove"/> to know where it may end.
+    /// </summary>
+    public bool CanStandAt(int x, int y)
+    {
+        for (int corner = 0; corner < 4; corner++)
+        {
+            if (TileRegistry.Instance.BehaviorAt(x + (corner & 1) * 15, y + 8 + (corner >> 1) * 15) is not { } tile ||
+                LinkMoving.KindOf((byte)tile, WorldRegistry.Instance.IsIndoors) != LinkMoving.Kind.Floor)
+                return false;
+        }
+        return true;
+    }
     /// <summary>What he is doing, as the game's player states.</summary>
     public LinkState State => (LinkState)link_player_handler_state;
 

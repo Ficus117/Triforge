@@ -53,8 +53,8 @@ fault closes.
 
 ## Limits
 
-- **Rendering.** A mod cannot add its own rendering passes (shaders): it draws pictures and changes colors and
-  light.
+- **Rendering.** A mod's [shaders](Shaders) work on the finished picture, step by step. The console's own drawing (tiles,
+  sprites, layers) is not theirs to replace.
 - **Japanese versions.** The letters a mod adds to the font (accents...) do not exist there.
 - **Worlds.** A world is a grid of 8 x 8 cells of 512 pixels. For more, several worlds are joined by their edges.
   An area takes any rectangle of cells.

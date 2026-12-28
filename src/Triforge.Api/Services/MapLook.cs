@@ -20,11 +20,15 @@ public sealed class MapLook
     /// <summary>The night over the map: 0 day .. 1 deep night.</summary>
     public float Night { get; set; }
 
-    /// <summary>How much of the sky the clouds over the map cover, 0 none .. 1 all.</summary>
+    /// <summary>How much of the sky the clouds over the map cover, 0 none (not one, for a mod that draws its own) .. 1 all.</summary>
     public float Clouds { get; set; } = 0.3f;
 
     /// <summary>A grey, heavy sky: the clouds darker, the land dimmer, 0 .. 1.</summary>
     public float Overcast { get; set; }
+
+    /// <summary>The weather that lasts in a place of the game, on the map for as long as it does: the fog over the Lost Woods, the rain
+    /// over the Dark World's swamp. False: neither, on the Parchment too.</summary>
+    public bool AreaWeather { get; set; } = true;
 
     /// <summary>Rain falling over the map (a grey veil under the clouds), 0 .. 1.</summary>
     public float Rain { get; set; }
@@ -51,5 +55,6 @@ public sealed class MapLook
         Night = Overcast = Rain = Snow = Autumn = 0f;
         Red = Green = Blue = Saturation = 1f;
         Clouds = 0.3f;
+        AreaWeather = true;
     }
 }

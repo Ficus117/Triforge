@@ -18,7 +18,10 @@ The sky over the game ([GraphicsRegistry.Sky](GraphicsRegistry)), set by a mod (
 | `float Amount { get; }` | How much falls, 0 .. 1: a few drops .. a downpour ([Sky.SetFall](Sky)). |
 | `float? CloudCover { get; set; }` | How much of the sky the clouds cover, 0 clear (no cloud at all) .. 1 overcast (no gap left: no sun anywhere); null: the engine's own (a few clouds). Under the trees of the Lost Woods no cloud's shadow is seen: the light only goes down as the sky gets covered. |
 | `Precipitation Fall { get; }` | What falls ([Sky.SetFall](Sky)). |
+| `float FlashLevel { get; }` | What is left now of the last [Sky.Flash](Sky), already softened for the player: 0 none .. 1.5. |
+| `float FlashScale { get; }` | How strong the player lets a flash be: 1, or 3/14 with the options' "Dim flashes". [Sky.Flash](Sky) sees to it itself; a mod multiplies its own flashing lights by it (a shader, a picture). |
 | `bool HideGameRain { get; set; }` | The game's own rain on the story's rainy night (its overlay added over the picture: the drops, the dark of the night and the flashes of lightning) not drawn, a mod drawing its own instead ([Sky.SetFall](Sky), [ScreenGrade.Darkness](ScreenGrade), [Sky.Flash](Sky)). Drawing only: the game runs as it does (its thunder heard, Misery Mire's rain kept). |
+| `bool HideMist { get; set; }` | The mist the HD atmosphere drifts through the Lost Woods (and the Dark World's woods) not drawn, a mod drawing its own. The rest of the player's Atmosphere stays, and so does the game's own fog there. |
 | `float Rainbow { get; }` | The rainbow's strength now, 0: none ([Sky.SetRainbow](Sky)). |
 | `float Wind { get; set; }` | The wind: how fast the clouds drift and how slanted the rain and snow fall (1 the engine's, 0 calm, up to 4), blowing to the right; negative, to the left (the clouds, the rain and the snow all go that way). |
 

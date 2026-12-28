@@ -19,6 +19,8 @@ journal.Pressed.Subscribe(() => Game.Ui.Notifications.Show(null, 0, "Journal", "
 
 Read by the game's frames, it is kept in the replays and the bug reports as the game's buttons are: what it changes in the game happens again the same.
 
+**Reached with** `Game.Link.CurrentMove.Control`
+
 **Properties**
 
 | Member | What it does |

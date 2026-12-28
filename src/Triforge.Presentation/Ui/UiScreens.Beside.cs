@@ -15,7 +15,6 @@ internal static partial class UiScreens
     private static readonly List<Texture2D> s_besidePool = new();
     private static readonly List<(Rectangle At, string Action)> s_besideKeys = new();
     private static readonly Touches s_besideTouches = new();
-    private static bool s_besideKeyed;   // the keys and the controller are read as a screen of the paused game reads them
     private static bool s_besideTurn;    // its own code runs: what it opens goes over it
     private static double s_besideTime;
     private static float s_besideScale = 1;
@@ -33,15 +32,10 @@ internal static partial class UiScreens
     /// <summary>The page beside the game still scrolls by itself.</summary>
     public static bool BesideRuns => s_beside.Count != 0 && s_besideTouches.Runs;
 
-    /// <summary>The code that runs is a screen's beside the game, one that is not to see the game's buttons held.</summary>
-    public static bool BesideKeyless => s_besideTurn && !s_besideKeyed;
-
-    /// <summary>Shows a screen beside the game, in the place of the one there. Without <paramref name="keys"/>, it sees no button of
-    /// the game's held: one that closes with them would at each blow of the sword.</summary>
-    public static void OpenBeside(UiScreen screen, bool keys = true)
+    /// <summary>Shows a screen beside the game, in the place of the one there.</summary>
+    public static void OpenBeside(UiScreen screen)
     {
         CloseBeside();
-        s_besideKeyed = keys;
         s_beside.Add(screen);
     }
 
@@ -119,9 +113,8 @@ internal static partial class UiScreens
         catch (Exception ex) { Fail(s, "Closed", ex); }
     }
 
-    /// <summary>Draws the screen beside the game in that part of the picture set as the target; <paramref name="arrange"/>, if any,
-    /// sets the scale and the place of the game's picture it draws with.</summary>
-    public static void DrawBeside(SpriteBatch sb, GraphicsDevice gd, Rectangle place, Action<UiPainter> arrange = null)
+    /// <summary>Draws the screen beside the game in that part of the picture set as the target.</summary>
+    public static void DrawBeside(SpriteBatch sb, GraphicsDevice gd, Rectangle place)
     {
         if (s_beside.Count == 0 || !UiTheme.Ready || place.Width < 16 || place.Height < 16)
             return;
@@ -132,7 +125,6 @@ internal static partial class UiScreens
         // (one made for the fingers fits 1080 x 500 times S: as big as that allows, but with its room for all when it can have it)
         if (top.TouchSized)
             p.S = Math.Clamp(Math.Min(p.Width / kFingersWide, p.Height / (p.Height < 0.5f * p.Width ? 500f : kRoomy)), p.S, 1.45f * p.S);
-        arrange?.Invoke(p);
         s_besideScale = p.S;
         p.Touching = top.TouchSized;
         s_besideKeys.Clear();

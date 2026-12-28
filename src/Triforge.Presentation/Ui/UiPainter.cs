@@ -54,6 +54,10 @@ public sealed class UiPainter
     // A part of the game's picture (0 to 1 across, 0 to 1 down) in window pixels.
     internal Vector2 PicturePoint(Vector2 part) => new Vector2(Whole.View.X + part.X * Whole.View.Width, Whole.View.Y + part.Y * Whole.View.Height) / _size;
 
+    // The other way round.
+    internal Vector2 PictureOf(Vector2 at) => new Vector2((at.X * _size - Whole.View.X) / Whole.View.Width, (at.Y * _size - Whole.View.Y) / Whole.View.Height);
+    internal Vector2 GameOf(Vector2 at) => PictureOf(at) * new Vector2(GameWidth, GameHeight) - new Vector2((GameWidth - 256) / 2f, 0);
+
     /// <summary>
     /// Window pixels per game pixel. A drawing of the HUD that is to be as big as the game's own there multiplies it by the HUD's
     /// size (Game.Ui.Hud.Size).

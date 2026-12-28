@@ -2,13 +2,59 @@
 
 One section per version of the modding API (`ModApi.Version`). A major version may break mods; a minor one only adds.
 
-## 14.6
+## 14.13
 
 - **The player's own game goes back.** `Game.Replay.KeptForRewind` (how many of the last frames to keep; none until a mod asks),
   `Rewind(frames)`: the last seconds are shown backwards and the player has the game from there, still their own (it saves, it
   earns achievements). `CanRewind`, `IsRewinding`, `Rewound`.
 - **A screen played with the game's own touch buttons.** `ModHdScreen.KeepsGameButtons`: a phone's buttons stay where and as big as they
   are in the game, instead of the two narrow columns beside a mod's screen.
+
+## 14.12
+
+- **Shaders over the HD world map.** `ShaderStep.Map` with `ShaderPlace.After`, and in `Triforge.fxh` `MapPlaceAt(uv)` (the world's place under a
+  pixel), `MapMarkAt(uv)`, `MapSky`, `MapRise`, `MapParchment`. See [Shaders](wiki/Shaders.md#over-the-world-map).
+- **The map read.** `Game.World.Map.PlaceAt(painter, at)` (`PointOn` the other way round, on every map), `Style` (`MapStyle`), `SkyPresence`.
+- **The engine's own weather away.** `MapLook.AreaWeather` (the woods' fog and the swamp's rain on the map), `Game.Graphics.Sky.HideMist` (the HD
+  atmosphere's mist in the Lost Woods).
+- `MapLook.Clouds = 0` now draws no cloud, as it said: some were left. From 0.05 up nothing changed.
+- **What the player chose.** `Game.Graphics.Sky.FlashScale` (Dim flashes) and `FlashLevel`, `Game.Sound.AreEffectsOn`.
+
+## 14.11
+
+- **Moves of a mod's own for Link.** `ModContext.AddMove(id)` (`LinkMove`): a jump, a roll, a climb, a glide. `Control`, `CanStart`, `WhileDashing`,
+  `Start`, `End`; `Started`, `Moving`, `Ended` (`LinkMoveEnd`); `SpeedX`, `SpeedY`, `Steer`, `Height`, `Rise`, `Gravity`, `Over` (`LinkOver`), `Hovers`,
+  `Pose`, `PoseStep`, `Untouchable`. The game keeps him out of walls, and pits, water and enemies take him as always.
+  See [New moves for Link](wiki/Moves-for-Link.md).
+- `Game.Link.CurrentMove`, `Game.Link.CanStandAt(x, y)`.
+
+## 14.9
+
+- **Pictures see-through, turned, resized.** `Game.Graphics.DrawWorld` and `DrawScreen` with a `PictureStyle`: `Opacity`, `Adds` (as light),
+  `Angle`, `Scale`, `ScaleX`, `ScaleY`, `PivotX`, `PivotY`, `Tint`, `Priority`, `InFront`, `FlipX`, `FlipY`, `Flash`. A picture's
+  half-transparent pixels show as they are when it is drawn with one; `ModImage.Crop`, `Strip` and `Recolor` keep them.
+  See [Graphics](wiki/Graphics.md#see-through-turned-resized).
+- **Particles.** `Game.Graphics.AddParticles(image)` (`ParticleSystem`, `Particle`): smoke, sparks, leaves, magic, a number each second or in
+  bursts (`Emit`), with `Appearing` and `Moving` for a mod's own way of moving them.
+
+## 14.7
+
+- **The scenery in other colors.** `Game.World.Tiles.Recolor(color, where)`, `RecolorOutdoors`, `RecolorInRoom`, `RecolorTiles` (`TileRecolor`: `On`,
+  `Overlays`, `Refresh`, `Remove`): the game's own tiles drawn in colors their palettes do not have, those chosen and no others, through its
+  animations and fades. See [Graphics](wiki/Graphics.md#the-scenery-in-other-colors).
+- **The scenery read as it is shown.** `Game.World.Tiles.ShownAt(x, y, layer)`, `ReadShown` (`ShownTile`): a tile's colors now, the ground's
+  behind it, its graphics, palette and flips, its area, room and map tile, whether a mod or the open world put it there.
+
+## 14.6
+
+- **Shaders.** `ModContext.AddShader(file, step, place)` (`ModShader`): a mod's shader before a step of the picture, after it or in its place
+  (`ShaderStep`: the filter, the HD water, the lights, the atmosphere, the grade, the HUD, the screen effect; `ShaderPlace`). `Set` gives it
+  values and pictures, `Drawing` is called before each picture, `On`, `Technique`, `Reload`, `Failed`. One that fails is left out, and the
+  engine's own step comes back.
+- **Pictures for shaders.** `ModContext.LoadShaderTexture` and `ShaderTexture` (the mod's pixels or numbers, with mipmaps if asked); `ModContext.AddShaderMap`
+  (`ShaderMap`): a picture drawn by a shader first, which may carry on from what it drew before.
+- **The mod template** compiles the `.fx` files of the `Shaders` folder; `Shaders/Triforge.fxh` holds what a shader may read. See the
+  [Shaders](wiki/Shaders.md) guide.
 
 ## 14.5
 

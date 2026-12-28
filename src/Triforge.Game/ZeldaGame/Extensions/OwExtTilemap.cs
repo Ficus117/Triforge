@@ -69,6 +69,8 @@ public static class OwExtTilemap
             ppu.extCoreToo = false;
             ppu.extBankSource = null;
             ppu.extSkyBank = null;
+            ppu.extGroundTiles = null;
+            ppu.placedOverlay = null;
             return;
         }
         var key = new AreaKey
@@ -95,9 +97,9 @@ public static class OwExtTilemap
         bool open = overworld && OpenWorld.Shown;   // the open world: every BG2 tile from the world's map, the view may show the neighbours
         ppu.extTileSource = overworld && (cur.Valid || prev.Valid || open) ? source : null;
         ppu.extCoreToo = open;
-        OpenWorld.BeforeDraw(ppu);   // the neighbours drawn with their own graphics (the PPU's banks)
         ppu.extWorldX = Ram.BG2HOFS_copy2;
         ppu.extWorldY = Ram.BG2VOFS_copy2;
+        OpenWorld.BeforeDraw(ppu);   // the neighbours drawn with their own graphics (the PPU's banks)
     }
 
     /// <summary>
@@ -128,7 +130,7 @@ public static class OwExtTilemap
     public static int TileAttr(int wx, int wy)
     {
         int m16;
-        if (OpenWorld.TryRead(wx, wy, out ushort open))
+        if (OpenWorld.TryReadPicture(wx, wy, out ushort open))
             m16 = open;   // the open world: the whole world's map
         else if (OwBigArea.TryReadWorld(wx, wy, out ushort big))
             m16 = big;   // a mod's area larger than the WRAM buffer: its whole map
@@ -151,7 +153,7 @@ public static class OwExtTilemap
     private static int Lookup(int wx, int wy)
     {
         int m16;
-        if (OpenWorld.TryRead(wx, wy, out ushort open))
+        if (OpenWorld.TryReadPicture(wx, wy, out ushort open))
             m16 = open;   // the open world: the whole world's map
         else if (OwBigArea.TryReadWorld(wx, wy, out ushort big))
             m16 = big;   // a mod's area larger than the WRAM buffer: its whole map

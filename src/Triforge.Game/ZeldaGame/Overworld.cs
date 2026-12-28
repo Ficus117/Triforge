@@ -735,6 +735,7 @@ public static partial class Overworld
         Graphics_LoadChrHalfSlot();
         OpenWorld.SetCameraBounds();   // port: the open world: the camera goes on into the areas that look alike
         Overworld_OperateCameraScroll();
+        OpenWorld.KeepToWalls();   // port: the open world: the view stays on Link's side of a border nobody can walk over
         if (main_module_index != 11)
         {
             Overworld_UseEntrance();
@@ -781,6 +782,7 @@ public static partial class Overworld
         {
             // after
             y >>= 1;
+            OwWalls.GiveBack();   // port: the transition counts on the game's own camera
             if (GameHost.InModWorld is { } mw && !mw.EnterCell(((current_area_of_player + kSwitchAreaTab3[y]) >> 1) & 0x3f, y))
                 return;   // port: the edge of a mod's world
             Dungeon.Dungeon_ResetTorchBackgroundAndPlayerInner();
@@ -1786,10 +1788,13 @@ public static partial class Overworld
 
         if (player_is_indoors != 0 || GameCode.Has(CodeDifference.DrowningRestoresCameraOutdoors))
         {
-            camera_y_coord_scroll_low = camera_y_coord_scroll_low_cached;
-            camera_y_coord_scroll_hi = (ushort)(camera_y_coord_scroll_low + 2);
-            camera_x_coord_scroll_low = camera_x_coord_scroll_low_cached;
-            camera_x_coord_scroll_hi = (ushort)(camera_x_coord_scroll_low + 2);
+            OwWalls.Without(static () =>   // port: what was remembered is the game's own camera
+            {
+                camera_y_coord_scroll_low = camera_y_coord_scroll_low_cached;
+                camera_y_coord_scroll_hi = (ushort)(camera_y_coord_scroll_low + 2);
+                camera_x_coord_scroll_low = camera_x_coord_scroll_low_cached;
+                camera_x_coord_scroll_hi = (ushort)(camera_x_coord_scroll_low + 2);
+            });
         }
         // WORD(quadrant_fullsize_x) = WORD(quadrant_fullsize_x_cached)
         g_ram[0xA6] = g_ram[0xC19C];
@@ -3310,6 +3315,7 @@ public static partial class Overworld
 
     public static void Overworld_EnterSpecialArea()
     {
+        OwWalls.GiveBack();   // port: the camera to come back to is the game's own
         num_memorized_tiles = 0;
         overworld_area_index_spexit = overworld_area_index;
         TM_copy_spexit = g_ram[0x1C]; // BYTE(TM_copy)

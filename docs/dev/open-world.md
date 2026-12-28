@@ -145,7 +145,7 @@ the one in video memory.
 - Done: the desert's corner (28 / 29 / 30 / 32 / 3a), around the Eastern Palace and the Palace of Darkness (15, 16, 1d, 1e, 25 and
   55, 56, 5d, 5e, 65), the ravine under them (1e / 2e / 2f / 37), Lake Hylia's sides (34 / 35 / 3c, 35 / 37), the mountain (03 / 05), the
   south of the bridge in both worlds.
-- Left as the game has them: the waterfalls (0f / 17), the back of the castle and of the pyramid, seen from the north (13 / 1b, 14 / 1b), the
+- Left as the game had them then (most of these are mended since, see 2026-12-27): the waterfalls (0f / 17), the back of the castle and of the pyramid, seen from the north (13 / 1b, 14 / 1b), the
   two woods' and a few cliffs' ends beside a path (18 / 22, 1a / 22, 05 / 07, 32 / 3a...): nothing of the game's own fits there
   without changing a place where Link goes.
 - To add some: a tile beside another must be a pair the game itself has inside an area (the slopes: d0 d2 going down to the
@@ -175,3 +175,42 @@ the one in video memory.
 - Tests: PROBE=owborders with POWOFF=N (off N frames after Link walks to the border), POWBACK=1 (he turns back),
   POWHOUSE=1 (off inside a house), POWSTATE=1 (a state saved with it on, loaded with it off), POWRANGE=A-B (those borders).
   An `owoff:` line with FROZEN, OUT-OF-VIEW, WRONG-TILES or UNFIT is a failure.
+
+### 2026-12-27: more borders mended, the woods and the swamp joined, and a few borders the view goes around
+- `OwBorders` mends more places in both worlds, listed by eye. Some change where Link can stand (single rocks taken away on open ground,
+  cliff tops nobody gets to); no ground Link can reach is joined to other ground or cut off.
+- North and west of the Eastern Palace and the Palace of Darkness (16 / 1e, 17 / 1e, 1d / 1e, 25 / 1e, the same in both worlds) each piece of
+  ground has a height, and ends at its own cliff's edge above the palace. `OwBlends.Edges.cs` lays the parts the game has no tile for:
+  the edge along a cliff's top, a cliff's foot, the back of the palace's roof. The picture only.
+- **The view's walls** (`Extensions/OwWalls.cs`): around the pyramid while Link is on it, and north of the castle while he is at it. The
+  view keeps to Link's side and swings around the border's end with him. A map made in the
+  editor has none. Where the view goes depends only on where Link is (`Around`), without jumps; a spring follows it, 15 frames ahead of
+  Link, with its speed and its change of speed limited. Away from the walls the camera is the game's own, to the pixel.
+- The game's own camera must be given back (`OwWalls.GiveBack`) to whatever counts on it: a transition (it slides until the camera
+  is at its place), a door, a special area. `OwWalls.Without` for what is remembered while the view stays (`CacheCameraProperties`).
+  A picture wider than an area (21:9) has no room between two walls: the camera is the game's own there.
+- **Two pictures of one place.** On the pyramid there is sky, and the view stops at its foot; from the areas around the sky is a river
+  (`OwBorders.ShowFromOutside`, `ShowSky`). The sky is BG1 on a black backdrop: `OwOverlay.ShowSky` takes
+  both away as Link leaves (else they show around the trees, whose tiles let the backdrop through) and puts them back.
+  `Ppu.extSkyBank`, the sky seen from beside it, is only for maps made in the editor now. The castle's back shows only from its own side; from north of the moat the bank goes on
+  in its place (`OwBorders.Picture`, the picture only: what stands in Link's way is the map's, `TryReadPicture` against `TryRead`).
+- **The Lost Woods, the Skull Woods and the swamp** are joined to their neighbours. `Extensions/OwOverlay.cs` lays the fog, the canopy
+  and the rain over the picture by place, softly over the border, the same from both sides; deep inside it is the game's own to the
+  pixel. The HD rain, mist and night go by the same weight (`Screen.fx`, `WeatherEdge`: **the compiled Content must be built again**).
+  The story's first rain falls everywhere as before. Death Mountain's clouds are not joined: they lie behind the ground.
+- The Skull Woods' colors turn into the neighbours' by place, over 128 pixels on both sides (`OpenWorld.WoodsBlendAt`), not by the
+  area Link is in.
+- The woods' three southern tunnels have solid first pixels, which the transition used to carry Link over: `OpenWorld.TunnelAttr`.
+- `Extensions/OwBlends.cs` lays a tree's round side over the tile behind it, from the game's own tiles as they are shown, where there is no
+  tile for it. The picture only. Along the woods' east and south borders `OwBorders` carries the woods' own
+  pattern of trees on (3 tiles apart, each row 3 tiles on and half a tree over); `OwBlends.Woods.cs` lists the places in it the game
+  has no tile for (treetops before trunks or a cliff, the two whole trees over each southern tunnel, with none right behind them); an entry may lie on the ones before it (`kOnTop`).
+- `OwWalls` is in `PortState` (states, replays).
+- **The HD world maps** (`WorldMapArt`, Real world and Parchment) are drawn from the mended ground while Open world is on
+  (`OwBorders.MendMap`, `OwBlends.OnMap`), the mods' tiles over it as before: the castle as from inside, the pyramid as from outside,
+  with the river. The map is made again when the option changes. `WorldMapFade` turns the Skull Woods' and Death Mountain's colors
+  into those around them over 128 pixels on both sides of the border, for the pictures both areas have (Death Mountain only on the map).
+- The HD world maps also show the weather an area always has, as the game has it now and with Open world on or off: fog on the
+  Lost Woods until the Master Sword is taken (their canopy is never drawn) and on the Skull Woods, rain over the swamp
+  (`WorldMapArt.HasWoodsFog`, `HasSwampRain`; `WorldMap.fx`, `AreaWeather`). It drifts on the Real world map and is still on the
+  Parchment. A mod with its own weather on the map can ask `HasWoodsFog`, to leave its own fog out.

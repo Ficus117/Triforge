@@ -73,6 +73,33 @@ public sealed class ModContext
     public ModImage LoadImage(string relativePath, int frameWidth = 0, int frameHeight = 0) =>
         ModImage.Load(PathOf(relativePath), frameWidth, frameHeight);
 
+    /// <summary>
+    /// Adds a shader of the mod to the game's picture, in place of one of its steps, before it or after it. When several mods take the
+    /// same step's place, the last one added that is on is drawn. See <see cref="ModShader"/>.
+    /// </summary>
+    /// <param name="relativePath">The compiled shader in the mod's folder ("Shaders/Water.mgfx").</param>
+    public ModShader AddShader(string relativePath, ShaderStep step, ShaderPlace place = ShaderPlace.Instead) => new(Mod, Folder, relativePath, step, place, null);
+
+    /// <summary>
+    /// Adds a picture that a shader of the mod draws before the game's picture goes through its steps, for its other shaders to read
+    /// (<see cref="ShaderMap"/>), drawn in the order they are added.
+    /// </summary>
+    /// <param name="scale">Its size: 1 as many pixels as the game's picture, 0.5 half as many each way...</param>
+    /// <param name="precise">16-bit numbers, below 0 and above 1 too, rather than 8 bits from 0 to 1.</param>
+    public ShaderMap AddShaderMap(string relativePath, float scale = 1f, bool precise = false) =>
+        scale is > 0f and <= 8f ? new ShaderMap(Mod, Folder, relativePath, new Presentation.Hd.FxMap { Scale = scale, Precise = precise })
+        : throw new ArgumentOutOfRangeException(nameof(scale), "above 0, up to 8");
+
+    /// <summary>The same with a size of its own, in pixels, whatever the game's picture is.</summary>
+    public ShaderMap AddShaderMap(string relativePath, int width, int height, bool precise = false) =>
+        width is >= 1 and <= 4096 && height is >= 1 and <= 4096 ? new ShaderMap(Mod, Folder, relativePath, new Presentation.Hd.FxMap { Width = width, Height = height, Precise = precise })
+        : throw new ArgumentException("1 to 4096 pixels each way");
+
+    /// <summary>Loads a PNG of the mod's folder for its shaders, its four channels as they are.</summary>
+    /// <param name="mipmaps">Smaller copies are made too, for a picture drawn smaller than it is.</param>
+    public ShaderTexture LoadShaderTexture(string relativePath, bool mipmaps = false) =>
+        new(new Presentation.Hd.FxTexture(File.ReadAllBytes(PathOf(relativePath)), mipmaps));
+
     /// <summary>Registers a new kind of sprite; put sprites of it with its <see cref="ModSpriteType.Spawn"/>.</summary>
     public T RegisterSprite<T>(T type) where T : ModSpriteType
     {
@@ -144,6 +171,26 @@ public sealed class ModContext
         var control = new ModControl(Mod, Settings, id, name, help, keyboard, controller);
         ModControls.Add(control);
         return control;
+    }
+
+    /// <summary>
+    /// A move of the mod's own for Link: a jump, a roll, a climb (<see cref="LinkMove"/>). The mod says when it starts, how he moves
+    /// and in which pose; the game keeps him out of walls, and pits, water and enemies take him as ever.
+    /// <code>
+    /// using Microsoft.Xna.Framework.Input;
+    ///
+    /// var jump = ctx.AddMove("jump");
+    /// jump.Control = ctx.AddControl("jump", "Jump", "Link jumps.", ControlInput.OfKey(Keys.Space), ControlInput.OfController("R3"));
+    /// jump.Started = m => m.Rise = 2.5;
+    /// jump.Moving = m => m.Steer(1.5);
+    /// </code>
+    /// </summary>
+    /// <param name="id">Its name in save states: letters, digits and '_', never changed once the mod is out.</param>
+    public LinkMove AddMove(string id)
+    {
+        if (!Mod.IsValidId(id))
+            throw new ArgumentException($"invalid id '{id}' (letters, digits and '_', starting with a letter)", nameof(id));
+        return LinkMoves.Add(new LinkMove(Mod, id));
     }
 
     /// <summary>

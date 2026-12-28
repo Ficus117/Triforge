@@ -9,12 +9,18 @@ namespace Triforge.Host.Panel;
 
 /// <summary>
 /// The panel's first page: what Link has for Y, each bottle and each mod's item apart, in cells as large as the page allows for a
-/// finger; along the foot, where there is room, his equipment, the pendants and the crystals.
+/// finger; along the foot, where there is room, his equipment, the pendants and the crystals. More items than fit in cells of a
+/// finger's size (the mods') are on several pages, turned by a tall button on each side.
 /// </summary>
 internal static class PanelItems
 {
     private const float kFoot = 40, kGap = 4;   // (the panel's design units)
     private const int kLeast = 4;               // cells across at least: a few items are not giant ones
+    private const float kFinger = 68;           // a cell's side at least, before there are pages
+    private const float kTurn = 58;             // the pages' buttons, across
+
+    private static int s_page;
+    private static string s_onY;   // the item on Y as last drawn: another one brings its page
 
     private static ItemRegistry Bag => ItemRegistry.Instance;
 
@@ -26,11 +32,30 @@ internal static class PanelItems
         bool footed = r.Height > 0.4f * r.Width;
         var room = footed ? r with { Height = r.Height - (int)((kFoot + 2 * kGap) * S) } : r;
         var all = Items();
-        int across = Across(all.Count, room);
-        float side = Side(across, all.Count, room);
-        int rows = Rows(all.Count, across);
+        var sides = room;
+        int count = all.Count, across = Across(count, room), pages = 1;
+        if (Side(across, count, room) < kFinger * S)
+        {
+            var between = room;
+            between.Inflate(-(int)((kTurn + kGap) * S), 0);
+            across = Math.Max(1, (int)(between.Width / (kFinger * S)));
+            count = across * Math.Max(1, (int)(between.Height / (kFinger * S)));
+            pages = (all.Count + count - 1) / count;
+            (sides, room) = (room, between);
+        }
+        int onY = all.FindIndex(a => a.On);
+        string nameOfY = onY < 0 ? null : all[onY].Name;
+        if (nameOfY != s_onY && onY >= 0)
+            s_page = onY / count;
+        s_onY = nameOfY;
+        s_page = Math.Clamp(s_page, 0, pages - 1);
+        if (pages > 1)
+            Turns(p, sides, pages, touch);
+        float side = Side(across, count, room);
+        int rows = Rows(count, across);
         float wide = Math.Min(room.Width / (float)across, 1.3f * side);   // (the room there is left and right is theirs too)
-        float x0 = room.Center.X - wide * Math.Min(across, Math.Max(all.Count, 1)) / 2, y0 = room.Center.Y - side * rows / 2;
+        float x0 = room.Center.X - wide * Math.Min(across, Math.Max(count, 1)) / 2, y0 = room.Center.Y - side * rows / 2;
+        all = all.Skip(s_page * count).Take(count).ToList();
         for (int i = 0; i < all.Count; i++)
         {
             var (name, picture, on, equip) = all[i];
@@ -45,6 +70,22 @@ internal static class PanelItems
         }
         if (footed)
             Foot(p, new Rectangle(r.X, r.Bottom - (int)(kFoot * S), r.Width, (int)(kFoot * S)), icon);
+    }
+
+    // The buttons to the page before and the page after, round from the last to the first, as high as the cells; which page it is, on both.
+    private static void Turns(UiPainter p, Rectangle r, int pages, Action<Rectangle, Action> touch)
+    {
+        float S = p.S;
+        int wide = (int)(kTurn * S);
+        foreach (int way in new[] { -1, 1 })
+        {
+            var box = new Rectangle(way < 0 ? r.X : r.Right - wide, r.Y, wide, r.Height);
+            p.Fill(box, UiTheme.Row);
+            p.Frame(box, UiTheme.NoteBar, Math.Max(1, (int)S));
+            p.Arrow(box.Center.ToVector2(), way, 16 * S, UiTheme.Text);
+            p.TextCentered($"{s_page + 1} / {pages}", box.Center.X, box.Bottom - p.LineHeight(UiTextSize.Small) - 10 * S, UiTheme.Text, UiTextSize.Small);
+            touch(box, () => s_page = (s_page + way + pages) % pages);
+        }
     }
 
     private static List<(string Name, Func<ModImage> Picture, bool On, Action Equip)> Items()

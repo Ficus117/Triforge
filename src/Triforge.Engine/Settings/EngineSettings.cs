@@ -117,7 +117,10 @@ public sealed class EffectSettings
     public MapNamesMode MapNames { get; set; } = MapNamesMode.Parchment;
     /// <summary>The other mode 7 scenes (the title's Triforce, the ending...) drawn at 4x.</summary>
     public bool ZoomEffects { get; set; }
-    public bool NoSpriteLimit { get; set; }
+    /// <summary>No sprite limit, as the player chose it; null while they have not: on with a wide picture (<see cref="Config.NoSpriteLimits"/>).</summary>
+    public bool? UnlimitedSprites { get; set; }
+    /// <summary>The same option as written before it followed the picture: its "off" was the default, not a choice, so only "on" is read.</summary>
+    public bool NoSpriteLimit { set { if (value) UnlimitedSprites ??= true; } }
     public bool WideCamera { get; set; } = true;
 }
 

@@ -679,8 +679,8 @@ lui-même (`ctx.AddMenu`) : A ouvre l'écran choisi, B revient aux options.
 
 ## Limites actuelles
 
-- Un mod ne peut pas ajouter ses propres passes de rendu (ses shaders) : il dessine des images, change les couleurs
-  et la lumière.
+- Les shaders d'un mod (`ctx.AddShader`, voir `docs/wiki/Shaders.md`) travaillent sur l'image finie, étape par étape :
+  le dessin de la console elle-même (tuiles, sprites, couches) ne se remplace pas.
 - Sur les versions japonaises du jeu, les lettres qu'un mod ajoute à la police (accents...) n'existent pas.
 - Un monde est une grille de 8 x 8 cellules de 512 pixels : pour plus grand, plusieurs mondes se joignent par leurs
   bords ; une zone prend n'importe quel rectangle de cellules.
