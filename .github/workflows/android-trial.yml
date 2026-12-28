@@ -1,9 +1,10 @@
 # Builds this branch as "Triforge Trial", an Android app of its own beside the published one (docs/dev/android.md,
-# "Trying it"). For trying a change on a phone: not for a pull request.
+# "Trying it"). For trying a change on a phone: not for a pull request. The signing key is in this branch's own cache: under
+# another branch name the build stops, as an app with a new key would not install over the last one.
 name: Android trial
 on:
   push:
-    branches: [claude/project-thread-6zrwk1]
+    branches: [trial-apk]
   workflow_dispatch:
 permissions:
   contents: read
@@ -42,6 +43,7 @@ jobs:
         with:
           path: ~/AppData/Local/Xamarin/Mono for Android/debug.keystore
           key: android-trial-key
+          fail-on-cache-miss: true
       - name: The Android SDK's parts
         run: dotnet build src/Triforge.Android -t:InstallAndroidDependencies -p:AcceptAndroidSDKLicenses=true "-p:AndroidSdkDirectory=$ANDROID_HOME" "-p:JavaSdkDirectory=$JAVA_HOME"
       - name: The apk
@@ -49,6 +51,13 @@ jobs:
           dotnet tool restore
           dotnet publish src/Triforge.Android -c Release -o out -p:ApplicationVersion=${{ github.run_number }} "-p:AndroidSdkDirectory=$ANDROID_HOME" "-p:JavaSdkDirectory=$JAVA_HOME"
           mkdir -p apk && cp out/*-Signed.apk apk/Triforge-Trial.apk && ls -la apk
+      - name: Signed with the same key as the builds before
+        run: |
+          set -euo pipefail
+          signer=$(ls -d "$(cygpath "$ANDROID_HOME")"/build-tools/*/apksigner.bat | sort -V | tail -1)
+          got=$("$signer" verify --print-certs apk/Triforge-Trial.apk | sed -n 's/.*certificate SHA-256 digest: //p' | tr -d '\r' | sort -u)
+          echo "This app's certificate: $got"
+          [ "$got" = 12904a72b2137c75c26de2dcbbc8698ec8517d97d2ce1d70d19375b94c961168 ]
       - uses: actions/upload-artifact@v4
         with:
           name: Triforge-Trial
