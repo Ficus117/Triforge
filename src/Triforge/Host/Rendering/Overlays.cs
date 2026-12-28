@@ -1,3 +1,4 @@
+using System;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Triforge.Presentation;
@@ -71,10 +72,32 @@ public sealed class Overlays
             int bandH = (int)(lh + 2 * pad);
             var band = new Rectangle(picture.X, picture.Bottom - bandH, picture.Width, bandH);
             p.Fill(band, Color.Black * 0.55f);
-            Api.ModPainting.PadHints(p, picture.X + 24 * p.S, band.Y + pad,
-                (new[] { Api.Buttons.R }, Language.Say("Zoom in")), (new[] { Api.Buttons.L }, Language.Say("Zoom out")),
-                (new[] { Api.Buttons.Up, Api.Buttons.Down, Api.Buttons.Left, Api.Buttons.Right }, Language.Say("Move")),
-                (new[] { (Api.Buttons)WorldMapCamera.MapButton }, WorldMapCamera.Moved ? Language.Say("Whole map") : Language.Say("Close")));
+            if (p.Touching)
+                return;
+            float x = picture.X + 24 * p.S, y = band.Y + pad, middle = y + lh / 2;
+            Hint(Language.Say("Zoom in"), Button(Api.Buttons.R));
+            Hint(Language.Say("Zoom out"), Button(Api.Buttons.L));
+            Hint(Language.Say("Move"), p.GameWays(x, middle));
+            Hint(WorldMapCamera.Moved ? Language.Say("Whole map") : Language.Say("Close"), Button((Api.Buttons)WorldMapCamera.MapButton));
+
+            // what the button just drawn does, after it
+            void Hint(string what, float width)
+            {
+                x += width + 7 * p.S;
+                x += p.Text(what, x, y, Presentation.Ui.UiTheme.Dim, Presentation.Ui.UiTextSize.Small) + 18 * p.S;
+            }
+
+            // the game's own picture where the player has nothing on this device for it, a mod's where one gave its own
+            float Button(Api.Buttons b)
+            {
+                var pictures = Api.ButtonGraphics.Instance;
+                if (Presentation.Ui.UiPainter.HasGameButton(Api.GameControls.Snes(b)) && !pictures.IsReplaced(b))
+                    return Api.ModPainting.GameButton(p, b, x, middle);
+                var picture = pictures.Of(b);
+                int k = Math.Max(1, (int)Math.Round((lh + 2 * p.S) / 11f)), w = picture.FrameWidth * k, h = picture.FrameHeight * k;
+                Api.ModPainting.Image(p, picture, 0, new Rectangle((int)x, (int)(middle - h / 2f), w, h));
+                return w;
+            }
         });
     }
 

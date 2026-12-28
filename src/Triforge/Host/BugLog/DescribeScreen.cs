@@ -248,10 +248,15 @@ internal sealed class DescribeScreen : UiScreen
         Button(p, new Rectangle((int)x, (int)y, (int)bw, (int)bh), _words.Yes, Buttons, 0, false);
         Button(p, new Rectangle((int)(x + bw + 16 * S), (int)y, (int)bw, (int)bh), EngineTexts.PauseBack, Buttons, 1, false);
         y += bh + 10 * S;
-        if (drawn)
-            p.Hints(x, y, (EngineTexts.KeysConfirm, EngineTexts.HintSelect), ("Y", EngineTexts.DescribeDelete), ("X", EngineTexts.DescribeSpace), (EngineTexts.KeysBack, EngineTexts.HintBack));
-        else
+        if (!drawn)
             p.Hints(x, y, ("Tab", EngineTexts.HintChoose), ("Enter", EngineTexts.HintSelect), ("Esc", EngineTexts.HintBack));
+        else if (!p.Touching)
+        {
+            x += p.Hints(x, y, (EngineTexts.KeysConfirm, EngineTexts.HintSelect), (EngineTexts.KeysClear, EngineTexts.DescribeDelete));
+            x += p.Glyph("PageDown", x, y) + 6 * S;   // (the button of the next page types a space)
+            x += p.Text(EngineTexts.DescribeSpace, x, y, UiTheme.Dim, UiTextSize.Small) + 20 * S;
+            p.Hints(x, y, (EngineTexts.KeysBack, EngineTexts.HintBack));
+        }
     }
 
     private float Field(UiPainter p, int field, string label, float x, float y, float width, int lines)

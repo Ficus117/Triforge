@@ -703,6 +703,28 @@ public sealed class UiPainter
         return draw ? Key(name, x, cy - LineHeight(UiTextSize.Small) / 2) : Measure(name, UiTextSize.Small).X + 16 * S;
     }
 
+    /// <summary>The player has something to press for a button of the game on the device used last (a mod may have it on another one).</summary>
+    internal static bool HasGameButton(Input.SnesButton b) =>
+        Input.TouchPad.Shown || !(Input.InputDevice.IsController ? Input.InputBindings.Controller : Input.InputBindings.Keyboard)[(int)b].IsNone;
+
+    /// <summary>
+    /// The four ways of the game as <see cref="GameButton"/> shows a button: the cross or the arrow keys as they come, or the
+    /// player's own for each. Their left at x, centred on cy; returns their width.
+    /// </summary>
+    internal float GameWays(float x, float cy)
+    {
+        Input.InputDevice.Poll(Input.InputBindings.WindowActive, 0);
+        bool keyboard = !Input.TouchPad.Shown && !Input.InputDevice.IsController;
+        var (now, first) = keyboard ? (Input.InputBindings.Keyboard, Input.InputBindings.DefaultKeyboard) : (Input.InputBindings.Controller, Input.InputBindings.DefaultController);
+        const int ways = 4;   // (Up, Down, Left, Right: the first of the SNES buttons)
+        if (Input.TouchPad.Shown || now.AsSpan(0, ways).SequenceEqual(first.AsSpan(0, ways)))
+            return keyboard ? KeyboardPart("Cross", x, cy - LineHeight(UiTextSize.Small) / 2, true) : PadButton("Cross", x, cy);
+        float w = 0;
+        for (int i = 0; i < ways; i++)
+            w += GameButton((Input.SnesButton)i, x + w, cy) + 4 * S;
+        return w - 4 * S;
+    }
+
     // A button of the touch screen's pad (Input.TouchPad), in its color, by its own name: no controller's is meant.
     private float TouchGlyph(Input.SnesButton b, float x, float cy, bool draw)
     {
