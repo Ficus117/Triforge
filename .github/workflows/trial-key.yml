@@ -1,0 +1,29 @@
+# Once only: this branch takes over the trial app's signing key from the branch that built it before. GitHub keeps the
+# key in a cache that only the branch that saved it can read, so the old branch sends it encrypted. Step 1: a key pair for that;
+# the private half stays in this branch's own cache.
+name: Trial key handover
+on:
+  push:
+    branches: [trial-apk]
+    paths: [.github/workflows/trial-key.yml]
+permissions:
+  contents: read
+jobs:
+  pair:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: The key pair
+        env:
+          MSYS_NO_PATHCONV: 1
+        run: |
+          mkdir handover
+          openssl req -x509 -newkey rsa:4096 -nodes -keyout handover/private.pem -out handover/public.pem -days 2 -subj "/CN=trial-key-handover" 2>/dev/null
+          cat handover/public.pem
+      - uses: actions/cache/save@v4
+        with:
+          path: handover
+          key: trial-key-handover
