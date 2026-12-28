@@ -56,9 +56,10 @@ public static class OwExtTilemap
     public static void BeginFrame(Ppu ppu)
     {
         int mod = Ram.main_module_index == 14 ? Ram.saved_module_for_menu : Ram.main_module_index;
-        // The circle that closes on a door outdoors or opens past it: the open world's picture still (Beardmo). The video
-        // memory's tilemap may be another area's there, the open world drawing without it.
-        if (mod is 0x0f or 0x10 && OpenWorld.Active)
+        // The circle that closes on a door outdoors or opens past it (Beardmo), a hole Link falls into, his death (and the
+        // land that comes back with a fairy), the game left: the open world's picture still. The video memory's tilemap
+        // may be another area's there, the open world drawing without it.
+        if (mod is 0x0f or 0x10 or 0x11 or 0x12 or 0x17 && OpenWorld.Active)
             mod = 9;
         bool overworld = IsOverworld(mod) && !ZeldaRtl.XMapShown && !ZeldaRtl.FluteMapShown;
         if (!GameHost.PortAdditions || !IsOverworld(mod))
