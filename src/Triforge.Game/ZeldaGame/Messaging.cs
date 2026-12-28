@@ -425,6 +425,7 @@ public static partial class Messaging
         Module0E_04_RedPotion, Module0E_05_DesertPrayer, Module_Messaging_6,
         Messaging_OverworldMap, Module0E_08_GreenPotion, Module0E_09_BluePotion,
         Module0E_0A_FluteMenu, Module0E_0B_SaveMenu,
+        Hud.Hud_ItemLine,   // port: not in the C, the items in a line (Hud.kItemLine)
     };
 
     private static void Module_Messaging_0() { GameLog.LogError("[MSG] Module_Messaging_0 reached (assert in C)"); }
@@ -619,9 +620,9 @@ public static partial class Messaging
         ushort t = 0x5a5a;
         for (int i = 0; i < 0x4fe; i += 2)
             t -= BitConverter.ToUInt16(Ram.g_ram, save_dung_info_offset + i);
-        BitConverter.GetBytes(t).CopyTo(Ram.g_ram, save_dung_info_offset + 0x4fe); // word_7EF4FE
-        BitConverter.GetBytes(t).CopyTo(Env.sram, offs + 0x4fe);
-        BitConverter.GetBytes(t).CopyTo(Env.sram, offs + 0x4fe + 0xf00);
+        BitConverter.TryWriteBytes(Ram.g_ram.AsSpan(save_dung_info_offset + 0x4fe), t); // word_7EF4FE
+        BitConverter.TryWriteBytes(Env.sram.AsSpan(offs + 0x4fe), t);
+        BitConverter.TryWriteBytes(Env.sram.AsSpan(offs + 0x4fe + 0xf00), t);
         ZeldaWriteSram();
         GameHost.Events.OnFileSaved(srm_var1 >> 1);   // port: mods save their data of this game file
         GameHost.Events.OnFileWriting(false);
@@ -844,7 +845,7 @@ public static partial class Messaging
             if (!GameHost.StoryAnswer(GameHost.kStoryMoonPearl, link_item_moon_pearl != 0))
                 ForceNonbunnyStatus();
         }
-        if (dungeon_room_index == 0)
+        if (RoomStore.Here == 0)
             player_is_indoors = 0;
         Player.ResetSomeThingsAfterDeath((byte)dungeon_room_index);
         if (follower_indicator == 6 || follower_indicator == 9 || follower_indicator == 10 || follower_indicator == 13)
@@ -895,7 +896,7 @@ public static partial class Messaging
             {
                 byte slot = (byte)srm_var1;
                 int srmoffs = kSrmOffsets[(slot >> 1) - 1];
-                BitConverter.GetBytes((ushort)srmoffs).CopyTo(Ram.g_ram, 0);
+                BitConverter.TryWriteBytes(Ram.g_ram.AsSpan(0), (ushort)srmoffs);
                 death_var5 = 0;
                 CopySaveToWRAM();
             }
@@ -949,7 +950,7 @@ public static partial class Messaging
             Set_main_palette_buffer(0, 0);
             palette_filter_countdown = 0;
             darkening_or_lightening_screen = 2;
-            BitConverter.GetBytes(mapbak_CGWSEL).CopyTo(Ram.g_ram, 0x99); // WORD(CGWSEL_copy)
+            BitConverter.TryWriteBytes(Ram.g_ram.AsSpan(0x99), mapbak_CGWSEL); // WORD(CGWSEL_copy)
             submodule_index++;
         }
         RevivalFairy_Main();
@@ -1279,8 +1280,8 @@ public static partial class Messaging
         ushort bak1 = BitConverter.ToUInt16(Ram.g_ram, 0x10); // WORD(main_module_index)
         ushort bak2 = BitConverter.ToUInt16(Ram.g_ram, 0x200); // WORD(overworld_map_state)
         Overworld_LoadAndBuildScreen();
-        BitConverter.GetBytes((ushort)(bak2 + 1)).CopyTo(Ram.g_ram, 0x200);
-        BitConverter.GetBytes(bak1).CopyTo(Ram.g_ram, 0x10);
+        BitConverter.TryWriteBytes(Ram.g_ram.AsSpan(0x200), (ushort)(bak2 + 1));
+        BitConverter.TryWriteBytes(Ram.g_ram.AsSpan(0x10), bak1);
     }
 
     private static void FluteMenu_FadeInAndQuack()
@@ -1326,7 +1327,7 @@ public static partial class Messaging
         EnableForceBlank();
         MOSAIC_copy = 3;
         overworld_map_state++;
-        BitConverter.GetBytes(BitConverter.ToUInt16(Ram.g_ram, 0x1C)).CopyTo(Ram.g_ram, 0xC211); // WORD(mapbak_TM) = WORD(TM_copy)
+        BitConverter.TryWriteBytes(Ram.g_ram.AsSpan(0xC211), BitConverter.ToUInt16(Ram.g_ram, 0x1C)); // WORD(mapbak_TM) = WORD(TM_copy)
         mapbak_BG1HOFS_copy2 = BG1HOFS_copy2;
         mapbak_BG2HOFS_copy2 = BG2HOFS_copy2;
         mapbak_BG1VOFS_copy2 = BG1VOFS_copy2;
@@ -1468,13 +1469,13 @@ public static partial class Messaging
         EnableForceBlank();
         overworld_map_state++;
         Array.Copy(Ram.g_ram, Ram.aux_palette_buffer_offset, Ram.g_ram, Ram.main_palette_buffer_offset, 512);
-        BitConverter.GetBytes(mapbak_CGWSEL).CopyTo(Ram.g_ram, 0x99);
+        BitConverter.TryWriteBytes(Ram.g_ram.AsSpan(0x99), mapbak_CGWSEL);
         BG3HOFS_copy2 = BG3VOFS_copy2 = 0;
         BG1HOFS_copy2 = mapbak_BG1HOFS_copy2;
         BG2HOFS_copy2 = mapbak_BG2HOFS_copy2;
         BG1VOFS_copy2 = mapbak_BG1VOFS_copy2;
         BG2VOFS_copy2 = mapbak_BG2VOFS_copy2;
-        BitConverter.GetBytes(BitConverter.ToUInt16(Ram.g_ram, 0xC211)).CopyTo(Ram.g_ram, 0x1C); // WORD(TM_copy) = WORD(mapbak_TM)
+        BitConverter.TryWriteBytes(Ram.g_ram.AsSpan(0x1C), BitConverter.ToUInt16(Ram.g_ram, 0xC211)); // WORD(TM_copy) = WORD(mapbak_TM)
         Attract_SetUpConclusionHDMA();
     }
 
@@ -1549,7 +1550,7 @@ public static partial class Messaging
 
     private static void OverworldMap_SetupHdma()
     {
-        uint[] kOverworldMap_TableLow = { 0xabdcf, 0xabdd6 };
+        ReadOnlySpan<uint> kOverworldMap_TableLow = [0xabdcf, 0xabdd6];
         uint a = kOverworldMap_TableLow[overworld_map_flags & 1];
         HdmaSetup(a, a, 0x42, kM7A_lo, kM7D_lo, 10);
     }
@@ -1838,8 +1839,8 @@ public static partial class Messaging
                 return;
             }
             Ram.g_ram[dstBase + 32] = 0xff;
-            BitConverter.GetBytes(kDungMap_Tab1[idx]).CopyTo(Ram.g_ram, dstBase + 14);
-            BitConverter.GetBytes(kDungMap_Tab2[idx]).CopyTo(Ram.g_ram, dstBase + 14 + 16);
+            BitConverter.TryWriteBytes(Ram.g_ram.AsSpan(dstBase + 14), kDungMap_Tab1[idx]);
+            BitConverter.TryWriteBytes(Ram.g_ram.AsSpan(dstBase + 14 + 16), kDungMap_Tab2[idx]);
             for (int j = 13; j >= 0; j--)
             {
                 Ram.g_ram[dstBase + j] = kDungMap_Tab3[j];
@@ -1928,8 +1929,8 @@ public static partial class Messaging
         DungeonMap_DrawBorderForRooms(0x300, unchecked((ushort)~0x1000));
         DungeonMap_DrawDungeonLayout(0x300);
         dungmap_cur_floor++;
-        BitConverter.GetBytes((ushort)0).CopyTo(Ram.g_ram, 6);
-        BitConverter.GetBytes((ushort)0).CopyTo(Ram.g_ram, 10);
+        BitConverter.TryWriteBytes(Ram.g_ram.AsSpan(6), (ushort)0);
+        BitConverter.TryWriteBytes(Ram.g_ram.AsSpan(10), (ushort)0);
         nmi_subroutine_index = 8;
         Ram.g_ram[0x116] = 0x22; // BYTE(nmi_load_target_addr)
         dungmap_init_state++;
@@ -2034,7 +2035,7 @@ public static partial class Messaging
         byte t5 = (byte)(kDungMap_Tab5[dung] & 0xf);
         byte floor1 = (byte)(t5 + dung_cur_floor);
 
-        ushort room = dungeon_room_index;
+        ushort room = (ushort)RoomStore.Here;
         for (int ii = 0; ii != 3; ii++)
         {
             if (room == kDungMap_Tab21[ii])
@@ -2146,7 +2147,7 @@ public static partial class Messaging
         DungeonMap_DrawBorderForRooms(r6, unchecked((ushort)~0x1000));
         DungeonMap_DrawDungeonLayout(r6);
         dungmap_var2++;
-        BitConverter.GetBytes((ushort)joypad1H_last).CopyTo(Ram.g_ram, 10);
+        BitConverter.TryWriteBytes(Ram.g_ram.AsSpan(10), (ushort)joypad1H_last);
         int x = joypad1H_last >> 3 & 1;
         dungmap_var4 = (ushort)(BG2VOFS_copy2 + kDungMap_Tab26[x]);
         if (x == 0)
@@ -2154,7 +2155,7 @@ public static partial class Messaging
             r6 = (ushort)((r6 - 0x300) & 0xfff);
             dungmap_cur_floor++;
         }
-        BitConverter.GetBytes(r6).CopyTo(Ram.g_ram, 6);
+        BitConverter.TryWriteBytes(Ram.g_ram.AsSpan(6), r6);
         nmi_subroutine_index = 8;
     }
 
@@ -2382,7 +2383,7 @@ public static partial class Messaging
         if (--INIDISP_copy != 0) return;
         EnableForceBlank();
         overworld_map_state++;
-        BitConverter.GetBytes(mapbak_CGWSEL).CopyTo(Ram.g_ram, 0x99);
+        BitConverter.TryWriteBytes(Ram.g_ram.AsSpan(0x99), mapbak_CGWSEL);
         BG1HOFS_copy2 = mapbak_BG1HOFS_copy2;
         BG2HOFS_copy2 = mapbak_BG2HOFS_copy2;
         BG1VOFS_copy2 = mapbak_BG1VOFS_copy2;
@@ -2520,7 +2521,7 @@ public static partial class Messaging
                 return TEXTCMD_MK(a, kTextCmd_IsLetter, 0);
             if (a >= 0x80)
                 return TEXTCMD_MK(ExtFont.Current != null ? a : 26, kTextCmd_IsLetter, 0);   // port: the mods' letters
-            byte[] kText_CommandLengths_US = { 0, 0, 0, 0, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 0, 0, 0, 0, 0 };
+            ReadOnlySpan<byte> kText_CommandLengths_US = [0, 0, 0, 0, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 0, 0, 0, 0, 0];
             if (kText_CommandLengths_US[a - kTextCommandStart_US] != 0)
                 return TEXTCMD_MK(nextByte, a - kTextCommandStart_US, 1);
             else
@@ -2530,7 +2531,7 @@ public static partial class Messaging
         {
             if (a < 0x7f)
                 return TEXTCMD_MK(a, kTextCmd_IsLetter, 0);
-            byte[] kReturns_Simple = {
+            ReadOnlySpan<byte> kReturns_Simple = [
                 (byte)TEXTCMD_MK(0, kTextCmd_EndMessage, 0),
                 (byte)TEXTCMD_MK(0, kTextCmd_Scroll, 0),
                 (byte)TEXTCMD_MK(0, kTextCmd_Waitkey, 0),
@@ -2539,7 +2540,7 @@ public static partial class Messaging
                 (byte)TEXTCMD_MK(0, kTextCmd_3, 0),
                 (byte)TEXTCMD_MK(0, kTextCmd_Name, 0),
                 (byte)TEXTCMD_MK(0, kTextCmd_Name, 0),
-            };
+            ];
             if (a < 0x87)
                 return kReturns_Simple[a - 0x7f];
             if (a >= 0x88)   // port: one of the mods' letters (0x88 + letter: drawn as 0x80 + letter)
@@ -2554,13 +2555,13 @@ public static partial class Messaging
                 case 4: return TEXTCMD_MK(45, kTextCmd_Sound, 1);
                 case 8:
                 {
-                    uint[] kReturns_Ext = {
+                    ReadOnlySpan<uint> kReturns_Ext = [
                         TEXTCMD_MK(0, kTextCmd_Choose, 1), TEXTCMD_MK(0, kTextCmd_Choose2, 1),
                         TEXTCMD_MK(0, kTextCmd_Choose3, 1), TEXTCMD_MK(0, kTextCmd_Selchg, 1),
                         TEXTCMD_MK(0, kTextCmd_Item, 1), TEXTCMD_MK(0, kTextCmd_NextPic, 1),
                         TEXTCMD_MK(2, kTextCmd_Window, 1), TEXTCMD_MK(0, kTextCmd_Position, 1),
                         TEXTCMD_MK(1, kTextCmd_Position, 1),
-                    };
+                    ];
                     return kReturns_Ext[a - 0x80];
                 }
                 default:
@@ -2852,7 +2853,7 @@ public static partial class Messaging
             if (r4 != 0)
             {
                 int bufIdx = messaging_buf_offset + xx;
-                BitConverter.GetBytes(r4).CopyTo(Ram.g_ram, bufIdx);
+                BitConverter.TryWriteBytes(Ram.g_ram.AsSpan(bufIdx), r4);
             }
         }
         ushort r8 = (ushort)(vwf_line_ptr + 0x150);
@@ -2874,7 +2875,7 @@ public static partial class Messaging
                 r4 = (ushort)((r4 & ~0x8080) << 1);
             } while (--r3 != 0 && ++y2 != 8);
             xx += 16;
-            if (r4 != 0) BitConverter.GetBytes(r4).CopyTo(Ram.g_ram, messaging_buf_offset + xx);
+            if (r4 != 0) BitConverter.TryWriteBytes(Ram.g_ram.AsSpan(messaging_buf_offset + xx), r4);
         }
     }
 
@@ -3007,8 +3008,8 @@ public static partial class Messaging
             {
                 int pbase = messaging_buf_offset + i;
                 for (int j = 0; j < 7; j++)
-                    BitConverter.GetBytes(BitConverter.ToUInt16(Ram.g_ram, pbase + (j + 1) * 2)).CopyTo(Ram.g_ram, pbase + j * 2);
-                BitConverter.GetBytes(BitConverter.ToUInt16(Ram.g_ram, pbase + 168 * 2)).CopyTo(Ram.g_ram, pbase + 7 * 2);
+                    BitConverter.TryWriteBytes(Ram.g_ram.AsSpan(pbase + j * 2), BitConverter.ToUInt16(Ram.g_ram, pbase + (j + 1) * 2));
+                BitConverter.TryWriteBytes(Ram.g_ram.AsSpan(pbase + 7 * 2), BitConverter.ToUInt16(Ram.g_ram, pbase + 168 * 2));
             }
             for (int i = 0x34f; i <= 0x3ef; i += 8)
                 Set_messaging_buf(i, 0);
@@ -3052,7 +3053,7 @@ public static partial class Messaging
     {
         for (int i = 0; i < 126; i++)
         {
-            BitConverter.GetBytes(text_tilemap_cur++).CopyTo(Ram.g_ram, 0x1300 + i * 2);
+            BitConverter.TryWriteBytes(Ram.g_ram.AsSpan(0x1300 + i * 2), text_tilemap_cur++);
         }
         RenderText_Refresh();
     }

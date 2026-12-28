@@ -319,14 +319,15 @@ public sealed partial class MainWindow
 
     internal string TestRenameAnswer;
 
-    /// <summary>A copy of a project's map (its tiles, its look, its music; not its events), beside it.</summary>
+    /// <summary>A copy of a project's map (its tiles on both layers, its look, its music; not its events), beside it.</summary>
     internal int CopyField(int id)
     {
         if (_project.Map(id) is not { } m) return -1;
         SyncWorldTiles();
         var step = Begin($"Copy {m.Name}", new[] { "world" }, MapNode.None, session: false);
         var c = _project.AddMap(NewName(m.Name + " (copy)", _project.Maps.Select(x => x.Name)), m.Folder, m.Width, m.Height, m.Look, 0);
-        c.Tiles = m.Tiles; c.Music = m.Music; c.Weather = m.Weather; c.Tileset = m.Tileset; c.Own = m.Own;
+        c.Tiles = m.Tiles; c.Music = m.Music; c.Weather = m.Weather; c.Tileset = m.Tileset; c.Own = m.Own; c.Looks = m.Looks; c.Upper = m.Upper;
+        OwnSurfaces(c);
         End(step);
         FieldsInTree();
         if (Find(Maps, MapKind.Field, c.Id) is { } node) { Select(node); ShowInTree(node); }
@@ -334,7 +335,7 @@ public sealed partial class MainWindow
         return c.Id;
     }
 
-    /// <summary>A game area copied as a map of the project's own (its tiles, its look): to change without touching the game's.</summary>
+    /// <summary>A game area copied as a map of the project's own (its tiles on both layers, its look): to change without touching the game's.</summary>
     internal int CopyArea(int area)
     {
         var tiles = _work.TryGetValue(area, out var t) ? t : _maps.Tiles(area, MapCatalog.IsLarge(area));
@@ -342,6 +343,7 @@ public sealed partial class MainWindow
         var step = Begin($"Copy {MapCatalog.AreaName(area)}", new[] { "world" }, MapNode.None, session: false);
         var m = _project.AddMap(NewName(MapCatalog.AreaName(area), _project.Maps.Select(x => x.Name)), 0, w, h, area, 0);
         m.SetTiles(tiles.Cast<int>().ToArray());
+        m.Upper = BookUpper.Encode(UpperOf(area).Cast<int>().ToArray());
         End(step);
         _treeOpen.Add("own:0");
         FieldsInTree();
@@ -370,6 +372,7 @@ public sealed partial class MainWindow
         var step = Begin($"Delete {n.Name}", places.Count > 0 ? new[] { "world", "book", "rooms" } : new[] { "world", "book" }, MapNode.None, session: false);
         foreach (var p in places) DropPlace(p);
         _project.Maps.RemoveAll(m => maps.Contains(m.Id));
+        DropLostSurfaces();
         _project.Folders.RemoveAll(f => folders.Contains(f.Id));
         _book.Events.RemoveAll(e => keys.Contains(e.Map));
         if (_project.Start is { Room: null } s && maps.Contains(s.Map)) _project.Start = null;
@@ -451,7 +454,7 @@ public sealed partial class MainWindow
         var music = new List<(int, string)> { (0, "The music of the tiles' area") }
             .Concat(Enum.GetValues<Triforge.Api.MusicTrack>().Distinct().Where(m => (int)m > 0).Select(m => ((int)m, Events.Words(m.ToString())))).ToList();
         var musicBox = Combo(music.Select(m => m.Item2), Math.Max(0, music.FindIndex(m => m.Item1 == (edit?.Music ?? 0))));
-        var sets = new List<(int, string)> { (0, "None (the game's tiles only)") }.Concat((_project.Tilesets ?? new()).Select(t => (t.Id, t.Name))).ToList();
+        var sets = new List<(int, string)> { (0, "None (the game's tiles only)") }.Concat((_project.Tilesets ?? new()).Where(t => t.Surfaces == null || t.Id == edit?.Tileset).Select(t => (t.Id, t.Name))).ToList();   // (surfaces belong to their map)
         var setBox = Combo(sets.Select(s => s.Item2), Math.Max(0, sets.FindIndex(s => s.Item1 == (edit?.Tileset ?? 0))));
         ToolTip.SetTip(setBox, "Tiles of your own (a PNG: Database › Tilesets), painted from the palette's first section, over the area's");
         int weather = edit?.Weather ?? 0;
@@ -573,7 +576,10 @@ public sealed partial class MainWindow
             _work.Remove(FieldKey(id)); _upper.Remove(FieldKey(id));
             if (_project.Start is { Room: null } s && s.Map == id) { s.X = Math.Min(s.X, width - 1); s.Y = Math.Min(s.Y, height - 1); }
         }
+        // (its blended surfaces are drawn from its look's ground, as its other tiles)
+        if (m.Look != look && _project.Tilesets?.FirstOrDefault(t => t.Id == tileset) is { Surfaces: not null } own) own.Surfaces = own.Surfaces.Select(r => r with { Look = look & 0x7f }).ToList();
         m.Name = name; m.Folder = folder; m.Look = look; m.Music = music; m.Weather = weather; m.Tileset = tileset;
+        DropLostSurfaces();
         End(step);
         _drawn.Remove((MapKind.Field, id));
         _thumbs.Remove((MapKind.Field, id));
@@ -591,7 +597,7 @@ public sealed partial class MainWindow
         _mapHost.Children.Add(Section("Map properties", "RPG Maker's"));
         _mapHost.Children.Add(Rows(
             ("Size", Wrap($"{m.Width} × {m.Height} tiles")),
-            ("Tiles from", Wrap(MapCatalog.AreaName(m.Look))),
+            ("Look", Wrap(MapCatalog.AreaName(m.Look))),
             ("Music", Wrap(Music())),
             ("Weather", Wrap(new[] { "None", "Rain", "Snow" }[Math.Clamp(m.Weather, 0, 2)])),
             ("Own tileset", Wrap(_project.Tilesets?.FirstOrDefault(t => t.Id == m.Tileset)?.Name ?? "None")),

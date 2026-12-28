@@ -18,6 +18,7 @@ namespace Probe;
 ///   over    what the game lays over the land (fog, rain, canopy) red
 ///   read    what ShownAt says of the tiles under Link and beside him, in the log
 ///   throw   one that throws: it goes off, the picture stays
+///   vane    Kakariko's weathervane on the castle's lawn, as the guide shows it (Area.SetTile with a look)
 /// </summary>
 internal static class ProbeColors
 {
@@ -148,6 +149,14 @@ internal static class ProbeColors
                     }
                     ctx.Log($"far away: {tiles.ShownAt(-5000, -5000)?.ToString() ?? "nothing"}, over: {tiles.ShownAt(Game.Link.X, Game.Link.Y, TileLayer.Upper)?.ToString() ?? "nothing"}");
                 });
+                break;
+            case "vane":
+                var castle = Game.World.Areas[AreaId.HyruleCastle];
+                var village = Game.World.Areas[AreaId.Kakariko];
+                for (int y = 0; y < 4; y++)
+                    for (int x = 0; x < 3; x++)
+                        castle.SetTile(18 + x, 27 + y, village.OriginalTile(31 + x, 24 + y), AreaId.Kakariko);
+                ctx.Log($"colors: the vane's look {tiles.LookAt(null, 1536 + 19 * 16, 1536 + 28 * 16)}, beside it {tiles.LookAt(null, 1536 + 23 * 16, 1536 + 28 * 16)?.ToString() ?? "its own"}");
                 break;
             case "throw": tiles.Recolor(Red, t => t.X % 512 == 128 ? throw new InvalidOperationException("on purpose") : true); break;
             default: ctx.LogError($"colors: {what}?"); break;

@@ -57,7 +57,7 @@ public sealed class HudLayer
         Shown = sheet != null && sheet.Light > 0 && sheet.Cells.Count != 0;
         if (!Shown)
             return;
-        (Light, SlidX, SlidY, Side, Cut) = (sheet.Light, sheet.SlidX, sheet.SlidY, ppu.extraLeftRight, sheet.Cut);
+        (Light, SlidX, SlidY, Side, Cut) = (sheet.Light, sheet.SlidX, sheet.SlidY, ppu.ownLeftRight, sheet.Cut);
         foreach (var (x, y, w, h) in sheet.Open)
             Open.Add(new Rectangle(x, y, w, h));
         int wide = 0, high = kGap;

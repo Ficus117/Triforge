@@ -64,7 +64,7 @@ internal static class SpriteVariants
             Gone(k);
             string key;
             if (player_is_indoors != 0)
-                key = RoomKey(dungeon_room_index2, (sprite_x_lo[k] | sprite_x_hi[k] << 8) >> 4 & 31, (sprite_y_lo[k] | sprite_y_hi[k] << 8) >> 4 & 31);
+                key = RoomKey(RoomStore.Here2, (sprite_x_lo[k] | sprite_x_hi[k] << 8) >> 4 & 31, (sprite_y_lo[k] | sprite_y_hi[k] << 8) >> 4 & 31);
             else
             {
                 int blk = sprite_N_word[k];
@@ -84,6 +84,10 @@ internal static class SpriteVariants
         if (w.PrizePack is int p) sprite_flags5[k] = (byte)(sprite_flags5[k] & 0xf0 | System.Math.Clamp(p, 0, 7));
         ModHost.Enemies.SpriteSlotSpeeds[k] = (byte)(w.Speed is int s ? System.Math.Clamp(s, 1, 255) : 0);
         if (w.Colors is { Count: 15 } c) SpritePalettes.Instance.SetSlotColors(k, -1, c);
-        if (w.Look != null && ActorTable.At(k) is { } actor) actor.Look = w.Look;
+        if ((w.Look != null || w.Scale != null) && ActorTable.At(k) is { } actor)
+        {
+            if (w.Look != null) actor.Look = w.Look;
+            if (w.Scale != null) actor.Scale = w.Scale;
+        }
     }
 }

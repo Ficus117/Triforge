@@ -70,6 +70,9 @@ public sealed partial class WorldRegistry
     /// <summary>The gravestones Link can move.</summary>
     public GraveRegistry Graves => GraveRegistry.Instance;
 
+    /// <summary>The hidden traps where Link is: floors that fall away, Wallmasters, cannon balls...</summary>
+    public TrapRegistry Traps => TrapRegistry.Instance;
+
     private WorldRegistry() { }
 
     /// <summary>The place Link is in now, in a game file (null on the title, the file select, the story's demo, the credits).</summary>
@@ -117,11 +120,44 @@ public sealed class Room : IPlace
     public bool Exists => true;
     /// <inheritdoc/>
     public PropertyBag Properties { get; } = new();
-    /// <summary>Link is in this room now.</summary>
-    public bool IsHere => WorldRegistry.Instance.RoomNumber == Number;
+    /// <summary>Link is in this room now (or in a mod's that is this one: <see cref="StandsFor"/>).</summary>
+    public bool IsHere => WorldRegistry.Instance is var w && w.IsIndoors && (w.RoomNumber == Number || w.LoadedRoomNumber == Number);
 
     /// <summary>One of the game's rooms (else a mod's new id).</summary>
     public bool IsGame => !RoomRegistry.Instance.IsNewRoomId(Number);
+
+    /// <summary>
+    /// The game's room this mod's room is: the same one drawn another way, put elsewhere or joined with others. Null: a room of its own.
+    /// Everything takes it for that one. What is done in it is done in that room, both ways: chests, keys, doors, pots, enemies beaten,
+    /// the boss, what the map shows. What the game does by a room's number happens in it too: its people, its way out, its special places.
+    /// And <see cref="WorldRegistry.Room"/>, the events, the items' sources, the shops and the sprites' colors name that room: a randomizer
+    /// or a tracker works in it with nothing to change. The room itself is <see cref="WorldRegistry.LoadedRoom"/>.
+    /// Its chests, its sprites and its first four doors go in the order the game's room has them.
+    /// <code>
+    /// // Kakariko's tavern a second time, its walls and floor to change as one likes: its chest is the same one
+    /// var game = Game.World.Rooms[RoomId.KakarikoTavernAndInn];
+    /// var mine = Game.World.Rooms[(RoomId)0x240];
+    /// mine.Set(game.Original);
+    /// mine.StandsFor = game.Id;
+    /// </code>
+    /// </summary>
+    public RoomId? StandsFor
+    {
+        get => ZeldaGame.RoomStore.StandFor.TryGetValue(Number, out int r) ? (RoomId)r : null;
+        set
+        {
+            if (value is not { } room)
+            {
+                ZeldaGame.RoomStore.StandFor.Remove(Number);
+                return;
+            }
+            if (IsGame)
+                throw new InvalidOperationException("one of the game's rooms is itself: a mod's new room stands for one (RoomRegistry.IsNewRoomId)");
+            if ((int)room is < 0 or >= 0x128)
+                throw new ArgumentOutOfRangeException(nameof(value), "one of the game's rooms");
+            ZeldaGame.RoomStore.StandFor[Number] = (int)room;
+        }
+    }
 
     /// <summary>What the game loads for it now (a copy; <see cref="Change"/> or <see cref="Set"/> to change it).</summary>
     public RoomDefinition Definition => RoomRegistry.Instance.Get(Number);
@@ -160,11 +196,11 @@ public sealed class Room : IPlace
     /// <summary>Its chests and what they hold (a copy).</summary>
     public IReadOnlyList<RoomChest> Chests => Definition.Chests;
 
-    /// <summary>The world x of the room's pixel column <paramref name="x"/> (what actors' X are indoors).</summary>
-    public int WorldX(int x) => RoomRegistry.Instance.WorldX(Number, x);
+    /// <summary>The world x of the room's pixel column <paramref name="x"/> (what actors' X are indoors); while Link is in a mod's room that is this one (<see cref="StandsFor"/>), there.</summary>
+    public int WorldX(int x) => RoomRegistry.Instance.WorldX(ZeldaGame.RoomStore.Played(Number), x);
 
-    /// <summary>The world y of the room's pixel row <paramref name="y"/> (what actors' Y are indoors).</summary>
-    public int WorldY(int y) => RoomRegistry.Instance.WorldY(Number, y);
+    /// <summary>The world y of the room's pixel row <paramref name="y"/> (what actors' Y are indoors), as <see cref="WorldX"/>.</summary>
+    public int WorldY(int y) => RoomRegistry.Instance.WorldY(ZeldaGame.RoomStore.Played(Number), y);
 
     /// <summary>
     /// Where leaving this new room outdoors puts Link: an exit (one of the game's, or one made with
@@ -179,14 +215,18 @@ public sealed class Room : IPlace
     /// <summary>The room's flags in the game file played (16 bits: chests, doors, keys, the boss, the quadrants seen).</summary>
     public int Flags
     {
-        get => GameFile.Instance.Word(Number * 2);
-        set => GameFile.Instance.SetWord(Number * 2, value);
+        get => Get_save_dung_info(Number);
+        set
+        {
+            Set_save_dung_info(Number, (ushort)value);
+            ZeldaGame.DungBigRoom.FlagsGiven(Number, value & 0xffff);
+        }
     }
 
     /// <summary>A chest of the room (0-5, in the room's order) was opened (the game file played).</summary>
     public bool IsChestOpened(int chest) => (Flags >> (4 + chest) & 1) != 0;
 
-    /// <summary>Marks a chest of the room (0-5) opened or closed in the game file played.</summary>
+    /// <summary>Marks a chest of the room (0-5) opened or closed in the game file played. While Link is in the room, its picture changes when he comes back.</summary>
     public void SetChestOpened(int chest, bool opened)
     {
         int m = 1 << (4 + chest);
@@ -304,6 +344,16 @@ public sealed partial class Area : IPlace
 
     /// <summary>Puts one of the game's named tiles at (x, y).</summary>
     public void SetTile(int x, int y, OverworldTile tile) => SetTile(x, y, (int)tile);
+
+    /// <summary>
+    /// Puts a map16 tile at (x, y), shown as another area of the game shows it (<see cref="TileRegistry.SetLook"/>): Kakariko's
+    /// weathervane in front of the castle.
+    /// </summary>
+    public void SetTile(int x, int y, int tile, AreaId look)
+    {
+        SetTile(x, y, tile);
+        Game.World.Tiles.SetLook(null, (_id & 7) * 512 + x * 16, (_id >> 3 & 7) * 512 + y * 16, 16, 16, look, (_id & 0x40) != 0);
+    }
 
     /// <summary>The game's own tile back at (x, y).</summary>
     public void ResetTile(int x, int y) => OverworldMap.Instance.ResetTile(Id, x, y);
@@ -550,6 +600,21 @@ public sealed class Dungeon
         {
             if (value is { } p)
                 DungeonRegistry.Instance.SetPrize(_id, p);
+        }
+    }
+
+    /// <summary>
+    /// Any item as its prize, in place of its pendant or crystal, for every game file; null (and set to null): <see cref="Prize"/>
+    /// falls (<see cref="DungeonRegistry.ResetPrizes"/> takes it away too).
+    /// </summary>
+    public OwnPrize OwnPrize
+    {
+        get => DungeonRegistry.Instance.GetOwnPrize(_id);
+        set
+        {
+            if (value != null && !(_id is 2 or 3 or (>= 5 and <= 12)))
+                throw new InvalidOperationException("a dungeon with a prize: 2, 3, 5-12");
+            DungeonRegistry.Instance.SetOwnPrize(_id, value);
         }
     }
 

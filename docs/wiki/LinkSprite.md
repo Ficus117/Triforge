@@ -44,5 +44,6 @@ A look for Link: his sprite sheet (0x7000 bytes of 4-bit tiles, the game's layou
 | `void SaveZspr(string path)` | Writes the sprite as a .zspr file. |
 | `LinkSprite WithPalette(byte[] palette, string name)` | A copy with other palettes (for recolors). |
 | `static LinkSprite LoadZspr(string path)` | Reads a .zspr file (name and author from its header). |
+| `static LinkSprite ReadZspr(byte[] f, string fileName)` | Reads a .zspr file already in memory: given by the player ([PlayerFiles.Choose](PlayerFiles)), or fetched. `f`: What the file holds. `fileName`: Its name: the sprite's own when its header has none. |
 
 **Types used here:** [MailColor](MailColor)

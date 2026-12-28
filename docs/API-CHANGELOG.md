@@ -2,7 +2,55 @@
 
 One section per version of the modding API (`ModApi.Version`). A major version may break mods; a minor one only adds.
 
-## 14.13
+## 14.19
+
+- **Creatures that find their way.** `Behaviors.Hunt(speed)`, `Sprite.WalkTo` and `SteerTo` (`WalkState`), `Sprite.FindWay`, `Game.World.FindWay` (`Way`),
+  `Sprite.WayAhead`, `CanSee`, `CanStandAt`; `"hunt"` in the data files. See [Enemies that think](wiki/Enemies-That-Think.md).
+- **Bodies of any size.** `Sprite.Body`, `CreatureType.Body`, `ModSpriteType.Body` (a `Box`), `ActiveBody`; `"body"` in the data files.
+- **Squads.** `Squad`, a behavior for many creatures that think together: `Tactics` (`Rush`, `Flank`, `Surround`, `KeepBack`, `Retreat`, `Hide`, `Guard`,
+  `March`) or strategies of the mod's own (`Tactic`), by what each `Fighter` is, can do (`Abilities`), how it fares and who is around; lookouts (`Sight`,
+  `CallRange`, `Callers`, `Alert`, `Alerted`); `Space` between them, `Hatred` for the ones they hate.
+- **Formations.** `Formation` (`Column`, `Line`, `Wedge`, `Block`, `Circle`, or the mod's own) with `Tactics.March`.
+- **Creatures that hate each other.** `Game.Feuds`: two of them, whole kinds, or a `Rule`. `Sprite.HurtBy`, `Maker`, `MakerType`, `IsShot`.
+- **Shots ahead of the target.** `Behaviors.ShootAhead`, `Fighter.Shoot` and `Ahead`; any type, or a `Shot`: `Fireball`, `Bone`, or with a set-up of the mod's own. `Behaviors.Watch`: stays and looks around.
+- A creature made in the place of one of the same kind that went away in the same frame is taken as a new one: what a mod set as it was made (health, look, behavior) was lost.
+- What a guard sends ahead of him to look for Link (invisible, of the blue soldier's own type) keeps to the game's code whatever behavior that kind is given,
+  and is no longer among `Game.Actors.Enemies`.
+- `RunOriginal(move: false)` now keeps the parts of a pixel of a sprite's place too: a slow walk in a behavior went too fast one way and stood still the other.
+
+## 14.18
+
+- **A map's tile as another area shows it.** `Game.World.Tiles.SetLook(world, x, y, width, height, look, darkWorld)`: the 16-pixel tiles of a
+  rectangle outdoors (a mod's world, or the game's) keep the graphics, the colors and the moving water another area of the game gives them.
+  They stay the game's tiles: what Link meets there does not change. `LookAt` tells which; `ModWorld.SetTile(area, x, y, tile, look)` and
+  `Area.SetTile(x, y, tile, look)` put a tile so at once. See [The world](wiki/The-World.md#tiles-of-another-area).
+
+## 14.17
+
+- **Benchmarks.** A recorded playthrough that plays by itself and tells how fast the device draws it, made in the benchmark editor from what was just played or from a replay (options, SYSTEM).
+  A mod gives its own: `.tfbench` files in its `Benchmarks` folder, or `ModContext.AddBenchmark(path, help)`. `Game.Benchmarks` (`GameBenchmarks`): `All`, `Open`,
+  `Run(benchmark, options)`, `Stop`, `Running`, `IsRunning`; `Started`, `SectionStarted`, `Finished`, `Ended`. `BenchmarkOptions`: `Picture`, `Unlimited`, `Passes`, `WeighsSettings`, `ShowsResults`.
+- **A part of a mod timed in one.** `Game.Benchmarks.Measure(name)` (`using`), `Count(name, value)`: in the results' Mods page. They do nothing otherwise.
+- **A mod's settings weighed.** A benchmark turns them off and on, tells what each costs under the mod's name, and advises to turn it off where the device needs it.
+  They are chosen in the game with no code, from the mod's `ModMenu`s and option lines (Benchmark, For mod makers). For a setting that is in no menu:
+  `ModContext.AddBenchmarkSetting(name, get, set, enabled)`, or with several choices.
+- **Benchmarks are published with the mod.** `Package/Benchmarks` goes in the `.tfmod`; Publish reminds of a mod with none, or with one made with another version. In a mod
+  installed from a `.tfmod`, only the files its `mod.json` lists count. Triforge's own are in `src/Triforge/Benchmarks` (`Benchmark.IsTriforges`), part of the program.
+- **The results as objects.** `BenchmarkResult`: `Overall`, `Sections` (`BenchmarkFigures`: FPS, lows, stutters, frame times, each step of the picture, each mod, memory), `Device`, `IsComparable`, and `Targets` (`BenchmarkTarget`):
+  for 30, 60, 90, 120 and 144 FPS, if the device holds it and which settings to change (`BenchmarkAdvice`). `BenchmarkFigures.Settings` (`BenchmarkSetting`):
+  what each HD effect's setting, the filter and the screen effect cost by themselves.
+
+## 14.16
+
+- **The camera nearer and farther away.** `Game.Camera.ZoomTo(zoom, frames)` (0.5 to 8), `FarthestZoom`, `ZoomOn(x, y)`,
+  `ZoomOnFollowed()`, `Zoom`, `ShownZoom`, `IsZooming`; in a cutscene `Zoom(zoom, frames)`. The HUD, the texts and the item menu keep their
+  size. Farther away, the enemies of all that shows are awake. `Game.World.PointOn` counts it. In `Triforge.fxh`: `ZoomView`,
+  `BeforeZoom(uv)`. See [Story and cutscenes](wiki/Story-and-Cutscenes.md#nearer-and-farther-away).
+- **Camera shots.** `Game.Camera.Play(shots)`, in a cutscene `Camera(shots)`: a smooth way through places, each `CameraShot` with its own
+  time and zoom; `CameraShot.OnLink`. See [Shots](wiki/Story-and-Cutscenes.md#shots).
+- **A mod's own way of following Link.** `Game.Camera.FollowWith(point, speed)`: ahead of him, between him and an enemy... `HasOwnFollow`.
+
+## 14.15
 
 - **The player's own game goes back.** `Game.Replay.KeptForRewind` (how many of the last frames to keep; none until a mod asks),
   `Rewind(frames)`: the last seconds are shown backwards and the player has the game from there, still their own (it saves, it
@@ -10,6 +58,18 @@ One section per version of the modding API (`ModApi.Version`). A major version m
 - **A screen played with the game's own touch buttons.** `ModHdScreen.KeepsGameButtons`: a phone's buttons stay where and as big as they
   are in the game, instead of the two narrow columns beside a mod's screen.
 
+## 14.14
+
+- **A dungeon's prize can be any item.** `Dungeon.OwnPrize` (`OwnPrize`: the item, whether it was taken, `Touched`, `Picture`): it falls where the
+  pendant or the crystal does, with the fanfare and the way out. See [The world](wiki/The-World.md#dungeons).
+- **What each weapon does to one kind of enemy.** `SpriteType.WeaponRows`: for each class of weapons, the row of `ItemFunctions.WeaponDamages`.
+- **Two puzzles.** `Game.Rules.World.TurtleRockPegs` (the order of the three pegs), `StarTilesHoldDoors`.
+
+## 14.13
+
+- **The places of a randomizer's seed, for the other mods.** `Game.Items.Places` (`ItemPlaces`, `ItemPlace`, `PlaceReach`): their name, their point of the
+  map, emptied or not, within reach or not, the item the player saw there. `Tell` gives a mod's own.
+  See [Items](wiki/Items-and-the-Game-File.md#the-places-of-a-randomizers-seed).
 ## 14.12
 
 - **Shaders over the HD world map.** `ShaderStep.Map` with `ShaderPlace.After`, and in `Triforge.fxh` `MapPlaceAt(uv)` (the world's place under a
@@ -36,6 +96,7 @@ One section per version of the modding API (`ModApi.Version`). A major version m
   See [Graphics](wiki/Graphics.md#see-through-turned-resized).
 - **Particles.** `Game.Graphics.AddParticles(image)` (`ParticleSystem`, `Particle`): smoke, sparks, leaves, magic, a number each second or in
   bursts (`Emit`), with `Appearing` and `Moving` for a mod's own way of moving them.
+- **An area's palettes.** `Game.Graphics.AreaPalette(area)`: its eight background palettes, sixteen colors each, ready for a `ModImage`.
 
 ## 14.7
 
@@ -47,6 +108,37 @@ One section per version of the modding API (`ModApi.Version`). A major version m
 
 ## 14.6
 
+- **The mouse over the game.** `Game.Mouse` (`GameMouse`): where it points in the world (`X`, `Y`) and in the picture (`PictureX`, `PictureY`), `IsOver`, its buttons
+  (`Left`, `Right`, `Middle`: `GameMouseButton`) and `Wheel`; `FacingFrom`, `WayFrom`, `AngleFrom` an actor toward it; `ShowsPointer`. Kept in the replays once a mod reads it.
+- **`SpriteVariant.Scale`**: a variant's own size, as `Actor.Scale`. In the GD Editor: a character's Stats, Size.
+- **A size or a `Recolor` on a sprite out of its place**, or with colors of its own (`SpritePalettes`), or of another area in the open world: drawn with its own
+  graphics and colors, where it took the ones loaded there. `Game.Graphics.SpriteChars` in a look's drawing too, and `Sprite.Picture`.
+- **The music after a saved state.** Saved (the autosave too) while a mod's music, a pack's or MSU-1's played in the place of the game's, and nothing
+  plays it when it is loaded: the game's own comes back, where it stayed silent until another track.
+- **`LinkSprite.ReadZspr`**: a .zspr file already in memory, given by the player (`Game.Ui.Files.Choose`) or fetched.
+- **One music at a time.** A mod's music (`PlayMusicFile`, `ReplaceMusic`) stops the music pack's track, which comes back with the game's; it waits while a
+  file is heard with `PreviewMusic`.
+- **`Game.Sound.ReplaceMusic` on the track playing now**: the file takes its place at once, no longer the next time the game asks for it.
+- **The player's language.** The engine's texts can be translated by the players: `Game.Texts.Engine[key].Text` is in the language chosen in the launcher, `Original` always
+  in English. A text a mod sets is shown as given.
+- **The soldier with a cannon** (`SpriteId.CannonTrooper`), whom the original game holds but never places: put somewhere (a mod, the Randomizer's enemies shuffled, the GD Editor), he is seen,
+  turns to Link, fires, and the sword beats him. He was invisible, did nothing, and kept a room's doors shut.
+- **A mod's room that is one of the game's.** `Room.StandsFor`: the same room drawn another way, put elsewhere, joined with others. Its chests, keys, doors, pots, beaten
+  enemies and boss are those of the game's room, both ways, and `Game.World.Room`, the events, the items' sources, the shops and the sprites' colors name that one: a randomizer
+  or a tracker works in it as it is. `Game.World.LoadedRoom`: the mod's room itself.
+- **`Game.Events.World.RoomChanged`**: Link is in another room, a part of joined rooms (`Rooms.SetBigRoom`) included.
+- **The hidden traps.** `Game.World.Traps` (`TrapRegistry`, `Trap`, `TrapKind`): the falling floors, the Wallmasters, the cannon balls, the ambushes... of the place Link is in:
+  read, changed, taken away, put. `Trap.Room`: in joined rooms, the one it belongs to. In a room's list: `RoomSprite.OfTrap`, `IsTrap`, `Trap`.
+  Joined rooms with more than the game's eight traps lose none: the others come once Link is in their room.
+- **Out of the game's sixteen sprites.** `Sprite.LeaveGameSlot`, `IsInGameSlot`: a sprite goes on past them, the same object, and leaves its place to what the game makes.
+  In joined rooms, what an enemy throws or drops always finds one.
+- **`RoomSprite.Floor`**: 0 the upper floor, 1 the lower, as everywhere (`new RoomSprite(SpriteId.Stalfos, 5, 8) { Floor = 1 }`). `IsUpperFloor` and the constructor's `upperFloor` say the
+  contrary of their name (true: the lower floor); they stay as they are for the mods made with them.
+- **`Game.Graphics.DrawBackdropWorld`** goes with the ground in the pictures between two of the game's frames too (motion smoothing).
+- **`Room.Flags`, `SetChestOpened`** for the room Link is in: kept when he leaves it, where the game wrote its own over them.
+- **An ambience started while another fades out** (`Game.Sound.PlayAmbient`): the ones after it are heard as they should. It left the sound program out of order for good: the wind, a wall
+  that moves, a crystal sounded wrong until the game was started anew.
+- Events with commands (`Game.Scripts`, the GD Editor): a "Transfer Link" to the front of one of the game's houses leaves him in the middle of its door, open; an event on either half of the doorway is walked onto.
 - **Shaders.** `ModContext.AddShader(file, step, place)` (`ModShader`): a mod's shader before a step of the picture, after it or in its place
   (`ShaderStep`: the filter, the HD water, the lights, the atmosphere, the grade, the HUD, the screen effect; `ShaderPlace`). `Set` gives it
   values and pictures, `Drawing` is called before each picture, `On`, `Technique`, `Reload`, `Failed`. One that fails is left out, and the

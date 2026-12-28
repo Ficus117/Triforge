@@ -79,7 +79,7 @@ internal static class AchievementToast
         float S = p.S;
         var view = p.GameView.Width > 0 ? p.GameView : new Rectangle(0, 0, p.Width, p.Height);
         string head = s_card.A != null ? EngineTexts.AchUnlocked : EngineTexts.AchFoundTitle;
-        string name = s_card.A != null ? s_card.A.Name : EngineTexts.AchFoundText.Format(s_card.Count);
+        string name = s_card.A != null ? Language.Say(s_card.A.Name) : EngineTexts.AchFoundText.Format(s_card.Count);
         float iconS = 46 * S, pad = 14 * S;
         float textW = Math.Max(p.Measure(head, UiTextSize.Small).X, p.Measure(name, UiTextSize.Normal).X);
         float w = Math.Min(pad * 3 + iconS + textW + 8 * S, view.Width - 20 * S), h = iconS + pad * 2;

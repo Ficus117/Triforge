@@ -29,7 +29,7 @@ public sealed partial class GameMemory
     /// <summary>The 16-bit word at a WRAM address (low byte first).</summary>
     public ushort Word(int address) => BitConverter.ToUInt16(Ram.g_ram, address);
     /// <summary>Writes a 16-bit word at a WRAM address (low byte first).</summary>
-    public void SetWord(int address, ushort value) => BitConverter.GetBytes(value).CopyTo(Ram.g_ram, address);
+    public void SetWord(int address, ushort value) => BitConverter.TryWriteBytes(Ram.g_ram.AsSpan(address), value);
 }
 
 /// <summary>An array of the game's RAM (by slot, by index), read and written in place.</summary>

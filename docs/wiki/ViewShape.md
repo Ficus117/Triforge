@@ -7,7 +7,7 @@
 public struct ViewShape : IEquatable<ViewShape>
 ```
 
-The picture's shape as it changes the game: the wide view's extra columns each side, the taller screen, the wide camera. The port keeps the enemies in the picture's extra space awake, so two games of other shapes do not play the same frames: a game played together imposes the host's on everyone. `Sides`: The wide view's extra columns on each side (0: 4:3; up to 96). `Taller`: The taller screen (240 lines instead of 224). `WideCamera`: The wide camera (it looks ahead of Link).
+The picture's shape as it changes the game: the wide view's extra columns each side, the taller screen, the wide camera. The port keeps the enemies in the picture's extra space awake, so two games of other shapes do not play the same frames: a game played together imposes the host's on everyone. `Sides`: The wide view's extra columns on each side (0: 4:3; up to 299, a 32:9 screen's). `Taller`: The taller screen (240 lines instead of 224). `WideCamera`: The wide camera (it looks ahead of Link).
 
 **Reached with** `Game.Graphics.View.Current`
 
@@ -15,12 +15,12 @@ The picture's shape as it changes the game: the wide view's extra columns each s
 
 | Member | What it does |
 |---|---|
-| `ViewShape(int Sides, bool Taller, bool WideCamera)` | The picture's shape as it changes the game: the wide view's extra columns each side, the taller screen, the wide camera. The port keeps the enemies in the picture's extra space awake, so two games of other shapes do not play the same frames: a game played together imposes the host's on everyone. `Sides`: The wide view's extra columns on each side (0: 4:3; up to 96). `Taller`: The taller screen (240 lines instead of 224). `WideCamera`: The wide camera (it looks ahead of Link). |
+| `ViewShape(int Sides, bool Taller, bool WideCamera)` | The picture's shape as it changes the game: the wide view's extra columns each side, the taller screen, the wide camera. The port keeps the enemies in the picture's extra space awake, so two games of other shapes do not play the same frames: a game played together imposes the host's on everyone. `Sides`: The wide view's extra columns on each side (0: 4:3; up to 299, a 32:9 screen's). `Taller`: The taller screen (240 lines instead of 224). `WideCamera`: The wide camera (it looks ahead of Link). |
 
 **Properties**
 
 | Member | What it does |
 |---|---|
-| `int Sides { get; init; }` | The wide view's extra columns on each side (0: 4:3; up to 96). |
+| `int Sides { get; init; }` | The wide view's extra columns on each side (0: 4:3; up to 299, a 32:9 screen's). |
 | `bool Taller { get; init; }` | The taller screen (240 lines instead of 224). |
 | `bool WideCamera { get; init; }` | The wide camera (it looks ahead of Link). |

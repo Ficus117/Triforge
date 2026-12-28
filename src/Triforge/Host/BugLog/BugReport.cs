@@ -93,7 +93,7 @@ internal static class BugReport
         UiScreens.Open(new ConfirmScreen(new Question(name, about, Array.Empty<(string, string)>(), "Open", EngineTexts.PauseBack) { YesFirst = true }, Go));
     }
 
-    private static void Refuse(string why)
+    internal static void Refuse(string why)
     {
         GameLog.Log($"[REPLAY] not played: {why}");
         UiScreens.Open(new ConfirmScreen(new Question("This replay cannot be played", why, Array.Empty<(string, string)>(), null, "OK"), () => { }));
@@ -127,6 +127,8 @@ internal static class BugReport
         return new(seconds, errors, marks, report);
     }
 
+    internal static readonly Story NoStory = new(new(), new(), new(), null);
+
     private static string PlaceOf(JsonElement o)
     {
         string place = o.TryGetProperty("place", out var p) ? p.GetString() : null;
@@ -137,7 +139,7 @@ internal static class BugReport
     }
 
     // What is not the same here, in words (the two may part).
-    private static List<string> Differences(ReplaySetup setup)
+    internal static List<string> Differences(ReplaySetup setup)
     {
         // (its options are put on when it is played: not a difference)
         SessionFingerprint here = SessionFingerprint.Current(), his = setup.Same;

@@ -102,7 +102,7 @@ internal static partial class SelfTest
         w.SetLayer(EditLayer.Events); w.TestKey(Avalonia.Input.Key.L); Settle();   // (the sprites' marks: the event layer's)
         var badges = w.MarkersShown?.Where(m => m.Badge != null).ToList() ?? new();
         Check("L: ▲ ▼ on the sprites' marks", w.LevelsShown && badges.Count >= 8, $"{badges.Count} badges");
-        Check("the big chest room's sprites: on the upper floor (▲)", badges.Count(b => b.Badge == "▲") >= 8);
+        Check("the big chest room's sprites: on the lower floor (▼)", badges.Count(b => b.Badge == "▼") >= 8);
         Snap(w, P("levels"));
         w.TestKey(Avalonia.Input.Key.L); w.SetLayer(EditLayer.Events); Settle();
 

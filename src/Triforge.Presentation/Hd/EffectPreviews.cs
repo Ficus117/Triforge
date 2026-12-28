@@ -21,15 +21,15 @@ public static class EffectPreviews
     public sealed record Kind(string Name, string Where);
 
     /// <summary>The picture of the water effects; taken near water.</summary>
-    public static readonly Kind Water = new("water", "Play near water (a lake, a river, the sea) and its picture appears here.");
+    public static readonly Kind Water = new("water", Language.Say("Play near water (a lake, a river, the sea) and its picture appears here."));
     /// <summary>The picture of the lights; taken in a room lit by torches.</summary>
-    public static readonly Kind Lights = new("lights", "Go into a room lit by torches and its picture appears here.");
+    public static readonly Kind Lights = new("lights", Language.Say("Go into a room lit by torches and its picture appears here."));
     /// <summary>The picture of the outdoor effects (cloud shadows, atmosphere, shadows); taken outdoors in the Light World.</summary>
-    public static readonly Kind Outdoors = new("outdoors", "Play outdoors in the Light World and its picture appears here.");
+    public static readonly Kind Outdoors = new("outdoors", Language.Say("Play outdoors in the Light World and its picture appears here."));
     /// <summary>The picture of the Dark World's effect; taken outdoors in the Dark World.</summary>
-    public static readonly Kind DarkWorld = new("darkworld", "Play outdoors in the Dark World and its picture appears here.");
+    public static readonly Kind DarkWorld = new("darkworld", Language.Say("Play outdoors in the Dark World and its picture appears here."));
     /// <summary>The picture of the world map; taken while the map is open.</summary>
-    public static readonly Kind Map = new("map", "Open the world map (X) and its picture appears here.");
+    public static readonly Kind Map = new("map", Language.Say("Open the world map (X) and its picture appears here."));
 
     /// <summary>Every kind of picture.</summary>
     public static IReadOnlyList<Kind> All { get; } = new[] { Water, Lights, Outdoors, DarkWorld, Map };
@@ -40,7 +40,7 @@ public static class EffectPreviews
         ["EnhReflections"] = Water, ["EnhWaterStyle"] = Water, ["EnhSkyReflection"] = Water, ["EnhWaterGlints"] = Water, ["EnhCaustics"] = Water,
         ["EnhLights"] = Lights, ["EnhAmbience"] = Lights, ["LightStrength"] = Lights, ["Brightness"] = Lights,
         ["EnhCloudShadows"] = Outdoors, ["EnhAtmosphere"] = Outdoors, ["EnhShadows"] = Outdoors, ["NoSpriteLimits"] = Outdoors,
-        ["HudSize"] = Outdoors, ["HudAtEdges"] = Outdoors,
+        ["HudSize"] = Outdoors, ["LargeNumbers"] = Outdoors, ["HudAtEdges"] = Outdoors,
         ["EnhDarkMiasma"] = DarkWorld,
         ["WorldMap"] = Map, ["MapNames"] = Map, ["EnhancedMode7"] = Map,
     };
@@ -49,7 +49,7 @@ public static class EffectPreviews
     public static Kind Of(string key) => key != null && s_byKey.TryGetValue(key, out var k) ? k : null;
 
     /// <summary>A setting of the game's HUD: only a scene drawn with it shows it, its top too.</summary>
-    internal static bool OfHud(string key) => key is "HudSize" or "HudAtEdges";
+    internal static bool OfHud(string key) => key is "HudSize" or "LargeNumbers" or "HudAtEdges";
 
     /// <summary>The folder of the pictures (the player's saves).</summary>
     public static string Folder => Path.Combine(SettingsStore.Folder, "saves", "previews");

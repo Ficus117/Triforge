@@ -89,7 +89,7 @@ internal sealed class SpeedTest
     private long _since, _shown, _game, _draw, _whole;
     private int _gameFrames, _pictures, _weighed;
 
-    public SpeedTest(GraphicsDevice gd, Display display, object sound, Action apply, Func<bool> alone) 
+    public SpeedTest(GraphicsDevice gd, Display display, object sound, Action apply, Func<bool> alone)
     {
         (_gd, _display, _sound, _apply, _alone) = (gd, display, sound, apply, alone);
         Options = display.IsUpright ? s_all[..^1] : s_all;
@@ -266,7 +266,7 @@ internal sealed class SpeedTest
         var own = s.Effects;
         s.Effects = new EffectSettings { WorldMap = own.WorldMap, MapNames = own.MapNames };   // (the map is not shown, and long to make)
         (s.Display.FpsLimit, s.Display.RenderLines, s.Display.HudSize, s.Display.Filter, s.Display.ScreenEffect, s.Display.Brightness) = (60, 0, 100, "", "", 100);
-        s.Controls.GameSpeed = 1;
+        (s.Controls.GameSpeed, s.Display.LargeNumbers) = (1, false);
         bool wide = Options[options] == "wide";
         (s.Display.AspectRatio, s.Display.TallerScreen) = (wide ? "21:9" : "4:3", wide);
         (s.Display.FillScreen, s.Display.MotionSmoothing, s.Display.ConsoleEnemies) = (true, true, false);

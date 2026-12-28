@@ -7,7 +7,7 @@ namespace Triforge.Editor;
 
 internal static partial class SelfTest
 {
-    private static void TerrainBrushTest(MainWindow w, string assets, Action<string> log)
+    private static void TerrainBrushTest(MainWindow w, string folder, string assets, Action<string> log)
     {
         void Check(bool ok, string name)
         {
@@ -82,6 +82,7 @@ internal static partial class SelfTest
         Drag(new(11, 1), new(11, 1));
         var joined = Copy();
         Check(joined[2, 10] == 6 && joined[2, 11] == 6 && joined[2, 13] == 7, "next stroke joins earlier one");
+        Snap(w, Path.Combine(folder, "terrain_brush.png"));
         Pump(w.UndoStep(true)); Check(Same(after, Copy()), "undo second stroke");
         Pump(w.UndoStep(true)); Check(Same(before, Copy()), "undo first stroke");
         Pump(w.UndoStep(false)); Pump(w.UndoStep(false)); Check(Same(joined, Copy()), "redo both strokes");

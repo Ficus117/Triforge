@@ -496,7 +496,7 @@ internal static class HdScene
         s_colorCount.Clear();
         System.Array.Clear(s_indexCount);
         int e = ppu.extraLeftRight, total = 0;
-        const int k = Ppu.kPpuExtraLeftRight;
+        int k = ppu.roomSide;
         // in a room: which of BG1 and BG2 the water is drawn on (the other's pixels on its tiles are not water)
         WaterOnBg1 = false;
         if (Indoors)
@@ -505,7 +505,7 @@ internal static class HdScene
             for (int row = 0; row < Height; row++)
             {
                 float rx = Rows[row * 2], ry = Rows[row * 2 + 1];
-                int src = row * Ppu.kPpuXPixels + k - e;
+                int src = row * ppu.roomWidth + k - e;
                 for (int x = DrawnFrom; x < DrawnTo; x++)
                     if ((TileAt((int)rx + x, ry) & 0xff) != 0)
                     {
@@ -519,7 +519,7 @@ internal static class HdScene
         for (int row = 0; row < Height; row++)
         {
             float rx = Rows[row * 2], ry = Rows[row * 2 + 1];
-            int src = row * Ppu.kPpuXPixels + k - e;
+            int src = row * ppu.roomWidth + k - e;
             for (int x = DrawnFrom; x < DrawnTo;)
             {
                 // a tile's run of pixels on this row
@@ -544,16 +544,20 @@ internal static class HdScene
         HasWater = total != 0;
         WaterPixels = total;
         int min = System.Math.Max(16, total / 1000);
-        if (Indoors != s_seenIndoors || Frame < s_seenFrame)
+        if (OtherLook(ppu) || Indoors != s_seenIndoors || Frame < s_seenFrame)
         {
             s_seenColors.Clear();
             s_seenRaw.Clear();
+            System.Array.Clear(s_seenAs);
         }
         s_seenIndoors = Indoors;
         s_seenFrame = Frame;
         for (int i = 1; i < 256; i++)   // (0: a neighbour area's own colors, not the console's)
             if (s_indexCount[i] >= min)
+            {
                 s_seenRaw[ppu.cgram[i] & 0x7fff] = Frame;
+                s_seenAs[i] = (ushort)(ppu.cgram[i] | 0x8000);
+            }
         foreach (var (c, n) in s_colorCount)
             if (n >= min)
                 s_seenColors[c] = Frame;
@@ -581,6 +585,22 @@ internal static class HdScene
     private static int s_seenFrame;
     private const int kColorFrames = 600;
     private static readonly List<int> s_forgotten = new();
+    // the console's colors the water was seen in (0: not water), and how they were mixed
+    private static readonly ushort[] s_seenAs = new ushort[256];
+    private static int s_seenMix;
+
+    // The colors kept are those of one look. Once it changes (each step of a fade between two rooms, another area's colors),
+    // they show something else: a step's dark blues and its black are the rim's of the pool come to, and the water covered it.
+    private static bool OtherLook(Ppu ppu)
+    {
+        int mix = ppu.brightness | ppu.fixedColorR << 4 | ppu.fixedColorG << 9 | ppu.fixedColorB << 14
+            | (ppu.addSubscreen ? 1 << 19 : 0) | (ppu.subtractColor ? 1 << 20 : 0) | (ppu.halfColor ? 1 << 21 : 0) | (ppu.mathEnabled & 0x3f) << 22;
+        bool other = mix != s_seenMix;
+        s_seenMix = mix;
+        for (int i = 1; i < 256 && !other; i++)
+            other = s_seenAs[i] != 0 && s_seenAs[i] != (ushort)(ppu.cgram[i] | 0x8000);
+        return other;
+    }
 
     private static void Forget(Dictionary<int, int> seen)
     {
@@ -838,7 +858,7 @@ internal static class HdScene
         if (Mirrors.Count >= kMaxMirrors)
             return;
         int e = ppu.extraLeftRight;
-        const int k = Ppu.kPpuExtraLeftRight;
+        int k = ppu.roomSide;
         int left = System.Math.Max(relX - ppu.viewShiftX + e + x0, 0);
         int right = System.Math.Min(relX - ppu.viewShiftX + e + x1, Width);
         int top = System.Math.Max(relY + ppu.viewShiftY + y0, 0);
@@ -856,7 +876,7 @@ internal static class HdScene
         }
         for (int row = bottom - 1; row >= top && feet < 0; row--)
             for (int x = left; x < right; x++)
-                if (ppu.enhObj[row * Ppu.kPpuXPixels + k - e + x] != 0) { feet = row; break; }
+                if (ppu.enhObj[row * ppu.roomWidth + k - e + x] != 0) { feet = row; break; }
         if (feet < 0)
             return;
         int cx = (int)WorldLeft + (left + right) / 2, cy = (int)WorldTop + feet - 2;
@@ -1001,7 +1021,7 @@ internal static class HdScene
     {
         while (s_glass.Count < Windows.Count)
             s_glass.Add((0, -1));
-        int column = Ppu.kPpuExtraLeftRight - ppu.extraLeftRight;
+        int column = ppu.roomSide - ppu.extraLeftRight;
         for (int i = 0; i < Windows.Count; i++)
         {
             var (wx, wy, dx, dy) = Windows[i];
@@ -1013,7 +1033,7 @@ internal static class HdScene
                     int y = dx != 0 ? y0 + side : dy > 0 ? y0 - behind - 1 : y0 + behind;
                     if (x < 0 || y < 0 || x >= Width || y >= Height)
                         continue;
-                    uint info = ppu.enhInfo[y * Ppu.kPpuXPixels + x + column];
+                    uint info = ppu.enhInfo[y * ppu.roomWidth + x + column];
                     int color = (int)(info >> 16) & 0xff;
                     if ((info & 0xf) > 1 || color == 0)
                         continue;
@@ -1111,7 +1131,7 @@ internal static class HdScene
         GameShadows(ppu);
         FindDrawn(ppu);
         int e = ppu.extraLeftRight;
-        const int k = Ppu.kPpuExtraLeftRight;
+        int k = ppu.roomSide;
         for (int i = 0; i <= ExtSpriteSlots.Last && Shadows.Count < kMaxShadows; i++)
         {
             if (sprite_state[i] != 9 || sprite_z[i] != 0 || ExtSpriteSlots.IsMods(i))
@@ -1133,7 +1153,7 @@ internal static class HdScene
             bool drawn = false;
             for (int y = System.Math.Max(by, 0); y < System.Math.Min(by + 16, Height) && !drawn; y++)
                 for (int x = System.Math.Max(bx, 0); x < System.Math.Min(bx + 16, Width); x++)
-                    if (ppu.enhObj[y * Ppu.kPpuXPixels + k - e + x] != 0) { drawn = true; break; }
+                    if (ppu.enhObj[y * ppu.roomWidth + k - e + x] != 0) { drawn = true; break; }
             if (!drawn)
                 continue;
             // its OAM priority (Sprite_PrepOamCoord: sprite_oam_flags ^ sprite_obj_prio) as a level, 4p + 2

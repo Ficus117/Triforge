@@ -228,6 +228,9 @@ public sealed partial class ItemRegistry : IEnumerable<Item>
     /// <summary>The mods' items: their types, which Link has, which is on Y.</summary>
     public ModItemRegistry Mods => ModItemRegistry.Instance;
 
+    /// <summary>The places where there is something to find, as the mod that moves the items about (the Randomizer) tells them.</summary>
+    public ItemPlaces Places => ItemPlaces.Instance;
+
     private ItemRegistry()
     {
         _y = kYItems.ToDictionary(i => i, i => new Item(i));

@@ -344,11 +344,13 @@ internal static partial class BugLog
     {
         try { ModsGameFiles(); }
         catch (Exception) when (crash != null) { }   // (the game stopping halfway)
+        string pictures = FrameClock.Told;
         Tell("now", o =>
         {
             o["why"] = why;
             o["frame"] = s_frame;
             o["sound"] = AudioOutput.Told;
+            o["pictures"] = pictures;
             if (crash != null)
                 o["crash"] = crash.ToString();
             Put(o, "game", Now);

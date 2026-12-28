@@ -27,7 +27,7 @@ and, in the mod's Load:
 Game.Enemies[EnemyId.Octorok].Behavior = new Charge();
 ```
 
-**Its kinds** [Behavior&lt;T&gt;](Behavior-T), [MoveBehavior](MoveBehavior), [StateBehavior](StateBehavior)
+**Its kinds** [Behavior&lt;T&gt;](Behavior-T), [MoveBehavior](MoveBehavior), [Squad](Squad), [StateBehavior](StateBehavior)
 
 **Methods**
 

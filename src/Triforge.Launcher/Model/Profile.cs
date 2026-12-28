@@ -100,6 +100,17 @@ public sealed class Profile
         PropertyNameCaseInsensitive = true,
     };
 
+    /// <summary>A folder with a profile.json that can be read.</summary>
+    internal static bool IsWhole(string folder)
+    {
+        try
+        {
+            string info = Path.Combine(folder, FileName);
+            return File.Exists(info) && JsonSerializer.Deserialize<Profile>(File.ReadAllText(info), Json) != null;
+        }
+        catch (Exception ex) when (ex is JsonException or IOException or UnauthorizedAccessException) { return false; }
+    }
+
     internal static Profile Load(string folder)
     {
         Profile p = null;

@@ -191,8 +191,22 @@ internal static class InputBindings
     /// of the game, to the pause menu or to a shortcut is theirs).</summary>
     public static InputBinding[] MarkInputs(bool keyboard)
     {
-        var inputs = Array.FindAll(keyboard ? s_markKeyboard : s_markController, b => !b.IsNone);
-        return inputs.Length == 1 && HasOtherUse(inputs[0]) ? Array.Empty<InputBinding>() : inputs;
+        Span<InputBinding> inputs = stackalloc InputBinding[Together];
+        int n = 0;
+        foreach (var b in keyboard ? s_markKeyboard : s_markController)
+            if (!b.IsNone)
+                inputs[n++] = b;
+        return n == 1 && HasOtherUse(inputs[0]) ? Array.Empty<InputBinding>() : Kept(ref s_markKept[keyboard ? 1 : 0], inputs[..n]);
+    }
+
+    private static readonly InputBinding[][] s_markKept = new InputBinding[2][], s_quitKept = new InputBinding[2][];
+
+    // The same array as long as the inputs are the same: they are asked for at every frame.
+    private static InputBinding[] Kept(ref InputBinding[] kept, ReadOnlySpan<InputBinding> now)
+    {
+        if (kept == null || !now.SequenceEqual(kept))
+            kept = now.ToArray();
+        return kept;
     }
 
     private static bool HasOtherUse(InputBinding b)
@@ -230,8 +244,14 @@ internal static class InputBindings
         if ((keyboard ? s_quitKeyboard : s_quitController) is { } chosen)
             return chosen;
         var side = keyboard ? Keyboard : Controller;
-        var r = Array.ConvertAll(s_quitButtons, b => side[(int)b]);
-        return Array.Exists(r, b => b.IsNone) ? Array.Empty<InputBinding>() : r;
+        Span<InputBinding> inputs = stackalloc InputBinding[s_quitButtons.Length];
+        for (int i = 0; i < inputs.Length; i++)
+        {
+            inputs[i] = side[(int)s_quitButtons[i]];
+            if (inputs[i].IsNone)
+                return Array.Empty<InputBinding>();
+        }
+        return Kept(ref s_quitKept[keyboard ? 1 : 0], inputs);
     }
 
     /// <summary>The inputs that save and go back to the game files are held now, all of them.</summary>
@@ -243,9 +263,9 @@ internal static class InputBindings
         get
         {
             int bits = 0;
-            foreach (bool keyboard in new[] { true, false })
-                foreach (var b in QuitInputs(keyboard))
-                    if (Array.IndexOf(keyboard ? Keyboard : Controller, b) is >= 0 and var i)
+            for (int side = 0; side < 2; side++)
+                foreach (var b in QuitInputs(keyboard: side == 0))
+                    if (Array.IndexOf(side == 0 ? Keyboard : Controller, b) is >= 0 and var i)
                         bits |= 1 << Bit[i];
             return bits;
         }

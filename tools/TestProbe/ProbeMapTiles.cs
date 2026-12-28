@@ -136,6 +136,9 @@ internal static class ProbeMapTiles
                 put.Kill();
                 ctx.Log($"killed {put.GameType} ({put.State})");
             }
+            // PSPAWNLOG=1: what becomes of it, twice a second
+            if (t > 120 && t % 30 == 0 && put != null && Game.Launch.Get("PSPAWNLOG") == "1")
+                ctx.Log($"spawned one at {t - 120}: {put.State}, life {put.Health}, faces {put.Facing}, at {put.X:x4},{put.Y:x4}, Link {Game.Link.X:x4},{Game.Link.Y:x4}, room clear {Triforge.ZeldaGame.Sprite.Sprite_CheckIfScreenIsClear()}");
             if (t < 0 || ++t != 120)
                 return;
             var id = (SpriteId)Convert.ToInt32(a[0], 16);

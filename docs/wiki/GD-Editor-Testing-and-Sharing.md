@@ -104,8 +104,22 @@ Ctrl+Z takes it back.
 |---|---|
 | **Export this map...** | The map open with its events, written to a `.tfmap` file |
 | **Export its events...** | The events with commands chosen, or all of the map's, written to a `.tfevents` file |
-| **Import a map or events...** | Puts such a file onto the map open: an area of the same size for an area, a room for a room. Its events are added. One step to undo |
+| **Import a map or events...** | Takes such a file into your game data. One step to undo |
 | **Save the map as a picture...** | The map as the editor draws it, as a PNG |
+
+Any map can be exported: one of the game's areas, a room, or a map of your own with its size, its look, its music, its
+weather, both its layers and its tileset. What an import does depends on the file and on the map open:
+
+| The file holds | Where it can go |
+|---|---|
+| A map of your own | A new map in the tree, or the map of yours that is open. An area of the game too, when it has the same size and the map has no tile of its own tileset |
+| One of the game's areas | An area of the same size, a new map of your own, or the map of yours that is open. On a map of your own, the game's characters and secrets are left out |
+| A room | The room open |
+| Events | The map open, whatever it is |
+
+When there is a choice, the editor asks. The events are always added to those already there. Their doors that lead to
+another map of your own find the map with the same name; when there is none, the editor names it, and you choose where the
+door leads again.
 
 These files carry one map or its events between two projects or two people. To give a whole game, see
 [Sharing your game](#sharing-your-game).

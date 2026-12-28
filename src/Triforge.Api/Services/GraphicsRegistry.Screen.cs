@@ -58,10 +58,57 @@ public sealed partial class GraphicsRegistry
     /// <paramref name="ch"/> (0-511, as an OAM entry gives it: + 0x100 for the second name table), in sprite palette
     /// <paramref name="palette"/> (0-7), turned left to right if asked. Color 0 is see-through.
     /// </summary>
-    public ModImage SpriteChars(int ch, int size, int palette, bool flipX = false)
+    /// <remarks>Inside a look's drawing (<see cref="ILook"/>): the graphics and the colors the actor itself is drawn with.</remarks>
+    public ModImage SpriteChars(int ch, int size, int palette, bool flipX = false) =>
+        SpriteChars(ch, size, palette & 7, flipX, LookRunner.Bank, LookRunner.Colors?[palette & 7]);
+
+    // The same with the graphics and the colors a sprite has of its own (null: those loaded), as the PPU draws its pieces.
+    private static ModImage SpriteChars(int ch, int size, int palette, bool flipX, Triforge.Snes.Ppu.AreaBank bank, ushort[] own)
+    {
+        var cg = ZeldaRtl.Env.ppu.cgram;
+        own ??= bank?.ObjRows[palette];
+        var px = new uint[size * size];
+        for (int y = 0; y < size; y++)
+            for (int tx = 0; tx < size; tx += 8)
+            {
+                var (words, at) = CharRow(bank, ch, tx >> 3, y);
+                for (int x = 0; x < 8; x++)
+                    if (Pixel(words, at, 7 - x) is var c and not 0)
+                        px[y * size + (flipX ? size - 1 - tx - x : tx + x)] = Rgba(own != null ? own[c] : cg[0x80 + palette * 16 + c]);
+            }
+        return new ModImage(size, size, px);
+    }
+
+    // Where a row of an 8 x 8 char is: in the sprite's own graphics when they have it, else in the video memory.
+    private static (ushort[] Words, int At) CharRow(Triforge.Snes.Ppu.AreaBank bank, int ch, int right, int y)
     {
         var ppu = ZeldaRtl.Env.ppu;
-        return SpriteChars(ppu.vram, (ch & 0x100) != 0 ? ppu.objTileAdr2 : ppu.objTileAdr1, ppu.cgram, 0x80, ch, size, palette, flipX);
+        int tile = ((((ch & 0xff) >> 4) + (y >> 3)) << 4) | (((ch & 0xf) + right) & 0xf);
+        int at = ((ch & 0x100) != 0 ? ppu.objTileAdr2 : ppu.objTileAdr1) + tile * 16 + (y & 7) & 0x7fff;
+        if (bank == null)
+            return (ppu.vram, at);
+        if (bank.HasObj(at))
+            return (bank.ObjChars, at - Triforge.Snes.Ppu.AreaBank.ObjFirst);
+        return bank.LowChars != null && (uint)(at - Triforge.Snes.Ppu.AreaBank.LowFirst) < Triforge.Snes.Ppu.AreaBank.LowWords - 8
+            ? (bank.LowChars, at - Triforge.Snes.Ppu.AreaBank.LowFirst) : (ppu.vram, at);
+    }
+
+    /// <summary>What <see cref="SpriteChars(int, int, int, bool)"/> gives now, as a number: the same graphics in the same colors, the same.</summary>
+    internal static ulong CharsKey(int ch, int size, int palette)
+    {
+        const ulong kPrime = 1099511628211UL;
+        ulong key = 1469598103934665603UL ^ (ulong)size;
+        var cg = ZeldaRtl.Env.ppu.cgram;
+        var own = LookRunner.Colors?[palette] ?? LookRunner.Bank?.ObjRows[palette];
+        for (int c = 1; c < 16; c++)
+            key = (key ^ (own != null ? own[c] & 0x7fffu : cg[0x80 + palette * 16 + c])) * kPrime;
+        for (int y = 0; y < size; y++)
+            for (int tx = 0; tx < size; tx += 8)
+            {
+                var (words, at) = CharRow(LookRunner.Bank, ch, tx >> 3, y);
+                key = (key ^ words[at] ^ (ulong)words[at + 8 & 0x7fff] << 16) * kPrime;
+            }
+        return key;
     }
 
     // The same from any sprite graphics: words with char 0 (or 0x100) at `table`, colors with the sprites' from `colors`.
@@ -101,7 +148,8 @@ public sealed partial class GraphicsRegistry
             int ch = g[o + 2] | (g[o + 3] & 1) << 8, fl = g[o + 3];
             if (ch is >= 0x6c and <= 0x6f) continue;   // the common shadow
             int size = (g[0xa20 + e] & 2) != 0 ? 16 : 8;
-            var img = SpriteChars(ch, size, fl >> 1 & 7, (fl & 0x40) != 0);
+            var ppu = ZeldaRtl.Env.ppu;
+            var img = SpriteChars(ch, size, fl >> 1 & 7, (fl & 0x40) != 0, ZeldaGame.Sprite.BankAt(e), ppu.oamColorsStamp[e] == ppu.oamStamp ? ppu.oamColors[e] : null);
             pieces.Add((dx, dy, img, (fl & 0x80) != 0));
         }
         if (pieces.Count == 0)

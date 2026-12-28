@@ -80,6 +80,9 @@ Game.Texts.Engine.ResetAll();
 
 A text with `{0}`, `{1}`... receives its parts as it shows: keep them in a changed text.
 
+`Original` is the English text. `Text` is what the player sees: in their language when they chose one in the launcher
+(see [Translating Triforge](Translating)), else the English. A text your mod sets is shown as you wrote it.
+
 ## A text as a picture
 
 To write on the screen yourself, a line of text becomes a picture, in the game's letters.

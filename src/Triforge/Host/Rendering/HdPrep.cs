@@ -77,18 +77,24 @@ public sealed class HdPrep
         if (!lights && !water || !Load())
             return;
         int w = HdScene.Width, h = HdScene.Height;
+        long pt = Triforge.Diagnostics.Profiler.Begin();
         UploadInputs(h);
         SetCommon(picture, scale, w, h);
+        Triforge.Diagnostics.Profiler.End("HD maps: what they are made of", pt);
         if (lights)
         {
+            pt = Triforge.Diagnostics.Profiler.Begin();
             RunLights(w, h);
             HasLightMap = true;
+            Triforge.Diagnostics.Profiler.End("HD maps: light", pt);
         }
         if (water && HdScene.HasWater)
         {
+            pt = Triforge.Diagnostics.Profiler.Begin();
             HasDepths = depths || Triforge.ZeldaGame.Config.Instance.EnhWaterStyle == 1;
             RunWater(w, h);
             HasWater = true;
+            Triforge.Diagnostics.Profiler.End("HD maps: water", pt);
         }
         WindowPicture.Set(_gd);
     }
@@ -120,16 +126,16 @@ public sealed class HdPrep
 
     /// <summary>What drew each pixel, as the PPU's lines have it, and the column of the picture's first one in it.</summary>
     public Texture2D Capture => _capture;
-    public static float CaptureColumn => Ppu.kPpuExtraLeftRight - ZeldaRtl.Env.ppu.extraLeftRight;
+    public static float CaptureColumn => ZeldaRtl.Env.ppu.roomSide - ZeldaRtl.Env.ppu.extraLeftRight;
 
     private void UploadInputs(int h)
     {
         var ppu = ZeldaRtl.Env.ppu;
-        _capture = _captures.Next(_gd, Ppu.kPpuXPixels, 240);
-        _obj = _objs.Next(_gd, Ppu.kPpuXPixels, 240);
-        var rows = new Rectangle(0, 0, Ppu.kPpuXPixels, h);
-        _capture.SetData(0, rows, ppu.enhInfo, 0, Ppu.kPpuXPixels * h);
-        _obj.SetData(0, rows, ppu.enhObj, 0, Ppu.kPpuXPixels * h);
+        _capture = _captures.Next(_gd, ppu.roomWidth, ppu.roomLines);
+        _obj = _objs.Next(_gd, ppu.roomWidth, ppu.roomLines);
+        var rows = new Rectangle(0, 0, ppu.roomWidth, h);
+        _capture.SetData(0, rows, ppu.enhInfo, 0, ppu.roomWidth * h);
+        _obj.SetData(0, rows, ppu.enhObj, 0, ppu.roomWidth * h);
         int tw = Math.Max(HdScene.TileColumns, 1), th = Math.Max(HdScene.TileRows, 1);
         _tiles = _tileMaps.Next(_gd, tw, th);
         if (HdScene.TileColumns > 0)
@@ -173,7 +179,7 @@ public sealed class HdPrep
         p["Indoors"]?.SetValue(HdScene.Indoors ? 1f : 0f);
         p["WaterOnBg1"]?.SetValue(HdScene.WaterOnBg1 ? 1f : 0f);
         p["Chests"]?.SetValue(HdScene.Chests ? 1f : 0f);
-        p["InWorld"]?.SetValue(HdScene.Indoors || HdScene.Outdoors ? 1f : 0f);   // (the file select's Links are no flames)
+        p["InWorld"]?.SetValue(HdScene.Indoors ? 2f : HdScene.Outdoors && ZeldaRtl.Env.ppu.oamHasFire ? 1f : 0f);   // (the file select's Links are no flames)
         p["DrawnColumns"]?.SetValue(new Vector2(HdScene.DrawnFrom, HdScene.DrawnTo));
     }
 
@@ -285,7 +291,6 @@ public sealed class HdPrep
     {
         var a = Target(ref _maskA, w, h, SurfaceFormat.Color);
         var b = Target(ref _maskB, w, h, SurfaceFormat.Color);
-        Pass("WaterMask", a);
         var p = _fx.Parameters;
         p["ShoreTexture"]?.SetValue(_shores);
         p["ShorePlaces"]?.SetValue((float)_shores.Width);
@@ -296,7 +301,11 @@ public sealed class HdPrep
                 _waterColors[i] = new Vector4(HdScene.WaterColors[i].R, HdScene.WaterColors[i].G, HdScene.WaterColors[i].B, 1);
             p["WaterColors"]?.SetValue(_waterColors);
             p["WaterColorCount"]?.SetValue((float)HdScene.WaterColors.Count);
-            for (int step = 1; step <= HdScene.kShoreSteps; step++)
+        }
+        Pass("WaterMask", a);
+        if (HdScene.WaterColors.Count > 0)
+        {
+            for (int step = 1; step <= HdScene.kShoreSteps; step += 2)   // (two a pass)
             {
                 p["Step"]?.SetValue((float)step);
                 Pass("ShoreStep", b, a);
@@ -360,7 +369,7 @@ public sealed class HdPrep
                 _gd.SamplerStates[s] = SamplerState.PointClamp;
             _gd.DrawUserIndexedPrimitives(PrimitiveType.TriangleList, _quad, 0, 4, kQuadIndices, 0, 2);
         }
-        if (Profiler.On)
+        if (GpuTimes.On)
             GpuTimes.Mark("maps: " + technique);
     }
 }

@@ -51,6 +51,7 @@ public enum Features0 : uint
     OpenWorld = 524288,            // port-only (not in zelda3): docs/dev/open-world.md
     PondBigGifts = 1048576,        // port-only (not in zelda3)
     PotsWithFirstSword = 2097152,  // port-only (not in zelda3)
+    ItemLine = 4194304,            // port-only (not in zelda3)
 }
 
 /// <summary>
@@ -90,6 +91,9 @@ public static class Features
     public const uint kFeatures0_PondBigGifts = 1048576;
     // Port-only, not in zelda3: with BreakPotsWithSword the first sword breaks the pots too.
     public const uint kFeatures0_PotsWithFirstSword = 2097152;
+    // Port-only, not in zelda3: with SwitchLR, L or R kept down shows the items in a line, to choose from
+    // (Extensions/Hud_ItemLine.cs).
+    public const uint kFeatures0_ItemLine = 4194304;
 
     public static uint g_wanted_zelda_features;
 
@@ -97,14 +101,14 @@ public static class Features
     public static uint enhanced_features0
     {
         get => BitConverter.ToUInt32(Ram.g_ram, 0x64c);
-        set => BitConverter.GetBytes(value).CopyTo(Ram.g_ram, 0x64c);
+        set => BitConverter.TryWriteBytes(Ram.g_ram.AsSpan(0x64c), value);
     }
 
     // msu_curr_sample at g_ram+0x650, uint32
     public static uint msu_curr_sample
     {
         get => BitConverter.ToUInt32(Ram.g_ram, 0x650);
-        set => BitConverter.GetBytes(value).CopyTo(Ram.g_ram, 0x650);
+        set => BitConverter.TryWriteBytes(Ram.g_ram.AsSpan(0x650), value);
     }
 
     // msu_volume at g_ram+0x654, uint8

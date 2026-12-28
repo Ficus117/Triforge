@@ -6,7 +6,7 @@ namespace Triforge.Api;
 
 /// <summary>
 /// A sprite of one's own made from one of the game's types (the GD Editor's Duplicate, "New enemy"): the type's code
-/// and pictures with its own hit points, contact damage, prize pack, speed, colours and look. Placed on the maps where a
+/// and pictures with its own hit points, contact damage, prize pack, speed, size, colours and look. Placed on the maps where a
 /// sprite of its base type stands (<see cref="PlaceInRoom"/>, <see cref="PlaceInArea"/>), it gets its numbers as the
 /// game sets that sprite up; the other sprites of the type stay the game's.
 /// </summary>
@@ -25,6 +25,8 @@ public sealed class SpriteVariant
     public int? PrizePack { get; set; }
     /// <summary>Its speed (1/16 of its type's per 16: 16 the same, 32 twice; null: its type's).</summary>
     public int? Speed { get; set; }
+    /// <summary>Its size: 1.00 the game's, 0.25 to 4 (its picture and its hit box, as <see cref="Actor.Scale"/>; null: its type's).</summary>
+    public double? Scale { get; set; }
     /// <summary>Its 15 colours of its palette, BGR555 (null: its type's).</summary>
     public IReadOnlyList<int> Colors { get; set; }
     /// <summary>Its look of its own (null: the game's pictures).</summary>

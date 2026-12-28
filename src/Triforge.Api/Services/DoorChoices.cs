@@ -46,7 +46,7 @@ internal static class DoorChoices
         if (choices == null || saved_module_for_menu != 6)
             return;
         Choice taken = null;
-        var menu = new ModMenu("Where to?", "Several places share this door");
+        var menu = new ModMenu(Language.Say("Where to?"), Language.Say("Several places share this door"));
         foreach (var c in choices)
             menu.Button(c.Label, () =>
             {

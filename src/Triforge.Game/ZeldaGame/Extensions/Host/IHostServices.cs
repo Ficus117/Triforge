@@ -41,6 +41,9 @@ public interface IHostServices
     /// <summary>How big the HUD shows, 1 as the game has it.</summary>
     float HudSize { get; }
 
+    /// <summary>The counters' numbers are drawn larger, with a line around them (<see cref="HudDigits"/>).</summary>
+    bool HudLargeNumbers => false;
+
     /// <summary>Where a piece of the HUD shows.</summary>
     HudSpot HudPlace(HudPiece piece);
 

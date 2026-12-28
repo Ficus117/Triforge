@@ -366,7 +366,7 @@ public sealed partial class DatabaseWindow
     {
         var v = _sprites.Duplicate(from);
         v.Name = _sprites.FreeName("New " + from.Name);
-        v.Health = v.OriginalHealth; v.Damage = v.OriginalDamage; v.Prize = v.OriginalPrize; v.Speed = 100; v.Colors = null; v.Look = null;
+        v.Health = v.OriginalHealth; v.Damage = v.OriginalDamage; v.Prize = v.OriginalPrize; v.Speed = v.Size = 100; v.Colors = null; v.Look = null;
         People.Names[0x1000 + v.Variant] = v.Name;
         Checkpoint();
         if (_cat.Length > 0) ShowCategory(_cat);
@@ -425,10 +425,10 @@ public sealed partial class DatabaseWindow
         paint.Click += (_, _) => { if (_frames.Count > 0) OpenStudio(new FramesDoc(this)); };
         var back = new Button { Content = "Put the game's back" };
         ToolTip.SetTip(back, "Its numbers as in the game (its pictures: Undo)");
-        back.Click += (_, _) => { NumbersBefore(); _spr.Health = _spr.OriginalHealth; _spr.Damage = _spr.OriginalDamage; _spr.Prize = _spr.OriginalPrize; SprMark(); ShowNumbers(); MarkCards(); BuildDetail(); };
+        back.Click += (_, _) => { NumbersBefore(); _spr.Health = _spr.OriginalHealth; _spr.Damage = _spr.OriginalDamage; _spr.Prize = _spr.OriginalPrize; _spr.Speed = _spr.Size = 100; SprMark(); ShowNumbers(); MarkCards(); BuildDetail(); };
         // Duplicate: a sprite of the game data's own, made from this one (its behavior and pictures; its own numbers)
         var dup = new Button { Content = "Duplicate" };
-        ToolTip.SetTip(dup, "A new one made from it: its own name, hit points, strength, speed, drops and colours, put on the maps from the Place panel");
+        ToolTip.SetTip(dup, "A new one made from it: its own name, hit points, strength, speed, size, drops and colours, put on the maps from the Place panel");
         dup.Click += (_, _) => DuplicateSprite(s);
         var remove = new Button { Content = "Remove" };
         ToolTip.SetTip(remove, "Take this one away (where it is put on the maps: its type's own)");

@@ -65,6 +65,7 @@ How the game plays. Each game file has its own choices.
 | Option | Choices | Default | What it does |
 |---|---|---|---|
 | Items on L and R | Off, On | Off | L and R switch the equipped item. In the item menu, hold X, L or R to put the selected item on that button; Y plus a direction reorders the items. Both are kept with the game file. With an item on X, the map opens with Select. To take the item off, hold the button and press B: the button does its own work again. Pressing Left until you go past the first item does it too: the box says NOT ASSIGNED. Turning the option off gives X back to the map too. |
+| Hold L or R to choose | Off, On | Off | With **Items on L and R**, keep L or R down: the items show in a line, the one on Y in the middle, and the game waits. Left and right choose; Y held with left or right sorts the line. Let go of L or R to play on. A button with an item of its own uses it instead. |
 | L and R: first four only | Off, On | Off | With **Items on L and R**, L and R only cycle through the first four items of the menu. |
 | Show the items on L and R | Off, On | Off | With **Items on L and R**, the items put on L, R and X are shown at the top of the screen, under the one on Y. A button with no item shows nothing. |
 | Turn while dashing | Off, On | Off | Link can change direction while dashing with the Pegasus Boots. |
@@ -159,7 +160,7 @@ On the lower screen, or under the game in portrait, the third tab holds any menu
 
 | Option | Choices | Default | What it does |
 |---|---|---|---|
-| Aspect ratio | Auto, 4x3, 16x9, 16x10, 18x9, 21x9 | 4x3 | Shows more of the world on the sides. Auto matches the shape of the screen or of the chosen resolution. Rooms stay dark past their walls. |
+| Aspect ratio | Auto, 4x3, 16x9, 16x10, 18x9, 21x9, 32x9 | 4x3 | Shows more of the world on the sides. Auto matches the shape of the screen or of the chosen resolution. Rooms stay dark past their walls. |
 | Taller screen | Off, On | Off | Shows sixteen more lines at the bottom of the picture. |
 | Wide camera | Off, On | On `*` | With a wide or taller screen, the view stays inside the current area at its edges, so no black band shows. Link is then off center near the edges. |
 | Enemies as on the console | Off, On | Off | With a wide or taller screen, the enemies wake up and move only once they are where the original 4:3 picture would show them, for those who know the game's timing by heart. Some then appear inside the picture instead of walking in from its edge. |
@@ -178,6 +179,7 @@ On the lower screen, or under the game in portrait, the third tab holds any menu
 | Option | Choices | Default | What it does |
 |---|---|---|---|
 | HUD size | 50%, 60%, 75%, 90%, 100%, 110%, 125%, 150%, 175% | 100% | How big the hearts, the magic, the item, the counters and what your mods add to them are. Above 100% they grow as far as they fit side by side in the picture: a little in the original 4:3 picture, much more in a wide one. |
+| Large counter numbers | Off, On | Off | The numbers of rupees, bombs, arrows and keys are taller, with a dark line around them, so they read well over any ground. HUD size makes the whole display bigger. |
 | Spread the HUD | Off, On | Off | With a wide screen the magic and the item go to the left of the picture, the counters to its middle and the hearts to its right, with the same space between them, instead of staying where the 4:3 picture ends. On a phone they stop beside the touch buttons. |
 | Move the HUD | Open | | Puts each part of the game's display where you want it, over the game: the hearts, the magic, the item, the counters, the keys, the items on L, R and X, and what your mods add, whatever the mod: anything one of them showed in the last two minutes can be moved. With the controller or the keyboard, choose a part, pick it up, move it, put it down; or drag it with the mouse or a finger. **Put back** and **Put all back** undo it. Each profile of the launcher keeps its own places. |
 | Menu text size | Normal, Large, Larger | Normal | The size of the text in the engine's menus: the pause menu, the options, the achievements and the mods' pages. The game's own text keeps its size; the hearts and the counters have theirs, **HUD size**. |
@@ -309,6 +311,7 @@ The keys and buttons themselves are described in [Controls](Controls).
 | Option | Choices | Default | What it does |
 |---|---|---|---|
 | Speed test | Open | | Plays three places of the game by itself for about two minutes and tells how well this device runs them: see [The speed test](Troubleshooting#the-speed-test). |
+| Benchmark | Open | | Link follows a recorded walk by himself while the device draws as many frames as it can. Tells the average and the lowest FPS, what each step of the picture and each mod takes, and which settings to change: see [Running a benchmark](Running-a-Benchmark). |
 
 ### Debug
 

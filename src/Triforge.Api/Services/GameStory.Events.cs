@@ -169,7 +169,7 @@ public sealed partial class GameStory
         int type = sprite_type[k];
         StoryNpc? npc = type switch
         {
-            0x73 => (byte)dungeon_room_index == 0x12 ? StoryNpc.Priest : StoryNpc.Uncle,
+            0x73 => (byte)RoomStore.Here == 0x12 ? StoryNpc.Priest : StoryNpc.Uncle,
             0x76 => StoryNpc.Zelda,
             0xad => StoryNpc.OldMan,
             0x16 => StoryNpc.Sage,

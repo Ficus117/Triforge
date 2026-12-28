@@ -172,13 +172,13 @@ public readonly record struct RoomDoor
     public int Position => Lo >> 4;
 }
 
-/// <summary>A sprite placed in a room: game sprite type, position in 16-pixel cells (0-31), upper floor, subtype.</summary>
+/// <summary>A sprite placed in a room: game sprite type, position in 16-pixel cells (0-31), floor, subtype.</summary>
 public readonly record struct RoomSprite
 {
     internal RoomSprite(byte b0, byte b1, byte type) { B0 = b0; B1 = b1; Type = type; }
 
     /// <summary>Its first byte as the game stores it.</summary>
-    public byte B0 { get; }
+    public byte B0 { get; private init; }
     /// <summary>Its second byte as the game stores it.</summary>
     public byte B1 { get; }
     /// <summary>Its sprite type as the game stores it (<see cref="Sprite"/> names it).</summary>
@@ -187,16 +187,38 @@ public readonly record struct RoomSprite
     /// <summary>A placed sprite from the 3 bytes the game stores it as (the game's own data read by a tool).</summary>
     public static RoomSprite FromStored(byte b0, byte b1, byte type) => new(b0, b1, type);
 
-    /// <summary>A game sprite at cell (cellX, cellY) (16-pixel cells, 0-31: two 8-pixel tiles each), on the upper floor or not, of a subtype (0-31).</summary>
+    /// <summary>
+    /// A game sprite at cell (cellX, cellY) (16-pixel cells, 0-31: two 8-pixel tiles each), of a subtype (0-31). In a room with two floors:
+    /// <c>new RoomSprite(SpriteId.Stalfos, 5, 8) { Floor = 1 }</c>.
+    /// </summary>
+    /// <param name="type">What it is.</param>
+    /// <param name="cellX">Its place, x (0-31).</param>
+    /// <param name="cellY">Its place, y (0-31).</param>
+    /// <param name="upperFloor">Says the contrary of its name, and stays for the mods made with it: true is the lower floor. Use <see cref="Floor"/>.</param>
+    /// <param name="subtype">Which of its kind (0-31).</param>
     public RoomSprite(SpriteId type, int cellX, int cellY, bool upperFloor = false, int subtype = 0)
         : this((byte)((upperFloor ? 0x80 : 0) | (subtype >> 3 & 3) << 5 | cellY & 31), (byte)((subtype & 7) << 5 | cellX & 31), (byte)type) { }
 
-    /// <summary>On the upper floor of a room with two floors.</summary>
+    /// <summary>The floor it is on, in a room with two: 0 the upper, 1 the lower (as <see cref="Actor.Floor"/>).</summary>
+    public int Floor { get => IsKeyDrop ? 0 : B0 >> 7; init => B0 = (byte)(B0 & 0x7f | (value != 0 ? 0x80 : 0)); }
+    /// <summary>Says the contrary of its name, and stays for the mods made with it: true on the lower floor of a room with two. Use <see cref="Floor"/>.</summary>
+    [Obsolete("true is the lower floor, the contrary of its name: use Floor (0 the upper, 1 the lower)")]
     public bool IsUpperFloor => !IsKeyDrop && (B0 & 0x80) != 0;
     /// <summary>Its subtype (0-31): which of its kind it is (a soldier's weapon, a sign's message...).</summary>
     public int Subtype => (B0 >> 5 & 3) << 3 | B1 >> 5;
     /// <summary>Not a sprite: the mark that the sprite before it drops the room's key (<see cref="KeyDrop"/>).</summary>
     public bool IsKeyDrop => Type == 0xe4 && B0 >= 0xfd;
+    /// <summary>Not a sprite: one of the room's hidden traps (<see cref="Trap"/> says which).</summary>
+    public bool IsTrap => !IsKeyDrop && (B1 & 0xe0) == 0xe0;
+    /// <summary>What it does when it <see cref="IsTrap"/>, else none.</summary>
+    public TrapKind Trap => IsTrap ? (TrapKind)Type : TrapKind.None;
+
+    /// <summary>
+    /// A hidden trap at cell (cellX, cellY) (16-pixel cells, 0-31), on a floor (0 the upper, 1 the lower), there each time Link comes in
+    /// (<see cref="TrapRegistry"/>: those of the room he is in). A room holds eight.
+    /// </summary>
+    public static RoomSprite OfTrap(TrapKind kind, int cellX, int cellY, int floor = 0) =>
+        new((byte)((floor != 0 ? 0x80 : 0) | cellY & 31), (byte)(0xe0 | cellX & 31), (byte)TrapRegistry.Checked(kind));
 
 
     /// <summary>Its sprite type.</summary>

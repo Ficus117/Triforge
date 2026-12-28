@@ -9,7 +9,7 @@ public struct RoomArgs : IEquatable<RoomArgs>
 
 The room Link came into. `Room`: The room.
 
-**Reached with** `Game.Events.World.RoomDrawn[...]`, `Game.Events.World.RoomEntered[...]`, `Game.Events.World.RoomReady[...]`
+**Reached with** `Game.Events.World.RoomChanged[...]`, `Game.Events.World.RoomDrawn[...]`, `Game.Events.World.RoomEntered[...]`
 
 **Constructors**
 

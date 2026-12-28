@@ -235,6 +235,7 @@ internal static class Definitions
         type.Damage = Int(o["contactDamage"], 1);
         type.Rules = o["rulesFrom"] == null ? (byte)0x8f : (byte)Id<SpriteId>(o["rulesFrom"]);
         type.Shape = o["hitBoxShape"] is { } shape ? Id<HitBoxShape>(shape) : (HitBoxShape?)null;
+        type.OwnBody = o["body"] is { } body ? BodyOf(body) : null;
         type.Away = Bool(o["staysOffScreen"], false);
         var actorType = Game.ModTypes.Of(type);
         if (o["look"] is { } look)
@@ -243,12 +244,17 @@ internal static class Definitions
             SetBehavior(f, actorType, Behavior(f, b));
     }
 
+    private static Box BodyOf(JsonNode v) => v is JsonArray { Count: 4 } b
+        ? new Box(Int(b[0]), Int(b[1]), Int(b[2]), Int(b[3]))
+        : throw new FormatException("\"body\" is [x, y, width, height], from the sprite's place");
+
     /// <summary>A sprite type of a JSON file: its numbers from the file, its behavior and look the API's.</summary>
     private sealed class JsonEnemyType : ModSpriteType
     {
         private readonly string _id;
         public int HealthValue = 4, Damage = 1;
         public HitBoxShape? Shape;
+        public Box? OwnBody;
         public byte Rules = 0x8f;
         public bool Away;
 
@@ -259,6 +265,7 @@ internal static class Definitions
         public override int ContactDamage => Damage;
         public override SpriteId RulesFrom => (SpriteId)Rules;
         public override HitBoxShape? HitBoxShape => Shape;
+        public override Box? Body => OwnBody;
         public override bool StaysOffScreen => Away;
 
         // with no behavior: it stays, it hurts and is hurt as the game's
@@ -357,6 +364,7 @@ internal static class Definitions
             "original" => Behaviors.Original,
             "still" => Look(Behaviors.Still()),
             "chase" => Look(Behaviors.Chase(Int(p["speed"], 16))),
+            "hunt" => Look(Behaviors.Hunt(Int(p["speed"], 16), null, Int(p["reach"], 512))),
             "flee" => Look(Behaviors.Flee(Int(p["speed"], 16))),
             "keepDistance" => Look(Behaviors.KeepDistance(Int(p["min"], 48), Int(p["max"], 96), Int(p["speed"], 16))),
             "wander" => Look(Behaviors.Wander(Int(p["speed"], 8), Int(p["radius"], 64), Int(p["turnEvery"], 60))),
@@ -369,7 +377,7 @@ internal static class Definitions
             "all" => Behaviors.All((p["parts"] as JsonArray ?? throw new FormatException("all needs \"parts\": [ ... ]")).Select(x => Behavior(f, x)).ToArray()),
             "near" => Behaviors.Near(Int(p["range"], 64), Behavior(f, p["near"] ?? throw new FormatException("near needs \"near\"")),
                 p["far"] is { } far ? Behavior(f, far) : null),
-            _ => throw new FormatException($"no behavior \"{kind}\" (original, still, chase, flee, keepDistance, wander, patrol, shoot, all, near)"),
+            _ => throw new FormatException($"no behavior \"{kind}\" (original, still, chase, hunt, flee, keepDistance, wander, patrol, shoot, all, near)"),
         };
     }
 

@@ -8,6 +8,7 @@ namespace Triforge.Presentation.Hd;
 /// What a room's tiles are (water, a chest...) at a place of the picture, also while it slides to the next room (C:
 /// Module07_02). The game's table holds one room: from the slide's first steps it is filled with the next one's, a few
 /// rows a frame, with the room left still in sight. That one is read from a copy, the next one from its tiles.
+/// Stairs, a fall and a warp fill it the same way, over the room left's, while the next room is already seen.
 /// </summary>
 internal static class RoomTiles
 {
@@ -19,6 +20,10 @@ internal static class RoomTiles
 
     /// <summary>The picture slides from a room to the next one.</summary>
     public static bool Slides => main_module_index == 7 && submodule_index == 2;
+
+    // The room come to by stairs (0x06, 0x0e, 0x11 to 0x13), a fall (0x07) or a warp (0x15) is seen before its table is whole.
+    private static bool Fills => main_module_index == 7 && submodule_index is 0x06 or 0x07 or 0x0e or 0x11 or 0x12 or 0x13 or 0x15
+        && overworld_map_state is > 0 and < kLoaded;
 
     /// <summary>Before a room's picture is made (after <see cref="WaterLevel.Update"/>); true when it begins to slide.</summary>
     public static bool Update()
@@ -57,7 +62,7 @@ internal static class RoomTiles
         int t = (wy & 0x1f8) << 3 | (wx & 0x1f8) >> 3;
         if (InRoomLeft(wx, wy))
             return s_kept[table + t];
-        if (s_slides && overworld_map_state < kLoaded)
+        if (s_slides && overworld_map_state < kLoaded || Fills)
             return Get_attributes_for_tile((table == 0 ? Get_dung_bg2(t) : Get_dung_bg1(t)) & 0x3ff);
         if (DungBigRoom.TryAttr(wx, wy, table, out byte big))
             return big;

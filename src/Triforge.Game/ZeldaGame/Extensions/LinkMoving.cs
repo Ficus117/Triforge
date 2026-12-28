@@ -18,6 +18,7 @@ public static class LinkMoving
     public const byte kUntouched = 0x4d;
 
     private const byte kFloor = 0x00, kWall = 0x01;
+    private const double kRun = 4;   // his run with the boots, pixels a frame: the fastest the game itself moves him against walls
 
     private static bool s_floors, s_ledges, s_walls;
 
@@ -94,28 +95,44 @@ public static class LinkMoving
         link_cant_change_direction &= 0xFE;
         link_x_page_movement_delta = link_y_page_movement_delta = 0;
         link_num_orthogonal_directions = 0;
-        (link_actual_vel_x, link_actual_vel_y) = (Speed(speedX), Speed(speedY));
         link_actual_vel_z = 0xff;
         link_z_coord = height > 0 ? (ushort)height : (ushort)0xffff;
         (s_floors, s_ledges, s_walls) = (overFloors, overLedges, overWalls);
         Filters = overFloors || overLedges || overWalls;
         try
         {
-            Player.Flag67WithDirections();
-            if (link_direction != 0)
-                link_direction_last = link_direction;
-            Player.Link_HandleDiagonalCollision();
-            if ((link_direction & 3) == 0) link_actual_vel_x = 0;
-            if ((link_direction & 0xc) == 0) link_actual_vel_y = 0;
-            Player.Link_MovePosition();
-            Player.Link_HandleCardinalCollision();
-            fallhole_var1 = 0;
+            // (in two goes past the speed of his run: the game puts him back at the edge of a wall he went less than a tile into)
+            bool twice = Math.Abs(speedX) > kRun || Math.Abs(speedY) > kRun;
+            ushort x = link_x_coord, y = link_y_coord;
+            Go(twice ? speedX / 2 : speedX, twice ? speedY / 2 : speedY);
+            if (twice && !IsTaken && is_standing_in_doorway == 0)
+            {
+                Go(speedX / 2, speedY / 2);
+                // (the camera and the pages of a room: from where he was)
+                (link_x_coord_safe_return_lo, link_x_coord_safe_return_hi) = ((byte)x, (byte)(x >> 8));
+                (link_y_coord_safe_return_lo, link_y_coord_safe_return_hi) = ((byte)y, (byte)(y >> 8));
+                (link_x_vel, link_y_vel) = ((byte)(link_x_coord - x), (byte)(link_y_coord - y));
+            }
             if (!Player.g_ApplyLinksMovementToCamera_called)
                 Player.HandleIndoorCameraAndDoors();
         }
         finally { Filters = false; }
         if (overFloors)
             draw_water_ripples_or_grass = 0;
+    }
+
+    private static void Go(double speedX, double speedY)
+    {
+        (link_actual_vel_x, link_actual_vel_y) = (Speed(speedX), Speed(speedY));
+        Player.Flag67WithDirections();
+        if (link_direction != 0)
+            link_direction_last = link_direction;
+        Player.Link_HandleDiagonalCollision();
+        if ((link_direction & 3) == 0) link_actual_vel_x = 0;
+        if ((link_direction & 0xc) == 0) link_actual_vel_y = 0;
+        Player.Link_MovePosition();
+        Player.Link_HandleCardinalCollision();
+        fallhole_var1 = 0;
     }
 
     private static byte Speed(double pixels) => (byte)(sbyte)Math.Clamp((int)Math.Round(pixels * 16), -120, 120);

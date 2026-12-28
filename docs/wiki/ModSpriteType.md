@@ -15,6 +15,8 @@ A kind of sprite added by a mod (an enemy, a boss, a person, an object). Derive 
 
 | Member | What it does |
 |---|---|
+| `virtual Abilities Abilities { get; }` | What it can do besides walking and touching, for the strategies that go by it ([Squad](Squad)). |
+| `virtual Box? Body { get; }` | Its body for touching, of any size, instead of one of the game's shapes: a box from the sprite's place (0, 0: the top left of its 16 x 16 body; as [Sprite.Body](Sprite)). A boss 96 wide and 80 high standing on its feet: `new Box(-40, -64, 96, 80)`. Null: the game's. |
 | `virtual int ContactDamage { get; }` | Damage dealt to Link on contact, as the game's damage classes: 0 = none... 1 = half a heart (green soldier), 2 = one heart, 3 = two hearts, 4 = four hearts... Lowered by Link's mail like the game's enemies. |
 | `string FullId { get; }` | "ModId.TypeId". |
 | `virtual int Health { get; }` | Health when spawned (the fighter sword takes 2, the master sword 4...). |
@@ -35,4 +37,4 @@ A kind of sprite added by a mod (an enemy, a boss, a person, an object). Derive 
 | `Sprite Spawn(int x, int y, Action<Sprite> onReady = null)` | Puts a sprite of this type at a world position (the top left of its 16 x 16 body, like the game's sprites), on Link's floor; `onReady` runs on it at once. Null when every extra slot is taken. |
 | `abstract void Update(Sprite sprite)` | Called every frame while the sprite is active and the game is not paused: its behavior. Call [Sprite.CheckContactWithLink](Sprite) there for the game's rules of contact (Link's weapons hurting it, its touch hurting Link), or [Sprite.CheckHitByLink](Sprite) for the first half only. |
 
-**Types used here:** [ActorKind](ActorKind), [HitBoxShape](HitBoxShape), [Mod](Mod), [Sprite](Sprite), [SpriteId](SpriteId)
+**Types used here:** [Abilities](Abilities), [ActorKind](ActorKind), [Box](Box), [HitBoxShape](HitBoxShape), [Mod](Mod), [Sprite](Sprite), [SpriteId](SpriteId)

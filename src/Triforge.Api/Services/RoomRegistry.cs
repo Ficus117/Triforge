@@ -59,10 +59,10 @@ public sealed partial class RoomRegistry
     }
 
     /// <summary>World X of the pixel x (0-511) of a room (what Game.Link.X, Sprite.X... use indoors).</summary>
-    public int WorldX(RoomId room, int x) => WorldX((int)room, x);
+    public int WorldX(RoomId room, int x) => WorldX(RoomStore.Played((int)room), x);
     internal int WorldX(int room, int x) => (room & 15) * 512 + x;
     /// <summary>World Y of the pixel y (0-511) of a room.</summary>
-    public int WorldY(RoomId room, int y) => WorldY((int)room, y);
+    public int WorldY(RoomId room, int y) => WorldY(RoomStore.Played((int)room), y);
     internal int WorldY(int room, int y) => (RoomStore.Grid(room) >> 4) * 512 + y;
 
     /// <summary>True for an id a mod can use for a new room (0x128-0x17F, 0x200-0xFFF, 0x1100-0x7FFF).</summary>
@@ -165,6 +165,7 @@ public sealed partial class RoomRegistry
     internal void Reset(int room)
     {
         RoomFrame.Rooms.Remove(room);
+        RoomStore.StandFor.Remove(room);
         if (s_rooms.Remove(room))
             Rebuild();
     }
@@ -395,7 +396,7 @@ public sealed partial class RoomRegistry
         }
         else
             SpawnModSprites(room);
-        EventHub.Instance.World.RoomReady.Raise(new RoomArgs(WorldRegistry.Instance.Rooms[room]));
+        EventHub.Instance.World.RoomReady.Raise(new RoomArgs(WorldRegistry.Instance.Rooms[RoomStore.PlayedAs(room)]));
     }
 
     private void SpawnModSprites(int room)

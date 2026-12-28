@@ -22,6 +22,8 @@ public sealed class TileRecolor
     internal bool HasPlace, IsDark;
     internal ModWorld World;
     internal int Room = -1, Left, Top, Right, Bottom;
+    /// <summary>The places it may be meant for, world pixels (null: all of them).</summary>
+    internal Func<int, int, bool> IsMeantFor;
 
     internal TileRecolor(Func<uint, uint> color, Action<ShownTile> paint, Func<ShownTile, bool> where)
     {
@@ -53,7 +55,7 @@ public sealed class TileRecolor
     public void Remove() => TileRegistry.Instance.Remove(this);
 
     /// <summary>A tile's place is one it may be meant for: quick, before the tile is read.</summary>
-    internal bool IsNear(int x, int y) => !HasPlace || x + ShownTile.Size > Left && x < Right && y + ShownTile.Size > Top && y < Bottom;
+    internal bool IsNear(int x, int y) => IsMeantFor != null ? IsMeantFor(x, y) : !HasPlace || x + ShownTile.Size > Left && x < Right && y + ShownTile.Size > Top && y < Bottom;
 
     /// <summary>Changes the tile's colors when it is one of those meant. A mod's function that throws switches it off.</summary>
     internal void Apply(ShownTile tile)

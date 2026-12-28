@@ -164,7 +164,7 @@ public static partial class GameEngine
         uint[] Tile(int t)
         {
             if (!cache.TryGetValue(t, out var px))
-                cache[t] = px = t >= Triforge.Modding.BookMap.OwnBase ? (own != null && t - Triforge.Modding.BookMap.OwnBase < own.Pictures.Count ? own.Pictures[t - Triforge.Modding.BookMap.OwnBase] : s_empty)
+                cache[t] = px = t >= Triforge.Modding.BookMap.KeptBase ? Kept(t) : t >= Triforge.Modding.BookMap.OwnBase ? (own != null && t - Triforge.Modding.BookMap.OwnBase < own.Pictures.Count ? own.Pictures[t - Triforge.Modding.BookMap.OwnBase] : s_empty)
                     : there ? LiveTile(t) : Game.Graphics.TilePixels((AreaId)(area & 0x7f), t, false);
             return px;
         }
@@ -200,7 +200,69 @@ public static partial class GameEngine
         }
         // the animated tiles' other pictures (the game's water: its graphics changed every few frames)
         var anim = there ? AnimFrames(cache.Keys.Where(t => t < Triforge.Modding.BookMap.OwnBase)) : new Dictionary<int, uint[][]>();
+        foreach (var (t, frames) in PicturesOf(cache.Keys.Where(t => t >= Triforge.Modding.BookMap.KeptBase), area).AnimTiles) anim[t] = frames;
         return new MapPicture(pic, map, look, sheet, there) { TilePictures = cache, Objects = objects, Sections = sections, AnimTiles = anim, Look = Game.World.Overworld.GameAreaLook((AreaId)(area & 0xff)) };
+    });
+
+    // a tile taken from another area (BookMap.Keep), as that area shows it
+    private static uint[] Kept(int tile) => Game.Graphics.TilePixels((AreaId)Triforge.Modding.BookMap.KeptLook(tile), Triforge.Modding.BookMap.GameTile(tile), false);
+
+    /// <summary>The pictures of tiles on a map of a look (those taken from another area: as it shows them), those of what moves too.</summary>
+    internal static MapPicture PicturesOf(IEnumerable<int> tiles, int look)
+    {
+        var r = new MapPicture(null, null, null, null, false);
+        foreach (int t in tiles.Where(t => t is >= 0 and (< Triforge.Modding.BookMap.OwnBase or >= Triforge.Modding.BookMap.KeptBase)).Distinct())
+            AddPicture(r, t, t >= Triforge.Modding.BookMap.KeptBase ? Triforge.Modding.BookMap.KeptLook(t) : look & 0x7f, Triforge.Modding.BookMap.GameTile(t));
+        return r;
+    }
+
+    private static void AddPicture(MapPicture to, int number, int area, int tile)
+    {
+        to.TilePictures[number] = Game.Graphics.TilePixels((AreaId)area, tile, false);
+        if (Game.Graphics.IsMoving(tile)) to.AnimTiles[number] = new[] { Game.Graphics.MovingPixels(area, tile, 1), Game.Graphics.MovingPixels(area, tile, 2) };
+    }
+
+    /// <summary>
+    /// The number of a tile taken from an area, on a map of another look: it keeps its picture (BookMap.Keep) whatever becomes
+    /// of the map's look. The area's plain ground (its grass) is the map's own where it looks the same.
+    /// </summary>
+    internal static int TakeFrom(int area, int look, int tile)
+    {
+        area &= 0x7f; look &= 0x7f;
+        if (tile is < 0 or >= Triforge.Modding.BookMap.OwnBase || area == look) return tile;
+        if (!s_grounds.TryGetValue(area, out int ground)) s_grounds[area] = ground = Triforge.Modding.BookMap.GroundOf(area);
+        return tile == ground && Game.Graphics.LooksSame(area, look, tile) ? tile : Triforge.Modding.BookMap.Keep(area, tile);
+    }
+
+    private static readonly Dictionary<int, int> s_grounds = new();
+
+    /// <summary>
+    /// The palette of a game area for a map of another look: its objects and its single tiles, each as that area shows it
+    /// (<see cref="TakeFrom"/>).
+    /// </summary>
+    public static Task<MapPicture> PaletteFrom(int area, int look) => Run(() =>
+    {
+        var taken = new Dictionary<int, int>();
+        var r = new MapPicture(null, null, null, null, false) { Taken = taken, Look = Game.World.Overworld.GameAreaLook((AreaId)area) };
+        int Take(int t)
+        {
+            if (t < 0) return t;
+            if (taken.TryGetValue(t, out int n)) return n;
+            AddPicture(r, taken[t] = n = TakeFrom(area, look, t), area, t);
+            return n;
+        }
+        int[,] Stamp(int[,] from)
+        {
+            var to = (int[,])from.Clone();
+            for (int y = 0; y < to.GetLength(0); y++) for (int x = 0; x < to.GetLength(1); x++) to[y, x] = Take(to[y, x]);
+            return to;
+        }
+        r.Objects.AddRange(Palette.Objects(r.Look, AllAreas()).Select(o => o with { Stamp = Stamp(o.Stamp) }));
+        var sections = Palette.Sections(LookTiles(area));
+        int count = (int)Assets.g_asset_sizes[Assets.kMap16ToMap8_idx] / 8;
+        if (GameTileCount > 0 && count > GameTileCount) sections.Insert(0, new TileSection("Made here", Enumerable.Range(GameTileCount, count - GameTileCount).ToList()));
+        r.Sections.AddRange(sections.Select(s => s with { Tiles = s.Tiles.Select(Take).ToList() }));
+        return r;
     });
 
     /// <summary>
@@ -773,8 +835,8 @@ public static partial class GameEngine
     /// </summary>
     public static Task<Dictionary<int, uint[]>> UpperTiles(int area, IEnumerable<int> tiles)
     {
-        var ids = tiles.Where(t => t >= 0 && t < Triforge.Modding.BookMap.OwnBase).Distinct().ToList();
-        return Run(() => ids.ToDictionary(t => t, t => Game.Graphics.TilePixels((AreaId)(area & 0x7f), t, true)));
+        var ids = tiles.Where(t => t is >= 0 and (< Triforge.Modding.BookMap.OwnBase or >= Triforge.Modding.BookMap.KeptBase)).Distinct().ToList();
+        return Run(() => ids.ToDictionary(t => t, t => Game.Graphics.TilePixels((AreaId)(t >= Triforge.Modding.BookMap.KeptBase ? Triforge.Modding.BookMap.KeptLook(t) : area & 0x7f), Triforge.Modding.BookMap.GameTile(t), true)));
     }
 
     /// <summary>A tile put on a picture of its own see-through pixels (an upper layer's): what it does not cover left clear.</summary>
@@ -813,6 +875,8 @@ public sealed record MapPicture(Picture Picture, int[,] Tiles, List<int> Palette
     public List<MapObject> Objects { get; init; } = new();
     /// <summary>The single tiles under their headings (the overworld's).</summary>
     public List<TileSection> Sections { get; init; } = new();
+    /// <summary>A palette taken from another area: the number each of its tiles has on the map (null: the map's own palette).</summary>
+    public Dictionary<int, int> Taken { get; init; }
     /// <summary>A room's main layer alone (the game's BG2: its objects of layers 1 and 3), see-through where it has nothing.</summary>
     public Picture Main { get; init; }
     /// <summary>A room's other layer alone (the game's BG1: its objects of layer 2), see-through where it has nothing.</summary>

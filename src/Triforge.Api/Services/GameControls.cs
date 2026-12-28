@@ -122,10 +122,10 @@ public sealed partial class GameControls
     public string SetMenu(params ControlInput[] inputs)
     {
         if (inputs == null || inputs.Length is < 1 or > InputBindings.Together || Array.Exists(inputs, i => i == null))
-            return "One input, or up to four held together.";
+            return Language.Say("One input, or up to four held together.");
         bool keyboard = inputs[0].IsKeyboard;
         if (Array.Exists(inputs, i => i.IsKeyboard != keyboard))
-            return "All on the keyboard, or all on a controller.";
+            return Language.Say("All on the keyboard, or all on a controller.");
         if (inputs.Length == 1 && !keyboard && Array.IndexOf(InputBindings.Controller, inputs[0].Binding) is int i && i >= 0)
             return $"{inputs[0].Name} is the controller's {All[i]}: hold a second input with it to make a combination.";
         if (inputs.Length == 1 && keyboard && Array.IndexOf(InputBindings.Keyboard, inputs[0].Binding) is int j && j >= 0)

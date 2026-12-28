@@ -276,7 +276,7 @@ internal sealed class OptionsScreen : UiScreen
         {
             string g = grouped[k].Group;
             if (!string.IsNullOrEmpty(g) && g != group)
-                lines.Add((g, -1));
+                lines.Add((Language.Say(g), -1));
             else if (g == null && k > 0)
                 lines.Add(("", -1));   // a gap before the reset line
             group = g ?? group;
@@ -544,9 +544,13 @@ internal sealed class OptionsScreen : UiScreen
         float ph = 0;
         var size = UiTextSize.Normal;
         float Need(UiTextSize z) => p.Wrap(text, hw, z).Count * p.LineHeight(z);
+        // (no picture of it yet: the words that say where to play for one stand in its frame, whole)
+        var where = kind != null && Hd.EffectPreviews.StateOf(kind) == Hd.EffectPreviews.SceneState.None && !Hd.EffectPreviews.Taken(kind)
+            ? p.Wrap(kind.Where, hw - 48 * S, UiTextSize.Small, 3) : null;
+        float words = where == null ? 0 : where.Count * small + 20 * S;
         if (kind != null)
         {
-            float full = Math.Min(hw * 9 / 16f, room * 0.5f), least = Math.Min(full, room * 0.28f);
+            float full = Math.Max(words, Math.Min(hw * 9 / 16f, room * 0.5f)), least = Math.Max(words, Math.Min(full, room * 0.28f));
             ph = -1;
             foreach (var z in new[] { UiTextSize.Normal, UiTextSize.Small })
             {
@@ -592,7 +596,7 @@ internal sealed class OptionsScreen : UiScreen
             else
             {
                 // no picture yet: where to play for one, in the middle of the frame
-                var where = p.Wrap(kind.Where, pr.Width - 48 * S, UiTextSize.Small, 3);
+                where ??= p.Wrap(kind.Where, pr.Width - 48 * S, UiTextSize.Small, Math.Max(1, (int)((ph - 8 * S) / small)));
                 float wy = pr.Center.Y - where.Count * small / 2;
                 foreach (var l in where)
                 {

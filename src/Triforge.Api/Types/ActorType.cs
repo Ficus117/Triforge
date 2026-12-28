@@ -81,8 +81,24 @@ public abstract class ActorType
 }
 
 /// <summary>The type of actors with health (sprites): adds the events of their hurts and deaths.</summary>
-public abstract class CreatureType : ActorType
+public abstract partial class CreatureType : ActorType
 {
+    private Box? _body;
+
+    /// <summary>
+    /// The body for touching of every sprite of this type, of any size: a box from the sprite's place, as <see cref="Sprite.Body"/>
+    /// (a sprite's own comes first). Null: the game's hit box, or the one a mod's type gives (<see cref="ModSpriteType.Body"/>).
+    /// </summary>
+    public Box? Body
+    {
+        get => _body;
+        set
+        {
+            _body = Sprite.CheckedBody(value);
+            Sprite.InstallBodies();
+        }
+    }
+
     /// <summary>One of this type lost health (Amount: how much).</summary>
     public GameEvent<ActorEventArgs> Damaged => _damaged ??= new("Damaged");
     internal GameEvent<ActorEventArgs> OnDamaged => _damaged;
@@ -116,6 +132,8 @@ public class SpriteType : CreatureType
 
     /// <summary>Its number (0x00-0xF2).</summary>
     public SpriteId Id { get; }
+
+    private protected override Abilities OwnAbilities => OfGame(Id);
 
     /// <summary>Its name ("Octorok").</summary>
     public override string Name { get; }
@@ -219,6 +237,36 @@ public class SpriteType : CreatureType
         }
     }
 
+    /// <summary>
+    /// What each weapon does to it: for each of the 16 classes of weapons, the row (0 to 7) of that class in
+    /// <see cref="ItemFunctions.WeaponDamages"/>, or -1, the game's. Null: all of them the game's. The classes are in the
+    /// order given there (0 the boomerang, 1 to 4 the swords, 6 the arrows...).
+    /// <code>
+    /// // the hookshot kills the Octoroks: 64 wounds, row 2 of its class
+    /// var rows = Enumerable.Repeat(-1, 16).ToArray();
+    /// rows[7] = 2;
+    /// Game.Sprites[SpriteId.Octorok].WeaponRows = rows;
+    /// </code>
+    /// </summary>
+    public int[] WeaponRows
+    {
+        get => Triforge.Modding.ModHost.Enemies.WeaponRows is { } all && all.Skip((int)Id * WeaponClasses).Take(WeaponClasses).Select(r => (int)r).ToArray() is var own
+            && own.Any(r => r >= 0) ? own : null;
+        set
+        {
+            if (value != null && (value.Length != WeaponClasses || value.Any(r => r is < -1 or > 7)))
+                throw new ArgumentException("16 rows, from 0 to 7 (-1: the game's)", nameof(value));
+            var host = Triforge.Modding.ModHost.Enemies;
+            if (value == null && host.WeaponRows == null)
+                return;
+            var all = (sbyte[])host.WeaponRows?.Clone() ?? Enumerable.Repeat((sbyte)-1, 256 * WeaponClasses).ToArray();
+            for (int i = 0; i < WeaponClasses; i++)
+                all[(int)Id * WeaponClasses + i] = (sbyte)(value?[i] ?? -1);
+            host.WeaponRows = Array.TrueForAll(all, r => r < 0) ? null : all;
+        }
+    }
+    private const int WeaponClasses = 16;
+
     /// <summary>The game's own numbers (health, contact damage) and wounds back for this type (its behavior: <see cref="ActorType.Behavior"/> = null).</summary>
     public void Reset()
     {
@@ -226,6 +274,7 @@ public class SpriteType : CreatureType
         if (EnemyRules.Bump != null) EnemyRules.Bump = With(EnemyRules.Bump, EnemyRules.OriginalBump, EnemyRules.OriginalBump((int)Id));
         _health = _bump = _prize = null;
         HurtLike = Id;
+        WeaponRows = null;
     }
 
     // A sprite of this type just set up by the game: the numbers changed here.
@@ -308,6 +357,8 @@ public sealed class ModActorType : CreatureType
     public override string Name => ModType.FullId;
     /// <summary>What the mod says its sprites are: enemies unless it says otherwise, people for the game's people put by a mod.</summary>
     public override ActorKind Kind => ModType.Kind;
+
+    private protected override Abilities OwnAbilities => ModType.Abilities;
 
     /// <summary>Puts one in the world at a place (world pixels); null when it could not be put. A mod's sprite is set up at once: <paramref name="onReady"/> has run when Spawn returns.</summary>
     public override Sprite Spawn(int x, int y, Action<Sprite> onReady = null)

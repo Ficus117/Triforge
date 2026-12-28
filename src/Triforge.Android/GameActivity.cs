@@ -207,7 +207,7 @@ public sealed class GameActivity : AndroidGameActivity
             }
         });
         try { StartActivityForResult(what, request); }
-        catch (ActivityNotFoundException) { Failed("There is no app to choose files on this device."); }
+        catch (ActivityNotFoundException) { Failed(Language.Say("There is no app to choose files on this device.")); }
     });
 
     private string NameOf(Android.Net.Uri uri)
@@ -240,6 +240,7 @@ public sealed class GameActivity : AndroidGameActivity
     public override void OnWindowFocusChanged(bool hasFocus)
     {
         base.OnWindowFocusChanged(hasFocus);
+        SecondScreen.Note(hasFocus ? "the buttons go to the game" : "the buttons go to another window");
         if (hasFocus)
             WholeScreen();
     }

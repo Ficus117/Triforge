@@ -77,6 +77,7 @@ Root: HKA; Subkey: "Software\Classes\Applications\TriforgeLauncher.exe"; ValueTy
 Root: HKA; Subkey: "Software\Classes\Applications\TriforgeLauncher.exe\shell\open\command"; ValueType: string; ValueData: """{app}\Launcher\TriforgeLauncher.exe"" ""%1"""
 Root: HKA; Subkey: "Software\Classes\Applications\TriforgeLauncher.exe\SupportedTypes"; ValueType: string; ValueName: ".tfmod"; ValueData: ""
 Root: HKA; Subkey: "Software\Classes\Applications\TriforgeLauncher.exe\SupportedTypes"; ValueType: string; ValueName: ".aplttp"; ValueData: ""
+Root: HKA; Subkey: "Software\Classes\Applications\TriforgeLauncher.exe\SupportedTypes"; ValueType: string; ValueName: ".aplttpbeta"; ValueData: ""
 Root: HKA; Subkey: "Software\Classes\Applications\TriforgeLauncher.exe\SupportedTypes"; ValueType: string; ValueName: ".bps"; ValueData: ""
 Root: HKA; Subkey: "Software\Classes\Applications\TriforgeLauncher.exe\SupportedTypes"; ValueType: string; ValueName: ".sfc"; ValueData: ""
 Root: HKA; Subkey: "Software\Classes\Applications\TriforgeLauncher.exe\SupportedTypes"; ValueType: string; ValueName: ".smc"; ValueData: ""

@@ -55,7 +55,7 @@ public static class GameStartup
             // a game played together: the host's shape, whatever the settings say (it changes which enemies are awake)
             if (s_ownWideCamera == null)
                 s_ownWideCamera = cfg.WideCamera;
-            cfg.ExtendedAspectRatio = (byte)Math.Clamp(shape.Sides, 0, (int)Ppu.kPpuExtraLeftRight);
+            cfg.ExtendedAspectRatio = Math.Clamp(shape.Sides, 0, Ppu.kPpuMostLeftRight);
             cfg.ExtendY = shape.Taller;
             cfg.WideCamera = shape.WideCamera;
             if (cfg.ExtendedAspectRatio != 0)
@@ -66,7 +66,7 @@ public static class GameStartup
             cfg.WideCamera = own;   // the settings' own again
             s_ownWideCamera = null;
         }
-        ZeldaRtl.Env.ppu.extraLeftRight = (byte)Math.Min((int)cfg.ExtendedAspectRatio, (int)Ppu.kPpuExtraLeftRight);
+        ZeldaRtl.Env.ppu.SetOwnSides(cfg.ExtendedAspectRatio);
         // the last frame's sides are not this picture's: the fast renderer would draw them outside it (a black picture)
         ZeldaRtl.Env.ppu.SetExtraSideSpace(0, 0, 0);
         ZeldaRtl.Env.ppu.SetViewShift(0, 0);
@@ -100,7 +100,7 @@ public static class GameStartup
     /// <summary>The settings the engine takes once: the PPU's side space, the language (over ZeldaRtl.Initialize's), MSU.</summary>
     public static void ConfigureGame(Config cfg)
     {
-        ZeldaRtl.Env.ppu.extraLeftRight = (byte)Math.Min((int)cfg.ExtendedAspectRatio, (int)Ppu.kPpuExtraLeftRight);
+        ZeldaRtl.Env.ppu.SetOwnSides(cfg.ExtendedAspectRatio);
         // the language asked when the game's data has it; else the data's own first language (its ROM's: the USA one's
         // is what ZeldaRtl.Initialize set, the same); the data made from another version holds its own language only
         var langs = DataLanguages();

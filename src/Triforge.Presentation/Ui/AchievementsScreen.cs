@@ -178,9 +178,9 @@ internal sealed class AchievementsScreen : UiScreen
             bool secret = a.Hidden && !a.IsUnlocked;
             float x = icon.Right + 18 * S, right = r.Right - 18 * S;
             float infoW = 250 * S * p.TextZoom;
-            p.Text(p.Ellipsis(secret ? EngineTexts.AchSecretName : a.Name, right - infoW - x, UiTextSize.Normal), x, r.Y + 10 * S,
+            p.Text(p.Ellipsis(secret ? EngineTexts.AchSecretName : Language.Say(a.Name), right - infoW - x, UiTextSize.Normal), x, r.Y + 10 * S,
                 a.IsUnlocked ? UiTheme.Gold : UiTheme.Text);
-            p.Text(p.Ellipsis(secret ? EngineTexts.AchSecretText : a.Description, right - infoW - x, UiTextSize.Small), x,
+            p.Text(p.Ellipsis(secret ? EngineTexts.AchSecretText : Language.Say(a.Description), right - infoW - x, UiTextSize.Small), x,
                 r.Y + 14 * S + p.LineHeight(UiTextSize.Normal), UiTheme.Dim, UiTextSize.Small);
 
             // on the right: the day it was unlocked (a star: clean), or its progress

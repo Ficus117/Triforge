@@ -66,10 +66,19 @@ public static class DungeonWideView
     /// <summary>
     /// The side space and shift of the room's picture this frame (ZeldaRtl.ComputeSideSpace indoors, wide camera on).
     /// <paramref name="commit"/>: the frame being drawn (the transition's state advances); false: a query.
+    /// <paramref name="asOwn"/>: after a larger picture's (a mod's camera farther away, <see cref="ExtZoom"/>), where the player's own
+    /// would be; <paramref name="rowsAbove"/>: how many of the larger one's rows are above it.
     /// </summary>
-    public static void Compute(bool commit, int e, int bottomSpace, out int extraLeft, out int extraRight,
-                               out int extraBottom, out int shiftX, out int shiftY)
+    public static void Compute(bool commit, bool asOwn, int e, int bottomSpace, int rowsAbove, out int extraLeft, out int extraRight,
+                               out int extraBottom, out int shiftX, out int shiftY, out int blankAbove)
     {
+        if (asOwn)
+        {
+            ComputeOwn(commit, e, bottomSpace, out extraLeft, out extraRight, out extraBottom, out shiftX, out shiftY);
+            blankAbove = 0;
+            return;
+        }
+        s_rowsAbove = rowsAbove;
         Area cur = CurrentArea();
         int h = BG2HOFS_copy2, v = BG2VOFS_copy2;
         bool trans = main_module_index == 7 && submodule_index is 1 or 2 && s_last;
@@ -130,11 +139,13 @@ public static class DungeonWideView
                 s_newReady = s_kind == 2 && subsubmodule_index >= 3;
                 s_source = true;
             }
+            blankAbove = rowsAbove > 0 ? Math.Max(Math.Min(s_old.Y0, cur.Y0) - (v - shiftY), 0) : 0;
         }
         else
         {
             Shift(cur, h, v, e, bottomSpace, out shiftX, out shiftY);
             Extra(cur, h, v, e, bottomSpace, shiftX, shiftY, out extraLeft, out extraRight, out extraBottom);
+            blankAbove = rowsAbove > 0 ? Math.Max(cur.Y0 - (v - shiftY), 0) : 0;
             if (commit)
                 s_source = false;
         }
@@ -148,7 +159,41 @@ public static class DungeonWideView
             s_lastShiftX = shiftX;
             s_lastShiftY = shiftY;
             s_last = true;
+            if (rowsAbove == 0)
+                (s_ownLastX, s_ownLastY, s_ownTrans) = (shiftX, shiftY, s_trans);
         }
+    }
+
+    private static int s_rowsAbove;
+    private static bool s_ownTrans;
+    private static int s_ownLastX, s_ownLastY, s_ownX0, s_ownY0;
+
+    // The same for the player's own picture, in the room or the transition the larger one is in.
+    private static void ComputeOwn(bool commit, int e, int bottomSpace, out int extraLeft, out int extraRight,
+                                   out int extraBottom, out int shiftX, out int shiftY)
+    {
+        s_rowsAbove = 0;
+        Area cur = CurrentArea();
+        int h = BG2HOFS_copy2, v = BG2VOFS_copy2;
+        if (s_trans)
+        {
+            if (!s_ownTrans)
+                (s_ownX0, s_ownY0) = (s_ownLastX, s_ownLastY);
+            (shiftX, shiftY) = (s_ownX0, s_ownY0);
+            if (s_end >= 0)
+            {
+                int span = s_end - s_start;
+                double p = span == 0 ? 1 : Math.Clamp((double)((s_dir < 2 ? v : h) - s_start) / span, 0, 1);
+                Shift(cur, s_dir >= 2 ? s_end : h, s_dir < 2 ? s_end : v, e, bottomSpace, out int sx1, out int sy1);
+                shiftX = (int)Math.Round(s_ownX0 + (sx1 - s_ownX0) * p);
+                shiftY = (int)Math.Round(s_ownY0 + (sy1 - s_ownY0) * p);
+            }
+        }
+        else
+            Shift(cur, h, v, e, bottomSpace, out shiftX, out shiftY);
+        Extra(cur, h, v, e, bottomSpace, shiftX, shiftY, out extraLeft, out extraRight, out extraBottom);
+        if (commit)
+            (s_ownLastX, s_ownLastY, s_ownTrans) = (shiftX, shiftY, s_trans);
     }
 
     /// <summary>No room picture this frame (another module): the next transition starts afresh.</summary>
@@ -174,7 +219,9 @@ public static class DungeonWideView
         else if (r < e)
             shiftX = -Math.Min(e - r, Math.Max(0, l - e));
         int b = Math.Max(a.Y1 - v, 0);
-        shiftY = b < bottomSpace ? Math.Clamp(bottomSpace - b, 0, Math.Max(v - a.Y0, 0)) : 0;
+        if (s_rowsAbove > 0)
+            shiftY = ZeldaRtl.LargerShiftY(bottomSpace, s_rowsAbove, Math.Max(v - a.Y0, 0), b, out _, out _);
+        else shiftY = b < bottomSpace ? Math.Clamp(bottomSpace - b, 0, Math.Max(v - a.Y0, 0)) : 0;
     }
 
     // The side space showing the area and nothing past it, with the camera at (h, v) and that shift.

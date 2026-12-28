@@ -169,6 +169,8 @@ The results say how many pictures a second were drawn and how many long pauses t
 It is also kept as `speed-test.json` in the profile's folder. It holds the kind of device (a phone's model, the processor, the graphics card, the memory, the system, the screen's
 size), the version of Triforge and how many mods are on. It holds no name, no serial number, no folder and nothing of your games. **Nothing is sent anywhere.**
 
+To see which step of the picture is slow, what a mod costs, or which settings to change, use a benchmark instead (SYSTEM, **Benchmark**): see [Running a benchmark](Running-a-Benchmark).
+
 ## The bug log
 
 The game keeps the whole session in the profile's folder as you play: `bug-log.jsonl`, to read, and `bug-log.tfreplay`, to
@@ -193,6 +195,13 @@ If the game stopped on an error, take the `bug-log` files from the profile's fol
 > **Before you post it:** it holds the game file you were playing, your mods and their settings. The passwords and keys in the
 > settings are left out, and so are your name on the computer (a folder that has it is written `~`) and the network addresses in the logs. The states of the game are
 > encrypted: only someone who has the game can open them.
+
+**With the Flatpak of 1.0.6 or before (a Steam Deck), the report is not saved**: that Triforge may read the Downloads folder, not write in it,
+and what it puts in "Home" is lost when it closes. From 1.0.7 the report is kept in Downloads. Before that, allow it in a terminal, once:
+
+```sh
+flatpak override --user --filesystem=xdg-download io.github.lejiww.triforge
+```
 
 ### Watching a replay
 

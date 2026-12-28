@@ -133,6 +133,7 @@ public sealed partial class MainWindow : Window
         {
             HorizontalScrollBarVisibility = ScrollBarVisibility.Auto,
             VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
+            BringIntoViewOnFocusChange = false,   // (the first click on the map moved it by its margin)
             // the map in the middle of the view when it is smaller than it
             Content = _mapPad = new Border { Padding = new Thickness(24), HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center, Child = new Panel { HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Top, Children = { _besideLayer, _map, _overlay } } },
         };
@@ -143,6 +144,7 @@ public sealed partial class MainWindow : Window
             Content = _paletteHost,
         };
 
+        _map.Scale = 2 / UiSize.Scale;
         _map.HoverChanged += c =>
         {
             _lastHover = c;
@@ -497,7 +499,7 @@ public sealed partial class MainWindow : Window
         {
             if (t[y, x] == tile) continue;
             t[y, x] = tile;
-            if (_openPicture.TilePictures.TryGetValue(tile, out var px))
+            if (PictureOf(tile) is { } px)
                 GameEngine.Blit(pic, px, x * 16, y * 16);
             _animDirty = true;
             minX = Math.Min(minX, x); minY = Math.Min(minY, y); maxX = Math.Max(maxX, x); maxY = Math.Max(maxY, y);
@@ -524,6 +526,7 @@ public sealed partial class MainWindow : Window
         }
         var after = _work[OpenKey];
         if (Same(_strokeBefore, after) && !TerrainChanged()) return;
+        if (_tool == PaintTool.Surface) ForgetUnusedSurfaces();
         try { StoreTiles(OpenKey, after); }
         catch (TableFullException e)
         {

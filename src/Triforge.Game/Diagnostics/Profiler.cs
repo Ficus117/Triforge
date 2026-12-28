@@ -15,11 +15,15 @@ public static class Profiler
 {
     public static readonly bool On = Triforge.LaunchArgs.Get("TF_PROFILE") == "1";
 
+    /// <summary>Who is told each section's time as well, in timer ticks (a benchmark, while it measures); null: nobody.</summary>
+    internal static Action<string, long> Told { get; set; }
+
     private sealed class Section { public long Ticks, Worst, Count, FrameTicks; }
 
     private static readonly Dictionary<string, Section> s_sections = new();
     private static readonly List<string> s_order = new();
     private static int s_frames;
+    private static readonly double[] s_took = new double[300];
     private static long s_frameStart = Stopwatch.GetTimestamp(), s_wallTicks;
     private static long s_methods, s_collections;
     private static TimeSpan s_compiling, s_paused;
@@ -29,12 +33,16 @@ public static class Profiler
     private static readonly double HitchMs = double.TryParse(Triforge.LaunchArgs.Get("TF_HITCHMS"), out double ms) ? ms : 20;
 
     /// <summary>Starts timing; pass the result to <see cref="End"/>.</summary>
-    public static long Begin() => On ? Stopwatch.GetTimestamp() : 0;
+    public static long Begin() => On || Told != null ? Stopwatch.GetTimestamp() : 0;
 
     public static void End(string name, long start)
     {
+        if (!On && Told == null || start == 0)
+            return;
+        long took = Stopwatch.GetTimestamp() - start;
         if (On)
-            Add(name, Stopwatch.GetTimestamp() - start);
+            Add(name, took);
+        Told?.Invoke(name, took);
     }
 
     /// <summary>A time measured elsewhere (the graphics card's), in milliseconds.</summary>
@@ -60,6 +68,7 @@ public static class Profiler
         long now = Stopwatch.GetTimestamp();
         Hitch(now - s_frameStart);
         s_wallTicks += now - s_frameStart;
+        s_took[s_frames] = ms(now - s_frameStart);
         s_frameStart = now;
         foreach (var s in s_sections.Values)
         {
@@ -69,7 +78,7 @@ public static class Profiler
         if (++s_frames < 300)
             return;
         double frameMs = ms(s_wallTicks) / s_frames;
-        var lines = new List<string> { $"{DateTime.Now:HH:mm:ss} {s_frames} frames, {frameMs:F2} ms a frame ({1000 / frameMs:F1} fps)" };
+        var lines = new List<string> { $"{DateTime.Now:HH:mm:ss} {s_frames} frames, {frameMs:F2} ms a frame ({1000 / frameMs:F1} fps), {s_took.Count(t => Math.Abs(t - frameMs) > 1)} more than 1 ms off, {s_took.Count(t => t > frameMs * 1.5)} late, the longest {s_took.Max():F1} ms" };
         foreach (var name in s_order)
         {
             var s = s_sections[name];

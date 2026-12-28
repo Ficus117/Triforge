@@ -76,6 +76,8 @@ public static partial class Audio
             s_modLoopOverride = loopSeconds is double s ? (s < 0 ? -1 : (int)(s * rate)) : -2;
             s_modVolume = 1;
             s_modActive = true;
+            if (s_packActual >= 0)
+                StopPack(fade: true);   // (a pack's track: one music at a time; it comes back with the game's)
             zelda_apu_write(SnesRegs.APUI00, 0xf0);   // pause the game's music
             return true;
         }
@@ -106,7 +108,8 @@ public static partial class Audio
 
     /// <summary>
     /// A mod replaces one of the game's music tracks (1-0x3F, music_control's values): each time the game plays it,
-    /// the file plays instead (from the start; the game's other tracks play as usual). False: no such file / format.
+    /// the file plays instead (from the start; the game's other tracks play as usual); playing now, the file takes its place at
+    /// once. False: no such file / format.
     /// </summary>
     public static bool ReplaceMusic(int track, string path, double? loopSeconds)
     {
@@ -114,8 +117,17 @@ public static partial class Audio
         if (track is < 1 or > 0xef || !File.Exists(path) || ext is not (".ogg" or ".mp3" or ".wav" or ".pcm"))
             return false;
         ZeldaApuLock();
-        s_musicReplaced[track] = (path, loopSeconds);
-        ZeldaApuUnlock();
+        try
+        {
+            bool another = !s_musicReplaced.TryGetValue(track, out var was) || was != (path, loopSeconds);
+            s_musicReplaced[track] = (path, loopSeconds);
+            if (another && Ram.music_unk1 == track && (!s_modActive || s_replacing == track))
+            {
+                StopReplacedMusic();
+                ReplacedTrack((byte)track);
+            }
+        }
+        finally { ZeldaApuUnlock(); }
         return true;
     }
 
@@ -141,19 +153,33 @@ public static partial class Audio
         ZeldaApuUnlock();
     }
 
-    // ZeldaRestoreMusicAfterLoad_Locked: a save state brings back the sound chip's state, not a track request.
+    // ZeldaRestoreMusicAfterLoad_Locked: a save state brings back the sound chip's state, not a track request, and not the file
+    // that played over it.
     private static void ReplacedTrackAfterLoad()
     {
-        PackTrackAfterLoad();   // a mod's music pack, too
-        if (s_musicReplaced.Count == 0 && s_replacing < 0)
+        if (!GameHost.PortAdditions)
             return;
-        if (s_musicReplaced.ContainsKey(Ram.music_unk1))
+        byte track = Ram.music_unk1;
+        if (s_modActive && s_replacing < 0)
         {
-            s_replacing = -1;   // start it again
-            ReplacedTrack(Ram.music_unk1);
+            s_gameTrackDuringMod = track;   // a mod's own music goes on, over the game's of the state
+            zelda_apu_write(SnesRegs.APUI00, 0xf0);
+            return;
         }
-        else if (s_replacing >= 0)
+        if (s_replacing >= 0 && (s_replacing != track || !s_modActive))
             StopReplacedMusic();
+        if (s_replacing >= 0 || ReplacedTrack(track))
+            return;   // (the same track as before the load: its file goes on)
+        PackTrackAfterLoad();   // a mod's music pack, too
+        // Paused in the state by a file that played in its place (a mod's own music, a pack, MSU-1), and nothing plays it now: the
+        // autosave of a game with a mod's music, the mod choosing it later or gone. The game's own again, else silence until another
+        // track. (A track that plays once and is over stays so.)
+        if (track > 0 && track < kMsuTracksWithRepeat.Length && kMsuTracksWithRepeat[track] != 0 && s_pack == null
+            && ZeldaRtl.Env.player.PortToSnes[0] == 0 && g_msu_player.state == kMsuState_Idle)
+        {
+            LoadSongsOf(track);
+            zelda_apu_write(SnesRegs.APUI00, track);
+        }
     }
 
     // ZeldaPlayMsuAudioTrack: a track a mod replaced plays its file; another track of the game (or the fade out,
@@ -188,8 +214,8 @@ public static partial class Audio
     private static void ModMusicMix(short[] audio_buffer, int samples, int channels)
     {
         var task = s_modPlaying;
-        if (!s_modActive || task == null || !task.IsCompletedSuccessfully || channels != 2)
-            return;
+        if (!s_modActive || task == null || !task.IsCompletedSuccessfully || channels != 2 || PreviewPlaying)
+            return;   // (a file heard in a menu: this one waits)
         var t = task.Result;
         int frames = t.Samples.Length / 2;
         if (frames == 0)

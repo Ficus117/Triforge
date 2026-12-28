@@ -371,7 +371,7 @@ public static partial class Dungeon
         dung_loade_bgoffs_h_copy = (ushort)((dungeon_room_index & 0xf) << 9);
         dung_loade_bgoffs_v_copy = swap16((ushort)((RoomStore.Grid(dungeon_room_index) & 0xff0) >> 3));   // port: Grid
 
-        if (dungeon_room_index == 0x104 && ((sram_progress_flags & 0x10) != 0 || !GameHost.StoryAnswer(GameHost.kStoryIntro, true)))   // port: no intro (mods): the house lit
+        if (RoomStore.Here == 0x104 && ((sram_progress_flags & 0x10) != 0 || !GameHost.StoryAnswer(GameHost.kStoryIntro, true)))   // port: no intro (mods): the house lit
             { g_ram[0xC005] = 0; g_ram[0xC006] = 0; }  // WORD(dung_want_lights_out) = 0
 
         SetAndSaveVisitedQuadrantFlags();
@@ -430,7 +430,7 @@ public static partial class Dungeon
         if (GameHost.StoryAnswer(GameHost.kStoryRain, GameHost.Story.WorldStep() < 2))
         {
             sound_effect_ambient = 5;
-            if (dung_cur_floor < 0x80 && dungeon_room_index != 2 && dungeon_room_index != 18)
+            if (dung_cur_floor < 0x80 && RoomStore.Here != 2 && RoomStore.Here != 18)
                 sound_effect_ambient = 3;
         }
     }

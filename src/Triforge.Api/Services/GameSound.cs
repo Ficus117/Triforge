@@ -206,7 +206,7 @@ public sealed partial class GameSound
     /// <summary>
     /// Replaces one of the game's music tracks: each time the game plays it, the mod's file (.ogg .mp3 .wav .pcm)
     /// plays instead, looping (loopSeconds: where it loops back to, null: the file's loop point / the start, negative:
-    /// once). False: no such file or format.
+    /// once). If the game is playing that track, the file takes its place at once. False: no such file or format.
     /// </summary>
     public bool ReplaceMusic(ModContext ctx, MusicTrack track, string file, double? loopSeconds = null) =>
         Audio.ReplaceMusic((int)track, ctx.PathOf(file), loopSeconds);
@@ -216,9 +216,8 @@ public sealed partial class GameSound
     /// </summary>
     public bool ReplaceMusic(MusicTrack track, string path, double? loopSeconds = null, float volume = 1f)
     {
-        if (!Audio.ReplaceMusic((int)track, path, loopSeconds)) return false;
-        if (volume != 1f) Audio.SetReplacedVolume(true, (int)track, volume);
-        return true;
+        if (volume != 1f) Audio.SetReplacedVolume(true, (int)track, volume);   // (first: the file may start at once)
+        return Audio.ReplaceMusic((int)track, path, loopSeconds);
     }
 
     /// <summary>The volume of a replaced track (1 as its file is, 0-2).</summary>

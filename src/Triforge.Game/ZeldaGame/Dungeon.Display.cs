@@ -124,22 +124,22 @@ public static partial class Dungeon
     }
     public static void DungeonTransition_AdjustCamera_X(byte arg)
     {
-        ushort[] kUpDownScroll = { 0, 256, 256, 0 };
+        ReadOnlySpan<ushort> kUpDownScroll = [0, 256, 256, 0];
         left_right_scroll_target = kUpDownScroll[arg * 2];
         left_right_scroll_target_end = kUpDownScroll[arg * 2 + 1];
     }
 
     public static void DungeonTransition_AdjustCamera_Y(byte arg)
     {
-        ushort[] kUpDownScroll = { 0, 272, 256, 16 };
+        ReadOnlySpan<ushort> kUpDownScroll = [0, 272, 256, 16];
         up_down_scroll_target = kUpDownScroll[arg];
         up_down_scroll_target_end = kUpDownScroll[arg + 1];
     }
 
     public static void HandleEdgeTransition_AdjustCameraBoundaries(byte arg)
     {
-        ushort[] kCameraBoundsX = { 127, 383, 127, 383 };
-        ushort[] kCameraBoundsY = { 120, 376, 136, 392 };
+        ReadOnlySpan<ushort> kCameraBoundsX = [127, 383, 127, 383];
+        ReadOnlySpan<ushort> kCameraBoundsY = [120, 376, 136, 392];
         overworld_screen_transition = arg;
         if ((link_direction & 3) != 0)
         {

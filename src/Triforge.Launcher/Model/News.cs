@@ -19,12 +19,17 @@ public static class News
     public sealed record Result(JsonNode Items, Update Update);
 
     /// <summary>A version of Triforge newer than this launcher's, as the news announce it.</summary>
-    public sealed record Update(string Version, string Url, string Notes, string Date);
+    /// <param name="Better">the same version, but the one made for this computer (<see cref="ProgramUpdate.For64Bits"/>)</param>
+    public sealed record Update(string Version, string Url, string Notes, string Date, bool Better = false);
 
     private static string CachePath => Path.Combine(ProfileStore.LauncherFolder, "news.json");
 
     /// <summary>This launcher's own version ("1.0.0").</summary>
     public static string OwnVersion => typeof(News).Assembly.GetName().Version?.ToString(3) ?? "0.0.0";
+
+    /// <summary>The number of a version made to be tried by a few players ("1", of 1.0.6-trial1); null: an ordinary one.</summary>
+    public static string Trial { get; } = typeof(News).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()
+        ?.InformationalVersion.Split('+')[0].Split("-trial") is [_, var number] ? number : null;
 
     public static Result Read()
     {
@@ -46,20 +51,22 @@ public static class News
             }
         }
         catch (Exception ex) when (ex is HttpRequestException or IOException or UnauthorizedAccessException or InvalidDataException) { }
-        return new Result(best?["items"]?.DeepClone() ?? new JsonArray(), UpdateOf(best, OwnVersion));
+        return new Result(best?["items"]?.DeepClone() ?? new JsonArray(), UpdateOf(best, OwnVersion)
+            ?? (ProgramUpdate.For64Bits && GameSystem.Current.UpdateFile != null ? UpdateOf(best, OwnVersion, same: true) : null));
     }
 
-    /// <summary>The version a news file announces, when it is newer than <paramref name="own"/> and has a web address; else null.</summary>
-    public static Update UpdateOf(JsonNode news, string own)
+    /// <summary>The version a news file announces, when it is newer than <paramref name="own"/> (or, <paramref name="same"/>, is that
+    /// very one) and has a web address; else null.</summary>
+    public static Update UpdateOf(JsonNode news, string own, bool same = false)
     {
         if (news?["latest"] is not JsonObject l)
             return null;
         string version = Text(l, "version"), url = Text(l, "url");
-        if (Versions.Parse(version) is not { } v || Versions.Parse(own) is not { } mine || v <= mine)
+        if (Versions.Parse(version) is not { } v || Versions.Parse(own) is not { } mine || (same ? v != mine : v <= mine))
             return null;
         if (!Uri.TryCreate(url, UriKind.Absolute, out var u) || u.Scheme is not ("http" or "https"))
             return null;
-        return new Update(v.ToString(3), u.AbsoluteUri, Text(l, "notes"), Text(l, "date"));
+        return new Update(v.ToString(3), u.AbsoluteUri, same ? null : Text(l, "notes"), Text(l, "date"), same);
     }
 
     private static string Text(JsonObject o, string key) => o[key] is JsonValue v && v.TryGetValue(out string s) ? s : null;

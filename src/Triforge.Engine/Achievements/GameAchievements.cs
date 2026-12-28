@@ -221,7 +221,7 @@ internal static class GameAchievements
         return false;
     }
 
-    private static bool InRoom(int room) => main_module_index == 0x07 && player_is_indoors != 0 && dungeon_room_index == room;
+    private static bool InRoom(int room) => main_module_index == 0x07 && player_is_indoors != 0 && RoomStore.Here == room;
 
     private static bool InArea(int area) => player_is_indoors == 0 && main_module_index is 0x09 or 0x0b && (overworld_area_index & 0xff) == area;
 
@@ -236,7 +236,7 @@ internal static class GameAchievements
 
         public bool Check()
         {
-            bool here = player_is_indoors != 0 && dungeon_room_index == 0x20 && main_module_index is 0x07 or 0x0e
+            bool here = player_is_indoors != 0 && RoomStore.Here == 0x20 && main_module_index is 0x07 or 0x0e
                      || _inside && main_module_index is not (0x07 or 0x0e or 0x12);   // his fall and what follows
             if (!here)
             {
@@ -349,7 +349,7 @@ internal static class GameAchievements
         {
             // in the room (a text box, the game's menu too), or what follows the boss there: the pendant's or the
             // crystal's scene, the Triforce's room after Ganon
-            bool here = player_is_indoors != 0 && dungeon_room_index == _room && main_module_index is 0x07 or 0x0e
+            bool here = player_is_indoors != 0 && RoomStore.Here == _room && main_module_index is 0x07 or 0x0e
                      || _inside && main_module_index is 0x13 or 0x16 or 0x19;
             if (!here)
             {

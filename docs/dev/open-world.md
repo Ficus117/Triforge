@@ -189,6 +189,9 @@ the one in video memory.
 - The game's own camera must be given back (`OwWalls.GiveBack`) to whatever counts on it: a transition (it slides until the camera
   is at its place), a door, a special area. `OwWalls.Without` for what is remembered while the view stays (`CacheCameraProperties`).
   A picture wider than an area (21:9) has no room between two walls: the camera is the game's own there.
+- The walls keep the whole picture, its columns and its 16 rows more (Taller screen): `s_half`, `s_below`. Counted apart, those rows came
+  and went at once at a wall's end. Out of a door the view is placed while the screen is dark (`OwWalls.ApplyAtLoad`), not at the first
+  step. To see it: `PVIEW=1` writes the camera each frame, `PROBE=owtour` with `enter:AA:K;leave` tells each jump of the picture.
 - **Two pictures of one place.** On the pyramid there is sky, and the view stops at its foot; from the areas around the sky is a river
   (`OwBorders.ShowFromOutside`, `ShowSky`). The sky is BG1 on a black backdrop: `OwOverlay.ShowSky` takes
   both away as Link leaves (else they show around the trees, whose tiles let the backdrop through) and puts them back.

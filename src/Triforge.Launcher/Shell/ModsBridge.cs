@@ -137,7 +137,7 @@ internal static class ModsBridge
                 id = listed.Id, name = listed.Name, version = best.Version, author = listed.Author, description = listed.Description,
                 website = listed.Website, repository = listed.Repository, api = best.Api, license = listed.License, changes = best.Changes,
                 tags = listed.Tags, bytes = best.Size, files = 0, inLibrary = false, builtHere = false, inCatalogue = true, origin = (string)null,
-                loads = GameApi.Loads(best.Api), latest = best.Version,
+                loads = GameApi.Loads(best.Api), latest = best.Version, downloads = listed.Downloads,
                 icon = Catalog.Picture(listed.Icon, keptOnly: true), banner = Catalog.Picture(listed.Banner, keptOnly: true),
                 screenshots = Array.Empty<string>(),
                 remote = new { icon = listed.Icon != null, banner = listed.Banner != null, screenshots = listed.Screenshots.Length },
@@ -154,7 +154,7 @@ internal static class ModsBridge
             bytes = info.IsPackage ? info.Bytes : ProfileStore.All.SelectMany(p => p.Mods).FirstOrDefault(m => Same(m.Id, id))?.Bytes ?? 0,
             files = info.Files?.Count ?? 0, inLibrary = pkg != null, builtHere = false, inCatalogue = listed != null,
             origin = pkg != null ? Library.OriginOf(pkg.Source) : null,
-            loads = GameApi.Loads(info.Api), latest = best?.Version,
+            loads = GameApi.Loads(info.Api), latest = best?.Version, downloads = listed?.Downloads ?? 0,
             icon, banner, screenshots = shots,
             remote = (object)null,
             needs = Needs(), versions,
@@ -182,7 +182,7 @@ internal static class ModsBridge
                 return new
                 {
                     id = m.Id, name = m.Name, author = m.Author, description = m.Description, tags = m.Tags,
-                    version = shown.Version, date = shown.Date, size = shown.Size,
+                    version = shown.Version, date = shown.Date, size = shown.Size, downloads = m.Downloads,
                     state = best == null ? "incompatible" : have == null ? null : Versions.Compare(best.Version, have) > 0 ? "update" : "installed",
                     icon = Catalog.Picture(m.Icon, keptOnly: true), hasIcon = m.Icon != null,
                 };

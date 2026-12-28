@@ -22,8 +22,23 @@ public sealed class LauncherSettings
     public string StartPage { get; set; } = "home";
     /// <summary>No animation, no transition (comfort).</summary>
     public bool ReduceMotion { get; set; }
+    /// <summary>The language chosen ("es"), "en" for English; null: the system's when there is one (Languages).</summary>
+    public string Language { get; set; }
     /// <summary>The time of the last crash report the player was told of (CrashReports).</summary>
     public DateTime CrashTold { get; set; }
+    /// <summary>This computer among the player's, in the profiles they share (SharedProfile): drawn at random the first time.</summary>
+    public string Computer { get; set; }
+
+    /// <summary><see cref="Computer"/>, drawn if it is not yet.</summary>
+    public static string ThisComputer()
+    {
+        if (string.IsNullOrEmpty(Current.Computer))
+        {
+            Current.Computer = Guid.NewGuid().ToString("N")[..12];
+            Current.Save();
+        }
+        return Current.Computer;
+    }
     /// <summary>The last new version of Triforge the player was asked about at a start (then only the quiet line on Home).</summary>
     public string UpdateTold { get; set; }
     /// <summary>The window's place and size when it last closed (null: centered, 1280 x 800).</summary>

@@ -52,9 +52,10 @@ public sealed partial class MainWindow
     private void FinishTerrain(Step step)
     {
         if (_terrainCells == null || _tool != PaintTool.Terrain) return;
-        step.Before["decor"] = _decor.ToJson();
+        string part = "terrain:" + _terrainKey;   // (this map's marks only: a step does not keep the whole project's)
+        step.Before[part] = Capture(part);
         _decor.Terrain[_terrainKey] = _terrainMarks;
-        step.After["decor"] = _decor.ToJson();
+        step.After[part] = Capture(part);
     }
 
     private void ClearTerrainStroke()

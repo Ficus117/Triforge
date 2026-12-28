@@ -293,6 +293,7 @@ public static class OpenWorld
         // One way after the other: the columns the view may show depend on its rows, and the reverse.
         Follow(BG2HOFS_copy2 == left && x <= camera_x_coord_scroll_low ? -1 : BG2HOFS_copy2 == right && x >= camera_x_coord_scroll_hi ? 1 : 0, 0);
         Follow(0, BG2VOFS_copy2 == top && y <= camera_y_coord_scroll_low ? -1 : BG2VOFS_copy2 == bottom && y >= camera_y_coord_scroll_hi ? 1 : 0);
+        OwWalls.ApplyAtLoad();
     }
 
     // The game's own camera that way, until Link is in the middle or a bound stops it (never more than half a screen away).
@@ -336,11 +337,23 @@ public static class OpenWorld
         else if (cx > xe) MoveCamera(xe - cx, 0);
         if (cy < ys) MoveCamera(0, ys - cy);
         else if (cy > ye) MoveCamera(0, ye - cy);
+        (s_rangeLeft, s_rangeRight, s_rangeTop, s_rangeBottom) = (xs, xe, ys, ye);
         WriteU16(0x600, ys);
         WriteU16(0x602, ye);
         WriteU16(0x604, xs);
         WriteU16(0x606, xe);
     }
+
+    private static int s_rangeLeft, s_rangeRight, s_rangeTop, s_rangeBottom;
+
+    /// <summary>
+    /// Where the camera's scroll may be outdoors: the game's bounds, and in the open world those of the land, without the walls the
+    /// player's own picture keeps to (<see cref="OwWalls"/>): from farther away both sides of one show.
+    /// </summary>
+    public static (int Left, int Right, int Top, int Bottom) CameraRange =>
+        Active && s_rangeRight != 0 && BG2HOFS_copy2 >= s_rangeLeft && BG2HOFS_copy2 <= s_rangeRight && BG2VOFS_copy2 >= s_rangeTop && BG2VOFS_copy2 <= s_rangeBottom
+            ? (s_rangeLeft, s_rangeRight, s_rangeTop, s_rangeBottom)
+            : (BitConverter.ToUInt16(g_ram, 0x604), BitConverter.ToUInt16(g_ram, 0x606), BitConverter.ToUInt16(g_ram, 0x600), BitConverter.ToUInt16(g_ram, 0x602));
 
     /// <summary>After the camera moved: the picture kept from showing two areas across a border Link cannot walk over (<see cref="OwWalls"/>).</summary>
     public static void KeepToWalls()
@@ -438,6 +451,11 @@ public static class OpenWorld
         // The view: inside the area, where it starts to follow Link moved with it
         int size = AreaSize(area), x0 = AreaX(area), y0 = AreaY(area);
         Overworld.Overworld_SetCameraBoundaries(size > 512 ? 1 : 0, area & 0x3f);
+        // (those remembered as he jumped in the water too: drowning puts them back)
+        room_scroll_vars_y_vofs1_cached = BitConverter.ToUInt16(g_ram, 0x600);
+        room_scroll_vars_y_vofs2_cached = BitConverter.ToUInt16(g_ram, 0x604);
+        room_scroll_vars_x_vofs1_cached = BitConverter.ToUInt16(g_ram, 0x608);
+        room_scroll_vars_x_vofs2_cached = BitConverter.ToUInt16(g_ram, 0x60c);
         int dx = Math.Clamp((int)BG2HOFS_copy2, x0, x0 + size - 0x100) - BG2HOFS_copy2;
         int dy = Math.Clamp((int)BG2VOFS_copy2, y0, y0 + size - 0xe2) - BG2VOFS_copy2;
         MoveCamera(dx, dy);
@@ -499,6 +517,12 @@ public static class OpenWorld
         Array.Fill(a, -1);
         return a;
     }
+
+    /// <summary>
+    /// The area sprite <paramref name="k"/> belongs to, what it asks and keeps done being in that area's flags: Link's, but for one of a
+    /// neighbour in the picture. Its code is the C's, which takes Link's area as its own.
+    /// </summary>
+    internal static byte AreaOf(int k) => Active && (uint)k < kSlots && s_home[k] >= 0 ? (byte)s_home[k] : (byte)overworld_screen_index;
 
     private static void ForgetSprites()
     {
@@ -663,6 +687,13 @@ public static class OpenWorld
         return sprite_type[k] is >= 0xe4 and <= 0xeb or 0x37 or >= 0x04 and <= 0x07 or 0x1c or 0x1e;
     }
 
+    /// <summary>Two slots' sprites exchanged (ExtSpriteSlots.SwapSlots): each keeps its area.</summary>
+    internal static void SlotsSwapped(int a, int b)
+    {
+        if ((uint)a < kSlots && (uint)b < kSlots)
+            (s_home[a], s_home[b]) = (s_home[b], s_home[a]);
+    }
+
     /// <summary>
     /// After a slot's turn: empty again, it is no area's. What takes it next (the stone Link lifts, a soldier called in)
     /// is of Link's area, not of the one the last sprite came from: held as that area's own things are (<see cref="HeldForeign"/>),
@@ -681,10 +712,16 @@ public static class OpenWorld
     // A world place in the visible picture (its wide bands too) or near it.
     private static bool InView(int x, int y)
     {
+        var (x0, x1, y0, y1) = Seen();
+        return x >= x0 - 0x40 && x < x1 + 0x40 && y >= y0 - 0x40 && y < y1 + 0x40;
+    }
+
+    // What the picture can show, its wide bands too (a larger one, a mod's camera farther away: as many rows above).
+    private static (int X0, int X1, int Y0, int Y1) Seen()
+    {
         var ppu = ZeldaRtl.Env.ppu;
         int wide = ppu != null ? ppu.extraLeftRight : 0, tall = ppu != null ? ppu.extraBottomMax : 0;
-        return x >= BG2HOFS_copy2 - wide - 0x40 && x < BG2HOFS_copy2 + 256 + wide + 0x40
-            && y >= BG2VOFS_copy2 - 0x40 && y < BG2VOFS_copy2 + 224 + tall + 0x40;
+        return (BG2HOFS_copy2 - wide, BG2HOFS_copy2 + 256 + wide, BG2VOFS_copy2 - (ppu is { Grown: true } ? tall : 0), BG2VOFS_copy2 + 224 + tall);
     }
 
     // Two areas within a cell of each other (sideways or diagonally) that may show together.
@@ -740,10 +777,8 @@ public static class OpenWorld
     private static void LoadNeighbours()
     {
         int live = s_liveArea, world = live & 0x40;
-        var ppu = ZeldaRtl.Env.ppu;
-        int wide = ppu != null ? ppu.extraLeftRight : 0, tall = ppu != null ? ppu.extraBottomMax : 0;
-        int vx0 = BG2HOFS_copy2 - wide - 0x30, vx1 = BG2HOFS_copy2 + 256 + wide + 0x30;
-        int vy0 = BG2VOFS_copy2 - 0x30, vy1 = BG2VOFS_copy2 + 224 + tall + 0x30;
+        var (vx0, vx1, vy0, vy1) = Seen();
+        (vx0, vx1, vy0, vy1) = (vx0 - 0x30, vx1 + 0x30, vy0 - 0x30, vy1 + 0x30);
         var seen = new System.Collections.Generic.HashSet<int>();
         for (int cy = Math.Max(vy0, 0) >> 9; cy <= Math.Min(vy1, kCells * 512 - 1) >> 9; cy++)
             for (int cx = Math.Max(vx0, 0) >> 9; cx <= Math.Min(vx1, kCells * 512 - 1) >> 9; cx++)
@@ -782,6 +817,8 @@ public static class OpenWorld
 
     private static readonly Triforge.Snes.Ppu.AreaBank[] s_banks = new Triforge.Snes.Ppu.AreaBank[64];
     private static byte[] s_ramCopy = Array.Empty<byte>();
+    /// <summary>The game's memory as it was while the areas around were last drawn; null: none drawn yet.</summary>
+    internal static byte[] RamCopy => s_ramCopy.Length == 0 ? null : s_ramCopy;
     private static readonly ushort[] s_spriteColors = new ushort[128];   // the sprites' colors the banks' rows were made with
     private static bool s_newBanks;
 
@@ -1185,9 +1222,7 @@ public static class OpenWorld
     private static void RegrowUnseen()
     {
         int world = overworld_area_index & 0x40;
-        var ppu = ZeldaRtl.Env.ppu;
-        int wide = ppu != null ? ppu.extraLeftRight : 0, tall = ppu != null ? ppu.extraBottomMax : 0;
-        int vx0 = BG2HOFS_copy2 - wide, vx1 = BG2HOFS_copy2 + 256 + wide, vy0 = BG2VOFS_copy2, vy1 = BG2VOFS_copy2 + 224 + tall;
+        var (vx0, vx1, vy0, vy1) = Seen();
         for (int h = 0; h < 64; h++)
         {
             int area = h | world;

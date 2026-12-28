@@ -256,6 +256,16 @@ public sealed class ModWorld
         Tiles[h][y * 256 + x] = (ushort)tile;   // key y * 256 + x (OverworldMap.OnDecoded)
     }
 
+    /// <summary>
+    /// The same, the tile shown as another area of the game shows it (<see cref="TileRegistry.SetLook"/>): a tree, a statue, a
+    /// wall whose picture is not among this area's graphics.
+    /// </summary>
+    public void SetTile(WorldCell area, int x, int y, int tile, AreaId look)
+    {
+        SetTile(area, x, y, tile);
+        Game.World.Tiles.SetLook(this, AreaX(area) + x * 16, AreaY(area) + y * 16, 16, 16, look);
+    }
+
     /// <summary>Takes the mod's tile at (x, y) away (the cell's map shows again).</summary>
     public void ResetTile(WorldCell area, int x, int y)
     {

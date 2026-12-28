@@ -180,7 +180,7 @@ public class PixelGrid : Control
     public double Scale
     {
         get => _zoom;
-        set { _zoom = Math.Clamp(value, 0.25, 8); InvalidateMeasure(); InvalidateVisual(); }
+        set { _zoom = Math.Clamp(value, 0.05, 8); InvalidateMeasure(); InvalidateVisual(); }
     }
 
     public bool ShowGrid
@@ -405,7 +405,7 @@ public class PixelGrid : Control
         if (_panning)
         {
             // the view follows the hand (screen pixels: the control itself moves under the mouse)
-            var screen = e.GetPosition(TopLevel.GetTopLevel(this));
+            var screen = InWindow(e);
             var d = _panFrom - screen;
             _panMoved += Math.Abs(d.X) + Math.Abs(d.Y);
             Panned?.Invoke(d);
@@ -453,8 +453,11 @@ public class PixelGrid : Control
             PointerUpdateKind.LeftButtonPressed => MouseButton.Left,
             _ => MouseButton.None,
         };
-        if (Press(button, e.GetPosition(this), e.GetPosition(TopLevel.GetTopLevel(this)))) { e.Pointer.Capture(this); e.Handled = true; }
+        if (Press(button, e.GetPosition(this), InWindow(e))) { e.Pointer.Capture(this); e.Handled = true; }
     }
+
+    // the mouse in the window, in the measures of what it holds (the interface drawn bigger: View > Interface size)
+    private Point InWindow(PointerEventArgs e) => e.GetPosition(TopLevel.GetTopLevel(this)) / Views.UiSize.Scale;
 
     // a button pressed (the real mouse and the test's): true when the control keeps the mouse till it is released
     private bool Press(MouseButton button, Point p, Point screen)

@@ -39,7 +39,7 @@ public sealed class OpenActivity : Activity
             string problem = null;
             foreach (var uri in files)
                 try { Copy(uri); }
-                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or Java.Lang.Exception) { problem = "This file could not be read."; }
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or Java.Lang.Exception) { problem = Launcher.Language.Say("This file could not be read."); }
             RunOnUiThread(() =>
             {
                 if (problem != null)

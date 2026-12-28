@@ -32,6 +32,8 @@ float Fade;                    // the game's brightness: 0 black .. 1 (PictureAt
 float White;                   // how far the game takes the picture to white (a flash): 0 .. 1 (Result takes care of it)
 float Spotlight;               // 1 while the game's black circle closes on a door or opens (Result takes care of it)
 
+float4 ZoomView;               // the part of the picture a camera brought nearer shows (Game.Camera.ZoomTo): its left, top, width, height; 0 0 1 1: all
+
 // ---- where and when
 
 float Time;                    // seconds, of the game's frames: it stops with the game
@@ -57,6 +59,7 @@ sampler2D LightMapSampler = sampler_state { Texture = <LightMapTexture>; };
 #define LAYER_SPRITE 4         // Link, the creatures, the things; 6 for those of the palettes 0 to 3
 #define LAYER_BACKDROP 5       // nothing: the color behind it all
 #define LAYER_MODS 7           // a mod's picture
+#define LAYER_FIRE 8           // a sprite that is one of the game's flames (a fire bar, an explosion, the lamp's flame...)
 Texture2D LayerTexture;
 sampler2D LayerSampler = sampler_state { Texture = <LayerTexture>; };
 float3 LayerPlace;
@@ -149,6 +152,10 @@ float LayerAt(float2 uv)
 }
 
 // The world's place at uv, in the game's pixels: what is drawn by it stays on the ground as the view moves.
+// Where the pixel at uv was before the camera came nearer: for a shader after the HUD or at the screen (ShaderStep.Hud After,
+// ShaderStep.Screen), whose picture is the zoomed one, to read the maps and WorldAt. The steps before draw the whole picture: use uv there.
+float2 BeforeZoom(float2 uv) { return ZoomView.xy + uv * ZoomView.zw; }
+
 float2 WorldAt(float2 uv) { return uv * SourceSize + WorldOrigin; }
 
 // The HD world map (ShaderStep.Map). MapFlatAt: the map lying flat, at uv; its view then, in parts of the world.

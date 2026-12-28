@@ -27,6 +27,9 @@ internal sealed class Bridge
     /// <summary>What happens with the page's first message (the tests' --TF_BRIDGETEST): its text, once.</summary>
     public Action<string> OnReady { get; set; }
 
+    /// <summary>Said to the player once the page is there: why the profile asked for (DirectStart) did not start.</summary>
+    public string Notice { get; set; }
+
     public void Receive(object sender, string message)
     {
         // a message that is no request has no number to answer to: left; any other gets its answer, whatever happens
@@ -47,6 +50,9 @@ internal sealed class Bridge
             OnReady = null;
             ready?.Invoke(args.ToJsonString());
             Answer(id, true, null);
+            if (Notice is { } notice)
+                Tell("notice", notice);
+            Notice = null;
             return;
         }
         // the work in the background (copies, zips); the answer on the window's thread
@@ -219,7 +225,7 @@ internal sealed class Bridge
             // ------------------------------------------------------------ a profile's ROM (GameData)
             case "rom.pick":
             {
-                return Chosen(_window.OpenFiles("Your A Link to the Past ROM", false, ("SNES ROM", new[] { "*.sfc", "*.smc" })));
+                return Chosen(_window.OpenFiles(Language.Say("Your A Link to the Past ROM"), false, (Language.Say("SNES ROM"), new[] { "*.sfc", "*.smc" })));
             }
             case "rom.add":
             {
@@ -290,6 +296,23 @@ internal sealed class Bridge
                 ProfileStore.Reload();
                 return State.Of(_playing, true);
 
+            // ------------------------------------------------------------ the language (asked first, before the page is drawn)
+            case "language":
+                Languages.System = Str(a, "system") ?? "en";
+                return Languages.Tell();
+            case "language.set":
+                Languages.Choose(Str(a, "code"));
+                return Languages.Tell();
+            case "language.add":   // (a translator's file, dropped on the window)
+                if (ModsBridge.Received(a, 8 * 1024 * 1024) is not { } words)
+                    return null;
+                try { Languages.Add(words, Str(a, "name")); }
+                finally { File.Delete(words); }
+                return Languages.Tell();
+            case "language.remove":
+                Languages.RemoveOwn();
+                return Languages.Tell();
+
             // ------------------------------------------------------------ the window (its own title bar)
             case "window.drag":
                 _window.Move(a["dx"]!.GetValue<int>(), a["dy"]!.GetValue<int>());
@@ -315,7 +338,7 @@ internal sealed class Bridge
             }
             case "data.pickShared":
             {
-                return Chosen(_window.OpenFiles("A game shared with the GD Editor", false, ("Triforge game", new[] { "*" + SharedGame.Extension })));
+                return Chosen(_window.OpenFiles(Language.Say("A game shared with the GD Editor"), false, (Language.Say("Triforge game"), new[] { "*" + SharedGame.Extension })));
             }
             case "data.addShared":
             {
@@ -388,6 +411,46 @@ internal sealed class Bridge
                 s.Save();
                 return State.Of(_playing, true);
             }
+            // ------------------------------------------------------------ the profiles' folder (a cloud drive's, shared by the player's computers)
+            case "profiles.look":
+            {
+                string folder = _window.OpenFolder(Language.Say("Choose a folder for your profiles"));
+                if (string.IsNullOrEmpty(folder))
+                    return null;
+                var place = ProfileStore.LookAt(folder);
+                lock (_chosen)
+                    _chosen.Add(place.Folder);
+                return new { folder = place.Folder, there = place.There, coming = place.Coming, same = place.Folder == ProfileStore.ProfilesFolder, own = place.Folder == ProfileStore.OwnFolder };
+            }
+            case "profiles.use":
+            {
+                if (_game is { HasExited: false })
+                    throw new InvalidOperationException("Close the game first.");
+                string folder = Str(a, "folder") ?? ProfileStore.OwnFolder;
+                lock (_chosen)
+                    if (folder != ProfileStore.OwnFolder && !_chosen.Contains(folder))
+                        throw new InvalidOperationException("Choose the folder again.");
+                int told = -1;
+                ProfileStore.Use(folder, a["copy"]?.GetValue<bool>() == true, f =>
+                {
+                    if ((int)(f * 100) is var percent && percent != told)
+                        Tell("profiles.progress", new { f = (told = percent) / 100.0 });
+                });
+                return State.Of(_playing, true);
+            }
+            // (a profile of a shared folder, about to be played: open on another computer, or not all come from it?)
+            case "play.elsewhere":
+            {
+                if (!ProfileStore.IsShared)
+                    return null;
+                var (trouble, at, files) = SharedProfile.Look(ProfileOf(a).Folder, LauncherSettings.ThisComputer());
+                return trouble == SharedProfile.Trouble.None ? null : new { what = trouble == SharedProfile.Trouble.Open ? "open" : "coming", at, files };
+            }
+            case "steam":
+            {
+                var (program, arguments) = DirectStart.For(ProfileOf(a));
+                return new { program, arguments };
+            }
             case "launcher.folder":
             {
                 string which = Str(a, "which");
@@ -398,6 +461,8 @@ internal sealed class Bridge
                     "deleted" => Path.Combine(ProfileStore.LauncherFolder, "deleted"),
                     _ => null,
                 } ?? throw new InvalidOperationException("No such folder.");
+                if (which == "profiles" && ProfileStore.IsMissing)
+                    throw new InvalidOperationException("Your profiles' folder cannot be found.");
                 Directory.CreateDirectory(folder);
                 OpenFolder(folder);
                 return null;
@@ -455,7 +520,7 @@ internal sealed class Bridge
             case "share":
             {
                 var p = ProfileOf(a);
-                string to = _window.SaveFile("Share the profile (its mods and settings, no game file)", p.Name + ".zip", Zip("Triforge profile"));
+                string to = _window.SaveFile(Language.Say("Share the profile (its mods and settings, no game file)"), p.Name + ".zip", Zip(Language.Say("Triforge profile")));
                 if (string.IsNullOrEmpty(to))
                     return null;
                 using (var fs = File.Create(to))
@@ -466,7 +531,7 @@ internal sealed class Bridge
             case "importProfile":
             {
                 // the file is only read here: its name and the mods it brings, shown to the player before anything is made
-                var files = _window.OpenFiles("Import a profile", false, Zip("Triforge profile"));
+                var files = _window.OpenFiles(Language.Say("Import a profile"), false, Zip(Language.Say("Triforge profile")));
                 if (files == null || files.Length == 0)
                     return null;
                 ProfileStore.Shared shared;
@@ -521,7 +586,7 @@ internal sealed class Bridge
                 return ModsBridge.Details(Str(a, "id"));
             case "library.addFile":
             {
-                var files = _window.OpenFiles("Add mods to the library", true, ("Triforge mod", new[] { "*.tfmod" }));
+                var files = _window.OpenFiles(Language.Say("Add mods to the library"), true, (Language.Say("Triforge mod"), new[] { "*.tfmod" }));
                 return files == null || files.Length == 0 ? null : ModsBridge.Offer(files, temp: false);
             }
             case "library.drop":
@@ -644,12 +709,13 @@ internal sealed class Bridge
                 var copy = Backups.Of(p).FirstOrDefault(c => Path.GetFileName(c.Path) == Str(a, "copy")) ?? throw new InvalidOperationException("This copy is no longer there.");
                 using (var fs = File.OpenRead(copy.Path))
                     Backups.Restore(p, fs);
+                ProfileStore.TellOthers(p, changed: true);
                 return State.Of(_playing, true);
             }
             case "saves.export":
             {
                 var p = ProfileOf(a);
-                string to = _window.SaveFile("Export the game files", p.Name + " - game files.zip", Zip("Game files"));
+                string to = _window.SaveFile(Language.Say("Export the game files"), p.Name + " - game files.zip", Zip(Language.Say("Game files")));
                 if (string.IsNullOrEmpty(to))
                     return null;
                 using (var fs = File.Create(to))
@@ -661,11 +727,12 @@ internal sealed class Bridge
             {
                 NotWhilePlaying();
                 var p = ProfileOf(a);
-                var files = _window.OpenFiles("Import game files", false, Zip("Game files"));
+                var files = _window.OpenFiles(Language.Say("Import game files"), false, Zip(Language.Say("Game files")));
                 if (files == null || files.Length == 0)
                     return null;
                 using (var fs = File.OpenRead(files[0]))
                     Backups.Restore(p, fs);
+                ProfileStore.TellOthers(p, changed: true);
                 return State.Of(_playing, true);
             }
         }
@@ -803,6 +870,7 @@ internal sealed class Bridge
         game.WhenOver(() =>
         {
             CrashReports.GameOver(p, started, game.ExitCode);
+            ProfileStore.TellOthers(p);
             _game = null;
             _playing = null;
             ProfileStore.Reload();

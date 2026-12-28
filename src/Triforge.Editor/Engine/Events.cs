@@ -68,11 +68,13 @@ public static class Events
     /// <summary>An overlord (the rooms' invisible makers of sprites) in words, by the game's number (Overlord_ExecuteSingle).</summary>
     public static string OverlordName(int type) => type switch
     {
-        1 => "Target of the cannons", 2 => "Cannons all around the room", 3 => "Cannon from above", 4 => "Stalfos that keep coming",
-        5 => "Stalfos falling from the ceiling", 6 or 26 => "Snakes from a wrong switch", 7 => "Moving floor", 8 => "Blobs that keep coming",
-        9 => "Wallmasters from the ceiling", >= 10 and <= 15 => $"Falling floor squares ({(type - 9)})", >= 16 and <= 19 => $"Pirogusu from the wall ({type - 15})",
-        20 => "Flying floor tiles", 21 => "Wizzrobes that keep coming", 22 => "Zoros from a hole", 23 => "Pot trap", 24 => "Invisible Stalfos",
-        25 => "Armos knights' dance", _ => "A sprite maker",
+        1 => "A mark people walk to", 2 => "Cannons all around the room", 3 => "Balls rolling down", 4 => "Nothing (never finished)",
+        5 => "A Stalfos falling from the ceiling", 6 => "A snake from the wrong lever", 7 => "Moving floor", 8 => "Blobs that keep coming",
+        9 => "Wallmasters from the ceiling", 10 => "Floor falling in a loop", 11 => "Floor falling in a zigzag", 12 => "Floor falling to the right",
+        13 => "Floor falling downward", 14 => "Floor falling to the left", 15 => "Floor falling upward", 16 => "Pirogusu from the left wall",
+        17 => "Pirogusu from the right wall", 18 => "Pirogusu from the top wall", 19 => "Pirogusu from the bottom wall", 20 => "Flying floor tiles",
+        21 => "Wizzrobes that keep coming", 22 => "Zoros from a hole", 23 => "Makes the ceiling's Stalfos fall", 24 => "Four Stalfos around Link",
+        25 => "Armos knights' dance", 26 => "A bomb from the wrong lever", _ => "A sprite maker",
     };
 
     /// <summary>Every overlord, for a list.</summary>
@@ -245,7 +247,7 @@ public static class Events
         foreach (var s in sprites)
             if (!s.IsKeyDrop)
                 list.Add(new MapEvent(EventKind.Sprite, s.X * 16 + 8, s.Y * 16 + 8, s.IsOverlord ? OverlordName(s.Type) : SpriteName(s.Type),
-                    (s.B0 & 0x80) != 0 ? "On the upper floor" : "A sprite of the room") { Source = model != null ? s : null });
+                    (s.B0 & 0x80) != 0 ? "On the lower floor" : "A sprite of the room") { Source = model != null ? s : null });
         // chests: the chest objects in order, each with the next content of the room's list
         int chest = 0;
         var contents = model != null ? model.ChestsOf(room) : d.Chests.Select(c => new RmChest(room, c.IsBig, (int)c.Item)).ToList();

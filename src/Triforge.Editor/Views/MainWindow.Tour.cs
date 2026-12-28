@@ -27,23 +27,39 @@ public sealed partial class MainWindow
         ("tree", "Your maps", "Every map of the game and your own, in folders. Right click a map: properties, new map, copy it into your maps. Map > Go to a map (Ctrl+O) shows them all as pictures."),
         ("database", "The database (F8)", "The game itself: enemies and bosses, items, shops, music and sounds, the HUD, the menus, the texts, Link, every picture and colour."),
         ("test", "Test play (F9)", "Play at once with your changes, saved or not: a new game, Link begins on his start tile (the gold S: right click a tile of a map, Set Link's start here). Your own saves are never touched."),
-        ("menu", "The menus", "Everything else is in the menus: File (save, check my game, share it), Edit, View (the grid, the marks, the areas beside), Mode (layers, tools), Map, Tools, Game. Help > Keys (F1): every key."),
+        ("menu", "The menus", "Everything else is in the menus: File (save, check my game, share it), Edit, View (the grid, the marks, the areas beside), Mode (layers, tools), Map, Tools, Game. Texts too small? View > Interface size. Help > Keys (F1): every key."),
     };
 
-    private string SettingsFile => Path.Combine(PlayerFiles, "LauncherData", "editor-settings.json");
+    private static string SettingsFile => Path.Combine(PlayerFiles, "LauncherData", "editor-settings.json");
 
-    private sealed class EditorSettings { public bool TourSeen { get; set; } }
+    private sealed class EditorSettings { public bool TourSeen { get; set; } public int InterfaceSize { get; set; } = 100; }
 
-    private EditorSettings ReadSettings()
+    private static EditorSettings ReadSettings()
     {
         try { return JsonSerializer.Deserialize<EditorSettings>(File.ReadAllText(SettingsFile)) ?? new(); }
         catch (Exception) { return new(); }
     }
 
-    private void WriteSettings(EditorSettings s)
+    private static void WriteSettings(EditorSettings s)
     {
         try { Directory.CreateDirectory(Path.GetDirectoryName(SettingsFile)); File.WriteAllText(SettingsFile, JsonSerializer.Serialize(s)); }
         catch (Exception) { }
+    }
+
+    /// <summary>The interface's size as it was left (View > Interface size), before the first window opens.</summary>
+    internal static void UseInterfaceSize() => UiSize.Choose(ReadSettings().InterfaceSize);
+
+    /// <summary>The interface's size chosen: every window at once, the map's zoom as it was.</summary>
+    internal void SetInterfaceSize(int percent)
+    {
+        double zoom = MapZoom;
+        UiSize.Choose(percent);
+        UpdateLayout();
+        SetScale(zoom);
+        var s = ReadSettings();
+        s.InterfaceSize = UiSize.Percent;
+        WriteSettings(s);
+        _state.Text = $"Interface size: {UiSize.Percent} %.";
     }
 
     /// <summary>The tour on the first start (never in the self test unless asked).</summary>
@@ -84,7 +100,7 @@ public sealed partial class MainWindow
         _tourLayer.IsVisible = true;
         var layer = new Canvas();
         _tourLayer.Children.Add(layer);
-        double W = Bounds.Width, H = Bounds.Height;
+        double W = Bounds.Width / UiSize.Scale, H = Bounds.Height / UiSize.Scale;
         Rect r = new(W / 2 - 1, H / 2 - 1, 2, 2);
         if (_tourTargets.TryGetValue(target, out var c) && c.IsVisible && c.TranslatePoint(new Point(0, 0), _tourLayer) is { } at)
             r = new Rect(at, c.Bounds.Size);

@@ -510,7 +510,7 @@ internal sealed class MapEventRunner
     /// <summary>The map Link is in now ("area:2C", "room:104"), null between them.</summary>
     internal static string MapNow()
     {
-        if (Game.Memory.main_module_index == 7) return EventBook.MapKey((RoomId)Game.Memory.dungeon_room_index);
+        if (Game.Memory.main_module_index == 7) return Game.World.Room is { } room ? EventBook.MapKey(room) : null;
         if (Game.Memory.main_module_index is 9 or 0x0b && WorldBook.MapOf(Game.World.ModWorlds.Current) is int field and >= 0) return EventBook.FieldKey(field);
         if (Game.Memory.main_module_index is 9 or 0x0b) return EventBook.MapKey((AreaId)Game.Memory.overworld_area_index);
         return null;
@@ -521,7 +521,7 @@ internal sealed class MapEventRunner
     {
         if (map.StartsWith("map")) return (0, 0);   // (a map of the game data's own: one area, at its world's top left)
         int id = Convert.ToInt32(map[(map.IndexOf(':') + 1)..], 16);
-        return map.StartsWith("room") ? ((id & 15) * 512, Game.World.Rooms.WorldY((RoomId)id, 0)) : ((id & 7) * 512, ((id & 0x3f) >> 3) * 512);   // (a room: its place in the game's grid, rooms 0x100+ on its rows)
+        return map.StartsWith("room") ? (Game.World.Rooms.WorldX((RoomId)id, 0), Game.World.Rooms.WorldY((RoomId)id, 0)) : ((id & 7) * 512, ((id & 0x3f) >> 3) * 512);   // (a room: its place in the game's grid, rooms 0x100+ on its rows)
     }
 
     // Link's tile in the map (16 pixels, his feet)
@@ -865,10 +865,13 @@ internal sealed class MapEventRunner
             if (_away.Count != 0) AwayFrame();
             if (Game.World.IsPlaying && _blocking == null)
             {
-                // walking onto an event
+                // walking onto an event (a house's doorway is two tiles wide, Link in their middle: one place, an event on either of them)
                 var (x, y) = LinkCell(_map);
+                int right = x;
+                if (EventWorld.HouseDoor(x, y) is var (door, _)) (x, right) = (door, door + 1);
                 if (x != _lastCellX || y != _lastCellY)
-                    foreach (var l in _live.Where(l => l.Page?.Trigger == EventTrigger.Touch && (l.Page.Sprite < 0 || !l.Killed && (l.Sprite == null || !l.Sprite.IsAlive) && !PutBack(l)) && l.Event.X == x && l.Event.Y == y))   // (a look with no place: its tile)
+                    foreach (var l in _live.Where(l => l.Page?.Trigger == EventTrigger.Touch && (l.Page.Sprite < 0 || !l.Killed && (l.Sprite == null || !l.Sprite.IsAlive) && !PutBack(l)) && l.Event.Y == y && (l.Event.X == x || l.Event.X == right))
+                                 .OrderByDescending(l => l.Event.X).Take(right != x ? 1 : int.MaxValue))   // (a look with no place: its tile)
                         Start(l, blocking: true);
                 // touching an event's look (it stands in Link's way)
                 foreach (var l in _live.Where(l => l.Page?.Trigger == EventTrigger.Touch && l.Sprite != null && l.Sprite.IsAlive))
@@ -1512,6 +1515,7 @@ internal sealed class MapEventRunner
                         catch (Exception e) { Game.Log.Error("Events", "Transfer: " + e.Message); return false; }
                     }
                     const int FadeFrames = 16;
+                    bool loading = false, put = false, inDoorway = false;
                     if (step == 0) { _fadeTo = 1f; _r._fadeTouched = true; }
                     _guard = 0;
                     _until = () =>
@@ -1529,8 +1533,16 @@ internal sealed class MapEventRunner
                                 step = 2;
                                 return false;
                             case 2:   // there: the new map, Link walking around
+                                loading |= Game.Memory.main_module_index == 8;
+                                if (kind is 0 or 3 && loading && !put && Game.Memory.main_module_index is 9 or 0x10)
+                                {
+                                    // the area is there, the screen still closed: in front of a house's door, as the game's own ways out
+                                    put = true;
+                                    inDoorway = EventWorld.ComeOutOfHouse(c.Arg(2), c.Arg(3));
+                                }
                                 if (!(++_guard > 900 || _guard > 10 && Game.World.IsPlaying && Game.Memory.submodule_index == 0 && MapNow() != null && (MapNow() != from || _guard > 120))) return false;
                                 if (facing is >= 1 and <= 4) Game.Memory.link_direction_facing = (byte)((facing - 1) * 2);   // (the game's 0 up, 2 down, 4 left, 6 right)
+                                if (inDoorway) (_r._lastCellX, _r._lastCellY) = (EventWorld.HouseDoor(c.Arg(2), c.Arg(3))?.X ?? c.Arg(2), c.Arg(3));   // (an event on that door: once he left it)
                                 if (_fadeTo == null) return true;
                                 step = 3;
                                 return false;

@@ -69,8 +69,9 @@ Game.Ui.Screens.Open(new EndingScreen());          // or now
 
 ### On a phone
 
-Left as it is, the screen is drawn between two columns of the controller's buttons, small. Say that it is made for the
-fingers and it has the whole phone, everything bigger, with a Back button at the bottom left:
+Left as it is, the screen is drawn small: between two columns of the controller's buttons, or above the buttons when the
+phone is held upright. `p.Width` and `p.Height` are what it has there. Say that it is made for the fingers and it has the
+whole phone, everything bigger, with a Back button at the bottom left:
 
 ```csharp
 using Microsoft.Xna.Framework;
@@ -302,6 +303,27 @@ journal.Pressed.Subscribe(() => Game.Ui.Notifications.Show(null, 0, "Journal", "
   `IsHeldNow` reads the devices themselves, for a screen of the mod's while the game stands still.
 - `KeyboardText` and `ControllerText` say what it is on now, to write on the screen: `$"Press {journal.KeyboardText}"`.
 - Two or three inputs held together: the same function with a list for each, `new[] { ControlInput.OfKey(Keys.LeftShift), ... }`.
+
+### The mouse over the game
+
+`Game.Mouse` says where the player points while the game goes on: `X` and `Y` in the world, as an actor's own, and `PictureX` and
+`PictureY` in the picture. Here Link walks toward the pointer while the right button is held:
+
+```csharp
+Game.Mouse.ShowsPointer = true;            // the system's pointer, else hidden over the game
+Game.Events.Input.Read.Subscribe(e =>
+{
+    if (Game.Mouse.Right.IsHeld)
+        e.Held |= Game.Mouse.WayFrom(Game.Link);
+});
+```
+
+- `WayFrom` gives the directions among the game's eight, `FacingFrom` the way to look among its four, `AngleFrom` the exact angle.
+  Link himself walks in eight directions and looks in four.
+- `Left`, `Right` and `Middle` have `IsHeld`, `IsPressed` and `IsReleased`; `Wheel` counts the steps turned.
+- `IsOver` is false when the mouse is out of the picture or another window is in front: its place is then the last one.
+- They are for the frame of the game, and a replay gives them back. In a menu of the mod's own, see [the mouse and the fingers](#the-mouse-and-the-fingers).
+- Most players have a controller in their hands, some a phone: let buttons do the same thing.
 
 ### What A would do
 

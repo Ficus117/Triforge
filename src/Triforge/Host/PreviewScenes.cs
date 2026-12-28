@@ -218,6 +218,7 @@ internal sealed class PreviewScenes
         ulong before = ZeldaRtl.StateHash();
         // (the world map's camera and zoom, moved by any picture drawn: the game's own go on as they were)
         var mapState = StaticState.Take(typeof(WorldMapArt), typeof(WorldMapZoom), typeof(WorldMapCamera));
+        ZeldaRtl.Env.ppu.Shrink();   // (a mod's camera farther away: not here)
         try
         {
             scene.Draw(() =>

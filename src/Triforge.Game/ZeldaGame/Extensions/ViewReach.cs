@@ -2,6 +2,31 @@
 namespace Triforge.ZeldaGame;
 
 /// <summary>
+/// Port: the wide picture as the last frame left it (<see cref="ZeldaRtl.ComputeSideSpace"/>), outdoors and under the spotlight;
+/// a dungeon room's is <see cref="DungeonWideView"/>'s. Kept with the game's states (<see cref="PortState"/>).
+/// </summary>
+internal static class WideView
+{
+    /// <summary>It has gone on to the frame just played (<see cref="ZeldaRtl.MoveView"/>).</summary>
+    public static bool Moved = true;
+
+    /// <summary>One picture's side space and shift (kept while the spotlight closes), and a scroll's from an area to the next, at its start and its end.</summary>
+    public sealed class Placing
+    {
+        public (bool Valid, int L, int R, int B, int X, int Y, int Above) Kept;
+        public int LastX, LastY, FromX, FromY, ToX, ToY;
+    }
+
+    /// <summary>The player's own picture's, and a larger one's (a mod's camera farther away, <see cref="ExtZoom"/>).</summary>
+    public static readonly Placing Own = new(), Farther = new();
+
+    /// <summary>The scroll from an area to the next: where it starts and ends, the room on each side where it ends.</summary>
+    public static bool TransActive, OwnTransActive;
+    public static int TransStart, TransEnd;
+    public static (int Left, int Right, int Top, int Bottom) Ends;
+}
+
+/// <summary>
 /// How far the visible picture reaches past the 256x224 SNES screen, in pixels, on each side of the BG2 scroll
 /// position (widescreen extra columns, 240-line mode, wide-camera shift). The sprite / ancilla activation and
 /// despawn ranges use it so enemies are loaded just outside the view instead of popping in inside the extra space.

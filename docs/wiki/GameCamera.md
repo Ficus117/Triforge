@@ -16,13 +16,25 @@ The camera, led by a mod (in cutscenes or not): it travels with the game's own s
 | Member | What it does |
 |---|---|
 | `bool Arrived { get; }` | The camera reached the point of [GameCamera.PanTo](GameCamera), or follows Link again. |
+| `double FarthestZoom { get; }` | How far away the camera can go here (0.5 to 1, for [GameCamera.ZoomTo](GameCamera)). Outdoors it stops where the area fills the picture, with the player's Open world option the whole land; in a room, once all of it shows. |
+| `bool HasOwnFollow { get; }` | A mod's own way of following Link is set ([GameCamera.FollowWith](GameCamera)). |
 | `bool IsLed { get; }` | A mod leads the camera (until it is back on Link after [GameCamera.Follow](GameCamera)). |
+| `bool IsZooming { get; }` | The camera is still coming nearer or going back ([GameCamera.ZoomTo](GameCamera)), or turning to another place ([GameCamera.ZoomOn](GameCamera)). |
+| `float ShownZoom { get; }` | The same in the picture being shown (1 on a screen that has no zoom: the map, the title...). For a drawing at the window's size ([HudDrawings](HudDrawings)): what is placed with [WorldRegistry.PointOn](WorldRegistry) is as large as the world with `p.GameScale * Game.Camera.ShownZoom`. |
 | `int X { get; }` | World position of the top left of the game's view. |
 | `int Y { get; }` | The view's top, world pixels. |
+| `double Zoom { get; }` | How near the camera is now: 1 the game's picture as it is, 2 everything twice as large, 0.5 half as large. |
 
 **Methods**
 
 | Member | What it does |
 |---|---|
 | `void Follow(int speed = 2)` | Back to following Link (moving there at `speed` pixels a frame). |
+| `void FollowWith(Func<(int, int)?> point, int speed = 4)` | The camera follows Link a mod's own way: `point` is asked each game frame while he is played and gives the place of the world to look at (null: Link himself), and the view goes there by at most `speed` pixels a frame more than Link moves. It scrolls as the game's does: inside the area or the room part he is in, and by his side near its edges, so that he leaves it as always. He always stays in the picture. It lasts through doors and areas until it is changed or taken away (null; the camera goes back to him); one at a time, the last one set. [GameCamera.PanTo](GameCamera) and the cutscenes go before it. When it fails it is taken away, and the mods' log says why. `// the camera looks ahead, where Link is going Game.Camera.FollowWith(() => Game.Link.Facing switch { Facing.Up => (Game.Link.X + 8, Game.Link.Y - 36), Facing.Down => (Game.Link.X + 8, Game.Link.Y + 60), Facing.Left => (Game.Link.X - 56, Game.Link.Y + 12), _ => (Game.Link.X + 72, Game.Link.Y + 12), }, speed: 2);` |
 | `void PanTo(int x, int y, int speed = 2)` | Moves the view toward world point (x, y) (the view's center goes there, as far as the area or room allows), `speed` pixels a frame. The camera stays there until [GameCamera.Follow](GameCamera). |
+| `void Play(params CameraShot[] shots)` | Leads the camera through a scene's shots, one after the other: from where it is, in one smooth curve through their places, each reached in its own time and with its own zoom. It starts and stops gently and does not stop on the way; two shots of the same place keep it there. It stays at the last one until [GameCamera.Follow](GameCamera), or goes on following Link when that is [CameraShot.OnLink](CameraShot). In a cutscene: [Cutscene.Camera](Cutscene). `Game.Camera.Play( new CameraShot(2300, 2840, 90, Zoom: 0.6), // up over the land, in a second and a half new CameraShot(2620, 2700, 120), // across it new CameraShot(2620, 2700, 60, Zoom: 2), // down to that place CameraShot.OnLink(90, zoom: 1)); // and back to Link` Where it can go: the area or the room Link is in; with the player's Open world option, all the land around it. |
+| `void ZoomOn(int x, int y, int frames = 30)` | A zoom looks at this place of the world (world pixels) rather than at what the camera follows, turning to it in `frames` frames, as far as the game's picture goes: to a place out of it, lead the camera ([GameCamera.PanTo](GameCamera)). |
+| `void ZoomOnFollowed(int frames = 30)` | A zoom looks at what the camera follows again (Link, the point it is led to, a mod's own way of following him). |
+| `void ZoomTo(double zoom, int frames = 30)` | Brings the camera nearer (above 1, to 8) or farther away (below 1, to 0.5: twice as much of the world each way), in `frames` game frames; 1: as the game has it. What the camera follows is kept in the middle, or the place of [GameCamera.ZoomOn](GameCamera). The HUD, the texts and the menus keep their size. Nearer, only the picture changes. Farther away, the enemies of all that shows are awake, as in a wide picture, and it goes no farther than [GameCamera.FarthestZoom](GameCamera). It lasts until it is changed, or the game goes back to its title. `Game.Camera.ZoomTo(2, frames: 45); // nearer, in three quarters of a second Game.Camera.ZoomTo(0.6, frames: 60); // far away Game.Camera.ZoomTo(1); // and back` |
+
+**Types used here:** [CameraShot](CameraShot)

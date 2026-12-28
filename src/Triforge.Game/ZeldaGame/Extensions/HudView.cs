@@ -8,7 +8,7 @@ namespace Triforge.ZeldaGame;
 
 /// <summary>
 /// Port: the HUD's pieces shown elsewhere in the picture (spread over a wide one, where the player put them) or at another
-/// size: <see cref="IHostServices.HudPlace"/>. Only the picture: the game lays its HUD out as always, its tiles are there in
+/// size (<see cref="IHostServices.HudPlace"/>), and the counters with larger numbers (<see cref="HudDigits"/>). Only the picture: the game lays its HUD out as always, its tiles are there in
 /// the video memory; while a picture is drawn those of a moved piece are left out of BG3, and the PPU draws the piece at
 /// its place over the finished lines (<see cref="Ppu.hudPieces"/>), past the 256 pixels BG3 stops at too. At another size
 /// all of them are, for the program to draw over the picture (<see cref="HudSheet"/>). With no piece moved, at the game's
@@ -114,7 +114,7 @@ public static class HudView
         if (!there)
             LoadOwn();
         for (int i = 0; i < kPieces; i++)
-            if (Editing || spot[i] != HudSpot.Usual || apart && i < 2)
+            if (Editing || spot[i] != HudSpot.Usual || apart && i < 2 || Large((HudPiece)i))
                 Piece(ppu, tiles, (HudPiece)i, spot[i], apart, there);
         if (there && GameHost.Services.HudSize != 1)
             Rest(ppu, tiles);
@@ -148,6 +148,8 @@ public static class HudView
         s_left.Clear();
     }
 
+    private static bool Large(HudPiece piece) => piece is HudPiece.Rupees or HudPiece.Bombs or HudPiece.Arrows or HudPiece.Keys && GameHost.Services.HudLargeNumbers;
+
     private static void Piece(Ppu ppu, ushort[] tiles, HudPiece piece, HudSpot spot, bool apart, bool there)
     {
         var (x0, y0, w, h) = Hud.PieceTiles(piece);
@@ -173,7 +175,10 @@ public static class HudView
                     tile = Hud.SampleTile(piece, x, y, tile);
                 if (apart && piece == HudPiece.Magic && x == w - 1)
                     tile = (ushort)(At(0, y) ^ 0x4000);
-                Tile(ppu, image, (x + side) * 8, y * 8, tile, there);
+                if (HudDigits.Is(tile) && Large(piece))
+                    HudDigits.Draw(image, (x + side) * 8, y * 8, tile, (there ? ppu.cgram : s_ownColors).AsSpan((tile >> 10 & 7) * 4 + 1, 3));
+                else
+                    Tile(ppu, image, (x + side) * 8, y * 8, tile, there);
             }
             if (side != 0)
                 Tile(ppu, image, 0, y * 8, (ushort)(At(w - 1, y) ^ 0x4000), there);

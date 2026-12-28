@@ -560,7 +560,7 @@ public static partial class SpriteMain
             if (GameHost.Enemies.HeartContainerMiddle)
             {
                 // port: the middle of the screen Link is in, or his place (Api.BossFights, the Enemizer's)
-                bool onLink = dungeon_room_index == GameHost.Enemies.HeartContainerOnLinkRoom;
+                bool onLink = RoomStore.Here == GameHost.Enemies.HeartContainerOnLinkRoom;
                 sprite_x_lo[k] = onLink ? (byte)link_x_coord : (byte)0x78;
                 sprite_y_lo[k] = onLink ? (byte)link_y_coord : (byte)0x78;
                 sprite_x_hi[k] = DungBigRoom.ScreenX(k);
@@ -604,7 +604,7 @@ public static partial class SpriteMain
         item_receipt_method = 0;
         Player.Link_ReceiveItem(0x26, 0);
         if (player_is_indoors == 0)
-            Set_save_ow_event_info((byte)overworld_screen_index, (byte)(Get_save_ow_event_info((byte)overworld_screen_index) | 0x40));
+            Set_save_ow_event_info(OpenWorld.AreaOf(k), (byte)(Get_save_ow_event_info(OpenWorld.AreaOf(k)) | 0x40));
         else
             dung_savegame_state_bits |= (ushort)((sprite_x_hi[k] & 1) != 0 ? 0x2000 : 0x4000);
     }
@@ -659,7 +659,7 @@ public static partial class SpriteMain
     private static void HeartUpgrade_SetObtainedFlag(int k)  // 85f0c3
     {
         if (player_is_indoors == 0) {
-            Set_save_ow_event_info((byte)overworld_screen_index, (byte)(Get_save_ow_event_info((byte)overworld_screen_index) | 0x40));
+            Set_save_ow_event_info(OpenWorld.AreaOf(k), (byte)(Get_save_ow_event_info(OpenWorld.AreaOf(k)) | 0x40));
         } else {
             int j = sprite_x_hi[k] & 1;
             dung_savegame_state_bits |= (ushort)(j != 0 ? 0x2000 : 0x4000);
@@ -752,7 +752,7 @@ public static partial class SpriteMain
         switch (sprite_ai_state[k])
         {
             case 0: // wait for mudora
-                if ((byte)overworld_screen_index != 3)
+                if (OpenWorld.AreaOf(k) != 3)
                     BombosTablet(k);
                 else
                     EtherTablet(k);
@@ -2428,9 +2428,9 @@ public static partial class SpriteMain
     // -----------------------------------------------------------------------
 
     static void Sprite_C6_4WayShooter(int k) {
-        sbyte[] kX = { 12, -12, 0, 0 };
-        sbyte[] kY = { 0, 0, 12, -12 };
-        sbyte[] kXYvel = { 0, 0, 40, -40, 0, 0 };
+        ReadOnlySpan<sbyte> kX = [12, -12, 0, 0];
+        ReadOnlySpan<sbyte> kY = [0, 0, 12, -12];
+        ReadOnlySpan<sbyte> kXYvel = [0, 0, 40, -40, 0, 0];
         var info = new Sprite.PrepOamCoordsRet();
         Sprite_PrepOamCoord(k, ref info);
         if (Sprite_ReturnIfInactive(k)) return;
@@ -2469,9 +2469,9 @@ public static partial class SpriteMain
     }
 
     static void Boulder_OutdoorsMain(int k) {
-        sbyte[] kZvel = { 32, 48 };
-        sbyte[] kYvel = { 8, 32 };
-        sbyte[] kXvel = { 24, 16, -24, -16 };
+        ReadOnlySpan<sbyte> kZvel = [32, 48];
+        ReadOnlySpan<sbyte> kYvel = [8, 32];
+        ReadOnlySpan<sbyte> kXvel = [24, 16, -24, -16];
         sprite_obj_prio[k] = 0x30;
         Boulder_Draw(k);
         if (Sprite_ReturnIfInactive(k)) return;
@@ -2552,8 +2552,8 @@ public static partial class SpriteMain
 
     static void LaserEye_FireBeam(int k)
     {
-        sbyte[] kLaserEye_SpawnXY = { 12, -4, 4, 4, 12, -4 };
-        sbyte[] kLaserEye_SpawnXYVel = { 112, -112, 0, 0, 112, -112 };
+        ReadOnlySpan<sbyte> kLaserEye_SpawnXY = [12, -4, 4, 4, 12, -4];
+        ReadOnlySpan<sbyte> kLaserEye_SpawnXYVel = [112, -112, 0, 0, 112, -112];
         int j = Sprite.Sprite_SpawnDynamically(k, 0x95, out SpriteSpawnInfo info);
         if (j >= 0)
         {
@@ -2600,7 +2600,7 @@ public static partial class SpriteMain
     // -----------------------------------------------------------------------
     static void Sprite_93_Bumper(int k)
     {
-        sbyte[] kBumper_Vels = { 0, 2, -2, 0 };
+        ReadOnlySpan<sbyte> kBumper_Vels = [0, 2, -2, 0];
         Bumper_Draw(k);
         if (Sprite.Sprite_ReturnIfInactive(k))
             return;
@@ -2695,10 +2695,10 @@ public static partial class SpriteMain
         }
         else if (sprite_ai_state[k] == 1)
         {
-            sbyte[] kSpikeBlock_XVelTarget = { 32, -32, 0, 0 };
-            sbyte[] kSpikeBlock_YVelTarget = { 0, 0, 32, -32 };
-            sbyte[] kSpikeBlock_XVelDelta = { 1, -1, 0, 0 };
-            sbyte[] kSpikeBlock_YVelDelta = { 0, 0, 1, -1 };
+            ReadOnlySpan<sbyte> kSpikeBlock_XVelTarget = [32, -32, 0, 0];
+            ReadOnlySpan<sbyte> kSpikeBlock_YVelTarget = [0, 0, 32, -32];
+            ReadOnlySpan<sbyte> kSpikeBlock_XVelDelta = [1, -1, 0, 0];
+            ReadOnlySpan<sbyte> kSpikeBlock_YVelDelta = [0, 0, 1, -1];
             int j = sprite_D[k];
             if (sprite_x_vel[k] != (byte)kSpikeBlock_XVelTarget[j])
                 sprite_x_vel[k] = (byte)(sprite_x_vel[k] + kSpikeBlock_XVelDelta[j]);
@@ -2717,8 +2717,8 @@ public static partial class SpriteMain
         }
         else if (sprite_delay_aux1[k] == 0)
         {
-            sbyte[] kSpikeBlock_XVel = { -16, 16, 0, 0 };
-            sbyte[] kSpikeBlock_YVel = { 0, 0, -16, 16 };
+            ReadOnlySpan<sbyte> kSpikeBlock_XVel = [-16, 16, 0, 0];
+            ReadOnlySpan<sbyte> kSpikeBlock_YVel = [0, 0, -16, 16];
             int j = sprite_D[k];
             sprite_x_vel[k] = (byte)kSpikeBlock_XVel[j];
             sprite_y_vel[k] = (byte)kSpikeBlock_YVel[j];
@@ -2751,11 +2751,11 @@ public static partial class SpriteMain
     // -----------------------------------------------------------------------
     static void Sprite_7D_BigSpike(int k)
     {
-        sbyte[] kXvel = { 32, -32, 0, 0 };
-        sbyte[] kXvel2 = { -16, 16, 0, 0 };
-        sbyte[] kYvel = { 0, 0, 32, -32 };
-        sbyte[] kYvel2 = { 0, 0, -16, 16 };
-        byte[] kDelay = { 0x40, 0x40, 0x38, 0x38 };
+        ReadOnlySpan<sbyte> kXvel = [32, -32, 0, 0];
+        ReadOnlySpan<sbyte> kXvel2 = [-16, 16, 0, 0];
+        ReadOnlySpan<sbyte> kYvel = [0, 0, 32, -32];
+        ReadOnlySpan<sbyte> kYvel2 = [0, 0, -16, 16];
+        ReadOnlySpan<byte> kDelay = [0x40, 0x40, 0x38, 0x38];
         int j;
 
         SpikeTrap_Draw(k);
@@ -2809,7 +2809,7 @@ public static partial class SpriteMain
     // -----------------------------------------------------------------------
     static void Sprite_7E_Firebar_Clockwise(int k)
     {
-        sbyte[] kIncr = { -2, 2, -1, 1 };
+        ReadOnlySpan<sbyte> kIncr = [-2, 2, -1, 1];
         Firebar_Main(k);
         if (Sprite.Sprite_ReturnIfInactive(k)) return;
         sprite_subtype2[k]++;
@@ -2977,7 +2977,7 @@ public static partial class SpriteMain
         if (Sprite.Sprite_ReturnIfInactive(k)) return;
         if (flag_is_link_immobilized == 0 && Sprite.Sprite_CheckIfLinkIsBusy()) return;
         link_position_mode &= unchecked((byte)~0x20);
-        if ((byte)overworld_screen_index != 48)
+        if (OpenWorld.AreaOf(k) != 48)
         {
             if (link_direction_facing != 0 || !Sprite.Sprite_CheckDamageToLink_same_layer(k)) return;
             if (hud_cur_item == 15 && (filtered_joypad_H & 0x40) != 0) // kHudItem_BookMudora
@@ -3040,8 +3040,8 @@ public static partial class SpriteMain
     // -----------------------------------------------------------------------
     static void Sprite_BA_Whirlpool(int k)
     {
-        byte[] kOamFlags = { 0, 0x40, 0xc0, 0x80 };
-        if ((byte)overworld_screen_index == 0x1b && !GameHost.World.Inverted)   // port: no warp at the inverted castle's gate
+        ReadOnlySpan<byte> kOamFlags = [0, 0x40, 0xc0, 0x80];
+        if (OpenWorld.AreaOf(k) == 0x1b && !GameHost.World.Inverted)   // port: no warp at the inverted castle's gate
         {
             PrepOamCoordsRet info = default;
             Sprite.Sprite_PrepOamCoord(k, ref info);
@@ -3127,8 +3127,8 @@ public static partial class SpriteMain
                         }
                         if (!RoomStore.RoomByte(dungeon_room_index, 36))
                         {
-                            sbyte[] kDragX = { 0, 0, -1, 1, -1, 1, 1, -1 };
-                            sbyte[] kDragY = { -1, 1, 0, 0, -1, 1, -1, 1 };
+                            ReadOnlySpan<sbyte> kDragX = [0, 0, -1, 1, -1, 1, 1, -1];
+                            ReadOnlySpan<sbyte> kDragY = [-1, 1, 0, 0, -1, 1, -1, 1];
                             int d = sprite_D[k];
                             drag_player_x = (ushort)(drag_player_x + kDragX[d]);
                             drag_player_y = (ushort)(drag_player_y + kDragY[d]);
@@ -3176,8 +3176,8 @@ public static partial class SpriteMain
 
     static void SomariaPlatformAndPipe_HandleMovement(int k)
     {
-        sbyte[] kXvel = { 0, 0, -16, 16, -16, 16, 16, -16 };
-        sbyte[] kYvel = { -16, 16, 0, 0, -16, 16, -16, 16 };
+        ReadOnlySpan<sbyte> kXvel = [0, 0, -16, 16, -16, 16, 16, -16];
+        ReadOnlySpan<sbyte> kYvel = [-16, 16, 0, 0, -16, 16, -16, 16];
         SomariaPlatform_HandleJunctions(k);
         int j = sprite_D[k] & 7;
         sprite_x_vel[k] = (byte)kXvel[j];
@@ -3390,7 +3390,7 @@ public static partial class SpriteMain
     // -----------------------------------------------------------------------
     static void Sprite_AE_Pipe_Down(int k)
     {
-        byte[] kPipe_Dirs = { 8, 4, 2, 1 };
+        ReadOnlySpan<byte> kPipe_Dirs = [8, 4, 2, 1];
         if (Sprite.Sprite_ReturnIfInactive(k)) return;
         switch (sprite_graphics[k])
         {

@@ -49,7 +49,8 @@ public sealed class OverworldTiles
     public int TypeOf(int graphics) => _types[graphics & 0x1ff];
 
     /// <summary>The four types of a tile (top left, top right, bottom left, bottom right).</summary>
-    public int[] Types(int tile) => tile >= OwnTileBase
+    public int[] Types(int tile) => tile >= Triforge.Modding.BookMap.KeptBase ? Types(Triforge.Modding.BookMap.GameTile(tile))
+        : tile >= OwnTileBase
         ? Enumerable.Repeat(OwnTypes is { } ot && tile - OwnTileBase < ot.Length ? ot[tile - OwnTileBase] : 0, 4).ToArray()
         : Enumerable.Range(0, 4).Select(q => TypeOf(Square(tile, q))).ToArray();
 

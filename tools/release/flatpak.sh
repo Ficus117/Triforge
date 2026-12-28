@@ -4,8 +4,13 @@
 # and dpkg-deb there (apt install flatpak python3-pil curl). The game's folder is put in /app, never written to: the
 # player's files are in ~/.var/app/io.github.lejiww.triforge/data/Triforge (src/Triforge.Game/PlayerFolder.cs).
 # The system part (WebKitGTK, GTK...) is GNOME's runtime, which the player's system takes from Flathub.
-# Usage: tools/release/flatpak.sh <the Triforge folder of the package> <version> <the .flatpak to write>
+# Usage: tools/release/flatpak.sh <the Triforge folder of the package> <version> <the .flatpak to write> [--key=FOLDER] [--site=URL]
+#   --key=FOLDER  the folder of the key that signs it (local/flatpak-key: docs/dev/release.md). Whoever installs the file is then
+#                 offered each new version by their software center, from Triforge's repository (flatpak-site.sh). None: a file to try.
+#   --site=URL    that repository's address
 set -eo pipefail
+KEY=; SITE=https://lejiww.github.io/Triforge-flatpak/
+for a in "${@:4}"; do case "$a" in --key=*) KEY=${a#*=} ;; --site=*) SITE=${a#*=} ;; *) echo "flatpak: unknown option $a"; exit 1 ;; esac; done
 HERE=$(cd "$(dirname "$0")" && pwd)
 if [[ "$(uname)" != Linux ]]; then
   for d in $(wsl -l -q | tr -d '\r\0'); do   # the first of WSL's systems that has flatpak
@@ -14,7 +19,7 @@ if [[ "$(uname)" != Linux ]]; then
   [[ -n "$DISTRO" ]] || { echo "flatpak: no Linux in WSL has flatpak (docs/dev/release.md)"; exit 1; }
   w() { echo "/mnt/$(cygpath -ma "$1" | sed -E 's#^([A-Za-z]):#\L\1#')"; }
   OUTDIR=$(cd "$(dirname "$3")" && pwd)
-  MSYS2_ARG_CONV_EXCL='*' wsl -d "$DISTRO" -- bash -lc "tr -d '\r' < '$(w "$HERE/flatpak.sh")' > /tmp/triforge-flatpak.sh && HERE_FILES='$(w "$HERE/flatpak")' bash /tmp/triforge-flatpak.sh '$(w "$1")' '$2' '$(w "$OUTDIR")/$(basename "$3")'"
+  MSYS2_ARG_CONV_EXCL='*' wsl -d "$DISTRO" -- bash -lc "tr -d '\r' < '$(w "$HERE/flatpak.sh")' > /tmp/triforge-flatpak.sh && HERE_FILES='$(w "$HERE/flatpak")' bash /tmp/triforge-flatpak.sh '$(w "$1")' '$2' '$(w "$OUTDIR")/$(basename "$3")' ${KEY:+'--key=$(w "$KEY")'} '--site=$SITE'"
   exit
 fi
 FROM=$1; V=$2; OUT=$3; FILES=${HERE_FILES:-$HERE/flatpak}
@@ -22,7 +27,7 @@ ID=io.github.lejiww.triforge
 RUNTIME=org.gnome.Platform/x86_64/51
 for t in flatpak python3 curl dpkg-deb; do command -v $t > /dev/null || { echo "flatpak: $t is missing (apt install flatpak python3-pil curl)"; exit 1; }; done
 python3 -c "import PIL" 2> /dev/null || { echo "flatpak: Pillow is missing (apt install python3-pil)"; exit 1; }
-W=$(mktemp -d); trap 'rm -rf "$W"' EXIT
+W=$(mktemp -d); trap 'gpgconf --homedir "$W/gpg" --kill all 2> /dev/null || true; rm -rf "$W"' EXIT
 A=$W/app; mkdir -p "$A/files/lib" "$A/files/bin" "$A/files/share/applications" "$A/files/share/metainfo"
 
 cp -r "$FROM" "$A/files/lib/triforge"
@@ -64,7 +69,8 @@ PY
 
 # What it may use: the screen (X11: the launcher moves its own window), the sound, the controllers, the network (the
 # catalogue, playing together); of the player's files, those they choose in the system's dialog - and, for a desktop whose
-# dialog does not give them (a Steam Deck in Gaming Mode), the downloads, where bug reports are kept too, and memory cards to read.
+# dialog does not give them (a Steam Deck in Gaming Mode) and for the game's own screens, the memory cards to read, the
+# downloads to read and to write: a bug report is kept there (src/Triforge.Game/SharedFolders.cs).
 cat > "$A/metadata" <<META
 [Application]
 name=$ID
@@ -74,7 +80,16 @@ command=triforge
 META
 flatpak build-finish "$A" --share=network --share=ipc --socket=x11 --socket=pulseaudio --device=all \
   --filesystem=xdg-download --filesystem=/run/media:ro > "$W/log" 2>&1 || { cat "$W/log"; exit 1; }
-flatpak build-export --arch=x86_64 --subject="Triforge $V" "$W/repo" "$A" stable > "$W/log" 2>&1 || { cat "$W/log"; exit 1; }
-flatpak build-bundle --arch=x86_64 --runtime-repo=https://dl.flathub.org/repo/flathub.flatpakrepo "$W/repo" "$W/out.flatpak" "$ID" stable > "$W/log" 2>&1 || { cat "$W/log"; exit 1; }
+SIGN=(); FROM_SITE=()
+if [[ -n "$KEY" ]]; then
+  mkdir -m 700 "$W/gpg"
+  gpg --homedir "$W/gpg" --batch -q --import "$KEY/triforge-flatpak.asc" 2> "$W/log" || { cat "$W/log"; exit 1; }
+  ID_KEY=$(gpg --homedir "$W/gpg" --batch --with-colons -K 2> /dev/null | awk -F: '/^fpr/ { print $10; exit }')
+  gpg --homedir "$W/gpg" --batch --export "$ID_KEY" > "$W/key.gpg"
+  SIGN=(--gpg-sign="$ID_KEY" --gpg-homedir="$W/gpg")
+  FROM_SITE=(--repo-url="$SITE" --gpg-keys="$W/key.gpg")
+fi
+flatpak build-export --arch=x86_64 --subject="Triforge $V" "${SIGN[@]}" "$W/repo" "$A" stable > "$W/log" 2>&1 || { cat "$W/log"; exit 1; }
+flatpak build-bundle --arch=x86_64 --runtime-repo=https://dl.flathub.org/repo/flathub.flatpakrepo "${FROM_SITE[@]}" "$W/repo" "$W/out.flatpak" "$ID" stable > "$W/log" 2>&1 || { cat "$W/log"; exit 1; }
 cp "$W/out.flatpak" "$OUT"
-echo "$(basename "$OUT"): $(($(stat -c %s "$OUT") >> 20)) MB"
+echo "$(basename "$OUT"): $(($(stat -c %s "$OUT") >> 20)) MB$([[ -n "$KEY" ]] && echo ", signed" || echo ", not signed: brings no new version by itself")"

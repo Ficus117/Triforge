@@ -17,6 +17,8 @@
     <EmbeddedResource Include="Icon.ico">
       <LogicalName>Icon.ico</LogicalName>
     </EmbeddedResource>
+    <!-- the benchmarks every player has (put there by the game run from here: Benchmark, For mod makers, Triforge) -->
+    <EmbeddedResource Include="Benchmarks\*.tfbench" LogicalName="benchmarks/%(Filename)%(Extension)" />
     <EmbeddedResource Include="Icon.bmp">
       <LogicalName>Icon.bmp</LogicalName>
     </EmbeddedResource>
@@ -30,6 +32,7 @@
   <ItemGroup>
     <Content Include="Assets\**\*" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="Branding\**\*" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="Languages\*.po" CopyToOutputDirectory="PreserveNewest" />
     <!-- HQx (LGPL 2.1, apart from the rest): its tables, its licence and its effect's source next to the built effect -->
     <Content Include="Content\Shaders\Hqx\**\*" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="Content\Map\**\*" CopyToOutputDirectory="PreserveNewest" />

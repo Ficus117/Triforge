@@ -44,6 +44,8 @@ internal static class ReportText
         o.AppendLine($"Triforge: {Text(head, "triforge")} (modding API {Text(head, "moddingApi")})");
         o.AppendLine($"System:   {Text(head, "system")}");
         o.AppendLine($"Graphics: {Text(setup, "graphics")}");
+        if (Kind("now").Select(l => Text(l, "pictures")).LastOrDefault(t => t != null) is { } pictures)
+            o.AppendLine($"Pictures: {pictures}");
         o.AppendLine($"Game:     {Text(setup, "gameVersion")}");
         o.AppendLine($"Input:    {input ?? "not known"}");
         if (BugLog.Seed() is { } seed)
@@ -66,6 +68,14 @@ internal static class ReportText
         if (changed.Count == 0)
             o.AppendLine("  none changed");
         o.AppendLine();
+        var screens = SecondScreen.Report().ToList();
+        if (screens.Count != 0)
+        {
+            o.AppendLine("Second screen");
+            foreach (string line in screens)
+                o.AppendLine("  " + line);
+            o.AppendLine();
+        }
         o.AppendLine($"Where (frame {at})");
         foreach (var value in live.RootElement.EnumerateObject())
             if (value.Name is not ("sprites" or "frame" or "time" or "buttons"))

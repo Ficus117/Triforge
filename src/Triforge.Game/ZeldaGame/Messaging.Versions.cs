@@ -53,11 +53,11 @@ public static partial class Messaging
         int second = tab3.Length + 4;
         g_ram[dstBase + second + tab4.Length + 4] = 0xff;
         Array.Copy(tab3, 0, g_ram, dstBase, tab3.Length);
-        BitConverter.GetBytes(kDungMap_Tab1[idx]).CopyTo(g_ram, dstBase + tab3.Length);
-        BitConverter.GetBytes((ushort)0x207f).CopyTo(g_ram, dstBase + tab3.Length + 2);
+        BitConverter.TryWriteBytes(g_ram.AsSpan(dstBase + tab3.Length), kDungMap_Tab1[idx]);
+        BitConverter.TryWriteBytes(g_ram.AsSpan(dstBase + tab3.Length + 2), (ushort)0x207f);
         Array.Copy(tab4, 0, g_ram, dstBase + second, tab4.Length);
-        BitConverter.GetBytes(kDungMap_Tab2[idx]).CopyTo(g_ram, dstBase + second + tab4.Length);
-        BitConverter.GetBytes((ushort)0x207f).CopyTo(g_ram, dstBase + second + tab4.Length + 2);
+        BitConverter.TryWriteBytes(g_ram.AsSpan(dstBase + second + tab4.Length), kDungMap_Tab2[idx]);
+        BitConverter.TryWriteBytes(g_ram.AsSpan(dstBase + second + tab4.Length + 2), (ushort)0x207f);
         nmi_load_bg_from_vram = 1;
     }
 }

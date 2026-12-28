@@ -28,6 +28,12 @@ public static class OamOwners
     /// <summary>The follower's number among the objects (the one walking behind Link: Zelda, the old man...).</summary>
     public const int Follower = 27;
 
+    /// <summary>What lies under Link's feet (his shadow, the grass, the ripples): the first of its two entries this frame, -1 none.
+    /// It is on the ground, he may be above it.</summary>
+    public static int LinkShadow = -1;
+    /// <summary>...at the place he will land on, which does not come down with him.</summary>
+    public static bool ShadowBelow;
+
     /// <summary>Where the follower was drawn this frame (its x, y as the game drew it), when it was.</summary>
     public static int FollowerX, FollowerY;
     public static bool FollowerDrawn;
@@ -52,6 +58,13 @@ public static class OamOwners
             (SpriteX[k], SpriteY[k]) = (x, y);
     }
 
+    // Link's shadow about to be written in that entry and the next one.
+    internal static void ShadowAt(int entry, bool below = false)
+    {
+        if (Tracking)
+            (LinkShadow, ShadowBelow) = (entry, below);
+    }
+
     // The follower drawn at that place this frame.
     internal static void FollowerAt(int x, int y)
     {
@@ -69,6 +82,7 @@ public static class OamOwners
             return;
         System.Array.Clear(Of);
         FollowerDrawn = false;
+        LinkShadow = -1;
         System.Array.Clear(SpriteDrawn);
         for (int k = 0; k < SpriteSlots && k <= ExtSpriteSlots.Last; k++)
             (SpriteX[k], SpriteY[k]) = (Sprite.Sprite_GetX(k), Sprite.Sprite_GetY(k));

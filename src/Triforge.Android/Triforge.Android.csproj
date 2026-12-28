@@ -32,6 +32,7 @@
   <ItemGroup>
     <Compile Include="*.cs" />
     <Compile Include="..\Triforge\**\*.cs" Exclude="..\Triforge\bin\**;..\Triforge\obj\**;..\Triforge\Content\**;..\Triforge\Program.cs" LinkBase="Game" />
+    <EmbeddedResource Include="..\Triforge\Benchmarks\*.tfbench" LogicalName="benchmarks/%(Filename)%(Extension)" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\Triforge.Api\Triforge.Api.csproj" />
@@ -49,6 +50,7 @@
     <AndroidAsset Include="..\Triforge\Content\Map\**\*" Link="Assets\files\Content\Map\%(RecursiveDir)%(Filename)%(Extension)" />
     <AndroidAsset Include="..\Triforge\Content\Sounds\**\*" Link="Assets\files\Content\Sounds\%(RecursiveDir)%(Filename)%(Extension)" />
     <AndroidAsset Include="..\Triforge\Branding\**\*" Link="Assets\files\Branding\%(RecursiveDir)%(Filename)%(Extension)" />
+    <AndroidAsset Include="..\Triforge\Languages\*.po" Link="Assets\files\Languages\%(Filename)%(Extension)" />
     <AndroidAsset Include="..\..\LICENSE" Link="Assets\files\LICENSE.txt" />
     <AndroidAsset Include="..\..\THIRD-PARTY-NOTICES.txt" Link="Assets\files\THIRD-PARTY-NOTICES.txt" />
   </ItemGroup>

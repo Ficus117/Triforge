@@ -36,7 +36,7 @@ public sealed partial class ShaderPipeline
             return new ReadyHud(layer, even, Vector2.One, cells, true);
         }
         var (colors, cover) = layer.Textures();
-        var pixels = new Vector2(width / (float)_snesWidth, height / (float)_snesHeight) * layer.Size;
+        var pixels = new Vector2(width / (float)_ownWidth, height / (float)_ownHeight) * layer.Size;
         var size = new Point(Math.Max(1, (int)MathF.Round(colors.Width * pixels.X)), Math.Max(1, (int)MathF.Round(colors.Height * pixels.Y)));
         pixels = new Vector2(size.X / (float)colors.Width, size.Y / (float)colors.Height);
         var made = (layer, layer.Version, size, filter);
@@ -64,7 +64,7 @@ public sealed partial class ShaderPipeline
     private void DrawHud(ReadyHud hud, Rectangle at, int targetWidth, int targetHeight)
     {
         var layer = hud.Layer;
-        var scale = new Vector2(at.Width / (float)_snesWidth, at.Height / (float)_snesHeight);
+        var scale = new Vector2(at.Width / (float)_ownWidth, at.Height / (float)_ownHeight);
         _hudCorners = 0;
         foreach (var cell in hud.Cells)
         {

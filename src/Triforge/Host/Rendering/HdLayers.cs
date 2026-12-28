@@ -78,6 +78,10 @@ public sealed class HdLayers
     private readonly TextureRing _over = new();
     public Texture2D Over => _over.Now;
 
+    /// <summary>The HUD's layer and the texts, apart from the picture while a mod zooms (Ppu.hudApart).</summary>
+    public Texture2D Apart => _apart.Now;
+    private readonly TextureRing _apart = new();
+
     /// <summary>Before the PPU draws: which passes this picture has, and what the PPU must capture for them.</summary>
     public void Choose()
     {
@@ -95,7 +99,9 @@ public sealed class HdLayers
             _underLeft--;
         Mods.Choose(GameHost.PortAdditions && !IsPreview, !WorldMapArt.Drawn && !ZeldaRtl.DungeonMapShown, WorldMapArt.Drawn);
         var ppu = ZeldaRtl.Env.ppu;
+        ppu.hudApart = !IsPreview && !WorldMapArt.Drawn && Presentation.Hd.Lens.Wanted;
         ppu.enhCapture = NeedWater || NeedLightMap || Mods.NeedScene;
+        SpriteFires.Mark(ppu, NeedLightMap);
         ppu.extMixKept = WaterOn || Mods.AtWater;   // (the water is drawn over the picture: what is see-through goes over it)
         ppu.enhNoMath = (LightsOn || Mods.Takes(FxStep.Lights)) && HdScene.InDarkRoom() || HdScene.GameRainHidden()
             || HdScene.SunHidden();   // (the rain overlay and the woods' sunlit canopy are the color math)
@@ -136,15 +142,16 @@ public sealed class HdLayers
     /// <summary>Once the picture is in its texture: the passes' maps, made on the GPU.</summary>
     public void Prepare(Texture2D picture, int scale)
     {
-        long pt = Profiler.Begin();
-        if (ZeldaRtl.Env.ppu.enhCapture)
+        var ppu = ZeldaRtl.Env.ppu;
+        if (ppu.enhCapture)
         {
             _prep.Run(picture, scale, NeedLightMap, NeedWater, Mods.NeedDepths);
         }
         if (HasOver)
-            _over.Next(_gd, Snes.Ppu.kPpuXPixels, 240).SetData(ZeldaRtl.Env.ppu.extMix);
+            _over.Next(_gd, ppu.roomWidth, ppu.roomLines).SetData(ppu.extMix);
+        if (ppu.hudApart)
+            _apart.Next(_gd, ppu.roomWidth, 240).SetData(ppu.hudApartPixels);
         Mods.DrawMaps(picture, _frame, picture.Width / scale, picture.Height / scale);
-        Profiler.End("HD maps (GPU calls)", pt);
     }
 
     /// <summary>The clouds' clock (seconds, scaled by the wind), for the world map's clouds too.</summary>
@@ -347,7 +354,19 @@ public sealed class HdLayers
             Presentation.Hd.SkyFx.RainbowRadius, sky) : Vector4.Zero);
     }
 
+    private const int FewLights = 5;   // (Screen.fx, FEW_LIGHTS)
+    private readonly Vector4[] _fewLights = new Vector4[FewLights], _fewLightTints = new Vector4[FewLights];
     private float _nightTintMax = 1.1f;   // the strongest of the night's lights' colors (their picture holds 0 .. 1)
+
+    // How far Link is out of the doorway he comes out of, down (1: out, or in none): his lamp's light comes out with him. Till then
+    // he is inside, behind the wall over the door: the circle opens on him, a big door opens before him, he takes his 16 last steps.
+    private static float OutOfDoor() => (Ram.main_module_index, Ram.submodule_index) switch
+    {
+        (16, _) => Ram.link_direction_facing != 0 && GameHost.World.ModWorld?.PeekArrivalFacing() == null ? 0f : 1f,   // (a mod's warp: no door)
+        (9, 9) => 0f,
+        (9, 10) => 1f - Math.Min(Ram.ow_countdown_transition, (byte)16) / 16f,
+        _ => 1f,
+    };
 
     // The night's lights (Screen.fx, NightLights): Link's lamp and the mods', flickering a little.
     private void SetNightLights(Effect fx, uint frame, int snesWidth, int snesHeight)
@@ -364,6 +383,7 @@ public sealed class HdLayers
         float lamp = Math.Max(0f, Presentation.Hd.GradeFx.LightRadius);
         if (HdScene.StormOutside() && Ram.link_item_torch != 0)
             lamp = Math.Max(lamp, 44f);
+        lamp *= OutOfDoor();
         fx.Parameters["GradeLightRadius"].SetValue(lamp * 1.6f * (float)(1 + 0.03 * Math.Sin(t * 13) + 0.02 * Math.Sin(t * 7.3)));
         fx.Parameters["GradeLightWarmth"].SetValue(Math.Clamp(Presentation.Hd.GradeFx.LightWarmth, 0f, 1f));
         // the mods' lights in the world (Api.WorldLights) that reach the view, on the picture
@@ -378,8 +398,17 @@ public sealed class HdLayers
             if (l != null)
                 _nightTintMax = Math.Max(_nightTintMax, Math.Max(l.Color.Red, Math.Max(l.Color.Green, l.Color.Blue)));
         }
-        fx.Parameters["GradeLights"].SetValue(_gradeLights);
-        fx.Parameters["GradeLightTints"].SetValue(_gradeLightTints);
         fx.Parameters["NightTintMax"].SetValue(_nightTintMax);
+        if (lights.Count > FewLights)
+        {
+            fx.Parameters["GradeLights"].SetValue(_gradeLights);
+            fx.Parameters["GradeLightTints"].SetValue(_gradeLightTints);
+            return;
+        }
+        Array.Copy(_gradeLights, _fewLights, FewLights);
+        Array.Copy(_gradeLightTints, _fewLightTints, FewLights);
+        fx.Parameters["FewLights"].SetValue(_fewLights);
+        fx.Parameters["FewLightTints"].SetValue(_fewLightTints);
+        fx.CurrentTechnique = fx.Techniques["NightFewLights"];
     }
 }

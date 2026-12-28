@@ -82,6 +82,7 @@ public static class WorldMapArt
     {
         var ppu = ZeldaRtl.Env.ppu;
         ppu.m7Overlay = false;
+        ppu.m7Repeat = Showing;
         Texture = null;
         Presentation.Hd.WorldMapView.Clear();
         Seconds = frames / 60.0;

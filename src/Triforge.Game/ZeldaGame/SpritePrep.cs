@@ -410,7 +410,7 @@ public static partial class SpritePrep
     // C: sprite_main.c:10859
     private static void Prep_UncleAndPriest_bounce(int k)  // 86bfe5
     {
-        byte roomLo = (byte)dungeon_room_index;
+        byte roomLo = (byte)RoomStore.Here;
 
         if (roomLo == 18) // 0x12 = Sanctuary
         {
@@ -451,7 +451,7 @@ public static partial class SpritePrep
                 }
             }
             sprite_subtype2[k] = (byte)j;
-            short[] kUncleAndSage_Y = { 0, -9, 0 };
+            ReadOnlySpan<short> kUncleAndSage_Y = [0, -9, 0];
             Sprite.Sprite_SetX(k, (ushort)(Sprite.Sprite_GetX(k) - 6));
             Sprite.Sprite_SetY(k, (ushort)(Sprite.Sprite_GetY(k) + kUncleAndSage_Y[j]));
             sprite_ignore_projectile[k]++;
@@ -531,8 +531,9 @@ public static partial class SpritePrep
     internal static void HeartUpgrade_CheckIfAlreadyObtained(int k)
     {
         if (player_is_indoors == 0) {
-            if ((byte)overworld_screen_index == 0x3b && (Get_save_ow_event_info(0x3b) & 0x20) == 0 ||
-                (Get_save_ow_event_info((byte)overworld_screen_index) & 0x40) != 0)
+            byte area = OpenWorld.AreaOf(k);   // port: the open world sets it up while Link is still in the next area
+            if (area == 0x3b && (Get_save_ow_event_info(0x3b) & 0x20) == 0 ||
+                (Get_save_ow_event_info(area) & 0x40) != 0)
                 sprite_state[k] = 0;
         } else {
             int j = sprite_x_hi[k] & 1;
@@ -554,7 +555,7 @@ public static partial class SpritePrep
     private static void Prep_Switch(int k)
     {
         // C: sprite_main.c line 7247
-        byte j = (byte)dungeon_room_index2;
+        byte j = (byte)RoomStore.Here2;
         if (j == 0xce || j == 4 || j == 0x3f)
             sprite_oam_flags[k] = 0xD;
     }
@@ -573,7 +574,7 @@ public static partial class SpritePrep
     // C: sprite_main.c:7332 SpritePrep_Raven
     private static void Prep_Raven(int k)
     {
-        byte[] kBD = { 0x81, 0x88 }; byte[] kHP = { 4, 8 }; byte[] kF5 = { 6, 2 };
+        ReadOnlySpan<byte> kBD = [0x81, 0x88]; byte[] kHP = { 4, 8 }; byte[] kF5 = { 6, 2 };
         int j = is_in_dark_world;
         sprite_bump_damage[k] = kBD[j]; sprite_health[k] = kHP[j]; sprite_flags5[k] = kF5[j];
         sprite_z[k] = 0; sprite_A[k] = (byte)((sprite_x_lo[k] & 16) >> 4); sprite_subtype[k] = 254;
@@ -603,7 +604,7 @@ public static partial class SpritePrep
     // C: sprite_main.c:7372 SpritePrep_Octoballoon
     private static void Prep_Octoballoon(int k)
     {
-        byte[] kDelay = { 192, 208, 224, 240 };
+        ReadOnlySpan<byte> kDelay = [192, 208, 224, 240];
         sprite_delay_main[k] = kDelay[k & 3];
     }
     // C: sprite_main.c:7558 SpritePrep_ThievesTownGrate
@@ -690,7 +691,7 @@ public static partial class SpritePrep
     // C: sprite_main.c:8099
     private static void Prep_HardhatBeetle(int k)
     {
-        byte[] kOF = { 6, 8 }; byte[] kHP = { 32, 6 }; byte[] kA = { 16, 12 }; byte[] kSt = { 1, 3 }; byte[] kF5 = { 2, 6 }; byte[] kBD = { 5, 3 };
+        ReadOnlySpan<byte> kOF = [6, 8]; byte[] kHP = { 32, 6 }; byte[] kA = { 16, 12 }; byte[] kSt = { 1, 3 }; byte[] kF5 = { 2, 6 }; byte[] kBD = { 5, 3 };
         int j = (sprite_x_lo[k] & 0x10) != 0 ? 1 : 0;
         sprite_oam_flags[k] = kOF[j]; sprite_health[k] = kHP[j]; sprite_A[k] = kA[j];
         sprite_ai_state[k] = kSt[j]; sprite_flags5[k] = kF5[j]; sprite_bump_damage[k] = kBD[j];
@@ -699,7 +700,7 @@ public static partial class SpritePrep
     private static readonly byte[] kStoryTellerRooms = { 0xe, 0xe, 0x12, 0x1a, 0x14 };
     private static void Prep_Storyteller(int k)  // 868c9e
     {
-        int r = Util.FindInByteArray(kStoryTellerRooms, (byte)dungeon_room_index, 5);
+        int r = Util.FindInByteArray(kStoryTellerRooms, (byte)RoomStore.Here, 5);
         if (r == 0 && (sprite_x_hi[k] & 1) != 0)
             r = 1;
         sprite_subtype2[k] = (byte)r;
@@ -710,7 +711,7 @@ public static partial class SpritePrep
     private static void Prep_Adults(int k)  // 868cc1
     {
         sprite_ignore_projectile[k]++;
-        sprite_subtype2[k] = (byte)Util.FindInByteArray(kHumanMultiTypes, (byte)dungeon_room_index, 3);
+        sprite_subtype2[k] = (byte)Util.FindInByteArray(kHumanMultiTypes, (byte)RoomStore.Here, 3);
     }
     // C: sprite_main.c:7818
     private static void Prep_Hobo(int k)  // 868dfd
@@ -797,7 +798,7 @@ public static partial class SpritePrep
             sprite_z_vel[k] = 0xfe;
             sprite_z_subpos[k] = 0;
         }
-        if (dungeon_room_index == 0x107) {
+        if (RoomStore.Here == 0x107) {
             if (link_item_book_of_mudora != 0)
                 sprite_state[k] = 0;
             else
@@ -816,8 +817,8 @@ public static partial class SpritePrep
     private static void Prep_AgahnimsBarrier(int k)  // 86891b
     {
         if (GameHost.World.Inverted)   // port: the inverted world has no barrier (z3randomizer's Electric_Barrier)
-            Ram.Set_save_ow_event_info((byte)overworld_screen_index, (byte)(Ram.Get_save_ow_event_info((byte)overworld_screen_index) | 0x40));
-        if ((Ram.Get_save_ow_event_info((byte)overworld_screen_index) & 0x40) != 0)
+            Ram.Set_save_ow_event_info(OpenWorld.AreaOf(k), (byte)(Ram.Get_save_ow_event_info(OpenWorld.AreaOf(k)) | 0x40));
+        if ((Ram.Get_save_ow_event_info(OpenWorld.AreaOf(k)) & 0x40) != 0)
             sprite_graphics[k] = 4;
         Prep_MoveDown_8px_Right8px(k);
         sprite_y_lo[k] -= 12;
@@ -893,7 +894,7 @@ public static partial class SpritePrep
     // C: sprite_main.c:7950 SpritePrep_Lanmolas
     private static void Prep_Lanmolas(int k)
     {
-        byte[] kDelay = { 128, 192, 255 };
+        ReadOnlySpan<byte> kDelay = [128, 192, 255];
         if (Sprite.Sprite_ReturnIfBossFinished(k)) return;
         sprite_delay_main[k] = kDelay[k];
         sprite_z[k] = unchecked((byte)-1);
@@ -956,7 +957,7 @@ public static partial class SpritePrep
     // C: sprite_main.c:7582 SpritePrep_DebirandoPit
     private static void Prep_DebirandoPit(int k)
     {
-        byte[] kOF = { 6, 8 };
+        ReadOnlySpan<byte> kOF = [6, 8];
         sprite_G[k]++; sprite_delay_main[k] = 0; sprite_graphics[k] = 6;
         Prep_IgnoreProjectiles(k);
         int j = Sprite.Sprite_SpawnDynamically(k, 0x64, out Sprite.SpriteSpawnInfo info);
@@ -1018,7 +1019,7 @@ public static partial class SpritePrep
     private static void Prep_Rope(int k) { byte[] kBD = { 1, 5 }; byte[] kHP = { 4, 8 }; byte[] kF5 = { 1, 7 }; int j = is_in_dark_world; sprite_bump_damage[k] = kBD[j]; sprite_health[k] = kHP[j]; sprite_flags5[k] = kF5[j]; }
     // C: sprite_main.c:7271
     // port: GameFaults.DarkBatsInTowers: the caves of Death Mountain and the castle's tower keep the light world's bats
-    private static bool LightBats => (byte)dungeon_room_index is 0xb0 or 0xd0 or 0xf0 or 0xf1 && GameFaults.Corrected(GameFaults.DarkBatsInTowers);
+    private static bool LightBats => (byte)RoomStore.Here is 0xb0 or 0xd0 or 0xf0 or 0xf1 && GameFaults.Corrected(GameFaults.DarkBatsInTowers);
 
     private static void Prep_Keese(int k) { byte[] kBD = { 0x80, 0x85 }; byte[] kHP = { 1, 4 }; byte[] kF5 = { 0, 7 }; int j = is_in_dark_world, l = j != 0 && LightBats ? 0 : j; sprite_bump_damage[k] = kBD[l]; sprite_health[k] = kHP[l]; sprite_flags5[k] = kF5[j]; }
     // C: sprite_main.c:7811
@@ -1094,7 +1095,7 @@ public static partial class SpritePrep
         sprite_type[k] = 0x83; Sprite.SpritePrep_LoadProperties(k); sprite_type[k] = 0xb8;
         sprite_defl_bits[k] = (byte)(sprite_defl_bits[k] & 0xfb | 0x80); sprite_B[k]++;
     }
-    private static void Prep_Eyegore(int k) { if (GameHost.Enemies.CopyingEyegores) return; byte t = (byte)dungeon_room_index2; if (t == 12 || t == 27 || t == 75 || t == 107) { sprite_B[k]++; if (sprite_type[k] == 0x83) sprite_defl_bits[k] = 0; } }
+    private static void Prep_Eyegore(int k) { if (GameHost.Enemies.CopyingEyegores) return; byte t = (byte)RoomStore.Here2; if (t == 12 || t == 27 || t == 75 || t == 107) { sprite_B[k]++; if (sprite_type[k] == 0x83) sprite_defl_bits[k] = 0; } }
     private static void Prep_Kodongo(int k) { sprite_x_lo[k] += 4; Sprite.Sprite_SetY(k, Sprite.Sprite_GetY(k) - 5); sprite_subtype[k]--; }
     // C: sprite_main.c:8222
     private static void Prep_Mothula(int k)  // 86922f
@@ -1230,7 +1231,7 @@ public static partial class SpritePrep
     private static void Prep_PedestalPlaque(int k)  // 8690d6
     {
         sprite_ignore_projectile[k]++;
-        if ((byte)overworld_screen_index == 48)
+        if (OpenWorld.AreaOf(k) == 48)
             sprite_x_lo[k] += 7;
     }
     // C: sprite_main.c:7452 SpritePrep_PurpleChest
@@ -1267,7 +1268,7 @@ public static partial class SpritePrep
     private static void Prep_Kiki(int k)
     {
         sprite_ignore_projectile[k]++;
-        if ((Ram.Get_save_ow_event_info((byte)overworld_screen_index) & 0x20) != 0)
+        if ((Ram.Get_save_ow_event_info(OpenWorld.AreaOf(k)) & 0x20) != 0)
             sprite_state[k] = 0;
     }
     // C: sprite_main.c:7395 SpritePrep_BlindMaiden
@@ -1298,7 +1299,7 @@ public static partial class SpritePrep
         sprite_flags2[k] |= 2;
         sprite_oam_flags[k] |= 12;
         sprite_flags3[k] |= 16;
-        byte room = (byte)dungeon_room_index;
+        byte room = (byte)RoomStore.Here;
         int j = Util.FindInByteArray(kShopKeeperWhere, room, 13);
         switch (j) {
         case 0:
@@ -1365,7 +1366,7 @@ public static partial class SpritePrep
     // C: sprite_main.c:7316 SpritePrep_Pokey
     private static void Prep_Pokey(int k)
     {
-        sbyte[] kXV = { 16, -16, 16, -16 }; sbyte[] kYV = { 16, 16, -16, -16 };
+        ReadOnlySpan<sbyte> kXV = [16, -16, 16, -16]; sbyte[] kYV = { 16, 16, -16, -16 };
         sprite_A[k] = 3; sprite_B[k] = 8;
         int j = Misc.GetRandomNumber() & 3;
         sprite_x_vel[k] = unchecked((byte)kXV[j]); sprite_y_vel[k] = unchecked((byte)kYV[j]);
@@ -1380,7 +1381,7 @@ public static partial class SpritePrep
     // C: sprite_main.c:7751 SpritePrep_Tektite
     private static void Prep_Tektite(int k)
     {
-        byte[] kOF = { 9, 7 }; byte[] kHP = { 8, 12 }; byte[] kBD = { 3, 5 };
+        ReadOnlySpan<byte> kOF = [9, 7]; byte[] kHP = { 8, 12 }; byte[] kBD = { 3, 5 };
         int j; sprite_A[k] = (byte)(j = (sprite_x_lo[k] >> 4) & 1);
         sprite_oam_flags[k] = kOF[j]; sprite_health[k] = kHP[j]; sprite_bump_damage[k] = kBD[j];
         Sprite.Sprite_ApplySpeedTowardsLink(k, 16); sprite_z_vel[k] = 32; sprite_ai_state[k]++;
@@ -1476,7 +1477,7 @@ public static partial class SpritePrep
     private static void Prep_MedallionTable(int k)
     {
         sprite_ignore_projectile[k]++;
-        if ((byte)overworld_screen_index != 3) {
+        if (OpenWorld.AreaOf(k) != 3) {
             sprite_x_lo[k] += 8;
             if (link_item_bombos_medallion != 0) {
                 sprite_graphics[k] = 4;
@@ -1538,7 +1539,7 @@ public static partial class SpritePrep
         if ((enhanced_features0 & Features.kFeatures0_MiscBugFixes) != 0) {
             j = k * 32;
         } else {
-            byte[] kBuggy = { 0x1c, 0xa9, 0x03, 0x9d, 0x90, 0x0d };
+            ReadOnlySpan<byte> kBuggy = [0x1c, 0xa9, 0x03, 0x9d, 0x90, 0x0d];
             j = kBuggy[k];
         }
         for (int i = 0; i < 32; i++, j++) {

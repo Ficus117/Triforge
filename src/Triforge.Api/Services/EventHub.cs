@@ -81,6 +81,11 @@ public sealed partial class EventHub
         /// <summary>Link entered a room of a building or dungeon.</summary>
         public GameEvent<RoomArgs> RoomEntered { get; } = new("World.RoomEntered");
         /// <summary>
+        /// The room Link is in is another one: raised with <see cref="RoomEntered"/>, and when he walks from a part to another of rooms
+        /// joined into one (<see cref="RoomRegistry.SetBigRoom"/>), which are one room to enter.
+        /// </summary>
+        public GameEvent<RoomArgs> RoomChanged { get; } = new("World.RoomChanged");
+        /// <summary>
         /// The room Link entered is ready to play (the way through a door or an entrance over): the time to put sprites
         /// in it (one put during RoomEntered on a door's way is cleared with the old room's).
         /// </summary>
@@ -430,7 +435,7 @@ public readonly record struct ItemSource(ItemSourceKind Kind, int ChestIndex, Sp
         bool indoors = Triforge.ZeldaGame.Ram.player_is_indoors != 0;
         int palace = Triforge.ZeldaGame.Ram.cur_palace_index_x2;
         return new ItemSource(kind, chest, k >= 0 ? (SpriteId)Triforge.ZeldaGame.Ram.sprite_type[k] : null, k >= 0 ? ActorTable.At(k) : null,
-                              indoors ? WorldRegistry.Instance.Rooms[Triforge.ZeldaGame.Ram.dungeon_room_index] : null,
+                              indoors ? WorldRegistry.Instance.Rooms[Triforge.ZeldaGame.RoomStore.Here] : null,
                               indoors ? null : WorldRegistry.Instance.Areas[(AreaId)Triforge.ZeldaGame.Ram.overworld_screen_index],
                               palace == 0xff || palace >> 1 >= 14 ? null : DungeonRegistry.Instance[(DungeonId)(palace >> 1)]);   // (a mod's dungeon: none)
     }

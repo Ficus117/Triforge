@@ -47,7 +47,7 @@ float PictureScale;
 float3 Picture(float2 p) { return tex2Dlod(PictureSampler, float4((p * PictureScale + 0.5) / PictureTexSize, 0, 0)).rgb; }
 
 // What drew each pixel (Ppu.enhInfo, the PPU's line buffers' width): R = layer (0-3 BG, 4 OBJ, 5 backdrop, 6 OBJ of the
-// palettes 0-3, 7 a mod's picture, 15 nothing),
+// palettes 0-3, 7 a mod's picture, 8 a sprite that is a fire (Ppu.oamFire), 15 nothing),
 // G = priority level. CaptureColumn = the column of the picture's x 0.
 Texture2D CaptureTexture;
 sampler2D CaptureSampler : register(s1) = sampler_state { Texture = <CaptureTexture>; };
@@ -115,7 +115,9 @@ float Quot(float a, float b) { return floor(a / b + 0.0001); }
 bool FlameColor(float3 k) { return k.r >= 166 && k.g * 10 >= k.r * 3 && k.g * 100 <= k.r * 92 && k.b * 10 <= k.r * 4; }
 bool WarmColor(float3 k) { return k.r >= 150 && k.g * 100 >= k.r * 45 && k.g * 100 <= k.r * 85 && k.b * 100 <= k.r * 55; }
 
-float InWorld;   // the picture shows the world (a room or the overworld): elsewhere (title, file select, menus) no flame
+// 2: a room, its torches are in the scenery. 1: outdoors, with one of the game's fires that are sprites (no scenery is a fire there:
+// flowers, fences, golden roofs only have its color). 0: no flame (outdoors without one, title, file select, menus).
+float InWorld;
 
 // Work0: the flames past the picture's edges (FiresBeyond.Cells), which its pixels do not show.
 float4 FireCellsPS(QuadOutput input) : COLOR
@@ -131,10 +133,13 @@ float4 FireCellsPS(QuadOutput input) : COLOR
         for (int dx = 0; dx < 4; dx++)
         {
             float2 p = cell * CELL + float2(dx, dy);
-            if (p.x >= PictureSize.x || p.y >= PictureSize.y || LayerAt(p) == 2 || LayerAt(p) == 4 || LayerAt(p) >= 6)
-                continue;   // the HUD, the sprites (layer 4, and 6 with palettes 0 to 3: an enemy flashing as it is hit, Link's
-                            // hair, a red soldier: not a flame), the mods' pictures (a bird's orange feet, a butterfly: not a
-                            // flame either)
+            if (p.x >= PictureSize.x || p.y >= PictureSize.y)
+                continue;
+            // the game's fires that are sprites (8), a room's scenery. Not the HUD (2), the other sprites (4, and 6 with palettes 0
+            // to 3: an enemy flashing as it is hit, Link's hair, a red soldier), the mods' pictures (7: a bird's orange feet)
+            float layer = LayerAt(p);
+            if (layer != 8 && (InWorld < 1.5 || layer == 2 || layer == 4 || layer == 6 || layer == 7))
+                continue;
             float3 c = Picture(p);
             // (in whole bytes: the same decision as on any GPU or CPU, ties included)
             float3 k = floor(c * 255.0 + 0.5);
@@ -375,7 +380,8 @@ bool WaterLayer(float2 p)
 
 bool CommonColor(float2 p);
 
-// The water tiles' pixels: R = 1 deep, 150/255 shallow, 0 not water; G = 0 (the shore steps' distance). In a room, a
+// The water tiles' pixels: R = 1 deep, 150/255 shallow, 0 not water; G = 0 (the shore steps' distance); B = 1 where the
+// shore's walk (ShoreStep) may go: not water yet, on the background, of a color seen often on the water. In a room, a
 // tile at the water's edge holds the pool's rim too: only its pixels of a water color are water (the rim stays the
 // game's).
 float4 WaterMaskPS(QuadOutput input) : COLOR
@@ -383,6 +389,7 @@ float4 WaterMaskPS(QuadOutput input) : COLOR
     float2 p = Here(input);
     if (p.x < DrawnColumns.x || p.x >= DrawnColumns.y || !WaterLayer(p))
         return float4(0, 0, 0, 1);
+    bool common = CommonColor(p);
     float2 row = RowAt(p.y);
     float2 w = float2(row.x + p.x, row.y);
     float water = floor(TileAt(w).r * 255.0 + 0.5);
@@ -390,19 +397,21 @@ float4 WaterMaskPS(QuadOutput input) : COLOR
     {
         bool edge = TileAt(w - float2(8, 0)).r == 0 || TileAt(w + float2(8, 0)).r == 0
                  || TileAt(w - float2(0, 8)).r == 0 || TileAt(w + float2(0, 8)).r == 0;
-        if (edge && !CommonColor(p))
+        if (edge && !common)
             water = 0;
     }
-    return float4(water == 2 ? 1.0 : water == 1 ? 150.0 / 255.0 : 0.0, 0, 0, 1);
+    float r = water == 2 ? 1.0 : water == 1 ? 150.0 / 255.0 : 0.0;
+    return float4(r, 0, r == 0 && common ? 1 : 0, 1);
 }
 
-// One step of the shore tiles' walk: a pixel not yet water, on the background, of a color seen often on the water
-// (WaterColors, WaterColorCount of them, RGB 0-255 and 1; the rest 0, never matched), next to a pixel reached at the step before, takes its mask.
-// G counts the steps (1/255 each): the walk goes 16 pixels at most.
+// The shore tiles' walk: a pixel not yet water, on the background, of a color seen often on the water (WaterColors,
+// WaterColorCount of them, RGB 0-255 and 1; the rest 0, never matched), next to a pixel reached at the step before, takes
+// its mask. G counts the steps (1/255 each): the walk goes 16 pixels at most, two steps a pass (a pass more is a great
+// deal for a small phone).
 #define MAX_WATER_COLORS 32
 float4 WaterColors[MAX_WATER_COLORS];
 float WaterColorCount;
-float Step;   // this step's number, 1 .. 16
+float Step;   // the first of the pass's two steps: 1, 3 .. 15
 
 bool CommonColor(float2 p)
 {
@@ -429,33 +438,46 @@ float4 ShoreAt(float place) { return tex2Dlod(ShoreSampler, float4((place + 0.5)
 // shallow). The shore's water whose tiles are just past the edge is water still.
 float4 TilesAt(float place) { return tex2Dlod(ShoreSampler, float4((place + 0.5) / ShorePlaces, 0.75, 0, 0)); }
 
+// The water of the tiles just past the picture's edge, for the step that comes in from there.
+float Beyond(float2 q, float step)
+{
+    float tiles = q.y < 0 ? TilesAt(q.x).r : q.y >= PictureSize.y ? TilesAt(q.x).g : q.x < 0 ? TilesAt(q.y).b : TilesAt(q.y).a;
+    return abs((tiles > 64 ? tiles - 64 : tiles) - step) < 0.5 ? (tiles > 64 ? 150.0 / 255.0 : 1.0) : 0.0;
+}
+
+// The mask a pixel gives to the one next to it at a step: its own, if it was reached at the step before.
+float Given(float2 q, float step)
+{
+    if (!Inside(q, PictureSize))
+        return Beyond(q, step);
+    float4 o = W0(q);
+    return o.r > 0 && abs(o.g - (step - 1) / 255.0) < 0.5 / 255.0 ? o.r : 0.0;
+}
+
+// The same at the pass's second step: the pixels its first one reaches have only their neighbors to tell it.
+float GivenNext(float2 q)
+{
+    if (!Inside(q, PictureSize))
+        return Beyond(q, Step + 1);
+    if (W0(q).b == 0)
+        return 0;
+    return max(max(Given(q - float2(1, 0), Step), Given(q + float2(1, 0), Step)),
+               max(Given(q - float2(0, 1), Step), Given(q + float2(0, 1), Step)));
+}
+
 float4 ShoreStepPS(QuadOutput input) : COLOR
 {
     float2 p = Here(input);
     float4 here = W0(p);
-    if (here.r > 0 || p.x < DrawnColumns.x || p.x >= DrawnColumns.y)
+    if (here.b == 0)
         return here;
-    float best = 0;
-    float before = (Step - 1) / 255.0;
-    float2 n[4] = { float2(1, 0), float2(-1, 0), float2(0, 1), float2(0, -1) };
-    for (int k = 0; k < 4; k++)
-    {
-        float2 q = p - n[k];
-        if (!Inside(q, PictureSize))
-        {
-            float tiles = q.y < 0 ? TilesAt(q.x).r : q.y >= PictureSize.y ? TilesAt(q.x).g : q.x < 0 ? TilesAt(q.y).b : TilesAt(q.y).a;
-            float depth = tiles > 64 ? 150.0 / 255.0 : 1.0;
-            if (abs((tiles > 64 ? tiles - 64 : tiles) - Step) < 0.5)
-                best = max(best, depth);
-            continue;
-        }
-        float4 o = W0(q);
-        if (o.r > 0 && abs(o.g - before) < 0.5 / 255.0)
-            best = max(best, o.r);
-    }
-    if (best == 0 || !WaterLayer(p) || !CommonColor(p))
-        return here;
-    return float4(best, Step / 255.0, 0, 1);
+    float best = max(max(Given(p - float2(1, 0), Step), Given(p + float2(1, 0), Step)),
+                     max(Given(p - float2(0, 1), Step), Given(p + float2(0, 1), Step)));
+    if (best > 0)
+        return float4(best, Step / 255.0, 0, 1);
+    best = max(max(GivenNext(p - float2(1, 0)), GivenNext(p + float2(1, 0))),
+               max(GivenNext(p - float2(0, 1)), GivenNext(p + float2(0, 1))));
+    return best > 0 ? float4(best, (Step + 1) / 255.0, 0, 1) : here;
 }
 
 // What passes in front of the water (a sprite, a mod's picture, the HUD, a text) is not a shore: with its pixels taken for
@@ -486,7 +508,7 @@ bool WaterTowards(float2 p, float2 way)
 bool InFront(float2 p)
 {
     float layer = LayerAt(p);
-    return layer == 2 || layer == 4 || layer == 6 || layer == 7;
+    return layer == 2 || layer == 4 || layer == 6 || layer == 7 || layer == 8;
 }
 
 float4 WaterBehindPS(QuadOutput input) : COLOR

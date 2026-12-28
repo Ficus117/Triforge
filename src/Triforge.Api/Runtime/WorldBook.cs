@@ -164,6 +164,7 @@ internal sealed class WorldBook
             try
             {
                 s_worlds[m.Id] = m.Make(solid); s_maps[m.Id] = m;
+                if (m.Looks != null) PutLooks(s_worlds[m.Id], m);
                 if (m.Own != null && sets.TryGetValue(m.Tileset, out var set)) PutOwnTiles(s_worlds[m.Id], m, set.Image, set.Types);
                 if (m.Upper != null)
                 {
@@ -230,7 +231,8 @@ internal sealed class WorldBook
     private static void PutUpper(ModWorld world, int x, int y, int tile, int look, ModImage own, List<int> solid, bool dark)
     {
         ModImage pic;
-        int frame = 0;
+        int frame = 0, number = tile;
+        if (tile >= BookMap.KeptBase) (look, tile) = (BookMap.KeptLook(tile), BookMap.GameTile(tile));
         if (tile >= BookMap.OwnBase)
         {
             if (own == null || tile - BookMap.OwnBase >= own.FrameCount) return;
@@ -238,7 +240,16 @@ internal sealed class WorldBook
         }
         else if (!s_upperPictures.TryGetValue((look & 0x7f, tile), out pic))
             s_upperPictures[(look & 0x7f, tile)] = pic = new ModImage(16, 16, Game.Graphics.TilePixels((AreaId)(look & 0x7f), tile, true));
-        Game.World.Tiles.SetPicture(world, x, y, pic, frame, TileLayer.Top, solid != null && solid.Contains(tile) ? TileBehavior.Solid : null, dark);
+        Game.World.Tiles.SetPicture(world, x, y, pic, frame, TileLayer.Top, solid != null && solid.Contains(number) ? TileBehavior.Solid : null, dark);
+    }
+
+    // The tiles taken from other areas: each as its own area shows it.
+    private static void PutLooks(ModWorld world, BookMap m)
+    {
+        var tiles = m.GetTiles();
+        for (int i = 0; i < tiles.Length; i++)
+            if (tiles[i] >= BookMap.KeptBase)
+                Game.World.Tiles.SetLook(world, i % m.Width * 16, i / m.Width * 16, 16, 16, (AreaId)BookMap.KeptLook(tiles[i]));
     }
 
     private static readonly Dictionary<int, BookMap> s_maps = new();
@@ -363,11 +374,24 @@ internal sealed class BookMap
     /// <summary>Its own tiles over the game's (Width x Height little-endian words, base 64: 0 none, n the tileset's tile n - 1).</summary>
     public string Own { get; set; }
 
+    /// <summary>The game's tiles that keep the picture another area gives them (Width x Height bytes, base 64: 0 as the map's own
+    /// look shows them, n as area n - 1 does), null: none.</summary>
+    public string Looks { get; set; }
+
     /// <summary>Its upper layer (RPG Maker's: drawn over Link; <see cref="BookUpper"/>'s coding), null: none.</summary>
     public string Upper { get; set; }
 
     /// <summary>A tile of the editor's: an own tile is <see cref="OwnBase"/> + its number in the map's tileset.</summary>
     public const int OwnBase = 0x10000;
+
+    /// <summary>A tile of the editor's: a game tile that keeps an area's picture is <see cref="Keep"/> of them, from here on.</summary>
+    public const int KeptBase = 0x1000000;
+    /// <summary>A game tile as an area shows it, on a map of another look.</summary>
+    public static int Keep(int area, int tile) => KeptBase | (area & 0x7f) << 16 | tile & 0xffff;
+    /// <summary>The area a kept tile has its picture from.</summary>
+    public static int KeptLook(int tile) => tile >> 16 & 0x7f;
+    /// <summary>The game's number of a tile, a kept one's too.</summary>
+    public static int GameTile(int tile) => tile >= KeptBase ? tile & 0xffff : tile;
 
     /// <summary>Its size in 512-pixel cells.</summary>
     [JsonIgnore] public int CellsWide => (Width + 31) / 32;
@@ -389,6 +413,8 @@ internal sealed class BookMap
         for (int i = 0; i < t.Length && i * 2 + 1 < b.Length; i++) t[i] = b[i * 2] | b[i * 2 + 1] << 8;
         var o = string.IsNullOrEmpty(Own) ? Array.Empty<byte>() : Convert.FromBase64String(Own);
         for (int i = 0; i < t.Length && i * 2 + 1 < o.Length; i++) if ((o[i * 2] | o[i * 2 + 1] << 8) is int n && n > 0) t[i] = OwnBase + n - 1;
+        var l = string.IsNullOrEmpty(Looks) ? Array.Empty<byte>() : Convert.FromBase64String(Looks);
+        for (int i = 0; i < t.Length && i < l.Length; i++) if (l[i] is > 0 and <= 0x80 && t[i] < OwnBase) t[i] = Keep(l[i] - 1, t[i]);
         return t;
     }
 
@@ -396,14 +422,17 @@ internal sealed class BookMap
     {
         var b = new byte[Width * Height * 2];
         var o = new byte[Width * Height * 2];
-        bool own = false;
+        var l = new byte[Width * Height];
+        bool own = false, kept = false;
         for (int i = 0; i < Width * Height && i < tiles.Length; i++)
         {
-            if (tiles[i] >= OwnBase) { int n = tiles[i] - OwnBase + 1; o[i * 2] = (byte)n; o[i * 2 + 1] = (byte)(n >> 8); own = true; continue; }   // (the game's tile under it: none, the map's ground at play)
+            if (tiles[i] >= KeptBase) { l[i] = (byte)(KeptLook(tiles[i]) + 1); kept = true; }
+            else if (tiles[i] >= OwnBase) { int n = tiles[i] - OwnBase + 1; o[i * 2] = (byte)n; o[i * 2 + 1] = (byte)(n >> 8); own = true; continue; }   // (the game's tile under it: none, the map's ground at play)
             b[i * 2] = (byte)tiles[i]; b[i * 2 + 1] = (byte)(tiles[i] >> 8);
         }
         Tiles = Convert.ToBase64String(b);
         Own = own ? Convert.ToBase64String(o) : null;
+        Looks = kept ? Convert.ToBase64String(l) : null;
     }
 
     /// <summary>The tile a game area has most of (its ground: the grass of a field): what a new map is filled with.</summary>
@@ -428,7 +457,7 @@ internal sealed class BookMap
         int ground = Own != null ? GroundOf(Look) : 0;
         for (int y = 0; y < ch * 32; y++)
             for (int x = 0; x < cw * 32; x++)
-                w.SetTile(0, x, y, x < Width && y < Height ? (tiles[y * Width + x] is var t && t >= OwnBase ? ground : t) : solid);
+                w.SetTile(0, x, y, x < Width && y < Height ? (GameTile(tiles[y * Width + x]) is var t && t >= OwnBase ? ground : t) : solid);
         return w;
     }
 }

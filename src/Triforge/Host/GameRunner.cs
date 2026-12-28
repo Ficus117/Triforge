@@ -55,9 +55,11 @@ public sealed class GameRunner
         lock (_audio.Lock)
         {
             Engine.Play.Replay.Controls = Modding.ModHooks.Started ? Modding.ModControls.HeldByPlayer() : 0;
+            Engine.Play.Replay.Pointer = Modding.ModHooks.Started ? Api.GameMouse.Instance.OfPlayer() : default;
             inputs = ReplayPlayer.Before(inputs);
             inputs = Engine.Play.Replay.Frame(inputs);   // a replay played gives the frame's input; one recorded keeps it
             inputs = Engine.Play.Rewind.Frame(inputs);   // the last seconds kept; going back, the frame is one of theirs
+            BenchmarkMaker.Before(inputs);
             long pt = Profiler.Begin();
             BugLog.Before(inputs);
             Profiler.End("bug log", pt);
@@ -81,6 +83,7 @@ public sealed class GameRunner
         long pb = Profiler.Begin();
         BugLog.After(inputs);
         Profiler.End("bug log", pb);
+        BenchmarkMaker.After();
         ReplayPlayer.Check();
         Api.ModScreens.Instance.CloseNotShown();   // (as when the game went on, before the state it had then)
         ReplayPlayer.After();

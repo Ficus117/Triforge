@@ -7,8 +7,12 @@ using Triforge.ZeldaGame;
 namespace Triforge.Engine.Play;
 
 /// <summary>What one game frame is given: the joypad's buttons, whether music plays (APUI00, which the game waits on) and the
-/// mods' own controls held (a bit each: <see cref="Replay.Controls"/>).</summary>
-public readonly record struct FrameInput(ushort Buttons, bool Music, ulong Controls = 0);
+/// mods' own controls held (a bit each: <see cref="Replay.Controls"/>), and the mouse once a mod reads it.</summary>
+public readonly record struct FrameInput(ushort Buttons, bool Music, ulong Controls = 0, PointerInput Pointer = default);
+
+/// <summary>The mouse for a frame of the game: its place in the game's picture (sixteenths of a pixel), its buttons (1 left, 2 right,
+/// 4 middle; 128: it is over the picture) and the steps its wheel was turned.</summary>
+public readonly record struct PointerInput(short X, short Y, byte Buttons, sbyte Wheel);
 
 /// <summary>
 /// A replay: the whole game at its start (a state in memory) and every frame's buttons after it, with the game's
@@ -60,6 +64,9 @@ public static class Replay
     /// <summary>The mods' own controls held for the coming frame, a bit each: the player's, set before every frame, or the
     /// replay's when one is played.</summary>
     public static ulong Controls { get; set; }
+
+    /// <summary>The mouse for the coming frame, for the mods that read it: the player's, or the replay's when one is played.</summary>
+    public static PointerInput Pointer { get; set; }
 
     /// <summary>The recording goes on after the replay played, in a part of its own (who plays its parts says it).</summary>
     public static bool MoreAfter { get; set; }
@@ -147,7 +154,7 @@ public static class Replay
         {
             var f = s_play.Frames[s_pos++];
             ZeldaRtl.MusicPlayingGiven = f.Music ? 1 : 0;
-            Controls = f.Controls;
+            (Controls, Pointer) = (f.Controls, f.Pointer);
             if (s_pos >= s_play.Frames.Count)
             {
                 s_play = null;   // the last frame is still given; the next one is the player's
@@ -159,7 +166,7 @@ public static class Replay
         {
             bool music = ZeldaRtl.MusicPlayingHeard;
             ZeldaRtl.MusicPlayingGiven = music ? 1 : 0;   // the frame takes what was kept
-            s_rec.Frames.Add(new FrameInput((ushort)(inputs & 0xffff), music, Controls));
+            s_rec.Frames.Add(new FrameInput((ushort)(inputs & 0xffff), music, Controls, Pointer));
         }
         return inputs;
     }

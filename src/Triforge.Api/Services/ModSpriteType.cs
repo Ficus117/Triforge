@@ -37,6 +37,16 @@ public abstract class ModSpriteType
     public virtual HitBoxShape? HitBoxShape => null;
 
     /// <summary>
+    /// Its body for touching, of any size, instead of one of the game's shapes: a box from the sprite's place (0, 0: the top left of
+    /// its 16 x 16 body; as <see cref="Sprite.Body"/>). A boss 96 wide and 80 high standing on its feet: <c>new Box(-40, -64, 96, 80)</c>.
+    /// Null: the game's.
+    /// </summary>
+    public virtual Box? Body => null;
+
+    /// <summary>What it can do besides walking and touching, for the strategies that go by it (<see cref="Squad"/>).</summary>
+    public virtual Abilities Abilities => Abilities.None;
+
+    /// <summary>
     /// True: the sprite stays when it is far off screen (a boss, a person waiting somewhere). False (default): it
     /// goes away like the game's enemies once well outside the view.
     /// </summary>

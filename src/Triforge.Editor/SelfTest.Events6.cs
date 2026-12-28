@@ -868,6 +868,64 @@ internal static partial class SelfTest
             res.Add(("the quick chest: A facing it, the item held up, its self switch A on", r.SelfSwitch("area:2C", 23, 0) && main_module_index == 9, $"switch {r.SelfSwitch("area:2C", 23, 0)}, module {main_module_index}"));
         }
 
+        // ---------------------------------------------------------------- a quick door, as made: walked onto, its sound, the screen dark, Link on the tile it leads to, once
+        {
+            var (lx, ly) = PutLink(24, 24);
+            var door = new ScriptEvent { Id = 25, Map = "area:2C", X = lx, Y = ly - 2 };
+            MainWindow.MakeQuick(door, "door", false, 0x2c);
+            var to = door.Pages[0].Commands.First(c => c.Op == "transfer");
+            Play(new EventBook { Events = { door } });
+            bool sounded = false, dark = false;
+            int walked = 0, times = 0;
+            float before = 1f;
+            for (; walked < 120 && !dark; walked++)
+            {
+                Frame(Buttons.Up);
+                sounded |= sound_effect_2 == ((int)SoundEffect.DoorOpen & 0xff);
+                dark = Game.Graphics.Grade.Fade <= 0f;
+            }
+            for (int f = 0; f < 240; f++)
+            {
+                Frame(Buttons.None);
+                if (Game.Graphics.Grade.Fade <= 0f && before > 0f) times++;
+                before = Game.Graphics.Grade.Fade;
+            }
+            var there = MapEventRunner.LinkCell("area:2C");
+            res.Add(("the quick door: walked onto, its sound, the screen dark, Link on the tile it leads to, facing down, once",
+                sounded && dark && times == 1 && there == (to.Arg(2), to.Arg(3)) && link_direction_facing == 2 && Game.Graphics.Grade.Fade == 1f && main_module_index == 9 && submodule_index == 0,
+                $"after {walked} frames, sound {sounded}, dark {dark} ({times}), at {there} for ({to.Arg(2)}, {to.Arg(3)}), facing {link_direction_facing}, module {main_module_index}.{submodule_index}"));
+        }
+
+        // ---------------------------------------------------------------- a house's door of the game (Kakariko): Link put in front of it by a transfer stands in its middle, the door open; an event on
+        // either half of the doorway is walked onto, and not again while he comes out of it
+        {
+            var village = Game.World.Overworld.GameAreaMap((AreaId)0x18);
+            (int X, int Y) door = (-1, -1);
+            for (int y = 2; y < 62 && door.X < 0; y++)
+                for (int x = 0; x < 62 && door.X < 0; x++)
+                    if (village[y, x] == 0xfb && village[y, x + 1] == 0xfc) door = (x, y);
+            foreach (int half in new[] { 0, 1 })
+            {
+                foreach (var n in Enumerable.Range(140, 3)) r.SetVariable(n, 0);
+                // in front of the door by a transfer; walking up into it: an event on one half takes him in it again (the door itself)
+                var arrive = new ScriptEvent { Id = 26, Map = "area:2C", X = 0, Y = 0, Pages = { new EventPage { Trigger = EventTrigger.Enter, Commands = { C("transfer", 0, 0x18, door.X + half, door.Y + 1, 2, 1), C("variable", 140, 140, 0, 0, 1, 0) } } } };
+                var on = new ScriptEvent { Id = 27, Map = "area:18", X = door.X + half, Y = door.Y, Pages = { new EventPage { Trigger = EventTrigger.Touch, Commands = { C("variable", 141, 141, 1, 0, 1, 0), C("transfer", 0, 0x18, door.X + 1 - half, door.Y, 2, 1), C("variable", 142, 142, 0, 0, 1, 0) } } } };
+                PutLink(24, 24);
+                Play(new EventBook { Events = { arrive, on } });
+                for (int f = 0; f < 700 && r.Variable(140) == 0; f++) Frame(Buttons.None);
+                int middle = door.X * 16 + 8;
+                var first = ((int)link_x_coord, open: EventWorld.HouseDoor(door.X, door.Y), feet: MapEventRunner.LinkCell("area:18").Y);
+                int walked = 0;
+                for (; walked < 200 && r.Variable(141) == 0; walked++) Frame(Buttons.Up);
+                for (int f = 0; f < 700 && r.Variable(142) == 0; f++) Frame(Buttons.None);
+                for (int f = 0; f < 60; f++) Frame(Buttons.None);
+                var second = ((int)link_x_coord, open: EventWorld.HouseDoor(door.X, door.Y), feet: MapEventRunner.LinkCell("area:18").Y);
+                res.Add(($"a house's door ({(half == 0 ? "left" : "right")} half): Link in its middle, the door open; the event on it once, not again as he comes out",
+                    door.X >= 0 && first == (middle, (door.X, true), door.Y + 1) && second == (middle, (door.X, true), door.Y) && r.Variable(141) == 1 && r.Variable(142) == 1,
+                    $"door {door}, middle {middle}: {first}, walked {walked}, then {second}, events {r.Variable(141)}, {r.Variable(142)}"));
+            }
+        }
+
         // ---------------------------------------------------------------- a variable's number in a text
         {
             PutLink(24, 24);

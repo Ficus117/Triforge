@@ -80,6 +80,45 @@ internal static class EventWorld
         Write(InRoom(map), k[0], k[1], k[2..]);
     }
 
+    // ---------------------------------------------------------------- the houses' doors
+
+    // the door of a house of the game: two tiles side by side, the door itself in their middle. Closed, the game opens it
+    // when Link pushes it (Overworld_UseEntrance): it draws the two others
+    private const int ClosedLeft = 0xfb, ClosedRight = 0xfc, OpenLeft = 0xda4, OpenRight = 0xda6;
+
+    /// <summary>The left tile of the house's door which has the tile (<paramref name="tx"/>, <paramref name="ty"/>) of the area Link is in, and whether it is open; null: no such door there.</summary>
+    public static (int X, bool Open)? HouseDoor(int tx, int ty)
+    {
+        if (Game.Memory.player_is_indoors != 0) return null;
+        return (int)Game.Memory.Get_overworld_tileattr(AreaPos(tx, ty) >> 1) switch
+        {
+            ClosedLeft => (tx, false), ClosedRight => (tx - 1, false),
+            OpenLeft => (tx, true), OpenRight => (tx - 1, true),
+            _ => null,
+        };
+    }
+
+    /// <summary>
+    /// Link just put on a tile (his feet) in front of a house's door, or in it: he stands in the middle of the door, and it is open, as the game itself leaves him when he comes out of a house
+    /// (a tile's own place is 8 pixels beside). Whether he is in the doorway itself.
+    /// </summary>
+    public static bool ComeOutOfHouse(int tx, int ty)
+    {
+        for (int up = 0; up <= 2 && up <= ty; up++)
+        {
+            if (HouseDoor(tx, ty - up) is not var (x, open)) continue;
+            Game.Memory.link_x_coord = (ushort)((Game.Memory.overworld_area_index & 7) * 512 + x * 16 + 8);
+            if (!open)
+            {
+                Game.World.Overworld.ShowTile(x, ty - up, OpenLeft);
+                Game.World.Overworld.ShowTile(x + 1, ty - up, OpenRight);
+                Game.Memory.nmi_load_bg_from_vram = 1;
+            }
+            return up == 0;
+        }
+        return false;
+    }
+
     // ---------------------------------------------------------------- the room's shutter doors
 
     /// <summary>The room's shutter doors opened (or closed) as the game does when its enemies are beaten: their animation, their sound.</summary>

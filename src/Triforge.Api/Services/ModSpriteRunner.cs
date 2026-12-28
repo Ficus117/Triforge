@@ -59,6 +59,8 @@ internal sealed partial class ModSpriteRunner
             return null;
         int i = k - ExtSpriteSlots.First;
         ExtSpriteSlots.IsGame[k] = 0;
+        ExtWalk.Forget(k);
+        if (type.Body != null) Sprite.InstallBodies();
         s_slotType[i] = type;
         s_slotData[i] = null;
         s_slotAge[i] = 0;
@@ -99,6 +101,7 @@ internal sealed partial class ModSpriteRunner
         s_slotData[i] = null;
         s_slotAge[i] = 0;
         ExtSpriteSlots.IsGame[k] = 1;
+        ExtWalk.Forget(k);
         if (BossesAway.IsBoss(type)) BossesAway.Start(anywhere: false);
         sprite_type[k] = (byte)type;
         G.SpritePrep_LoadProperties(k);
@@ -209,15 +212,18 @@ internal sealed partial class ModSpriteRunner
         }
         var s = ActorTable.At(k);
         OamOwners.SpriteAt(k);   // where it is drawn (motion smoothing)
+        Diagnostics.ModTimes.Enter(type);
         try
         {
             if (DrawOverride?.Invoke(k) != true)
                 type.Draw(s);
         }
         catch (Exception ex) { ModLog.Error(type.Mod, $"{type.FullId}.Draw", ex); }
+        Diagnostics.ModTimes.Leave();
         if (G.Sprite_ReturnIfInactive(k))
             return;
         s_slotAge[i]++;
+        Diagnostics.ModTimes.Enter(type);
         try
         {
             if (BehaviorOverride?.Invoke(k) != true)
@@ -228,6 +234,7 @@ internal sealed partial class ModSpriteRunner
             ModLog.Error(type.Mod, $"{type.FullId}.Update", ex);
             sprite_state[k] = 0;   // a broken sprite goes away instead of failing every frame
         }
+        Diagnostics.ModTimes.Leave();
     }
 
     // The game's range test of Sprite_PrepOamCoordOrDoubleRet (sprites well outside the view go away, unless the

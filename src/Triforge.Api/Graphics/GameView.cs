@@ -7,7 +7,7 @@ namespace Triforge.Api;
 /// camera. The port keeps the enemies in the picture's extra space awake, so two games of other shapes do not play
 /// the same frames: a game played together imposes the host's on everyone.
 /// </summary>
-/// <param name="Sides">The wide view's extra columns on each side (0: 4:3; up to 96).</param>
+/// <param name="Sides">The wide view's extra columns on each side (0: 4:3; up to 299, a 32:9 screen's).</param>
 /// <param name="Taller">The taller screen (240 lines instead of 224).</param>
 /// <param name="WideCamera">The wide camera (it looks ahead of Link).</param>
 public readonly record struct ViewShape(int Sides, bool Taller, bool WideCamera);
@@ -21,7 +21,7 @@ public sealed class GameView
     private GameView() { }
 
     /// <summary>The shape the game plays with now.</summary>
-    public ViewShape Current => new(ZeldaRtl.Env.ppu?.extraLeftRight ?? 0, (ZeldaRtl.Env.ppu?.extraBottomMax ?? 0) != 0,
+    public ViewShape Current => new(ZeldaRtl.Env.ppu?.ownLeftRight ?? 0, (ZeldaRtl.Env.ppu?.ownBottomMax ?? 0) != 0,
                                     Config.Instance.WideCamera);
 
     /// <summary>A shape is imposed (<see cref="Impose"/>).</summary>

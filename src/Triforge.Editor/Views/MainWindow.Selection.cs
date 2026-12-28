@@ -32,6 +32,7 @@ public sealed partial class MainWindow
         public string From;
         public bool FromRoom;
         public int[,] Tiles;
+        public int Look, Tileset;    // the area they have their pictures from, the tileset their own tiles are of
         public PixelPoint TilesAt;   // where the tiles start from the top left (16-pixel cells)
         public readonly List<(object Source, EventKind Kind, int Dx, int Dy)> Events = new();   // 16-pixel cells
         public readonly List<(RoomObject O, RmChest Chest, RmSecret Pot, int Layer, int Dx, int Dy)> Objects = new();   // 8-pixel cells
@@ -426,7 +427,7 @@ public sealed partial class MainWindow
         foreach (var e in _selEvents) { xs.Add(room ? e.X * 2 : e.X); ys.Add(room ? e.Y * 2 : e.Y); }
         foreach (var i in _selItems) { xs.Add(i.X / 8); ys.Add(i.Y / 8); }
         int ox = xs.Min(), oy = ys.Min();
-        var clip = new Clip { From = _open.Name, FromRoom = room };
+        var clip = new Clip { From = _open.Name, FromRoom = room, Look = LookArea & 0x7f, Tileset = _open.Kind == MapKind.Field ? _project.Map(_open.Id)?.Tileset ?? 0 : 0 };
         if (_selTiles is { } tt && CanMoveTiles)
         {
             var tiles = _work[OpenKey];
@@ -511,13 +512,14 @@ public sealed partial class MainWindow
             {
                 if (CanMoveTiles)
                 {
+                    var put = await Taken(clip.Tiles, clip.Look, clip.Tileset);
                     var tiles = _work[OpenKey];
                     int w = tiles.GetLength(1), h = tiles.GetLength(0);
                     int x0 = at.X + clip.TilesAt.X, y0 = at.Y + clip.TilesAt.Y;
                     var changes = new List<(int, int, int)>();
                     for (int y = 0; y < clip.Tiles.GetLength(0); y++)
                         for (int x = 0; x < clip.Tiles.GetLength(1); x++)
-                            if (x0 + x >= 0 && y0 + y >= 0 && x0 + x < w && y0 + y < h) changes.Add((x0 + x, y0 + y, clip.Tiles[y, x]));
+                            if (x0 + x >= 0 && y0 + y >= 0 && x0 + x < w && y0 + y < h && put[y, x] >= 0) changes.Add((x0 + x, y0 + y, put[y, x]));
                     Apply(changes);
                     if (!TilesIntoGame(step)) return;
                     int cx = Math.Clamp(x0, 0, w - 1), cy = Math.Clamp(y0, 0, h - 1);

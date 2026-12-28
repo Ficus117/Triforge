@@ -108,9 +108,9 @@ public static partial class Audio
             StopPack();
             ZeldaApuUnlock();
             byte track = Ram.music_unk1;
-            if (track is > 0 and < 0xf0)
+            if (track is > 0 and < 0xf0 && !s_modActive)   // (a mod's music goes on where it was)
             {
-                if (!PackTrack(track))
+                if (!ReplacedTrack(track) && !PackTrack(track))
                     zelda_apu_write(Snes.SnesRegs.APUI00, track);   // the game's music again
             }
             return true;

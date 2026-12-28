@@ -313,6 +313,8 @@ public static partial class Nmi
         Env.ppu.extOam.AddRange(ExtSpriteSlots.Oam);
         Env.ppu.extOamTrueX.Clear();
         Env.ppu.extOamTrueX.AddRange(ExtSpriteSlots.OamTrueX);
+        Env.ppu.extOamOff.Clear();
+        Env.ppu.extOamOff.AddRange(ExtSpriteSlots.OamOff);
         Env.ppu.extOamOrder.Clear();
         Env.ppu.extOamOrder.AddRange(ExtSpriteSlots.OamOrder);
         Env.ppu.extOamColors.Clear();

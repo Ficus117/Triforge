@@ -100,6 +100,7 @@ public static class ConfigTranslation
     {
         ("Features", "ItemSwitchLR", B(o.ItemsOnLR)),
         ("Features", "ItemSwitchLRLimit", B(o.LRCycleLimit)),
+        ("Features", "ItemLine", B(o.ItemLine)),
         ("Features", "TurnWhileDashing", B(o.TurnWhileDashing)),
         ("Features", "MirrorToDarkworld", B(o.MirrorToDarkWorld)),
         ("Features", "CollectItemsWithSword", B(o.SwordCollectsItems)),

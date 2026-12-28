@@ -125,8 +125,8 @@ public class ActorQuery<T> : IEnumerable<T> where T : Actor
     public ActorQuery<Sprite> Sprites => Of<Sprite>();
     /// <summary>Those with health (the sprites, Link).</summary>
     public ActorQuery<Creature> Creatures => Of<Creature>();
-    /// <summary>The enemies, bosses among them.</summary>
-    public ActorQuery<Enemy> Enemies => Of<Enemy>();
+    /// <summary>The enemies, bosses among them (not what a guard sends ahead of him to look for Link: an invisible sprite of the blue soldier's type).</summary>
+    public ActorQuery<Enemy> Enemies => Of<Enemy>().Where(e => !e.IsScout);
     /// <summary>The bosses among them.</summary>
     public ActorQuery<Boss> Bosses => Of<Boss>();
     /// <summary>The people and animals among them.</summary>

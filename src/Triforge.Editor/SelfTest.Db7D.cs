@@ -73,6 +73,10 @@ internal static partial class SelfTest
             if (speed != null) { speed.Value = 150; Settle(); win.Checkpoint(); }
             Snap(win, Path.Combine(folder, "db7d_speed.png"));
             Check("its speed 150 %", octo.Speed == 150 && octo.Changed, $"{octo.Speed}");
+            var size = win.GetVisualDescendants().OfType<Slider>().FirstOrDefault(x => ToolTip.GetTip(x) as string == "Its size");
+            Check("the Octorok's size: the game's", size?.Value == 100, size == null ? "no slider" : $"{size.Value}");
+            if (size != null) { size.Value = 200; Settle(); win.Checkpoint(); }
+            Check("its size 200 %", octo.Size == 200 && octo.Changed, $"{octo.Size}");
             win.ShowCategory("Bosses"); Settle();
             var arrghus = model.All.First(x => x.Id == 0x8c);
             Pump(win.ChooseSprite(arrghus)); Settle(20);
@@ -90,10 +94,10 @@ internal static partial class SelfTest
             Check("the Octorok's card: Duplicate", dup != null);
             dup?.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent)); Settle(20);
             var own = model.Variants.FirstOrDefault();
-            Check("a new one: Octorok 2, made from the Octorok, its speed", model.Variants.Count == 1 && own?.Id == 0x08 && own.Name == "Octorok 2" && own.Speed == 150, string.Join(",", model.Variants.Select(v => v.Name)));
+            Check("a new one: Octorok 2, made from the Octorok, its speed and size", model.Variants.Count == 1 && own?.Id == 0x08 && own.Name == "Octorok 2" && own.Speed == 150 && own.Size == 200, string.Join(",", model.Variants.Select(v => v.Name)));
             if (own != null)
             {
-                win.TestName("Red Rocker"); own.Health = 20; win.TestDetailTab("Look"); Settle(20);
+                win.TestName("Red Rocker"); own.Health = 20; own.Size = 300; win.TestDetailTab("Look"); Settle(20);
                 win.TestOwnColour(3, 0x001F); Settle(); win.Checkpoint();
                 win.TestDetailTab("Stats"); Settle(20);
             }
@@ -112,7 +116,7 @@ internal static partial class SelfTest
             for (int i = 0; i < steps; i++) { Pump(win.Undo()); Settle(4); }
             Check("Undo: every change taken back", Snapshot() == before && steps >= 2, $"{steps} steps; {Snapshot()}");
             for (int i = 0; i < steps; i++) { Pump(win.Redo()); Settle(4); }
-            Check("Redo: every change again", model.More.Gifts.Count == 2 && model.All.First(x => x.Id == 0x08).Speed == 150 && model.All.First(x => x.Id == 0x8d).Health == 10 && model.Variants.Count == 1 && model.Variants[0].Name == "Red Rocker", Snapshot());
+            Check("Redo: every change again", model.More.Gifts.Count == 2 && model.All.First(x => x.Id == 0x08) is { Speed: 150, Size: 200 } && model.All.First(x => x.Id == 0x8d).Health == 10 && model.Variants.Count == 1 && model.Variants[0].Name == "Red Rocker", Snapshot());
             if (keep) win.Accept(); else win.Close();
             Settle();
         };
@@ -126,9 +130,9 @@ internal static partial class SelfTest
         bool saved = w.Save();
         string json = File.ReadAllText(Path.Combine(Path.GetDirectoryName(assets), "zelda3_database.json"));
         var db = Triforge.Modding.GameDatabase.FromJson(json);
-        Check("saved: the database file has the gifts, the speed, the puffs' hit points", saved && db.Gifts?.GetValueOrDefault("C0:11") == 0x2a && db.Gifts?.GetValueOrDefault("75:16") == 0x3d
-            && db.Sprites.GetValueOrDefault(Triforge.Modding.GameDatabase.Key(0x08))?.Speed == 150 && db.Sprites.GetValueOrDefault(Triforge.Modding.GameDatabase.Key(0x8d))?.Health == 10, json.Length > 400 ? json[..400] : json);
-        Check("saved: its own Octorok (variant 1: the Octorok's, its name, hit points, speed, colours)", db.Variants?.GetValueOrDefault("1") is { Base: 0x08, Name: "Red Rocker", Health: 20, Speed: 150 } vd && vd.Colors?[2] == 0x001F);
+        Check("saved: the database file has the gifts, the speed, the size, the puffs' hit points", saved && db.Gifts?.GetValueOrDefault("C0:11") == 0x2a && db.Gifts?.GetValueOrDefault("75:16") == 0x3d
+            && db.Sprites.GetValueOrDefault(Triforge.Modding.GameDatabase.Key(0x08)) is { Speed: 150, Size: 200 } && db.Sprites.GetValueOrDefault(Triforge.Modding.GameDatabase.Key(0x8d))?.Health == 10, json.Length > 400 ? json[..400] : json);
+        Check("saved: its own Octorok (variant 1: the Octorok's, its name, hit points, speed, colours)", db.Variants?.GetValueOrDefault("1") is { Base: 0x08, Name: "Red Rocker", Health: 20, Speed: 150, Size: 300 } vd && vd.Colors?[2] == 0x001F);
 
         // put on the maps: in the sanctuary (room 0x12) and Kakariko (area 0x18), saved, read back on opening
         w.TestPlaceVariant(0x12, 10, 9, 1);

@@ -42,7 +42,7 @@ points. The character chosen has tabs:
 |---|---|
 | **Look** | Its pictures (a click paints one in the Pixel Studio, the editor's pixel editor), colours of its own, a look of its own with its animations |
 | **Says** | For a person of the game who talks or gives something: what it says and gives |
-| **Stats** | Its life and the damage of its touch, in plain words |
+| **Stats** | Its life and the damage of its touch, in plain words; how fast it moves and how big it is |
 | **Drops** | What it leaves when beaten |
 | **Where** | The maps the game puts it on |
 
@@ -100,6 +100,23 @@ Shown with **Advanced** only.
 | **Graphics sets** | Which sheets a map loads for its sprites |
 | **Own looks** | The sprites and effects given pictures and animations of their own |
 | **Other sprites** | Things to pick up, things of the world, shots, effects |
+
+## Bringing in your own pictures
+
+A picture drawn in another program comes in as a PNG. First save the game's own with **Save as picture...** beside the import button: it has the right size and
+the right colours. Change it, then bring it back.
+
+| What | Where | The PNG |
+|---|---|---|
+| A character's picture | Its card, tab **Look**, a click on the picture: the Pixel Studio, **Import a picture (PNG)...** | The size of the picture chosen |
+| A look of one's own | Tab **Look**, its look of its own, **Import pictures...** | One picture or several side by side, all of the look's size; any colours |
+| Link | **Link**, or **Link's sheet** (Advanced), **Import picture...** | The size of the picture chosen, or his whole sheet (128 × 448). **Import .zspr...** takes a Link sprite of the randomizers |
+| A sheet of the game | **Sheets** (Advanced), **Import picture...** | The whole sheet, or the part chosen |
+| A palette | **Colours** (Advanced), **Import picture...** | A square of 16 × 16 pixels a colour, as **Save as picture...** makes it |
+| A tileset | **Tilesets**: see [Your own tilesets](GD-Editor-Maps#your-own-tilesets) | Tiles of 16 × 16 pixels side by side, any colours |
+
+Except in a look of one's own and a tileset, each pixel takes the nearest of the colours shown on the page: the game draws a character with 15 colours. A transparent
+pixel stays transparent. **Undo** takes the picture back.
 
 ## System
 

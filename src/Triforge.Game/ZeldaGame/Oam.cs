@@ -66,6 +66,8 @@ public static class Oam
             return x9 >= 256 + (ppu?.extraLeftRight ?? 0) ? x9 - 512 : x9;
         if ((uint)i < 128 && ppu.oamTrueXStamp[i] == ppu.oamStamp && (ppu.oamTrueX[i] & 0x1ff) == x9)
             return ppu.oamTrueX[i];
+        if (ppu.ReachesFar)
+            return Triforge.Snes.Ppu.NearX(x9);
         int centre = ppu.viewShiftX + (256 + ppu.extraRightCur - ppu.extraLeftCur) / 2;
         return ((x9 - (centre - 256)) & 0x1ff) + (centre - 256);
     }

@@ -13,7 +13,7 @@ A sprite type of the game (0x00-0xF2): its numbers are the game's, changed here 
 Game.Sprites[SpriteId.Octorok].Health = 8;
 ```
 
-**Reached with** `Game.Sprites[...]`, `Game.Actors.Bosses[...].SpriteType`, `Game.Actors.Enemies[...].SpriteType`
+**Reached with** `Game.Sprites[...]`, `Game.Actors.Bosses[...].MakerType`, `Game.Actors.Bosses[...].SpriteType`
 
 **Is a** [CreatureType](CreatureType) › [ActorType](ActorType)
 
@@ -37,6 +37,7 @@ Game.Sprites[SpriteId.Octorok].Health = 8;
 | `SpritePictures Pictures { get; }` | Its pictures as the game draws it, made from the player's own game data whatever its version (a bird, a squirrel, a bee drawn anywhere by a mod). |
 | `int PrizePack { get; set; }` | What it may drop when defeated: the game's prize pack (1-7; 0 none) - each pack eight things the game takes in turn (`Game.Items.Functions.PrizePacks`), half the time (pack 4: each time). |
 | `int Speed { get; set; }` | How fast it moves, in percent of the game's (100: the game's; 1-255): each of its moves along x and y (not its jumps), whatever its behavior. |
+| `int[] WeaponRows { get; set; }` | What each weapon does to it: for each of the 16 classes of weapons, the row (0 to 7) of that class in [ItemFunctions.WeaponDamages](ItemFunctions), or -1, the game's. Null: all of them the game's. The classes are in the order given there (0 the boomerang, 1 to 4 the swords, 6 the arrows...). `// the hookshot kills the Octoroks: 64 wounds, row 2 of its class var rows = Enumerable.Repeat(-1, 16).ToArray(); rows[7] = 2; Game.Sprites[SpriteId.Octorok].WeaponRows = rows;` |
 
 **Methods**
 
@@ -46,7 +47,7 @@ Game.Sprites[SpriteId.Octorok].Health = 8;
 | `override Sprite Spawn(int x, int y, Action<Sprite> onReady = null)` | Puts one in the world at a place (world pixels), set up as the game sets up its own; null when every sprite slot is taken. `onReady` runs once the game has set it up (its own set-up would undo what is changed before: its speed, its facing...), before its type's Spawned. |
 | `Sprite SpawnAnyway(int x, int y, Action<Sprite> onReady = null)` | [SpriteType.Spawn](SpriteType), even when the game's own set-up would take it away at once: King Zora when Link has his flippers already, a person whose part of the story is over... |
 
-**From [CreatureType](CreatureType):** `Damaged`, `Died`, `Spawn()`
+**From [CreatureType](CreatureType):** `Abilities`, `Body`, `Damaged`, `Died`, `SetAbilities()`, `Spawn()`
 
 **From [ActorType](ActorType):** `Behavior`, `Instances`, `Kind`, `Look`, `Name`, `Properties`, `Removed`, `Scale`, `Spawned`, `ToString()`
 

@@ -33,3 +33,6 @@ mods/*/Properties/PublishProfiles/
 
 # A mod's screenshots show the game's own graphics: never in git (kept on this PC for its package)
 mods/*/Package/screenshots/
+
+# MonoGame's effect compiler, fetched by the first build of a mod with shaders
+**/.triforge/Tools/

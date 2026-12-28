@@ -12,10 +12,10 @@ public static partial class SpriteMain
     // RAM macros (from #define in C source)
     // =========================================================================
     private static byte byte_7FFE01 { get => Ram.g_ram[0x1FE01]; set => Ram.g_ram[0x1FE01] = value; }
-    private static ushort word_7FFE00 { get => BitConverter.ToUInt16(Ram.g_ram, 0x1FE00); set => BitConverter.GetBytes(value).CopyTo(Ram.g_ram, 0x1FE00); }
-    private static ushort word_7FFE02 { get => BitConverter.ToUInt16(Ram.g_ram, 0x1FE02); set => BitConverter.GetBytes(value).CopyTo(Ram.g_ram, 0x1FE02); }
-    private static ushort word_7FFE04 { get => BitConverter.ToUInt16(Ram.g_ram, 0x1FE04); set => BitConverter.GetBytes(value).CopyTo(Ram.g_ram, 0x1FE04); }
-    private static ushort word_7FFE06 { get => BitConverter.ToUInt16(Ram.g_ram, 0x1FE06); set => BitConverter.GetBytes(value).CopyTo(Ram.g_ram, 0x1FE06); }
+    private static ushort word_7FFE00 { get => BitConverter.ToUInt16(Ram.g_ram, 0x1FE00); set => BitConverter.TryWriteBytes(Ram.g_ram.AsSpan(0x1FE00), value); }
+    private static ushort word_7FFE02 { get => BitConverter.ToUInt16(Ram.g_ram, 0x1FE02); set => BitConverter.TryWriteBytes(Ram.g_ram.AsSpan(0x1FE02), value); }
+    private static ushort word_7FFE04 { get => BitConverter.ToUInt16(Ram.g_ram, 0x1FE04); set => BitConverter.TryWriteBytes(Ram.g_ram.AsSpan(0x1FE04), value); }
+    private static ushort word_7FFE06 { get => BitConverter.ToUInt16(Ram.g_ram, 0x1FE06); set => BitConverter.TryWriteBytes(Ram.g_ram.AsSpan(0x1FE06), value); }
 
     // moldorm coordinate history buffers
     private static readonly RamByteArray moldorm_x_lo_buf = new RamByteArray(Ram.g_ram, 0x1FC00);
@@ -1145,10 +1145,10 @@ public static partial class SpriteMain
     }
 
     static void Sprite_Trinexx_FinalPhase(int k) {
-        byte[] kGfx3 = { 6, 7, 0, 1, 2, 3, 4, 5 };
-        byte[] kGfx = { 7, 7, 1, 1, 3, 3, 5, 5 };
-        sbyte[] kXvel = { 0, -31, 0, 31 };
-        sbyte[] kYvel = { 31, 0, -31, 0 };
+        ReadOnlySpan<byte> kGfx3 = [6, 7, 0, 1, 2, 3, 4, 5];
+        ReadOnlySpan<byte> kGfx = [7, 7, 1, 1, 3, 3, 5, 5];
+        ReadOnlySpan<sbyte> kXvel = [0, -31, 0, 31];
+        ReadOnlySpan<sbyte> kYvel = [31, 0, -31, 0];
 
         int j = Sprite_ConvertVelocityToAngle(sprite_x_vel[k], sprite_y_vel[k]) >> 1;
         byte gfx = kGfx3[j];

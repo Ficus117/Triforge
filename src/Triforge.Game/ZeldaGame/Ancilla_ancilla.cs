@@ -1493,6 +1493,9 @@ public static partial class Ancilla
 
     public static AncillaRadialProjection Ancilla_GetRadialProjection(byte a, byte r8)  // 88fadd
     {
+        // port: one of 64 angles. Ganon's Tower's last crystal starts with what another effect left in its place (the Rupees thrown
+        // into the Pond of Happiness): the console read past its tables, here the game stopped
+        a &= 63;
         AncillaRadialProjection rv;
         int p0 = kRadialProjection_Tab0[a] * r8;
         int p1 = kRadialProjection_Tab2[a] * r8;
@@ -5927,6 +5930,9 @@ public static partial class Ancilla
         breaktowerseal_var3[3] = 32;
         breaktowerseal_var3[4] = 42;
         breaktowerseal_var3[5] = 54;
+        // port: six turn around the seventh, but the scene draws one more, wherever its angle was left: over the first one
+        if ((enhanced_features0 & Features.kFeatures0_MiscBugFixes) != 0)
+            breaktowerseal_var3[6] = 0;
 
         Ancilla_SetXY(k, link_x_coord, link_y_coord - 16);
     }

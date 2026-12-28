@@ -1543,6 +1543,7 @@ public static partial class LoadGfx
         spotlight_y_upper = (ushort)(r14 + spotlight_var1);
         spotlight_var3 = (ushort)(link_x_coord - BG2HOFS_copy2 + 8);
         spotlight_var4 = spotlight_var1;
+        DoorCircle.Note((short)spotlight_var3, (short)r14, (byte)spotlight_var1);   // port: its edges in a wide picture
         ushort r6 = (ushort)(r14 * 2);
         if (r6 < 224) r6 = 224;
         ushort r4 = (ushort)(r14 * 2 - r6);
@@ -1596,6 +1597,7 @@ public static partial class LoadGfx
     public static void IrisSpotlight_ResetTable()
     {
         for (int i = 0; i < 240; i++) hdma_table_dynamic[i] = 0xff00;
+        DoorCircle.NoteOpen();   // port
     }
 
     public static ushort IrisSpotlight_CalculateCircleValue(byte a)

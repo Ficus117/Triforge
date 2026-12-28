@@ -20,6 +20,9 @@ internal interface ILauncherWindow
     /// <summary>The files the player chose (null or none: cancelled). Filters: a kind's name and its patterns ("*.zip").</summary>
     string[] OpenFiles(string title, bool several, params (string Name, string[] Patterns)[] kinds);
 
+    /// <summary>The folder the player chose (null: cancelled, or this system has no such choice).</summary>
+    string OpenFolder(string title);
+
     /// <summary>Where the player wants a new file (null: cancelled). Once it is written: <see cref="Saved"/>.</summary>
     string SaveFile(string title, string name, params (string Name, string[] Patterns)[] kinds);
 

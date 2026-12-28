@@ -14,12 +14,16 @@ public static class GameLog
     public static int _frameCountPublic => _frameCount;
     private static string _logPath;
     private static bool _enabled = true;
+
+    /// <summary>The log's name, in the data folder. A run nobody sees, beside the game being played, has one of its own.</summary>
+    public static string FileName { get; set; } = "zelda_debug.log";
+
     private static int _maxLines = 50000; // Limit to avoid huge files
     private static int _lineCount;
 
     public static void Initialize(string path = null)
     {
-        _logPath = path ?? Path.Combine(GameFolders.Data, "zelda_debug.log");
+        _logPath = path ?? Path.Combine(GameFolders.Data, FileName);
         try
         {
             _writer = TextWriter.Synchronized(new StreamWriter(_logPath, false) { AutoFlush = true });

@@ -28,7 +28,7 @@ internal static class BehaviorRunner
     private static bool Run(Actor a)
     {
         var b = a.ActiveBehavior;
-        if (b == null || s_broken.Contains(b))
+        if (b == null || s_broken.Contains(b) || a is Sprite { IsScout: true })
         {
             Stop(a);
             return false;

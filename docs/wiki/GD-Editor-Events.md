@@ -48,6 +48,13 @@ The event layer holds two sorts of things:
 | A chest (an item, once) | Two pages. Page 1 plays the chest's sound, gives an item and turns self switch A on. Page 2, at work once A is on, says the chest is empty |
 | A door to elsewhere | Link walking onto it plays the door's sound and transfers him; change the transfer to the place it leads to |
 
+On the closed door of one of the game's houses, put the event on either half of the door: the door opens when Link pushes it, and he
+goes in. To bring him back, transfer him to the tile just under the door: he stands in the middle of the door, and it is open, as when the
+game itself lets him out of a house.
+
+To add a house with its room and its way out in one go, see
+[An entrance](GD-Editor-Maps#doors-and-entrances): the editor makes both ways.
+
 ### Set Link's start here
 
 Right click a tile of one of your own maps, or of a room of a dungeon, a house or a cave you made, and choose **Set Link's start here**. A gold **S** marks the tile. A fresh game, and Test play, begin there. See

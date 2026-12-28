@@ -73,7 +73,7 @@ function phPage(title, body, { sub = '', tools = '', cls = '' } = {}) {
   return `<section class="m-page ${cls}"><header class="m-top ${back ? '' : 'root'}">${back ? `<button class="m-ib" data-act="back" aria-label="Back">${PI.back}</button>` : ''}
       <div class="tt"><h1>${title}</h1>${sub ? `<small>${sub}</small>` : ''}</div>${tools}</header><div class="m-body">${body}</div></section>`;
 }
-const phTool = (act, icon, label, data = '') => `<button class="m-ib" data-act="${act}" ${data} aria-label="${esc(label)}">${icon}</button>`;
+const phTool = (act, icon, label, data = '') => `<button class="m-ib" data-act="${act}" ${data} aria-label="${txt(label)}">${icon}</button>`;
 const phSec = (title, side = '') => `<h3 class="sec m-sec" aria-level="2">${title}${side}</h3>`;
 // a line that opens something: its sign, its name, what it holds now, an arrow
 function phLine({ act, data = '', icon = '', pic = '', title, sub = '', badge = '', next = PI.next, cls = '' }) {
@@ -92,9 +92,9 @@ function phSheet({ title, text = '', html = '', lines = [], onOpen }) {
     const bg = document.createElement('div');
     bg.className = 'dlg-bg m-sheet';
     const pick = lines.some(l => 'on' in l);
-    bg.innerHTML = `<div class="dlg"><div class="grab" aria-hidden="true"></div><h2>${esc(title)}</h2>${text ? `<p>${esc(text)}</p>` : ''}${html}
+    bg.innerHTML = `<div class="dlg"><div class="grab" aria-hidden="true"></div><h2>${txt(title)}</h2>${text ? `<p>${txt(text)}</p>` : ''}${html}
       ${lines.length ? `<div class="m-lines">${lines.map((l, i) => l.gap ? '<div class="gap"></div>' : `<button class="m-line ${l.on ? 'on' : ''} ${l.red ? 'red' : ''}" data-i="${i}" ${pick ? `aria-pressed="${!!l.on}"` : ''}>${l.icon ? `<span class="ic">${l.icon}</span>` : ''}
-        <span class="tx"><b>${esc(l.title)}</b>${l.sub ? `<small>${esc(l.sub)}</small>` : ''}</span>${l.tag ? `<span class="chip">${esc(l.tag)}</span>` : ''}${l.on ? `<span class="ck">${PI.check}</span>` : ''}</button>`).join('')}</div>` : ''}</div>`;
+        <span class="tx"><b>${txt(l.title)}</b>${l.sub ? `<small>${txt(l.sub)}</small>` : ''}</span>${l.tag ? `<span class="chip">${txt(l.tag)}</span>` : ''}${l.on ? `<span class="ck">${PI.check}</span>` : ''}</button>`).join('')}</div>` : ''}</div>`;
     const dlg = bg.querySelector('.dlg');
     let release = () => {};
     const done = v => { document.removeEventListener('keydown', key, true); release(); bg.remove(); resolve(v); };
@@ -154,7 +154,7 @@ function phHome() {
     return `<section class="m-page m-home"><div class="m-none"><img class="logo" src="${LOGO}" alt="Triforge"><h1>No profile yet</h1>
       <p class="muted">A profile holds its own mods, game files and options. Make one to play.</p>
       <button class="btn gold" data-act="new">New profile</button><button class="btn" data-act="importProfile">Import a profile</button></div></section>`;
-  const stats = [P.frames > 0 ? `${time(P.frames)} played` : null, P.achievements.total ? `${P.achievements.done} of ${P.achievements.total} achievements` : null].filter(Boolean).join(' · ');
+  const stats = [P.frames > 0 ? T(`${time(P.frames)} played`) : null, P.achievements.total ? T(`${P.achievements.done} of ${P.achievements.total} achievements`) : null].filter(Boolean).join(' · ');
   const few = PH.all ? S.data.profiles : S.data.profiles.slice(0, 5);
   const rows = few.map(p => `<div class="m-line prof" data-act="profile" data-p="${esc(p.id)}">${phCover(p)}
       <span class="tx" role="button" tabindex="0"><b>${esc(p.name)}</b><small>${[p.frames > 0 ? time(p.frames) : 'Never played', plural(onMods(p).length, 'mod')].join(' · ')}</small></span>
@@ -169,7 +169,7 @@ function phHome() {
       + (some.length < list.length ? phLine({ act: 'allNews', title: 'Older news', next: I.down, cls: 'quiet' }) : '');
   return `<section class="m-page m-home">
     <div class="m-first"><div class="m-cover" data-act="profile" data-p="${esc(P.id)}">${phCover(P, 'full')}${clipCanvas(P, 'herobg')}<div class="shade"></div>
-        <img class="logo" src="${LOGO}" alt="Triforge"><div class="on"><span class="hello">${greeting()} ✦</span><h1><button data-act="profile" data-p="${esc(P.id)}">${esc(P.name)}${PI.next}</button></h1>${stats ? `<small>${stats}</small>` : ''}</div></div>
+        <img class="logo" src="${LOGO}" alt="Triforge"><div class="on"><span class="hello">${T(greeting())} ✦</span><h1><button data-act="profile" data-p="${esc(P.id)}">${esc(P.name)}${PI.next}</button></h1>${stats ? `<small>${stats}</small>` : ''}</div></div>
       <div class="m-go">${playButton(P)}<p class="cont">${continueLine(P)}</p></div></div>
     <div class="m-body m-two"><div>${updateLine()}${phSec('Your profiles')}<div class="m-lines">${rows.join('')}</div>
         <div class="m-duo"><button class="btn" data-act="new">${PI.plus} New profile</button><button class="btn" data-act="importProfile">${PI.take} Import</button></div></div>
@@ -182,7 +182,7 @@ function phProfile(p) {
   const rom = p.rom ? S.data.roms.find(r => r.sha1 === p.rom.sha1) : null;
   const files = filesOf(p), note = (p.notes || '').split('\n').map(l => l.trim()).find(l => l);
   const bad = p.mods.some(m => !m.off && m.loads === false);
-  const stats = [p.frames > 0 ? `${time(p.frames)} played` : null, playedAt(p) ? `last played ${when(playedAt(p))}` : 'never played'].filter(Boolean).join(' · ');
+  const stats = [p.frames > 0 ? T(`${time(p.frames)} played`) : null, playedAt(p) ? T(`last played ${when(playedAt(p))}`) : T('never played')].filter(Boolean).join(' · ');
   const open = (t, o) => phLine({ act: 'part', data: `data-t="${t}"`, ...o });
   return `<section class="m-page m-prof">
     <div class="m-first"><div class="m-cover">${phCover(p, 'full')}${clipCanvas(p, 'herobg')}<div class="shade"></div>
@@ -191,7 +191,7 @@ function phProfile(p) {
       <div class="m-go">${playButton(p)}<p class="cont">${continueLine(p, false)}</p></div></div>
     <div class="m-body m-two"><div>${phSec('The game')}${phLines(
         phLine({ act: 'dataPick', icon: I.data, title: 'Game data', sub: rom ? esc(rom.name) : 'Choose the game it plays', badge: rom ? flag(rom.language) : '<span class="chip gold">Choose</span>' }),
-        open('mods', { icon: I.mods, title: 'Mods', sub: p.mods.length ? `${on} on${off ? ` · ${off} off` : ''}` : 'None: the original game', badge: bad ? '<span class="chip warn">One will not load</span>' : updates ? `<span class="chip gold">${plural(updates, 'update')}</span>` : '' }),
+        open('mods', { icon: I.mods, title: 'Mods', sub: p.mods.length ? T(`${on} on`) + (off ? ' · ' + T(`${off} off`) : '') : 'None: the original game', badge: bad ? '<span class="chip warn">One will not load</span>' : updates ? `<span class="chip gold">${plural(updates, 'update')}</span>` : '' }),
         open('options', { icon: I.settings, title: 'Game options', sub: 'Touch screen, picture, sound, controls' }))}</div>
       <div>${phSec('Your adventure')}${phLines(
         open('files', { icon: I.saves, title: 'Game files', sub: files.length ? files.map(f => esc(fileName(f))).join(', ') : 'None yet' }),
@@ -269,7 +269,7 @@ const phChanged = t => t.settings.filter(s => s.original >= 0 && s.current !== s
 function phOptions(p) {
   const id = p.id, page = (t, body, tools) => phPage(t, body, { sub: phOf(p), tools: `<span class="saved ${S.optSaved ? 'on' : ''}" id="optsaved">✓ Saved</span>${tools || ''}` });
   if (S.optFor !== id && !S.optBusy) setTimeout(() => loadOptions(id));
-  if (S.optError && S.optFor === id) return page('Game options', `<p class="m-say">${esc(S.optError)}</p>`);
+  if (S.optError && S.optFor === id) return page('Game options', `<p class="m-say">${txt(S.optError)}</p>`);
   if (!S.opt || S.optFor !== id) return page('Game options', phWait("Reading the game's options…"));
   const tab = S.opt.tabs.find(t => t.tab === S.optTab);
   if (!tab)
@@ -310,7 +310,7 @@ async function phSetting(s) {
 // ---- the mods of this phone, and the catalogue
 const phModsHead = (on, tools = '') => [`Mods`, phCases('modsCase', [['mods', 'My mods'], ['browse', 'Browse']], on, 'Mods'), tools];
 const phModRow = (m, act, badge) => `<button class="m-line mod" data-act="${act}" data-id="${esc(m.id)}">${m.icon ? `<img class="ic px" src="${esc(m.icon)}" alt="">` : '<span class="ic noic"></span>'}
-    <span class="tx"><b>${esc(m.name)}</b><small>${esc(m.version || '')}${m.author ? ` · ${esc(m.author)}` : ''}</small>${m.description ? `<span class="d">${esc(m.description)}</span>` : ''}${badge ? `<span class="fl">${badge}</span>` : ''}</span>${PI.next}</button>`;
+    <span class="tx"><b>${esc(m.name)}</b><small>${esc(m.version || '')}${m.author ? ` · ${esc(m.author)}` : ''}${m.downloads ? ` · ${plural(m.downloads, 'download')}` : ''}</small>${m.description ? `<span class="d">${esc(m.description)}</span>` : ''}${badge ? `<span class="fl">${badge}</span>` : ''}</span>${PI.next}</button>`;
 function phMods() {
   const [title, cases] = phModsHead('mods'), tools = phTool('addMods', PI.plus, 'Add a .tfmod file');
   if (!S.mods) return phPage(title, cases + phWait('Reading the mods…'), { tools });
@@ -334,19 +334,15 @@ function phBrowse() {
   if (C.problem && !C.known) return none('The catalogue cannot be read', esc(C.problem));
   if (!C.known) return none('The catalogue could not be reached', 'Check your internet connection, then try again. The mods you already have still work.', `<button class="btn gold" data-act="catRefresh" ${S.catBusy ? 'disabled' : ''}>${S.catBusy ? 'Reading…' : 'Try again'}</button>`);
   if (!C.mods.length) return none('No mod in the catalogue yet', 'Mods appear here when their authors publish them.');
-  const kinds = phKinds(C), tag = kinds.includes(S.catTag) ? S.catTag : '', q = S.catSearch.trim().toLowerCase();
-  const list = C.mods.filter(m => (!tag || (m.tags || []).includes(tag)) && (!q || (m.name + ' ' + (m.author || '') + ' ' + (m.tags || []).join(' ') + ' ' + (m.description || '')).toLowerCase().includes(q)));
-  const rows = list.map(m => { const st = CAT_STATES[m.state]; return phModRow(m, 'openCat', st ? `<span class="chip ${st[0]}">${st[1]}</span>` : ''); }).join('');
+  const kinds = catKinds(C), tag = kinds.includes(S.catTag) ? S.catTag : '', q = S.catSearch.trim().toLowerCase();
+  const list = C.mods.filter(m => (!tag || kindsOf(m).includes(tag)) && (!q || (m.name + ' ' + (m.author || '') + ' ' + (m.tags || []).join(' ') + ' ' + (m.description || '')).toLowerCase().includes(q)));
+  const rows = catSorted(C, list).map(m => { const st = CAT_STATES[m.state]; return phModRow(m, 'openCat', st ? `<span class="chip ${st[0]}">${st[1]}</span>` : ''); }).join('');
   return phPage(title, `${cases}${C.offline ? `<div class="notice" role="status">${C.problem ? esc(C.problem) : 'The catalogue could not be reached: this is the list as it was last read.'}</div>` : ''}
     <div class="m-find"><input type="text" id="catsearch" aria-label="Search the catalogue" placeholder="Search…" value="${esc(S.catSearch)}">
       ${kinds.length ? `<button class="btn ${tag ? 'gold' : ''}" data-act="catKind" aria-label="Kind of mod: ${esc(tag || 'all')}">${PI.filter}<span>${esc(tag || 'All')}</span></button>` : ''}</div>
+    <button class="m-order" data-act="catOrder" aria-label="Order: ${CAT_SORTS.find(x => x[0] === catOrder(C))[1]}">${CAT_SORTS.find(x => x[0] === catOrder(C))[1]}${I.down}</button>
     <div class="m-lines">${rows || '<p class="muted m-say" role="status">None by that name.</p>'}</div>
     <p class="muted m-say">Mods are published by their authors. A mod is a program: install mods from people you trust.</p>`, { tools });
-}
-function phKinds(C) {
-  const counts = new Map();
-  C.mods.forEach(m => (m.tags || []).forEach(t => counts.set(t, (counts.get(t) || 0) + 1)));
-  return [...counts.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map(x => x[0]);
 }
 
 // ---- a mod's page
@@ -357,16 +353,17 @@ function phMod() {
   const newer = m.inLibrary && m.latest && cmpVersion(m.latest, m.version) > 0 ? m.latest : null;
   const from = m.inLibrary ? ORIGINS[m.origin] || '' : m.inCatalogue ? 'From the catalogue' : '';
   const needs = (m.needs || []).map(n => esc(n.name) + (n.min ? ` ${esc(n.min)}` : '') + (n.inLibrary || n.inCatalogue ? '' : ' (not in the catalogue)')).join(', ');
-  const kv = [['Version', esc(m.version || '')], ['Author', esc(m.author || '')], ['Needs', needs], ['License', esc(m.license || '')], ['Size', m.bytes ? size(m.bytes) : ''], ['Comes from', from]].filter(x => x[1]);
+  const kv = [['Version', esc(m.version || '')], ['Author', esc(m.author || '')], ['Needs', needs], ['License', esc(m.license || '')], ['Size', m.bytes ? size(m.bytes) : ''], ['Downloads', m.downloads ? count(m.downloads) : ''], ['Comes from', from]].filter(x => x[1]);
   const shots = m.screenshots.length ? `<div class="m-pics">${m.screenshots.map((s, i) => `<button class="shot" data-act="zoom" data-i="${i}" aria-label="Picture ${i + 1}, bigger"><img src="${s}" alt=""></button>`).join('')}</div>` : '';
-  const versions = (m.versions || []).length;
+  const versions = (m.versions || []).length, news = m.builtHere ? '' : modNews(m, newer);
   return phPage('Mod', `${m.banner ? `<img class="m-banner px" src="${m.banner}" alt="">` : ''}
     <div class="m-id">${m.icon ? `<img class="ic px" src="${m.icon}" alt="">` : m.remote && m.remote.icon ? '<img class="ic px" id="micon" alt="" hidden>' : ''}<div><b>${esc(m.name)}</b><small>${m.author ? `by ${esc(m.author)}` : ''}</small>
       <div class="tags">${(m.tags || []).map(t => `<span class="chip">${esc(t)}</span>`).join('')}</div></div></div>
     ${m.inLibrary || m.inCatalogue ? `<button class="btn gold wide" data-act="install" data-id="${esc(m.id)}">${newer ? `Install ${esc(newer)}…` : 'Install…'}</button>` : ''}
     ${m.loads === false ? `<div class="notice warn" role="status">This mod was made for another version of Triforge and will not load.${newer ? '' : ' Another version may be in its versions, below.'}</div>` : ''}
+    ${news ? `<button class="m-news" data-act="versions"><b>What is new</b>${news}</button>` : ''}
     ${m.description ? `<p class="desc selectable">${esc(m.description)}</p>` : ''}${shots}
-    ${versions && !m.builtHere ? phLines(phLine({ act: 'versions', icon: PI.copies, title: 'Versions', sub: versions === 1 ? 'What is new in it' : `${versions}, with what is new in each` })) : ''}
+    ${versions && !m.builtHere ? phLines(phLine({ act: 'versions', icon: PI.copies, title: 'Versions', sub: versions === 1 ? 'What is new in it' : T(`${versions}, with what is new in each`) })) : ''}
     ${phSec('About')}<dl class="m-kv">${kv.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>
     ${phLines(m.website ? phLine({ act: 'url', data: `data-u="${esc(m.website)}"`, icon: I.browse, title: 'Website', next: PI.out }) : '', m.repository ? phLine({ act: 'url', data: `data-u="${esc(m.repository)}"`, icon: I.log, title: 'Its source code', next: PI.out }) : '')}
     ${m.inCatalogue ? '<p class="muted m-say">A mod is a program. The catalogue lists what authors publish; it does not check their code. Install mods from people you trust.</p>' : ''}
@@ -377,7 +374,7 @@ function phVersions() {
   if (!m || m.error) return phMod();
   const rows = (m.versions || []).map(v => `<div class="m-ver"><div class="vh"><b>${esc(v.version)}</b><small>${[v.date ? esc(newsDate(v.date)) : null, v.size ? size(v.size) : null].filter(Boolean).join(' · ')}</small></div>
       ${v.loads === false || v.inLibrary ? `<div class="fl">${v.loads === false ? notFor() : ''}${v.inLibrary ? '<span class="chip teal">On this phone</span>' : ''}</div>` : ''}
-      ${v.changes ? `<div class="changes selectable">${esc(v.changes)}</div>` : ''}
+      ${v.changes ? `<div class="changes selectable">${notesText(v.changes)}</div>` : ''}
       ${v.inLibrary || v.inCatalogue ? `<button class="btn" data-act="install" data-id="${esc(m.id)}" data-v="${esc(v.version)}">Install ${esc(v.version)}…</button>` : ''}</div>`).join('');
   return phPage('Versions', `<p class="muted m-say">Installing an older version keeps a profile at that version: useful to join a multiplayer game that plays it.</p>${rows}`, { sub: esc(m.name) });
 }
@@ -385,7 +382,7 @@ function phVersions() {
 // ---- the game data
 function phData() {
   const rows = S.data.roms.map(r => `<div class="m-line" role="button" tabindex="0" data-act="dataMore" data-r="${esc(r.sha1)}">${flag(r.language)}<span class="tx"><b>${esc(r.name)}</b>
-      <small>${esc(dataKind(r))} · ${esc(langName(r.language))} · ${size(r.bytes)}</small><small>${r.usedBy.length ? `Played by ${r.usedBy.map(esc).join(', ')}` : 'In no profile'}</small></span><span class="mr">${PI.more}</span></div>`).join('');
+      <small>${txt(dataKind(r))} · ${esc(langName(r.language))} · ${size(r.bytes)}</small><small>${r.usedBy.length ? `Played by ${r.usedBy.map(esc).join(', ')}` : 'In no profile'}</small></span><span class="mr">${PI.more}</span></div>`).join('');
   return phPage('Game data', `<p class="muted m-say">The game itself, made from your own ROM of A Link to the Past. Each profile plays one.</p><div class="m-lines">${rows}</div>
     <button class="btn gold wide" data-act="dataAdd">${PI.plus} Add game data</button><button class="btn wide" data-act="dataShared">Add a shared game…</button>
     <p class="muted m-say">A shared game (.tfgame) is made by someone with the GD Editor: it is played with your own ROM.</p>`);
@@ -399,9 +396,9 @@ function phSettings() {
   const value = (act, label, now) => `<button class="m-set" data-act="${act}"><span class="lab"><b>${label}</b></span><span class="val"><span>${esc(now)}</span>${I.down}</span></button>`;
   const web = (icon, title, u) => phLine({ act: 'url', data: `data-u="${esc(u)}"`, icon, title, next: PI.out });
   return phPage('Settings', `<div class="m-two"><div>${phSec('Backups')}<div class="m-sets">${toggle('copyBeforeGame', 'Back up before each game')}${value('copiesKept', 'Kept for each profile', String(L.copiesKept))}</div>
-      ${phSec('The launcher')}<div class="m-sets">${value('startPage', 'Opens on', (PH_START.find(x => x[0] === L.startPage) || PH_START[0])[1])}${toggle('reduceMotion', 'Reduce motion', 'No animation in the launcher')}</div>
+      ${phSec('The launcher')}<div class="m-sets">${value('startPage', 'Opens on', (PH_START.find(x => x[0] === L.startPage) || PH_START[0])[1])}${toggle('reduceMotion', 'Reduce motion', 'No animation in the launcher')}${value('language', 'Language', languageName())}</div>
       ${phSec('Removed profiles and mods')}<div class="m-sets"><button class="m-set" data-act="emptyDeleted" ${L.deletedCount ? '' : 'disabled'}><span class="lab"><b>${L.deletedCount ? 'Delete for good…' : 'None'}</b>${L.deletedCount ? `<small>${plural(L.deletedCount, 'item')}, ${size(L.deletedBytes)}</small>` : ''}</span></button></div></div>
-    <div>${phSec('About')}<div class="m-about"><img src="${LOGO}" alt="Triforge"><div><b>Triforge ${esc(L.version || '')}</b><small class="muted">${S.update ? '' : S.news !== null ? 'No newer version announced' : ''}</small></div></div>${updateLine()}
+    <div>${phSec('About')}<div class="m-about"><img src="${LOGO}" alt="Triforge"><div><b>Triforge ${esc(L.version || '')}${trialMark()}</b><small class="muted">${S.update ? '' : S.news !== null ? 'No newer version announced' : ''}</small></div></div>${updateLine()}
       ${phLines(web(I.file, 'Guides', L.links.wiki), web(I.browse, 'Project page', L.links.github),
         L.license ? phLine({ act: 'license', data: 'data-text="license"', icon: I.log, title: 'License' }) : '', L.notices ? phLine({ act: 'license', data: 'data-text="notices"', icon: I.log, title: 'Other licenses' }) : '')}</div></div>`);
 }
@@ -443,7 +440,7 @@ const PHONE_ACTS = {
   },
   async modMore(el) {
     const m = profileById(S.profile).mods.find(x => x.folder === el.dataset.m);
-    const v = await phSheet({ title: `${m.name} ${m.version || ''}`, text: m.description || '', lines: [m.update ? { v: 'mod.update', title: `Update to ${m.update}`, icon: PI.again } : null,
+    const v = await phSheet({ title: `${m.name} ${m.version || ''}`, text: m.description || '', lines: [m.update ? { v: 'mod.update', title: `Update to ${m.update}`, icon: PI.again } : null, m.update ? { v: 'modNews', title: `What is new in ${m.update}`, icon: I.log } : null,
       { v: 'openMod', title: 'Its page', icon: I.eye }, { v: 'mod.remove', title: 'Remove from this profile…', icon: I.trash, red: true }].filter(Boolean) });
     if (v === 'openMod') phOpen({ page: 'mod', modId: m.id, modTab: 'overview', modFrom: 'mods' }); else if (v) ACTS[v](el);
   },
@@ -454,8 +451,12 @@ const PHONE_ACTS = {
     if (v !== null) { S.achSource = v || null; render(); }
   },
   async catKind() {
-    const v = await phSheet({ title: 'Kind of mod', lines: [{ v: '', title: 'All', on: !S.catTag }, ...phKinds(S.catalog).map(t => ({ v: t, title: t, on: t === S.catTag }))] });
+    const v = await phSheet({ title: 'Kind of mod', lines: [{ v: '', title: 'All', on: !S.catTag }, ...catKinds(S.catalog).map(t => ({ v: t, title: t, on: t === S.catTag }))] });
     if (v !== null) { S.catTag = v; render(); }
+  },
+  async catOrder() {
+    const v = await phSheet({ title: 'Order', lines: catSorts(S.catalog).map(([k, t]) => ({ v: k, title: t, on: k === catOrder(S.catalog) })) });
+    if (v !== null) { S.catSort = v; render(); }
   },
   async copyBack(el) {
     const p = profileById(S.profile), c = p.copies.find(x => x.name === el.dataset.c);

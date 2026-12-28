@@ -40,8 +40,9 @@ public static class WorldMapLabels
             };
             batch.Begin(SpriteSortMode.Deferred, max, SamplerState.LinearClamp);
             const float scale = 0.74f;   // the letters about 70 world pixels high
-            foreach (var (x, y, name) in Triforge.Presentation.Hd.MapPlaceNames.Now[w])   // (the game data's own, else Triforge's)
+            foreach (var (x, y, english) in Triforge.Presentation.Hd.MapPlaceNames.Now[w])   // (the game data's own, else Triforge's)
             {
+                string name = Language.Say(english);
                 var size = s_font.MeasureString(name) * scale;
                 var at = new Vector2(x / 2f, y / 2f) - size / 2;
                 for (int dy = -3; dy <= 3; dy++)

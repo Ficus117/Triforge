@@ -66,7 +66,7 @@ patched ROM, a hack or a fan translation is refused. To check your file, the SHA
 
    | System | File |
    |---|---|
-   | Windows 10 and 11 | `win-x64-setup.exe`, or `win-x86-setup.exe` for a 32-bit Windows (a `.zip` of each needs no installation) |
+   | Windows 10 and 11 | `win-x64-setup.exe` (`win-x86-setup.exe` is only for an old PC whose Windows is a 32-bit one; a `.zip` of each needs no installation) |
    | macOS 14 and later | `osx-arm64.tar.gz` (Apple silicon) or `osx-x64.tar.gz` (Intel) |
    | Linux (x64), SteamOS | `linux-x64.flatpak`, for any distribution with Flatpak |
    | Linux (x64), SteamOS, nothing to install | `linux-x64.AppImage`, one file to start: Ubuntu 22.04, Debian 12, Fedora 36 or later |

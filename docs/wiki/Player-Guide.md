@@ -38,5 +38,7 @@ ROM, and the launcher builds the game data from it on your computer.
 | [Achievements](Achievements) | The achievements of the game and of the mods. |
 | [Playing online](Playing-Online) | Hosting and joining a game. |
 | [Dedicated server](Dedicated-Server) | Running a server without a player. |
+| [Translating Triforge](Translating) | The launcher and the menus in your language: choosing it, adding it. |
+| [Running a benchmark](Running-a-Benchmark) | How fast your device draws the game, what the results mean, and which settings to change. |
 | [Troubleshooting](Troubleshooting) | Known problems and their answers, where the logs are, how to report a bug. |
 | [FAQ](FAQ) | Short answers to common questions. |

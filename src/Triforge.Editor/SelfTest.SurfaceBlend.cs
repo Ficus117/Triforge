@@ -63,6 +63,7 @@ internal static partial class SelfTest
         Check(first[4,7]>=BookMap.OwnBase && w.JournalPosition==before+1,"first stroke is connected and one undo step");
         var set=w.World.Tilesets.Single(t=>t.Id==w.World.Map(1).Tileset);
         Check(set.Picture==null && set.Surfaces.Count>0 && set.Surfaces.All(r=>r.Valid),"only recipe metadata attached");
+        Check(set.Surfaces.Count==first.Cast<int>().Where(id=>id>=BookMap.OwnBase).Distinct().Count(),$"no recipe kept that the map does not show ({set.Surfaces.Count})");
         Snap(w,Path.Combine(folder,"Surface-Blend-Actual-Editor.png"));
         Drag(new(12,4),new(12,12));
         var joined=Copy();
@@ -117,11 +118,19 @@ internal static partial class SelfTest
         var expected=GameEngine.Run(()=>SurfaceRecipe.RenderAll(recipes,SurfaceRecipe.LocalTile));Pump(expected);
         var runtime=GameEngine.Run(()=>SurfaceRecipe.Image(recipes));Pump(runtime);
         Check(runtime.Result.FrameCount>=recipes.Count && runtime.Result.GetPixels().Any(v=>v!=0),"runtime tileset reconstruction renders local art");
-        // Map-only export currently supports native areas and rooms, not project fields.
-        w.TestSharePath=Path.Combine(folder,"Surface-Map-Unsupported.tfmap");
+        // the map alone in a file: its recipes go with it, no picture of the game's
+        w.TestSharePath=Path.Combine(folder,"Surface-Map.tfmap");
         Pump(w.TestExportMap());
-        Check(!File.Exists(w.TestSharePath),"existing map-only export refuses custom project fields; use .tfgame");
+        var alone=MainWindow.ReadShared(w.TestSharePath);
+        Check(alone is { Kind: "map", TilesetPicture: null } && alone.Tileset.Surfaces.SequenceEqual(w.World.Tilesets.Single().Surfaces),"the map's own file carries its recipes, no picture");
         w.TestSharePath=null;
+        int mapsBefore=w.World.Maps.Count;
+        var shown=(int[,])w.OpenTiles.Clone();
+        Pump(w.Import(alone,MainWindow.ImportTo.New));Settle();
+        Check(w.World.Maps.Count==mapsBefore+1 && w.World.Tilesets.Count==2 && w.OpenTiles.Cast<int>().SequenceEqual(shown.Cast<int>()),"imported as a new map: the same surfaces, its own recipes");
+        Pump(w.UndoStep(true));Settle();
+        Check(w.World.Maps.Count==mapsBefore && w.World.Tilesets.Count==1,"undone: the map and its recipes gone");
+        Pump(w.Open(FindNode(w,MapKind.Field,1)));Settle();
         string shared=Path.Combine(folder,"Surface-Blend-Private-Test.tfgame");
         w.TestShareGamePath=shared;Pump(w.ShareMyGame());Settle();
         Check(File.Exists(shared) && w.LastShared!=null,"normal Share my game path produced archive");
@@ -162,6 +171,37 @@ internal static partial class SelfTest
         again.SetLayer(EditLayer.Upper);
         Check(!again.ToolEnabled(PaintTool.Surface),"upper layer refuses blend painting");
         again.Close();
+        CopiesOfAMap();
         log($"surface blends: {passed} OK, 0 FAILED");
+
+        // a map copied, its look changed, deleted: its surfaces are its own
+        void CopiesOfAMap()
+        {
+            w.SetLayer(EditLayer.Upper);w.SetTool(PaintTool.Pencil);w.TestSetBrush(new[,]{{material}});
+            Drag(new(27,2),new(27,2));
+            w.SetLayer(EditLayer.Lower);
+            var from=w.World.Tilesets.Single();
+            int copy=w.CopyField(1);Settle();
+            var made=w.World.Map(copy);
+            Check(made.Upper!=null && made.Upper==w.World.Map(1).Upper,"a copied map keeps its upper layer");
+            var own=w.World.Tilesets.Single(t=>t.Id==made.Tileset);
+            Check(own.Id!=from.Id && own.Surfaces.SequenceEqual(from.Surfaces),"a copied map has surfaces of its own");
+            var node=FindNode(w,MapKind.Field,copy);w.Select(node);Pump(w.Open(node));Settle();
+            Check(Same(joined,Copy()),"the copy shows the same surfaces");
+            w.SetTool(PaintTool.Surface);w.SurfacePicker.SelectedIndex=5;
+            Check(w.ToolEnabled(PaintTool.Surface),"the copy can be painted");
+            int there=from.Surfaces.Count;
+            Drag(new(3,14),new(9,14));
+            Check(Copy()[15,5]>=BookMap.OwnBase && w.World.Tilesets.Single(t=>t.Id==made.Tileset||t.Id==w.World.Map(copy).Tileset).Surfaces.Count>there
+                && w.World.Tilesets.Single(t=>t.Id==from.Id).Surfaces.Count==there,"the original's surfaces stay as they are");
+            var c=w.World.Map(copy);
+            w.ChangeField(copy,c.Name,c.Folder,c.Width,c.Height,0x5b,c.Music,c.Weather);Settle();
+            Check(w.World.Tilesets.Single(t=>t.Id==w.World.Map(copy).Tileset).Surfaces.All(r=>r.Look==0x5b),"the surfaces follow the map's look");
+            Snap(w,Path.Combine(folder,"Surface-Blend-Dark-World.png"));
+            Pump(w.DeleteNode(FindNode(w,MapKind.Field,copy)));Settle();
+            Check(w.World.Map(copy)==null && w.World.Tilesets.Single().Id==from.Id,"a deleted map takes its surfaces away");
+            Pump(w.UndoStep(true));Settle();
+            Check(w.World.Map(copy)!=null && w.World.Tilesets.Count==2,"undo brings the map and its surfaces back");
+        }
     }
 }

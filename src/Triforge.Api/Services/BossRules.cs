@@ -22,7 +22,7 @@ public sealed partial class BossRules
     public Func<RoomId, bool> BlindAtOnce
     {
         get => s_blind;
-        set { s_blind = value; ModHost.Enemies.BlindAtOnce = value == null ? null : () => value((RoomId)Ram.dungeon_room_index); }
+        set { s_blind = value; ModHost.Enemies.BlindAtOnce = value == null ? null : () => value((RoomId)RoomStore.Here); }
     }
     private Func<RoomId, bool> s_blind;
 
@@ -52,7 +52,7 @@ public sealed partial class BossRules
     public Func<RoomId, bool> MothulaNoSpikes
     {
         get => s_mothula;
-        set { s_mothula = value; ModHost.Enemies.MothulaNoSpikes = value == null ? null : () => value((RoomId)Ram.dungeon_room_index); }
+        set { s_mothula = value; ModHost.Enemies.MothulaNoSpikes = value == null ? null : () => value((RoomId)RoomStore.Here); }
     }
     private Func<RoomId, bool> s_mothula;
 
@@ -69,7 +69,7 @@ public sealed partial class BossRules
     public Func<RoomId, bool> BossesWade
     {
         get => s_wade;
-        set { s_wade = value; ModHost.Enemies.SpriteWades = value == null ? null : k => kBossSprites.Contains(Ram.sprite_type[k]) && value((RoomId)Ram.dungeon_room_index); }
+        set { s_wade = value; ModHost.Enemies.SpriteWades = value == null ? null : k => kBossSprites.Contains(Ram.sprite_type[k]) && value((RoomId)RoomStore.Here); }
     }
     private Func<RoomId, bool> s_wade;
 

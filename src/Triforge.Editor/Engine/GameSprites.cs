@@ -112,7 +112,9 @@ public sealed class SpriteEntry
     public int Damage { get; set; }
     /// <summary>How fast it moves, in percent of the game's (100: the game's).</summary>
     public int Speed { get; set; } = 100;
-    public bool Changed => Variant > 0 || Health != OriginalHealth || Damage != OriginalDamage || Prize != OriginalPrize || Look != null || Name != OriginalName || Colors != null || Speed != 100;
+    /// <summary>How big it is, in percent of the game's (100: the game's).</summary>
+    public int Size { get; set; } = 100;
+    public bool Changed => Variant > 0 || Health != OriginalHealth || Damage != OriginalDamage || Prize != OriginalPrize || Look != null || Name != OriginalName || Colors != null || Speed != 100 || Size != 100;
 }
 
 /// <summary>
@@ -242,7 +244,7 @@ public sealed class GameSprites
         {
             Variant = id, Id = s.Id, Kind = b.Kind, Name = NextName(s.Name), OriginalName = b.OriginalName,
             OriginalHealth = b.OriginalHealth, OriginalDamage = b.OriginalDamage, OriginalPrize = b.OriginalPrize,
-            Health = s.Health, Damage = s.Damage, Prize = s.Prize, Speed = s.Speed, Colors = s.Colors?.ToArray(), Look = s.Look?.Clone(),
+            Health = s.Health, Damage = s.Damage, Prize = s.Prize, Speed = s.Speed, Size = s.Size, Colors = s.Colors?.ToArray(), Look = s.Look?.Clone(),
         };
         Variants.Add(v);
         return v;
@@ -270,7 +272,7 @@ public sealed class GameSprites
                 {
                     Variant = int.Parse(kv.Key), Id = v.Base, Kind = b.Kind, Name = string.IsNullOrWhiteSpace(v.Name) ? b.OriginalName + " " + kv.Key : v.Name, OriginalName = b.OriginalName,
                     OriginalHealth = b.OriginalHealth, OriginalDamage = b.OriginalDamage, OriginalPrize = b.OriginalPrize,
-                    Health = v.Health ?? b.OriginalHealth, Damage = v.Damage ?? b.OriginalDamage, Prize = v.Prize ?? b.OriginalPrize, Speed = v.Speed ?? 100,
+                    Health = v.Health ?? b.OriginalHealth, Damage = v.Damage ?? b.OriginalDamage, Prize = v.Prize ?? b.OriginalPrize, Speed = v.Speed ?? 100, Size = v.Size ?? 100,
                     Colors = v.Colors is { Length: 15 } c ? c.ToArray() : null,
                     Look = look?.Invoke(int.Parse(kv.Key), v.Look),
                 };
@@ -279,7 +281,7 @@ public sealed class GameSprites
     private SortedDictionary<string, GameDatabase.VariantData> VariantsData() => Variants.Count == 0 ? null : new(Variants.ToDictionary(v => v.Variant.ToString(), v => new GameDatabase.VariantData
     {
         Base = v.Id, Name = v.Name, Health = v.Health != v.OriginalHealth ? v.Health : null, Damage = v.Damage != v.OriginalDamage ? v.Damage : null,
-        Prize = v.Prize != v.OriginalPrize ? v.Prize : null, Speed = v.Speed != 100 ? v.Speed : null, Colors = v.Colors?.ToArray(),
+        Prize = v.Prize != v.OriginalPrize ? v.Prize : null, Speed = v.Speed != 100 ? v.Speed : null, Size = v.Size != 100 ? v.Size : null, Colors = v.Colors?.ToArray(),
         Look = v.Look?.Data(VariantPicture(v.Variant)),
     }));
     public List<EffectEntry> Effects { get; } = new();
@@ -423,7 +425,7 @@ public sealed class GameSprites
                 Id = id, Name = string.IsNullOrWhiteSpace(s?.Name) ? t.Name : s.Name, OriginalName = t.Name, Colors = s?.Colors is { Length: 15 } sc ? sc.ToArray() : null,
                 Kind = t.Kind, OriginalHealth = t.OriginalHealth, OriginalDamage = t.OriginalContactDamage,
                 Health = s?.Health ?? t.OriginalHealth, Damage = s?.Damage ?? t.OriginalContactDamage,
-                OriginalPrize = t.OriginalPrizePack, Prize = s?.Prize ?? t.OriginalPrizePack, Speed = s?.Speed is int sp0 && sp0 > 0 ? sp0 : 100,
+                OriginalPrize = t.OriginalPrizePack, Prize = s?.Prize ?? t.OriginalPrizePack, Speed = s?.Speed is int sp0 && sp0 > 0 ? sp0 : 100, Size = s?.Size is int sz0 && sz0 > 0 ? sz0 : 100,
                 Look = s?.Look != null ? LookModel.From(s.Look, folder) : null,
             });
         }
@@ -504,6 +506,7 @@ public sealed class GameSprites
                 Name = s.Name != s.OriginalName ? s.Name : null,
                 Colors = s.Colors?.ToArray(),
                 Speed = s.Speed != 100 ? s.Speed : null,
+                Size = s.Size != 100 ? s.Size : null,
             };
         foreach (var e in Effects.Where(e => e.Look != null))
             db.Effects[GameDatabase.Key(e.Id)] = new GameDatabase.EffectLook { Look = e.Look.Data(EffectPicture(e.Id)) };
@@ -601,13 +604,13 @@ public sealed class GameSprites
 
     /// <summary>Everything of it as it is (to undo): copies, nothing shared with what goes on changing.</summary>
     public object Snapshot() => new Snap(
-        All.Select(s => (s.Health, s.Damage, s.Prize, s.Look?.Clone(), s.Name, s.Colors?.ToArray(), s.Speed)).ToArray(),
+        All.Select(s => (s.Health, s.Damage, s.Prize, s.Look?.Clone(), s.Name, s.Colors?.ToArray(), s.Speed, s.Size)).ToArray(),
         Effects.Select(e => e.Look?.Clone()).ToArray(),
         Gloves?.ToArray(), PrizePacks?.ToArray(), System.Text.Json.JsonSerializer.Serialize(Start), ShopPrices?.ToArray(), MagicCosts?.ToArray(),
         new Dictionary<int, string>(Prizes), new Dictionary<int, (string, double?)>(Music), new Dictionary<int, string>(Sounds),
         new Dictionary<string, (int, int, bool)>(Hud), System.Text.Json.JsonSerializer.Serialize(World), WeaponDamages?.ToArray(), System.Text.Json.JsonSerializer.Serialize(Limits), System.Text.Json.JsonSerializer.Serialize(Shops), System.Text.Json.JsonSerializer.Serialize(More), System.Text.Json.JsonSerializer.Serialize(VariantsData()), Variants.ToDictionary(v => v.Variant, v => v.Look?.Clone()), Json());
 
-    private sealed record Snap((int H, int D, int P, LookModel Look, string Name, int[] Colors, int Speed)[] Sprites, LookModel[] Effects, int[] Gloves, int[] Packs, string Start,
+    private sealed record Snap((int H, int D, int P, LookModel Look, string Name, int[] Colors, int Speed, int Size)[] Sprites, LookModel[] Effects, int[] Gloves, int[] Packs, string Start,
         int[] Prices, int[] Costs, Dictionary<int, string> Prizes, Dictionary<int, (string, double?)> Music, Dictionary<int, string> Sounds,
         Dictionary<string, (int, int, bool)> Hud, string World, int[] Weapons, string Limits, string Shops, string More, string Variants, Dictionary<int, LookModel> VariantLooks, string Json);
 
@@ -619,8 +622,8 @@ public sealed class GameSprites
         var s = (Snap)snap;
         for (int i = 0; i < All.Count && i < s.Sprites.Length; i++)
         {
-            var (h, d, p, look, name, colors, speed) = s.Sprites[i];
-            All[i].Speed = speed;
+            var (h, d, p, look, name, colors, speed, size) = s.Sprites[i];
+            (All[i].Speed, All[i].Size) = (speed, size);
             All[i].Health = h; All[i].Damage = d; All[i].Prize = p; All[i].Look = look?.Clone(); All[i].Name = name; All[i].Colors = colors?.ToArray();
         }
         for (int i = 0; i < Effects.Count && i < s.Effects.Length; i++) Effects[i].Look = s.Effects[i]?.Clone();

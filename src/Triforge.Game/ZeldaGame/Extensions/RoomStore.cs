@@ -85,8 +85,34 @@ public static class RoomStore
     /// </summary>
     public static bool IsGameRoom(int room) => room < 0x128 || IsSpecial(room) || room >= MaxRooms;
 
-    /// <summary>(byte)room == low, for a room of the game only (see IsGameRoom).</summary>
-    public static bool RoomByte(int room, int low) => (byte)room == low && IsGameRoom(room);
+    /// <summary>(byte)room == low, for a room of the game only (see IsGameRoom), or a mod's that is that one (<see cref="StandFor"/>).</summary>
+    public static bool RoomByte(int room, int low) => (byte)(room = PlayedAs(room)) == low && IsGameRoom(room);
+
+    /// <summary>
+    /// Port: the mods' rooms that are one of the game's, drawn another way or put elsewhere (Room.StandsFor): each with the game's. What
+    /// is kept of such a room is that one's (its flags, its pots, its enemies beaten), and the game's tests by a room's number find that one.
+    /// Empty while no mod says so: every room is itself.
+    /// </summary>
+    public static readonly Dictionary<int, int> StandFor = new();
+
+    /// <summary>The room <paramref name="room"/> is for the game's rules: the one it stands for, else itself.</summary>
+    public static int PlayedAs(int room) => StandFor.Count != 0 && StandFor.TryGetValue(room, out int r) ? r : room;
+
+    /// <summary>The room Link is in (dungeon_room_index), for the game's tests by number (<see cref="PlayedAs"/>).</summary>
+    public static int Here => PlayedAs(Ram.dungeon_room_index);
+    /// <summary>The same for dungeon_room_index2.</summary>
+    public static int Here2 => PlayedAs(Ram.dungeon_room_index2);
+
+    /// <summary>The room loaded now that stands for <paramref name="room"/> (a big room: the part that does), itself when none does.</summary>
+    public static int Played(int room)
+    {
+        if (StandFor.Count == 0 || Ram.player_is_indoors == 0)
+            return room;
+        foreach (int part in DungBigRoom.ActiveParts)
+            if (StandFor.TryGetValue(part, out int r) && r == room)
+                return part;
+        return Here == room ? Ram.dungeon_room_index : room;
+    }
 
     /// <summary>
     /// Port: high bytes of the current room's travel destinations (hole, stairs 0-3: header bytes 9-13), when its mod
@@ -305,10 +331,11 @@ public static class RoomStore
         ExtChestLocations[i - 6] = v;
     }
 
-    public static bool ExtChestOpen(int room, int i) => ExtChestsOpen.TryGetValue(room, out var s) && s.Contains(i);
+    public static bool ExtChestOpen(int room, int i) => ExtChestsOpen.TryGetValue(PlayedAs(room), out var s) && s.Contains(i);
 
     public static void SetExtChestOpen(int room, int i)
     {
+        room = PlayedAs(room);
         if (!ExtChestsOpen.TryGetValue(room, out var s))
             ExtChestsOpen[room] = s = new HashSet<int>();
         s.Add(i);

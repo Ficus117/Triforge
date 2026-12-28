@@ -42,6 +42,8 @@ public sealed class CatalogMod
     public string Icon { get; set; }
     public string Banner { get; set; }
     public string[] Screenshots { get; set; } = Array.Empty<string>();
+    /// <summary>How many times its versions were downloaded, counted once a day by the catalogue; 0: not told.</summary>
+    public long Downloads { get; set; }
     public List<CatalogVersion> Versions { get; set; } = new();
 
     public CatalogVersion Find(string version) => Versions.FirstOrDefault(v => Model.Versions.Same(v.Version, version));

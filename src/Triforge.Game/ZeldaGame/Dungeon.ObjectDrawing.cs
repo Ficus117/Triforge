@@ -18,7 +18,7 @@ public static partial class Dungeon
     {
         int addr = dung_line_ptrs_row0 + index * 2;
         if (addr >= 0 && addr + 1 < g_ram.Length)
-            BitConverter.GetBytes(value).CopyTo(g_ram, addr);
+            BitConverter.TryWriteBytes(g_ram.AsSpan(addr), value);
     }
 
     public static ushort DstRead(int index)
@@ -345,7 +345,7 @@ public static partial class Dungeon
 
     public static void RoomDraw_BombableFloor(int srcIdx, int dstIdx, int dsto)
     {
-        if (dungeon_room_index == 101 && (dung_savegame_state_bits & 0x1000) != 0)
+        if (RoomStore.Here == 101 && (dung_savegame_state_bits & 0x1000) != 0)
         {
             dung_draw_width_indicator = 0;
             dung_draw_height_indicator = 0;
@@ -700,11 +700,11 @@ public static partial class Dungeon
 
     public static void OrientLampLightCone()
     {
-        ushort[] kOrientLampBgTab0 = { 0, 256, 0, 256 };
-        ushort[] kOrientLampBgTab1 = { 0, 0, 256, 256 };
-        short[] kOrientLampBgTab2 = { 52, -2, 56, 6 };
-        short[] kOrientLampBgTab3 = { 64, 64, 82, -176 };
-        short[] kOrientLampBgTab4 = { 128, 384, 160, 160 };
+        ReadOnlySpan<ushort> kOrientLampBgTab0 = [0, 256, 0, 256];
+        ReadOnlySpan<ushort> kOrientLampBgTab1 = [0, 0, 256, 256];
+        ReadOnlySpan<short> kOrientLampBgTab2 = [52, -2, 56, 6];
+        ReadOnlySpan<short> kOrientLampBgTab3 = [64, 64, 82, -176];
+        ReadOnlySpan<short> kOrientLampBgTab4 = [128, 384, 160, 160];
 
         if (hdr_dungeon_dark_with_lantern == 0 || submodule_index == 20)
             return;
@@ -749,7 +749,7 @@ public static partial class Dungeon
 
     public static void Dungeon_HandleCamera()
     {
-        if (ExtCamera.Active && ExtCamera.Run(Dungeon_HandleCamera, room: true))   // port: a mod leads the camera (cutscene)
+        if (ExtCamera.Leads && ExtCamera.Run(Dungeon_HandleCamera, room: true))   // port: a mod leads the camera (cutscene)
             return;
         if (RoomFrame.Camera())   // port: a mod's room with bounds: the view kept in them
             return;

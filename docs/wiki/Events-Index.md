@@ -37,6 +37,17 @@ Everything a mod can listen to, under the object that has it. `Subscribe` a hand
 | `Damaged` | [ActorEventArgs](ActorEventArgs) | This one lost health (Amount: how much). |
 | `Died` | [ActorEventArgs](ActorEventArgs) | This one began to die. |
 
+## `Game.Benchmarks`
+
+[GameBenchmarks](GameBenchmarks)
+
+| Event | It gives | When |
+|---|---|---|
+| `Ended` |  | The one played is over, finished or stopped: the player's game is back. |
+| `Finished` | [BenchmarkResult](BenchmarkResult) | One was played to its end: its results. |
+| `SectionStarted` | [BenchmarkSectionArgs](BenchmarkSectionArgs) | A section begins: the game was just put at its start. |
+| `Started` | [Benchmark](Benchmark) | One begins; the game is not in its first section yet. |
+
 ## `Game.Controls`
 
 [GameControls](GameControls)
@@ -226,6 +237,7 @@ Everything a mod can listen to, under the object that has it. `Subscribe` a hand
 | `EntranceEntering` | [EntranceArgs](EntranceArgs) | Raised at once when Link is about to go in through an overworld door: set [EntranceArgs.Message](EntranceArgs) (a game or mod text) to keep the door shut and show that text, once, as the game does when Link may not take someone in; or [EntranceArgs.WarpTo](EntranceArgs) elsewhere. |
 | `GroundDug` | [DigArgs](DigArgs) | Raised at once when Link's shovel turns the earth over (a stone or a floor: nothing): where. |
 | `MapOpening` | [MapOpeningArgs](MapOpeningArgs) | Raised at once when the player presses X for the map outdoors, before the game's map (or a mod world's own map screen) opens: set [MapOpeningArgs.Cancel](MapOpeningArgs) to keep it from opening and show something else instead (a mod's screen, another map...). |
+| `RoomChanged` | [RoomArgs](RoomArgs) | The room Link is in is another one: raised with [WorldEvents.RoomEntered](EventHub.WorldEvents), and when he walks from a part to another of rooms joined into one ([RoomRegistry.SetBigRoom](RoomRegistry)), which are one room to enter. |
 | `RoomDrawn` | [RoomArgs](RoomArgs) | A room has just been drawn, before the game works out where Link can walk from its tiles ([Room.SetDrawnTile](Room)). |
 | `RoomEntered` | [RoomArgs](RoomArgs) | Link entered a room of a building or dungeon. |
 | `RoomReady` | [RoomArgs](RoomArgs) | The room Link entered is ready to play (the way through a door or an entrance over): the time to put sprites in it (one put during RoomEntered on a door's way is cleared with the old room's). |

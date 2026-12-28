@@ -19,15 +19,16 @@ public static partial class Hud
             (bombs, arrows, keys) = (12, 15, 18);
         // the silver arrows' picture stays at its place when a fourth digit moves the counters (Hud_Update_Inventory)
         if (!ExtStats.On && arrows > 15) arrows = 15;
+        int high = GameHost.Services.HudLargeNumbers ? 3 : 2;
         bool twoDigits = WideCounters && !ExtStats.On && !HudView.Sample && link_num_keys is >= 10 and not 0xff;
         return piece switch
         {
             HudPiece.Magic => (2, 0, 3, 6),
             HudPiece.ItemBox => (5, 0, 3, 4),
-            HudPiece.Rupees => (8, 0, bombs - 9, 2),
-            HudPiece.Bombs => (bombs, 0, 2 + (ExtStats.On ? arrows - bombs - 3 : 0), 2),
-            HudPiece.Arrows => (arrows, 0, keys - 1 - arrows, 2),
-            HudPiece.Keys => (keys - (twoDigits ? 1 : 0), 0, twoDigits ? 2 : 1, 2),
+            HudPiece.Rupees => (8, 0, bombs - 9, high),
+            HudPiece.Bombs => (bombs, 0, 2 + (ExtStats.On ? arrows - bombs - 3 : 0), high),
+            HudPiece.Arrows => (arrows, 0, keys - 1 - arrows, high),
+            HudPiece.Keys => (keys - (twoDigits ? 1 : 0), 0, twoDigits ? 2 : 1, high),
             HudPiece.Life => ExtStats.On ? (ExtHeartsX, 0, ExtHeartsPerRow, 3) : (20, 0, 10, 3),
             _ => (25, 3, 2, 2),   // the dungeon's floor, the big bomb's count (Hud_FloorIndicator, Hud_SuperBombIndicator)
         };

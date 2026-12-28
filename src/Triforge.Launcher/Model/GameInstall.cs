@@ -172,6 +172,13 @@ public static class GameInstall
         try
         {
             var args = new List<string> { "--profile", profile.Folder, "--assets", data };
+            if (Languages.Current is { } language)
+                args.AddRange(new[] { "--language", language.File });
+            if (ProfileStore.IsShared)
+            {
+                args.AddRange(new[] { "--shared-profile", LauncherSettings.ThisComputer() });
+                SharedProfile.Begins(profile.Folder, LauncherSettings.ThisComputer());
+            }
             if (launcherAfter)
             {
                 args.Add("--launcher-after");

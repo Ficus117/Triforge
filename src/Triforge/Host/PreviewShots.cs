@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Threading.Tasks;
 using Microsoft.Xna.Framework;
@@ -26,6 +27,7 @@ internal sealed class PreviewShots
     private EffectPreviews.Kind _seen;
     private int _for;
     private DateTime _last = DateTime.MinValue;
+    private readonly HashSet<EffectPreviews.Kind> _taken = new();   // (the disk asked once for each)
 
     /// <summary>Before the game's picture is drawn: asks for it when it is worth keeping.</summary>
     public void Look(PictureGrab grab, bool blocked)
@@ -40,7 +42,10 @@ internal sealed class PreviewShots
         if (++_for < kSteady)
             return;
         _for = 0;   // (asked again in a while: a file looked at)
-        if ((DateTime.Now - _last).TotalMinutes < (LaunchArgs.Has("TF_PREVIEWS") ? 0 : kGapMinutes) || EffectPreviews.Taken(kind))
+        if (_taken.Contains(kind) || (DateTime.Now - _last).TotalMinutes < (LaunchArgs.Has("TF_PREVIEWS") ? 0 : kGapMinutes))
+            return;
+        _taken.Add(kind);
+        if (EffectPreviews.Taken(kind))
             return;
         _last = DateTime.Now;
         grab.Ask(kMaxWidth, (pixels, w, h) => Task.Run(() => Save(pixels, w, h, EffectPreviews.File(kind))));

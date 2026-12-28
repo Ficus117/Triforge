@@ -131,6 +131,8 @@ public sealed class TestRun
             return true;
         };
         SecondScreen.Size = new Point(w, h);
+        SecondScreen.Screens = () => new[] { $"1 \"a test's\" {w}x{h}: the panel's" };
+        SecondScreen.Note("the panel goes on screen 1");
     }
 
     private readonly List<(uint From, uint To, Vector2 At, Vector2 End)> _touches = new();

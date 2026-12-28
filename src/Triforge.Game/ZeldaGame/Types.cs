@@ -329,12 +329,13 @@ public sealed class RoomUshortArray
 
     public ushort this[int index]
     {
-        get => index < _count || RoomStore.IsGameRoom(index) ? BitConverter.ToUInt16(_ram, _offset + index * 2)
+        get => (index = RoomStore.PlayedAs(index)) < _count || RoomStore.IsGameRoom(index) ? BitConverter.ToUInt16(_ram, _offset + index * 2)
              : Ext.TryGetValue(index, out ushort v) ? v : (ushort)0;
         set
         {
+            index = RoomStore.PlayedAs(index);
             if (index < _count || RoomStore.IsGameRoom(index))
-                BitConverter.GetBytes(value).CopyTo(_ram, _offset + index * 2);
+                BitConverter.TryWriteBytes(_ram.AsSpan(_offset + index * 2), value);
             else if (value != 0)
                 Ext[index] = value;
             else
@@ -353,7 +354,7 @@ public class RamUshortArray
     public ushort this[int index]
     {
         get => BitConverter.ToUInt16(_ram, _offset + index * 2);
-        set => BitConverter.GetBytes(value).CopyTo(_ram, _offset + index * 2);
+        set => BitConverter.TryWriteBytes(_ram.AsSpan(_offset + index * 2), value);
     }
 }
 
@@ -393,7 +394,7 @@ public sealed class SpriteUshortArray
         set
         {
             if ((uint)(index - 16) < (uint)Ext.Length) Ext[index - 16] = value;
-            else BitConverter.GetBytes(value).CopyTo(_ram, _offset + index * 2);
+            else BitConverter.TryWriteBytes(_ram.AsSpan(_offset + index * 2), value);
         }
     }
 }
@@ -568,6 +569,8 @@ public static class ExtSpriteSlots
     public static readonly System.Collections.Generic.List<(uint entry, byte high)> Oam = new();
     /// <summary>Each <see cref="Oam"/> entry's whole x on the screen (wide view, Oam.RecordTrueX), short.MinValue when not known.</summary>
     public static readonly System.Collections.Generic.List<short> OamTrueX = new();
+    /// <summary>How far from the view each <see cref="Oam"/> entry's own is (<see cref="FarObjects"/>).</summary>
+    public static readonly System.Collections.Generic.List<(short X, short Y)> OamOff = new();
     /// <summary>Each <see cref="Oam"/> entry's sprite slot, -1 when another object's, -2 - n when object n of <see cref="OamOwners"/> (motion smoothing).</summary>
     public static readonly System.Collections.Generic.List<int> OamSlot = new();
     /// <summary>The game's entry each <see cref="Oam"/> entry is drawn before (<see cref="OamOverflow"/>), in this order; the extra slots' at the end of the region their object draws in, as the game's own.</summary>
@@ -654,6 +657,7 @@ public static class ExtSpriteSlots
         Oam.Insert(at, (entry, high));
         OamBank.Insert(at, CurrentBank);
         OamTrueX.Insert(at, trueX);
+        OamOff.Insert(at, FarObjects.Off);
         OamSlot.Insert(at, slot);
         OamColors.Insert(at, colors);
         OamOrder.Insert(at, order);
@@ -678,6 +682,7 @@ public static class ExtSpriteSlots
         Oam.Clear();
         OamBank.Clear();
         OamTrueX.Clear();
+        OamOff.Clear();
         OamSlot.Clear();
         OamColors.Clear();
         OamOrder.Clear();
@@ -689,12 +694,47 @@ public static class ExtSpriteSlots
     /// <summary>Port (modding): two sprite slots' every per-slot value exchanged (a sprite moved to another slot).</summary>
     public static void SwapSlots(int a, int b)
     {
+        FollowSlots(a, b);
         SpriteTrails.Swap(a, b);
         DungBigRoom.SlotsSwapped(a, b);
+        OpenWorld.SlotsSwapped(a, b);
         foreach (var x in s_bytes) (x[a], x[b]) = (x[b], x[a]);
         foreach (var x in s_words) (x[a], x[b]) = (x[b], x[a]);
         if (a < First != b < First)   // (a game's slot holds only the game's sprites)
             (IsGame[System.Math.Min(a, b)], IsGame[System.Math.Max(a, b)]) = (0, 1);
+    }
+
+    // What the game knows a sprite by, its slot, follows it: before two slots' sprites are exchanged.
+    private static void FollowSlots(int a, int b)
+    {
+        byte Moved(int k) => (byte)(k == a ? b : k == b ? a : k);
+        for (int k = 0; k <= Last; k++)
+        {
+            if (Ram.sprite_state[k] == 0)
+                continue;
+            // the array it is kept in, the type of the sprite kept (-1: any), what is added to its slot
+            (SpriteByteArray At, int Type, int One) of = Ram.sprite_type[k] switch
+            {
+                0x1a => (Ram.sprite_E, 0x1a, 0),                              // the two smiths: each other
+                0x2b => (Ram.sprite_E, 0x2b, 0),                              // the man under the bridge: the bubble of his sleep
+                0x41 when Ram.sprite_C[k] != 0 => (Ram.sprite_C, -1, 1),      // what a soldier looks with: the soldier
+                0x63 => (Ram.sprite_head_dir, 0x64, 0),                       // a Debirando's pit: its Debirando
+                0x72 => (Ram.sprite_E, 0x72, 0),                              // the wishing pond: the thing thrown in
+                0xb9 => (Ram.sprite_head_dir, 0xb9, 0),                       // the bully: his friend
+                0xc3 when Ram.sprite_B[k] == 0 => (Ram.sprite_head_dir, 0xc3, 0),   // a Gibo: its nucleus
+                _ => (null, 0, 0),
+            };
+            if (of.At != null && of.At[k] - of.One is var kept && (kept == a || kept == b) && (of.Type < 0 || Ram.sprite_type[kept] == of.Type))
+                of.At[k] = (byte)(Moved(kept) + of.One);
+        }
+        for (int k = 0; k < ExtAncillaSlots.MaxAncillae; k++)
+            if (Ram.ancilla_type[k] == 0x0a && Ram.ancilla_S[k] < 0x80)   // an arrow stuck in it
+                Ram.ancilla_S[k] = Moved(Ram.ancilla_S[k]);
+        for (int k = 0; k < ExtAncillaSlots.MaxGarnish; k++)
+            if (Ram.garnish_type[k] is 1 or 2 or 4 or 5 or 6 or 8 or 0x0e or 0x0f or 0x12)   // the smoke, sparks and trails in its colors
+                Ram.garnish_sprite[k] = Moved(Ram.garnish_sprite[k]);
+        if (Ram.flag_is_sprite_to_pick_up_cached != 0)
+            Ram.flag_is_sprite_to_pick_up_cached = (byte)(Moved(Ram.flag_is_sprite_to_pick_up_cached - 1) + 1);
     }
 
     /// <summary>Grows the extra slots to at least <paramref name="count"/> (contents kept).</summary>

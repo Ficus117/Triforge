@@ -1,4 +1,6 @@
 using System;
+using System.Collections.Generic;
+using System.Linq;
 using Triforge.Modding;
 
 namespace Triforge.Api;
@@ -170,6 +172,33 @@ public sealed partial class WorldRules
     {
         get => ModHost.World.TurtleRockMedallion < 0 ? Medallion.Quake : (Medallion)ModHost.World.TurtleRockMedallion;
         set => ModHost.World.TurtleRockMedallion = (int)value;
+    }
+
+    private static readonly ushort[] s_pegs = { 0x826, 0x5a0, 0x81a };
+
+    /// <summary>
+    /// The order in which the three pegs on Death Mountain open the way to Turtle Rock: 0 the one on the right, 1 the one at the
+    /// top, 2 the one on the left. The game's: 0, 1, 2 (set to null: it is back).
+    /// </summary>
+    public IReadOnlyList<int> TurtleRockPegs
+    {
+        get => ModHost.World.TurtleRockPegs is { } pegs ? pegs.Select(p => Array.IndexOf(s_pegs, p)).ToArray() : new[] { 0, 1, 2 };
+        set
+        {
+            if (value != null && !value.Order().SequenceEqual(new[] { 0, 1, 2 }))
+                throw new ArgumentException("the three pegs, 0, 1 and 2, each once", nameof(value));
+            ModHost.World.TurtleRockPegs = value?.Select(p => s_pegs[p]).ToArray();
+        }
+    }
+
+    /// <summary>
+    /// In a room that asks for a weight on a switch (<see cref="RoomTag.SwitchHoldToOpen"/>), a star tile is a switch too, as in
+    /// the game; false: it only turns the holes, as elsewhere.
+    /// </summary>
+    public bool StarTilesHoldDoors
+    {
+        get => ModHost.World.StarsHoldDoors;
+        set => ModHost.World.StarsHoldDoors = value;
     }
 
     /// <summary>The game's medallions back for both.</summary>

@@ -7,13 +7,13 @@
 public struct RoomSprite : IEquatable<RoomSprite>
 ```
 
-A sprite placed in a room: game sprite type, position in 16-pixel cells (0-31), upper floor, subtype.
+A sprite placed in a room: game sprite type, position in 16-pixel cells (0-31), floor, subtype.
 
 **Constructors**
 
 | Member | What it does |
 |---|---|
-| `RoomSprite(SpriteId type, int cellX, int cellY, bool upperFloor = false, int subtype = 0)` | A game sprite at cell (cellX, cellY) (16-pixel cells, 0-31: two 8-pixel tiles each), on the upper floor or not, of a subtype (0-31). |
+| `RoomSprite(SpriteId type, int cellX, int cellY, bool upperFloor = false, int subtype = 0)` | A game sprite at cell (cellX, cellY) (16-pixel cells, 0-31: two 8-pixel tiles each), of a subtype (0-31). In a room with two floors: `new RoomSprite(SpriteId.Stalfos, 5, 8) { Floor = 1 }`. `type`: What it is. `cellX`: Its place, x (0-31). `cellY`: Its place, y (0-31). `upperFloor`: Says the contrary of its name, and stays for the mods made with it: true is the lower floor. Use [RoomSprite.Floor](RoomSprite). `subtype`: Which of its kind (0-31). |
 
 **Properties**
 
@@ -21,10 +21,13 @@ A sprite placed in a room: game sprite type, position in 16-pixel cells (0-31), 
 |---|---|
 | `byte B0 { get; }` | Its first byte as the game stores it. |
 | `byte B1 { get; }` | Its second byte as the game stores it. |
+| `int Floor { get; init; }` | The floor it is on, in a room with two: 0 the upper, 1 the lower (as [Actor.Floor](Actor)). |
 | `bool IsKeyDrop { get; }` | Not a sprite: the mark that the sprite before it drops the room's key ([RoomSprite.KeyDrop](RoomSprite)). |
-| `bool IsUpperFloor { get; }` | On the upper floor of a room with two floors. |
+| `bool IsTrap { get; }` | Not a sprite: one of the room's hidden traps ([RoomSprite.Trap](RoomSprite) says which). |
+| `bool IsUpperFloor { get; }` | Says the contrary of its name, and stays for the mods made with it: true on the lower floor of a room with two. Use [RoomSprite.Floor](RoomSprite). |
 | `SpriteId Sprite { get; }` | Its sprite type. |
 | `int Subtype { get; }` | Its subtype (0-31): which of its kind it is (a soldier's weapon, a sign's message...). |
+| `TrapKind Trap { get; }` | What it does when it [RoomSprite.IsTrap](RoomSprite), else none. |
 | `byte Type { get; }` | Its sprite type as the game stores it ([RoomSprite.Sprite](RoomSprite) names it). |
 | `int X { get; }` | Its place, x (16-pixel tiles, 0-31). |
 | `int Y { get; }` | Its place, y (16-pixel tiles, 0-31). |
@@ -35,5 +38,6 @@ A sprite placed in a room: game sprite type, position in 16-pixel cells (0-31), 
 |---|---|
 | `static RoomSprite FromStored(byte b0, byte b1, byte type)` | A placed sprite from the 3 bytes the game stores it as (the game's own data read by a tool). |
 | `static RoomSprite KeyDrop(bool big = false)` | The previous sprite of the list drops the room's small key (big = big key) when defeated. |
+| `static RoomSprite OfTrap(TrapKind kind, int cellX, int cellY, int floor = 0)` | A hidden trap at cell (cellX, cellY) (16-pixel cells, 0-31), on a floor (0 the upper, 1 the lower), there each time Link comes in ([TrapRegistry](TrapRegistry): those of the room he is in). A room holds eight. |
 
-**Types used here:** [SpriteId](SpriteId)
+**Types used here:** [SpriteId](SpriteId), [TrapKind](TrapKind)

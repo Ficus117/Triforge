@@ -25,6 +25,8 @@ internal static class MotionSmoothing
         public readonly ushort[] Oam = new ushort[0x110];
         // each OAM entry's object + 1 (OamOwners), 0 not known
         public readonly byte[] Owner = new byte[128];
+        public int Shadow = -1;      // Link's shadow: the first of its two entries
+        public bool ShadowBelow;
         public int Bg1X, Bg1Y, Bg1PartX, Bg1PartY, Bg2X, Bg2Y, Bg3Y, Module, Sub, Place, LinkX, LinkY;
         // the game's objects in the world: 0 Link, 1-16 the sprites, 17-26 the ancillae, 27 the follower, then the
         // sprites of the extra slots (x, y; active)
@@ -133,8 +135,8 @@ internal static class MotionSmoothing
         var ppu = ZeldaRtl.Env.ppu;
         Array.Copy(ppu.oam, s_cur.Oam, 0x110);
         // which object wrote each piece (asked from the game while smoothing; an old frame's owners are no guide);
-        // the soft shadows ask it too (HdScene.FindShadows)
-        OamOwners.Track = Enabled || Config.Instance.EnhShadows;
+        // the soft shadows ask it too (HdScene.FindShadows), and the lights (SpriteFires)
+        OamOwners.Track = Enabled || Config.Instance.EnhShadows || Config.Instance.EnhLights;
         bool ran = OamOwners.Stamp != s_ownerStamp;   // (the objects run this frame)
         if (ran)
         {
@@ -142,6 +144,7 @@ internal static class MotionSmoothing
             OamOverflow.ShownOwners(s_cur.Owner);   // (the picture's, where it is not the RAM's)
         }
         else Array.Clear(s_cur.Owner);
+        (s_cur.Shadow, s_cur.ShadowBelow) = (ran ? OamOwners.LinkShadow : -1, OamOwners.ShadowBelow);
         s_ownerStamp = OamOwners.Stamp;
         s_cur.Bg1X = Ram.BG1HOFS_copy2; s_cur.Bg1Y = Ram.BG1VOFS_copy2;
         (s_cur.Bg1PartX, s_cur.Bg1PartY) = ZeldaRtl.Bg1Part();
@@ -301,6 +304,9 @@ internal static class MotionSmoothing
                     if (d < bestD) { bestD = d; best = k; }
                 }
             int nwx = wx + (best >= 0 ? odx[best] : 0), nwy = wy + (best >= 0 ? ody[best] : 0);
+            // (Link's shadow goes with his place on the ground: it does not rise and fall with him)
+            if (best == 0 && owner == 0 && s_cur.Shadow >= 0 && (i == s_cur.Shadow || i == s_cur.Shadow + 1))
+                nwy = wy + (s_cur.ShadowBelow ? 0 : LinkDY);
             Write(ppu.oam, i, nwx - vcamX, nwy - vcamY);
             if (ppu.spriteWrapCentered)
             {
@@ -355,6 +361,9 @@ internal static class MotionSmoothing
             o.X = wx + (int)Math.Round(mx * back) - vcamX;
             o.Y = wy + (int)Math.Round(my * back) - vcamY;
         }
+        // the pictures behind the game placed in the world: with the ground
+        s_backCamX = CamDX; s_backCamY = CamDY;
+        MoveBack(-CamDX, -CamDY);
         s_applied = true;
         s_back = back;
         s_shiftOk = true;
@@ -379,7 +388,21 @@ internal static class MotionSmoothing
         var ext = System.Runtime.InteropServices.CollectionsMarshal.AsSpan(ppu.extObjs);
         for (int n = 0; n < ext.Length; n++)
             (ext[n].X, ext[n].Y) = s_saveExt[n];
+        MoveBack(s_backCamX, s_backCamY);
         s_applied = false;
+    }
+
+    private static int s_backCamX, s_backCamY;   // what the pictures behind the game were moved back by
+
+    private static void MoveBack(int dx, int dy)
+    {
+        if (dx == 0 && dy == 0) return;
+        foreach (ref var o in System.Runtime.InteropServices.CollectionsMarshal.AsSpan(ZeldaRtl.Env.ppu.backObjs))
+            if (o.World)
+            {
+                o.X += dx;
+                o.Y += dy;
+            }
     }
 
     // a sprite of the OAM: x (9 bits, signed: -256..255), y, its tile and attributes, its size bit

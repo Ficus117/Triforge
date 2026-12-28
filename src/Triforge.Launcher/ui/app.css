@@ -590,6 +590,7 @@ h1, h2, .dlg h2, .serif { font-family: Fraunces, serif; font-variation-settings:
 textarea, input[type=text] { border-radius: 0; background: var(--val); border: 2px solid var(--frame); }
 textarea:focus, input[type=text]:focus { box-shadow: none; outline: 3px solid var(--ring); outline-offset: 1px; border-color: var(--gold); }
 textarea { font: 15px/1.55 Nunito, sans-serif; }
+.cpl { margin: 0 0 14px; } .cpl > div:first-child { margin-bottom: 6px; } .cpl > div + div { display: flex; gap: 8px; } .cpl input { flex: 1; min-width: 0; }
 .crash-t { font: 12.5px/1.45 Consolas, Menlo, monospace; min-height: 180px; white-space: pre; overflow: auto; color-scheme: dark; }
 h3.sec, .ogroup { font-family: Fraunces, serif; font-variation-settings: "SOFT" 0, "WONK" 0; font-weight: 700; color: var(--sec); display: flex; align-items: center; gap: 16px; }
 h3.sec::after, .ogroup::after { content: ""; flex: 1; height: 2px; background: #3f362d; order: 1; }
@@ -835,13 +836,24 @@ button.plc.new { border: 0; cursor: pointer; font: inherit; }
 .bcard .au { font-size: 12px; color: var(--mut); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .bcard .ds { grid-column: 1 / -1; font-size: 13px; color: #e3d3cc; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 .bcard .bf { grid-column: 1 / -1; display: flex; gap: 6px; flex-wrap: wrap; }
+.bcard .ds { align-self: start; } .bcard .bf { align-items: center; } .bcard .bf small { margin-left: auto; font-size: 12px; color: var(--mut); }
 .fchips { flex-wrap: wrap; }
+.catbar { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px 24px; flex-wrap: wrap; }
+.corder { display: flex; padding: 3px; margin: 18px 0 14px; background: var(--val); }
+.corder button { padding: 4px 12px; color: var(--mut); font-size: 13px; font-weight: 600; } .corder button:hover { color: var(--txt); } .corder button.on { background: #574126; color: #fff6db; } .corder button:focus-visible { outline-offset: -4px; }
 
 /* a mod's page: its versions, each with its notes and its own Install */
 .vlist { display: grid; gap: 10px; }
 .vrow { background: var(--row); padding: 12px 16px; }
 .vrow .vh { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 13px; } .vrow .vh b { font-size: 15.5px; }
 .vrow .changes { margin-top: 8px; color: #e3d3cc; max-height: 132px; overflow-y: auto; padding-right: 8px; }
+/* what a mod's last versions bring: on its page, and before an update */
+.mnews { margin-bottom: 20px; padding: 16px 20px; max-height: 250px; overflow-y: auto; } .mnews h4 { font: 700 17px Fraunces, serif; margin-bottom: 10px; }
+.vnews { max-height: 46vh; overflow-y: auto; padding-right: 8px; }
+.vnew + .vnew { margin-top: 14px; padding-top: 14px; border-top: 2px solid var(--frame); }
+.vnew .vh { display: flex; align-items: baseline; gap: 10px; } .vnew .vh small { font-size: 12.5px; color: var(--mut); }
+.vnew .changes { margin-top: 4px; white-space: pre-line; font-size: 13.5px; line-height: 1.6; color: #e3d3cc; }
+.pf-mrow .ver .link { font-size: 12px; }
 .side .trust { font-size: 12px; line-height: 1.5; margin-top: 14px; padding-top: 12px; border-top: 2px solid var(--frame); }
 .kv dd .link { text-align: left; word-break: break-all; }
 /* a download going on */

@@ -30,19 +30,22 @@ public sealed partial class MainWindow
 
     // ---------------------------------------------------------------- the view
 
+    /// <summary>The map's zoom: pixels of the screen per pixel of the game, whatever the interface's size (UiSize).</summary>
+    private double MapZoom => _map.Scale * UiSize.Scale;
+
     /// <summary>The map's zoom (0.25-8), the point of the map control <paramref name="at"/> kept under the mouse (else the view's middle).</summary>
     public void SetScale(double z, Point? at = null)
     {
         z = Math.Clamp(z, 0.25, 8);
-        double old = _map.Scale;
+        double old = _map.Scale, now = z / UiSize.Scale;
         var vp = _mapScroll.Viewport;
         var keep = at ?? _mapScroll.TranslatePoint(new Point(vp.Width / 2, vp.Height / 2), _map) ?? default;
         var before = _map.TranslatePoint(keep, _mapScroll) ?? default;
-        _map.Scale = z;
+        _map.Scale = now;
         _zoomText.Text = ZoomText(z);
         if (_open?.Kind == MapKind.Area) PadForBeside(_showBeside && BesideParts().Count > 0);   // (the strips' room first: it moves the map)
         _mapScroll.UpdateLayout();
-        var after = _map.TranslatePoint(new Point(keep.X / old * z, keep.Y / old * z), _mapScroll) ?? default;
+        var after = _map.TranslatePoint(new Point(keep.X / old * now, keep.Y / old * now), _mapScroll) ?? default;
         _mapScroll.Offset += new Vector(after.X - before.X, after.Y - before.Y);
         ShowLink();
         ShowBeside();
@@ -53,7 +56,7 @@ public sealed partial class MainWindow
     /// <summary>The next zoom in or out (the list's steps keep the pixels even), at a point of the map control or the view's middle.</summary>
     public void StepZoom(int dir, Point? at = null)
     {
-        double z = _map.Scale;
+        double z = MapZoom;
         double next = dir > 0 ? kZooms.FirstOrDefault(k => k > z + 1e-6, 8) : kZooms.LastOrDefault(k => k < z - 1e-6, 0.25);
         SetScale(next, at);
     }
@@ -67,7 +70,7 @@ public sealed partial class MainWindow
         double w = _map.Bitmap.PixelSize.Width, h = _map.Bitmap.PixelSize.Height;
         double left = 0;
         double e = _open?.Kind == MapKind.Area && _showBeside && BesideParts().Count > 0 ? 2 * kBeside : 0;   // (the areas beside: their strips)
-        SetScale(Math.Min((vp.Width - 48 - left) / (w + e), (vp.Height - 48) / (h + e)));
+        SetScale(Math.Min((vp.Width - 48 - left) / (w + e), (vp.Height - 48) / (h + e)) * UiSize.Scale);
         _mapScroll.Offset = default;
     }
 
@@ -433,7 +436,7 @@ public sealed partial class MainWindow
     }
 
     // ---- the self test's hands
-    internal double MapScale => _map.Scale;
+    internal double MapScale => MapZoom;
     internal Vector MapOffset => _mapScroll.Offset;
     internal string HintText => _eventInfo.Text;
     internal string CellText => _cell.Text;

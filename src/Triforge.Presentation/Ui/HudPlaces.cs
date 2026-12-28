@@ -87,7 +87,7 @@ internal static partial class HudPlaces
     /// <summary>The host, before each picture: where the game's picture is in the window.</summary>
     internal static void Shown(Rectangle window, int width, int height) => View = (window, width, height);
 
-    private static int Side => ZeldaRtl.Env.ppu.extraLeftRight;
+    private static int Side => ZeldaRtl.Env.ppu.ownLeftRight;
 
     private static Rectangle Picture => new(-Side, 0, 256 + 2 * Side, View.Height);
 
@@ -128,8 +128,11 @@ internal static partial class HudPlaces
     /// <summary>The host: whether the game's picture is to be drawn again (told once).</summary>
     internal static bool TakeRedraw() => s_changed && !(s_changed = false);
 
-    /// <summary>A piece may be elsewhere than the game has it, or at another size.</summary>
-    public static bool Any => Set.HudSize != 100 || Set.HudAtEdges && Side > 0 || Own.Count != 0;
+    /// <summary>A piece may be elsewhere than the game has it, at another size, or with larger numbers.</summary>
+    public static bool Any => Set.HudSize != 100 || Set.LargeNumbers || Set.HudAtEdges && Side > 0 || Own.Count != 0;
+
+    /// <summary>The counters' numbers are asked for larger.</summary>
+    internal static bool LargeNumbers => Set.LargeNumbers;
 
     private const int kLeast = 5;   // from the picture's side to a HUD as big as it can be
 
@@ -200,11 +203,14 @@ internal static partial class HudPlaces
 
     /// <summary>
     /// How far a piece of the game's HUD shows from where the game puts it, its top left corner; (0, 0): it is there, as the game
-    /// has it. (Open Dungeons asks it by its name, to know which pieces its darkness has not to leave out at their usual place.)
+    /// has it. While the HUD shows on the lower screen, as far as takes the piece out of the picture. (Open Dungeons asks it by its
+    /// name, to know which pieces its darkness has not to leave out at their usual place.)
     /// </summary>
     public static (int X, int Y) Shift(HudPiece piece)
     {
         Rectangle usual = BoxOf(piece), now = On(SpotOf(piece), usual);
+        if (!HudView.Editing && GameHost.Services.HudAway)
+            return (0, -usual.Bottom);
         return (now.X - usual.X, now.Location == usual.Location && now.Size != usual.Size ? 1 : now.Y - usual.Y);
     }
 

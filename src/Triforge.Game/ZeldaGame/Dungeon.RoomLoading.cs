@@ -382,7 +382,7 @@ public static partial class Dungeon
         dung_flag_somaria_block_switch = 0;
         dung_flag_movable_block_was_pushed = 0;
 
-        short[] kAdjustment = { 256, -256 };
+        ReadOnlySpan<short> kAdjustment = [256, -256];
 
         if (submodule_index == 0)
         {
@@ -512,7 +512,7 @@ public static partial class Dungeon
     };
 
     // RAM variables defined locally in dungeon.c
-    private static ushort adjacent_doors_flags { get => BitConverter.ToUInt16(g_ram, 0x1100); set => BitConverter.GetBytes(value).CopyTo(g_ram, 0x1100); }
+    private static ushort adjacent_doors_flags { get => BitConverter.ToUInt16(g_ram, 0x1100); set => BitConverter.TryWriteBytes(g_ram.AsSpan(0x1100), value); }
     private static readonly RamUshortArray adjacent_doors = new RamUshortArray(g_ram, 0x1110);
 
     // C: const uint16 *GetRoomDoorInfo(int room) { return (uint16 *)(kDungeonRoom + kDungeonRoomDoorOffs[room]); }

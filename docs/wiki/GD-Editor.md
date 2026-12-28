@@ -70,12 +70,16 @@ Only one editor works on a game data at a time.
 |---|---|
 | **File** | Save, Save as a new game data..., Go back to an earlier save..., Share my game..., Export this map..., Export its events..., Import a map or events..., Save the map as a picture..., Quit |
 | **Edit** | Undo, Redo, Cut, Copy, Paste, Duplicate, Delete, Select all, Properties of what is chosen..., Keep the tiles chosen as my object..., Find on the maps... |
-| **View** | Grid; Events on the tile layers; Links: where each door leads; The maps beside, named on the edges; Areas beside; After its event; The mirror's places; Tile types (what Link meets); A room's upper and lower floors; Hide the room's layer 1 / 2 / 3; Floor plan of the dungeon; World map (X)...; Story: Beginning / Middle / End; Zoom in; Zoom out; The whole map; Inspector |
-| **Mode** | Lower layer, Upper layer, Events; Select, Pencil, Rectangle, Ellipse, Fill, Eraser; the upper layer's passage |
+| **View** | Grid; Events on the tile layers; Links: where each door leads; The maps beside, named on the edges; Areas beside; After its event; The mirror's places; Tile types (what Link meets); A room's upper and lower floors; Hide the room's layer 1 / 2 / 3; Floor plan of the dungeon; World map (X)...; Story: Beginning / Middle / End; Zoom in; Zoom out; The whole map; **Interface size** (below); Inspector |
+| **Mode** | Lower layer, Upper layer, Events; Select, Pencil, Rectangle, Ellipse, Fill, Terrain brush, Blend surfaces, Eraser; the upper layer's passage |
 | **Map** | Go to a map..., Map properties..., Map details (rooms beside, shape, room left)..., New map..., New folder, Shift map..., The map above / below / on the left / on the right, Back to the map before |
 | **Tools** | Database..., Resources..., Game texts..., Switches..., Variables..., Common events..., Check my game..., What I changed... |
 | **Game** | Test play |
 | **Help** | Keys..., Guided tour |
+
+**Texts too small on your screen?** **View › Interface size** makes everything bigger, from 100 % to 300 %: the texts, the buttons,
+the menus, every window. It changes at once and is kept for the next time. Only the sizes your screen has room for are in the list. The
+map keeps its own zoom (1× to 4× in the toolbar, or the mouse wheel).
 
 ### The status bar's story buttons
 

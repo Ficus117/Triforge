@@ -263,9 +263,14 @@ public static partial class Ancilla
             if (Ram.ancilla_type[i] != 0)
             {
                 OamOwners.Begin();   // port: which object writes each OAM entry (motion smoothing)
+                FarObjects.Begin(Ram.Get_ancilla_x_lo(i) | Ram.Get_ancilla_x_hi(i) << 8, Ram.Get_ancilla_y_lo(i) | Ram.Get_ancilla_y_hi(i) << 8);   // port
                 OamOverflow.Begin(17 + i);   // port
-                Ancilla_ExecuteOne(Ram.ancilla_type[i], i);
-                OamOverflow.End();   // port
+                try { Ancilla_ExecuteOne(Ram.ancilla_type[i], i); }
+                finally
+                {
+                    OamOverflow.End();   // port
+                    FarObjects.End();    // port
+                }
                 OamOwners.End(17 + i);   // port
             }
         }
@@ -275,9 +280,14 @@ public static partial class Ancilla
             if (Ram.ancilla_type[i] == 0)
                 continue;
             cur_object_index = (byte)i;
+            FarObjects.Begin(Ram.Get_ancilla_x_lo(i) | Ram.Get_ancilla_x_hi(i) << 8, Ram.Get_ancilla_y_lo(i) | Ram.Get_ancilla_y_hi(i) << 8);
             ExtSpriteSlots.ExtOamBegin();
-            Ancilla_ExecuteOne(Ram.ancilla_type[i], i);
-            ExtSpriteSlots.ExtOamEnd();
+            try { Ancilla_ExecuteOne(Ram.ancilla_type[i], i); }
+            finally
+            {
+                ExtSpriteSlots.ExtOamEnd();
+                FarObjects.End();
+            }
         }
     }
 
@@ -799,8 +809,8 @@ public static partial class Ancilla
     private static readonly sbyte[] kFireRod_Yvel_C = { -64, 64, 0, 0 };   // (a version's own: tools/RomData/code_operands.txt)
     public static void AncillaAdd_FireRodShot(byte type, byte y)
     {
-        sbyte[] kFireRod_X = { 0, 0, -8, 16 };
-        sbyte[] kFireRod_Y = { -8, 16, 3, 3 };
+        ReadOnlySpan<sbyte> kFireRod_X = [0, 0, -8, 16];
+        ReadOnlySpan<sbyte> kFireRod_Y = [-8, 16, 3, 3];
         sbyte[] kFireRod_Xvel = VersionTables.SBytes("kFireRod_Xvel", kFireRod_Xvel_C);
         sbyte[] kFireRod_Yvel = VersionTables.SBytes("kFireRod_Yvel", kFireRod_Yvel_C);
 
@@ -863,8 +873,8 @@ public static partial class Ancilla
 
     public static int Ancilla_CheckInitialTile_A(int k)
     {
-        sbyte[] kAncilla_Yoffs_Hb = { 8, 0, -8, 8, 16, 24, 8, 8, 8, 8, 8, 8 };
-        sbyte[] kAncilla_Xoffs_Hb = { 0, 0, 0, 0, 0, 0, 0, -8, -16, 0, 8, 16 };
+        ReadOnlySpan<sbyte> kAncilla_Yoffs_Hb = [8, 0, -8, 8, 16, 24, 8, 8, 8, 8, 8, 8];
+        ReadOnlySpan<sbyte> kAncilla_Xoffs_Hb = [0, 0, 0, 0, 0, 0, 0, -8, -16, 0, 8, 16];
         int j = ancilla_dir[k] * 3;
         int i;
         for (i = 2; i >= 0; i--, j++)
@@ -929,8 +939,8 @@ public static partial class Ancilla
 
     public static void AncillaAdd_IceRodSparkle(int k)
     {
-        sbyte[] kIceShotSparkle_Xvel = { 0, 0, -4, 4 };
-        sbyte[] kIceShotSparkle_Yvel = { -4, 4, 0, 0 };
+        ReadOnlySpan<sbyte> kIceShotSparkle_Xvel = [0, 0, -4, 4];
+        ReadOnlySpan<sbyte> kIceShotSparkle_Yvel = [-4, 4, 0, 0];
 
         if (submodule_index != 0) return;
         byte a4 = (byte)(ancilla_arr4[k] - 1);
@@ -1057,7 +1067,7 @@ public static partial class Ancilla
             goto label_b;
         }
 
-        if (ancilla_item_to_link[k] == 1 && ancilla_step[k] != 2)
+        if (ancilla_item_to_link[k] == 1 && ancilla_step[k] != 2 && !HeldItem.DungeonPrize)   // port: a mod's own prize is no ceremony
         {
             if (ancilla_timer[k] == 0)
                 goto label_a;
@@ -1073,7 +1083,8 @@ public static partial class Ancilla
         if (a == 0) goto label_a;
         if (a == 1)
         {
-            if (ancilla_item_to_link[k] != 0x37 && ancilla_item_to_link[k] != 0x38 && ancilla_item_to_link[k] != 0x39 || zelda_read_apui00() == 0 || GameHost.Sound.FanfaresAreShort)   // port: the host's word
+            bool fanfare = ancilla_item_to_link[k] is 0x37 or 0x38 or 0x39 || HeldItem.DungeonPrize && ancilla_item_to_link[k] != 0x26;   // port: a mod's own prize too
+            if (!fanfare || zelda_read_apui00() == 0 || GameHost.Sound.FanfaresAreShort)   // port: the host's word
                 goto endif_6;
             ancilla_aux_timer[k] = (byte)(a + 1);
         }
@@ -1095,6 +1106,8 @@ public static partial class Ancilla
         a = ancilla_item_to_link[k];
         if (a == 23 && link_heart_pieces == 0)
         {
+            if (HeldItem.DungeonPrize)
+                item_receipt_method = 3;   // port: a mod's own prize: out of the dungeon after the heart
             Player.Link_ReceiveItem(0x26, 0);
             Ram.ancilla_type[k] = 0;
             flag_unk1 = 0;
@@ -1141,8 +1154,9 @@ public static partial class Ancilla
         Ram.ancilla_type[k] = 0;
         flag_unk1 = 0;
         a = ancilla_item_to_link[k];
-        if (ancilla_step[k] == 3 && a != 0x10 && a != 0x26 && a != 0xf && a != 0x20)
+        if (ancilla_step[k] == 3 && (a != 0x10 && a != 0x26 && a != 0xf && a != 0x20 || HeldItem.DungeonPrize))   // port: a mod's own prize, whatever it is
             Dungeon.PrepareDungeonExitFromBossFight();
+        HeldItem.DungeonPrize = false;   // port
 
         if (ancilla_step[k] != 2)
             flag_is_link_immobilized = 0;
@@ -1469,6 +1483,8 @@ public static partial class Ancilla
     }
     public static void Ancilla29_MilestoneItemReceipt(int k)  // 88ca8c
     {
+        // port: a mod's own prize falls as a pendant does, drawn as its picture
+        var own = ancilla_item_to_link[k] == 0x37 ? Dungeon.OwnPrize() : null;
         if (ancilla_item_to_link[k] != 0x10 && ancilla_item_to_link[k] != 0x0f)
         {
             if ((dung_savegame_state_bits & 0x4000) != 0)
@@ -1531,7 +1547,8 @@ public static partial class Ancilla
                     link_player_handler_state = 0;
                 }
                 item_receipt_method = 3;
-                Player.Link_ReceiveItem(ancilla_item_to_link[k], 0);
+                HeldItem.DungeonPrize = own != null;   // port
+                Player.Link_ReceiveItem(own?.Take() ?? ancilla_item_to_link[k], 0);
                 return;
             }
 
@@ -1552,7 +1569,11 @@ public static partial class Ancilla
         }
 
         Ancilla_PrepAdjustedOamCoord(k, out Point16U pt);
-        int oam = Ancilla_ReceiveItem_Draw(k, pt.x, pt.y - ancilla_z[k]);
+        int oam = Oam.GetOamCurPtr();
+        if (own?.Picture is { } picture)
+            picture.Draw(pt.x, pt.y - ancilla_z[k], 16);   // port
+        else
+            oam = Ancilla_ReceiveItem_Draw(k, pt.x, pt.y - ancilla_z[k]);
 
         byte at = (byte)(ancilla_aux_timer[k] - 1);
         ancilla_aux_timer[k] = at;
@@ -1568,7 +1589,7 @@ public static partial class Ancilla
         int t;
         if (ancilla_z[k] == 0)
         {
-            t = (dungeon_room_index == 6) ? ancilla_L[k] + 4 : 0;
+            t = (RoomStore.Here == 6) ? ancilla_L[k] + 4 : 0;
         }
         else
         {
@@ -1617,8 +1638,8 @@ public static partial class Ancilla
 
     public static void Ancilla_LatchLinkCoordinates(int k, int j)
     {
-        sbyte[] kAncilla_Func3_X = { 8, 8, -4, 20, 8, 8, 8, 8, 8, 8, 8, 8 };
-        sbyte[] kAncilla_Func3_Y = { 16, 8, 4, 4, 8, 2, -1, -1, 2, 2, -1, -1 };
+        ReadOnlySpan<sbyte> kAncilla_Func3_X = [8, 8, -4, 20, 8, 8, 8, 8, 8, 8, 8, 8];
+        ReadOnlySpan<sbyte> kAncilla_Func3_Y = [16, 8, 4, 4, 8, 2, -1, -1, 2, 2, -1, -1];
         j = j * 4 + (link_direction_facing >> 1);
         // The C calls this with j = 3 (a bomb lifted: Ancilla07_Bomb) and reads past both 12-entry tables: X runs on
         // into the Y table next to it, Y into whatever follows (0 here). The carried position replaces it next frame.
@@ -1629,7 +1650,7 @@ public static partial class Ancilla
 
     public static void Ancilla_LatchCarriedPosition(int k)
     {
-        sbyte[] kAncilla_Func2_Y = { -2, -1, 0, -2, -1, 0 };
+        ReadOnlySpan<sbyte> kAncilla_Func2_Y = [-2, -1, 0, -2, -1, 0];
         link_speed_setting = 12;
         ancilla_floor[k] = link_is_on_lower_level;
         ancilla_floor2[k] = link_is_on_lower_level_mirror;
@@ -1655,8 +1676,8 @@ public static partial class Ancilla
 
     public static void Ancilla_ApplyConveyor(int k)
     {
-        sbyte[] kAncilla_Belt_Xvel = { 0, 0, -8, 8 };
-        sbyte[] kAncilla_Belt_Yvel = { -8, 8, 0, 0 };
+        ReadOnlySpan<sbyte> kAncilla_Belt_Xvel = [0, 0, -8, 8];
+        ReadOnlySpan<sbyte> kAncilla_Belt_Yvel = [-8, 8, 0, 0];
         int j = ancilla_tile_attr[k] - 0x68;
         ancilla_y_vel[k] = (byte)kAncilla_Belt_Yvel[j];
         ancilla_x_vel[k] = (byte)kAncilla_Belt_Xvel[j];
@@ -1670,8 +1691,8 @@ public static partial class Ancilla
 
     public static void AddDashingDustEx(byte a, byte y, byte flag)
     {
-        sbyte[] kAddDashingDust_X = { 4, 4, 6, 0 };
-        sbyte[] kAddDashingDust_Y = { 20, 4, 16, 16 };
+        ReadOnlySpan<sbyte> kAddDashingDust_X = [4, 4, 6, 0];
+        ReadOnlySpan<sbyte> kAddDashingDust_Y = [20, 4, 16, 16];
         int k = Ancilla_AddAncilla(a, y);
         if (k >= 0)
         {
@@ -1712,7 +1733,7 @@ public static partial class Ancilla
 
     public static bool Ancilla_AddRupees(int k)
     {
-        byte[] kGiveRupeeGift_Tab = { 1, 5, 20, 100, 50 };
+        ReadOnlySpan<byte> kGiveRupeeGift_Tab = [1, 5, 20, 100, 50];
         byte a = ancilla_item_to_link[k];
         if (a == 0x34 || a == 0x35 || a == 0x36)
             link_rupees_goal = (ushort)(link_rupees_goal + kGiveRupeeGift_Tab[a - 0x34]);
@@ -1787,8 +1808,8 @@ public static partial class Ancilla
     private static readonly sbyte[] kIceRod_Yvel_C = { -48, 48, 0, 0 };   // (a version's own: tools/RomData/code_operands.txt)
     public static void AncillaAdd_IceRodShot(byte a, byte y)
     {
-        sbyte[] kIceRod_X = { 0, 0, -20, 20 };
-        sbyte[] kIceRod_Y = { -16, 24, 8, 8 };
+        ReadOnlySpan<sbyte> kIceRod_X = [0, 0, -20, 20];
+        ReadOnlySpan<sbyte> kIceRod_Y = [-16, 24, 8, 8];
         sbyte[] kIceRod_Xvel = VersionTables.SBytes("kIceRod_Xvel", kIceRod_Xvel_C);
         sbyte[] kIceRod_Yvel = VersionTables.SBytes("kIceRod_Yvel", kIceRod_Yvel_C);
 
@@ -1832,8 +1853,8 @@ public static partial class Ancilla
 
     public static void AncillaAdd_LampFlame(byte a, byte y)
     {
-        sbyte[] kLampFlame_X = { 0, 0, -20, 18 };
-        sbyte[] kLampFlame_Y = { -16, 24, 4, 4 };
+        ReadOnlySpan<sbyte> kLampFlame_X = [0, 0, -20, 18];
+        ReadOnlySpan<sbyte> kLampFlame_Y = [-16, 24, 4, 4];
         int k = Ancilla_AddAncilla(a, y);
         if (k >= 0)
         {
@@ -1849,10 +1870,10 @@ public static partial class Ancilla
 
     public static void AncillaAdd_MagicPowder(byte a, byte y)
     {
-        sbyte[] kMagicPower_X = { -2, -2, -12, 12 };
-        sbyte[] kMagicPower_Y = { 0, 20, 16, 16 };
-        sbyte[] kMagicPower_X1 = { 10, 10, -8, 28 };
-        sbyte[] kMagicPower_Y1 = { 1, 40, 22, 22 };
+        ReadOnlySpan<sbyte> kMagicPower_X = [-2, -2, -12, 12];
+        ReadOnlySpan<sbyte> kMagicPower_Y = [0, 20, 16, 16];
+        ReadOnlySpan<sbyte> kMagicPower_X1 = [10, 10, -8, 28];
+        ReadOnlySpan<sbyte> kMagicPower_Y1 = [1, 40, 22, 22];
 
         int k = Ancilla_AddAncilla(a, y);
         if (k >= 0)
@@ -1879,8 +1900,8 @@ public static partial class Ancilla
 
     public static void AncillaAdd_WallTapSpark(byte a, byte y)
     {
-        sbyte[] kWallTapSpark_X = { 11, 10, -12, 29 };
-        sbyte[] kWallTapSpark_Y = { -4, 32, 17, 17 };
+        ReadOnlySpan<sbyte> kWallTapSpark_X = [11, 10, -12, 29];
+        ReadOnlySpan<sbyte> kWallTapSpark_Y = [-4, 32, 17, 17];
         int k = Ancilla_AddAncilla(a, y);
         if (k >= 0)
         {
@@ -1905,8 +1926,8 @@ public static partial class Ancilla
 
     public static void AncillaAdd_DashTremor(byte a, byte y)
     {
-        byte[] kAddDashTremor_Dir = { 2, 2, 0, 0 };
-        byte[] kAddDashTremor_Tab = { 0x80, 0x78 };
+        ReadOnlySpan<byte> kAddDashTremor_Dir = [2, 2, 0, 0];
+        ReadOnlySpan<byte> kAddDashTremor_Tab = [0x80, 0x78];
         if (AncillaAdd_CheckForPresence(a))
             return;
         int k = Ancilla_AddAncilla(a, y);
@@ -1950,8 +1971,8 @@ public static partial class Ancilla
 
     public static void Ancilla_AddHitStars(byte a, byte y)
     {
-        sbyte[] kShovelHitStars_XY = { 21, -11, 21, 11, 3, -6, 21, 5, 16, -14, 16, 14 };
-        sbyte[] kShovelHitStars_X2 = { -3, 19, 2, 13, -6, 22 };
+        ReadOnlySpan<sbyte> kShovelHitStars_XY = [21, -11, 21, 11, 3, -6, 21, 5, 16, -14, 16, 14];
+        ReadOnlySpan<sbyte> kShovelHitStars_X2 = [-3, 19, 2, 13, -6, 22];
         int k = Ancilla_AddAncilla(a, y);
         if (k >= 0)
         {
@@ -1979,8 +2000,8 @@ public static partial class Ancilla
 
     public static void AncillaAdd_SpinAttackInitSpark(byte a, byte x, byte y)
     {
-        sbyte[] kSpinAttackStartSparkle_Y = { 32, -8, 10, 20 };
-        sbyte[] kSpinAttackStartSparkle_X = { 10, 7, 28, -10 };
+        ReadOnlySpan<sbyte> kSpinAttackStartSparkle_Y = [32, -8, 10, 20];
+        ReadOnlySpan<sbyte> kSpinAttackStartSparkle_X = [10, 7, 28, -10];
         int k = Ancilla_AddAncilla(a, y);
         for (int i = 4; i >= 0; i--)
         {
@@ -2162,10 +2183,10 @@ public static partial class Ancilla
     private static readonly sbyte[] kSwordBeam_Xvel_C = { 0, 0, -64, 64 };   // (a version's own: tools/RomData/code_operands.txt)
     public static void AddSwordBeam(byte y)
     {
-        sbyte[] kSwordBeam_X = { -8, -10, -22, 4 };
-        sbyte[] kSwordBeam_Y = { -24, 8, -6, -6 };
+        ReadOnlySpan<sbyte> kSwordBeam_X = [-8, -10, -22, 4];
+        ReadOnlySpan<sbyte> kSwordBeam_Y = [-24, 8, -6, -6];
         sbyte[] kSwordBeam_S = VersionTables.SBytes("kSwordBeam_S", kSwordBeam_S_C);
-        byte[] kSwordBeam_Tab = { 0x21, 0x1d, 0x19, 0x15, 3, 0x3e, 0x3a, 0x36, 0x12, 0xe, 0xa, 6, 0x31, 0x2d, 0x29, 0x25 };
+        ReadOnlySpan<byte> kSwordBeam_Tab = [0x21, 0x1d, 0x19, 0x15, 3, 0x3e, 0x3a, 0x36, 0x12, 0xe, 0xa, 6, 0x31, 0x2d, 0x29, 0x25];
         sbyte[] kSwordBeam_Yvel = VersionTables.SBytes("kSwordBeam_Yvel", kSwordBeam_Yvel_C);
         sbyte[] kSwordBeam_Xvel = VersionTables.SBytes("kSwordBeam_Xvel", kSwordBeam_Xvel_C);
 
@@ -2205,10 +2226,10 @@ public static partial class Ancilla
 
     public static void AncillaSpawn_SwordChargeSparkle()
     {
-        byte[] kSwordChargeSparkle_A = { 0, 0, 7, 7 };
-        byte[] kSwordChargeSparkle_B = { 0x70, 0x70, 0, 0 };
-        byte[] kSwordChargeSparkle_X = { 0, 3, 4, 5 };
-        byte[] kSwordChargeSparkle_Y = { 5, 12, 8, 8 };
+        ReadOnlySpan<byte> kSwordChargeSparkle_A = [0, 0, 7, 7];
+        ReadOnlySpan<byte> kSwordChargeSparkle_B = [0x70, 0x70, 0, 0];
+        ReadOnlySpan<byte> kSwordChargeSparkle_X = [0, 3, 4, 5];
+        ReadOnlySpan<byte> kSwordChargeSparkle_Y = [5, 12, 8, 8];
         int k = Ancilla_AllocHigh();
         if (k < 0) return;
         Ram.ancilla_type[k] = 0x3c;
@@ -2525,8 +2546,8 @@ public static partial class Ancilla
     private static readonly sbyte[] kShootBow_Yvel_C = { -48, 48, 0, 0 };   // (a version's own: tools/RomData/code_operands.txt)
     public static int AncillaAdd_Arrow(byte a, byte ax, byte ay, ushort xcoord, ushort ycoord)
     {
-        sbyte[] kShootBow_X = { 4, 4, 0, 4 };
-        sbyte[] kShootBow_Y = { -4, 3, 4, 4 };
+        ReadOnlySpan<sbyte> kShootBow_X = [4, 4, 0, 4];
+        ReadOnlySpan<sbyte> kShootBow_Y = [-4, 3, 4, 4];
         sbyte[] kShootBow_Xvel = VersionTables.SBytes("kShootBow_Xvel", kShootBow_Xvel_C);
         sbyte[] kShootBow_Yvel = VersionTables.SBytes("kShootBow_Yvel", kShootBow_Yvel_C);
 
@@ -2554,11 +2575,11 @@ public static partial class Ancilla
 
     public static int AncillaAdd_FallingPrize(byte a, byte item_idx, byte yv)
     {
-        sbyte[] kFallingItem_Type = { 0x10, 0x37, 0x39, 0x38, 0x26, 0xf, 0x20 };
-        sbyte[] kFallingItem_G = { 0x40, 0, 0, 0, 0, -1, 0 };
-        short[] kFallingItem_X = { 0x78, 0x78, 0x78, 0x78, 0x78, 0x80, 0x78 };
-        short[] kFallingItem_Y = { 0x48, 0x78, 0x78, 0x78, 0x78, 0x68, 0x78 };
-        byte[] kFallingItem_Z = { 0x60, 0x80, 0x80, 0x80, 0x80, 0x80, 0x80 };
+        ReadOnlySpan<sbyte> kFallingItem_Type = [0x10, 0x37, 0x39, 0x38, 0x26, 0xf, 0x20];
+        ReadOnlySpan<sbyte> kFallingItem_G = [0x40, 0, 0, 0, 0, -1, 0];
+        ReadOnlySpan<short> kFallingItem_X = [0x78, 0x78, 0x78, 0x78, 0x78, 0x80, 0x78];
+        ReadOnlySpan<short> kFallingItem_Y = [0x48, 0x78, 0x78, 0x78, 0x78, 0x68, 0x78];
+        ReadOnlySpan<byte> kFallingItem_Z = [0x60, 0x80, 0x80, 0x80, 0x80, 0x80, 0x80];
 
         link_receiveitem_index = item_idx;
         int k = Ancilla_AddAncilla(a, yv);
@@ -2649,8 +2670,8 @@ public static partial class Ancilla
         }
         else
         {
-            sbyte[] kCaneOfSomaria_Y = { -8, 31, 17, 17 };
-            sbyte[] kCaneOfSomaria_X = { 8, 8, -8, 23 };
+            ReadOnlySpan<sbyte> kCaneOfSomaria_Y = [-8, 31, 17, 17];
+            ReadOnlySpan<sbyte> kCaneOfSomaria_X = [8, 8, -8, 23];
             int j = link_direction_facing >> 1;
             Ancilla_SetX(k, (ushort)(link_x_coord + kCaneOfSomaria_X[j]));
             Ancilla_SetY(k, (ushort)(link_y_coord + kCaneOfSomaria_Y[j]));
@@ -2661,8 +2682,8 @@ public static partial class Ancilla
 
     public static void SomariaBlock_CheckForTransitTile(int k)
     {
-        sbyte[] kSomariaTransitLine_X = { -8, 0, 8, -8, 0, 8, -16, -16, -16, 16, 16, 16 };
-        sbyte[] kSomariaTransitLine_Y = { -16, -16, -16, 16, 16, 16, -8, 0, 8, -8, 0, 8 };
+        ReadOnlySpan<sbyte> kSomariaTransitLine_X = [-8, 0, 8, -8, 0, 8, -16, -16, -16, 16, 16, 16];
+        ReadOnlySpan<sbyte> kSomariaTransitLine_Y = [-16, -16, -16, 16, 16, 16, -8, 0, 8, -8, 0, 8];
         if (dung_unk6 == 0) return;
         for (int j = 11; j >= 0; j--)
         {
@@ -2683,8 +2704,8 @@ public static partial class Ancilla
 
     public static bool Ancilla_CheckInitialTileCollision_Class2(int k)
     {
-        short[] kAncilla_InitialTileColl_Y = { 15, 16, 28, 24, 12, 12, 12, 12, 8 };
-        short[] kAncilla_InitialTileColl_X = { 8, 8, 8, 8, -1, 0, 17, 16, 0x4b8b };
+        ReadOnlySpan<short> kAncilla_InitialTileColl_Y = [15, 16, 28, 24, 12, 12, 12, 12, 8];
+        ReadOnlySpan<short> kAncilla_InitialTileColl_X = [8, 8, 8, 8, -1, 0, 17, 16, 0x4b8b];
         int j = ancilla_dir[k] * 2;
         for (int n = 2; n >= 0; n--, j++)
         {
@@ -2713,20 +2734,20 @@ public static partial class Ancilla
 
     public static void AncillaAdd_TossedPondItem(byte a, byte xin, byte yin)
     {
-        byte[] kWishPondItem_X = {
+        ReadOnlySpan<byte> kWishPondItem_X = [
             4, 4, 4, 4, 4, 0, 0, 4, 4, 4, 4, 4, 5, 0, 0, 0,
             0, 0, 0, 4, 0, 4, 0, 0, 4, 0, 0, 0, 0, 0, 0, 0,
             0, 0, 0, 0, 11, 0, 0, 0, 2, 0, 5, 0, 0, 0, 0, 0,
             0, 0, 0, 0, 4, 4, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0,
             0, 0, 4, 4, 0, 4, 0, 0, 0, 4, 0, 0,
-        };
-        sbyte[] kWishPondItem_Y = {
+        ];
+        ReadOnlySpan<sbyte> kWishPondItem_Y = [
             -13, -13, -13, -13, -13, -12, -12, -13, -13, -12, -12, -12, -10, -12, -12, -12,
             -12, -12, -12, -12, -12, -12, -12, -12, -12, -12, -12, -12, -12, -12, -12, -12,
             -12, -12, -12, -13, -12, -12, -12, -12, -12, -12, -10, -12, -12, -12, -12, -12,
             -12, -12, -12, -12, -12, -12, -12, -12, -12, -12, -12, -12, -12, -12, -12, -12,
             -12, -12, -12, -12, -12, -12, -12, -12, -12, -13, -12, -12,
-        };
+        ];
 
         link_receiveitem_index = xin;
         int k = Ancilla_AddAncilla(a, yin);
@@ -2764,8 +2785,8 @@ public static partial class Ancilla
 
     public static void SomariaBlock_SpawnBullets(int k)
     {
-        sbyte[] kSpawnCentrifugalQuad_X = { -8, -8, -9, -4 };
-        sbyte[] kSpawnCentrifugalQuad_Y = { -15, -4, -8, -8 };
+        ReadOnlySpan<sbyte> kSpawnCentrifugalQuad_X = [-8, -8, -9, -4];
+        ReadOnlySpan<sbyte> kSpawnCentrifugalQuad_Y = [-15, -4, -8, -8];
 
         byte z = (ancilla_z[k] == 0xff) ? (byte)0 : ancilla_z[k];
         ushort bx = Ancilla_GetX(k);

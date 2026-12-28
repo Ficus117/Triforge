@@ -28,6 +28,17 @@ public interface IHeldPicture
     void Draw(int x, int y, int width);
 }
 
+/// <summary>What a dungeon gives once its boss is beaten, when it is neither a pendant nor a crystal of the game's (<see cref="IWorldRules.OwnPrize"/>).</summary>
+public interface IDungeonPrize
+{
+    /// <summary>Link had it: nothing falls, the doors are open.</summary>
+    bool Taken { get; }
+    /// <summary>Link touches it: the item (receipt) he gets, for which <see cref="IItemFlow.ItemToGive"/> is asked as for any.</summary>
+    byte Take();
+    /// <summary>What falls, as Link sees it now.</summary>
+    IHeldPicture Picture { get; }
+}
+
 /// <summary>The item Link holds up (Ancilla22_ItemReceipt), as the game and the layers above share it.</summary>
 public static class HeldItem
 {
@@ -43,6 +54,10 @@ public static class HeldItem
     /// <summary>A boss's heart container gave another item: its receipt lets Link go at the end, as the heart
     /// container's does (else he stays held still after the boss).</summary>
     public static bool BossHeartReplaced;
+
+    /// <summary>The item is a dungeon's prize of a mod's own (<see cref="IDungeonPrize"/>): the music of a pendant, whose end
+    /// is waited for, then out of the dungeon, whatever the item.</summary>
+    public static bool DungeonPrize;
 }
 
 /// <summary>Where the item being given comes from, for the layers above.</summary>

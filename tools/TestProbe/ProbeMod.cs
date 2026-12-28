@@ -52,10 +52,16 @@ public sealed class ProbeMod : Mod
         ProbeStates.Start(ctx);
         ProbeBreak.Start(ctx);
         ProbeUnder.Start(ctx);
+        ProbeLights.Start(ctx);
+        ProbeFiles.Start(ctx);
+        ProbeHouse.Start(ctx);
+        ProbeMouse.Start(ctx);
         ProbeShaders.Start(ctx);
         ProbeColors.Start(ctx);
         ProbeStyles.Start(ctx);
         ProbeMoves.Start(ctx);
+        ProbeCamera.Start(ctx);
+        ProbeThinking.Start(ctx);
         ProbeDungeonMap.Start(ctx);
         ProbeDrawings.Start(ctx);
         ProbeSlots.Start(ctx);
@@ -379,18 +385,34 @@ public sealed class ProbeMod : Mod
             });
         }
         // PSTAIRS=N with PROBE=room:RRRR: once in the room, Link is put below its N-th staircase going to another floor (all
-        // are logged) and walks up into it.
+        // are logged) and walks up into it. PSTAIRS=hole | warp: on a hole of the room, on its warp tile; with :RR, of the room
+        // RR joined to it (by a mod, PENTRANCE giving the way in).
         if (Game.Launch.Get("PSTAIRS") is { Length: > 0 } stairs && p.StartsWith("room:"))
         {
             int sr = Convert.ToInt32(p[5..], 16), sw = -1;
-            Game.Events.Input.Read.Subscribe(e => { if (sw is > 42 and < 200) e.Held |= Buttons.Up; });
+            byte onto = stairs.StartsWith("hole") ? (byte)0x20 : stairs.StartsWith("warp") ? (byte)0x4b : (byte)0;
+            int joined = onto != 0 && stairs.Contains(':') ? Convert.ToInt32(stairs[(stairs.IndexOf(':') + 1)..], 16) : -1;
+            Game.Events.Input.Read.Subscribe(e => { if (sw is > 42 and < 200 && onto == 0) e.Held |= Buttons.Up; });
             Game.Events.Frame.Ended.Subscribe(_ =>
             {
-                if (sw == -1 && Game.World.IsPlaying && RoomNumbers.Now == sr && Game.Memory.main_module_index == 7 && Game.Memory.submodule_index == 0) sw = 0;
+                if (sw == -1 && Game.World.IsPlaying && (RoomNumbers.Now == sr || joined >= 0 && Triforge.ZeldaGame.DungBigRoom.ActiveParts.Any(r => (r & 0xff) == joined)) && Game.Memory.main_module_index == 7 && Game.Memory.submodule_index == 0) sw = 0;
                 if (sw < 0 || sw > 1000) return;
-                if (sw < 200 && RoomNumbers.Now != sr) { ctx.Log($"stairs: in room {RoomNumbers.Now:x}, lower level {Triforge.ZeldaGame.Ram.link_is_on_lower_level}"); sw = 1001; return; }
+                if (joined >= 0 && sw == 39) sr = RoomNumbers.Now;
+                if (sw < 200 && sw > 39 && RoomNumbers.Now != sr) { ctx.Log($"stairs: in room {RoomNumbers.Now:x}, lower level {Triforge.ZeldaGame.Ram.link_is_on_lower_level}"); sw = 1001; return; }
                 if (sw++ != 40) return;
                 var found = new List<(int X, int Y, int Low, int Tile)>();
+                if (onto != 0)
+                {
+                    // (four tiles of it together: Link's feet are all on it)
+                    int part = joined < 0 ? sr : Triforge.ZeldaGame.DungBigRoom.ActiveParts.FirstOrDefault(r => (r & 0xff) == joined, sr);
+                    bool On(int q) => (joined < 0 ? Triforge.ZeldaGame.Ram.Get_dung_bg2_attr_table((ushort)q) : Triforge.ZeldaGame.DungBigRoom.PartRam(part, 0x12000 + q)) == onto;
+                    int at = Enumerable.Range(0, 0x1f80).FirstOrDefault(q => (q & 63) is > 0 and < 62 && On(q) && On(q + 1) && On(q + 64) && On(q + 65), -1);
+                    ctx.Log($"stairs: {stairs} of {part:x} at {(at & 63) * 8:x} {(at >> 6 & 63) * 8:x} floor {at >> 12}");
+                    if (at < 0) return;
+                    (Game.Link.X, Game.Link.Y) = ((part & 15) * 512 + (at & 63) * 8, ((part >> 4) * 512 + (at >> 6 & 63) * 8 - 10) & 0xffff);
+                    Triforge.ZeldaGame.Ram.link_is_on_lower_level = (byte)(at >> 12);
+                    return;
+                }
                 for (int q = 0; q < 0x2000; q++)
                     if (Triforge.ZeldaGame.Ram.Get_dung_bg2_attr_table((ushort)q) is var t && t is 0x5e or 0x5f && (q & 63) > 0 && Triforge.ZeldaGame.Ram.Get_dung_bg2_attr_table((ushort)(q - 1)) != t)
                         found.Add(((q & 63) * 8, (q >> 6 & 63) * 8, q >> 12, t));
@@ -1820,6 +1842,20 @@ public sealed class ProbeMod : Mod
         }
         // PSAVESET=37e=02,366=40: those bytes of the game file (Game.File offsets and values, hex) set at the first frame
         // of play (a game file in a given state: keys, items...).
+        // PVIEW=N: outdoors, every N frames: Link, the view, its bounds, and how far the open world's walls (OwWalls) moved it
+        if (int.TryParse(Game.Launch.Get("PVIEW"), out int viewEvery) && viewEvery > 0)
+        {
+            var walls = Type.GetType("Triforge.ZeldaGame.OwWalls, Triforge.Game");   // (null: a build before it)
+            object Of(string name) => walls?.GetField(name, System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static)?.GetValue(null);
+            int U(int at) => BitConverter.ToUInt16(Triforge.ZeldaGame.Ram.g_ram, at);
+            Game.Events.Frame.Ended.Subscribe(_ =>
+            {
+                var mem = Game.Memory;
+                if (mem.main_module_index == 9 && mem.player_is_indoors == 0 && mem.frame_counter % viewEvery == 0)
+                    ctx.Log($"view: area {mem.overworld_area_index:x2} mod 9.{mem.submodule_index:x} link {Game.Link.X:x},{Game.Link.Y:x} view {mem.BG2HOFS_copy2:x},{mem.BG2VOFS_copy2:x} bounds {U(0x604):x}-{U(0x606):x},{U(0x600):x}-{U(0x602):x} walls {Of("s_x"):0.0},{Of("s_y"):0.0} moved {Of("s_movedX")},{Of("s_movedY")}");
+            });
+        }
+
         if (Game.Launch.Get("PSAVESET") is { Length: > 0 } saveSet)
         {
             // ("rXXX=VV": a byte of the RAM instead, e.g. r202 the item on Y)
@@ -2288,6 +2324,79 @@ public sealed class ProbeMod : Mod
                     : $"ai {Triforge.ZeldaGame.Ram.sprite_ai_state[slot]} leg {Triforge.ZeldaGame.Ram.sprite_B[slot]} pause {Triforge.ZeldaGame.Ram.sprite_pause[slot]}";
                 if (r != was) ctx.Log($"boy: frame {ft}, {r}, at {Triforge.ZeldaGame.Sprite.Sprite_GetX(slot):x},{Triforge.ZeldaGame.Sprite.Sprite_GetY(slot):x}, view {Triforge.ZeldaGame.Ram.BG2HOFS_copy2:x}, loaded {(Triforge.ZeldaGame.Ram.Get_overworld_sprite_was_loaded(blk >> 3) & 0x80 >> (blk & 7)) != 0}");
                 was = r;
+            });
+        }
+        // PITEMPLACES=1: the places the Randomizer tells the other mods (Game.Items.Places), each time the list changes ('places' lines).
+        if (Game.Launch.Get("PITEMPLACES") != null)
+        {
+            IReadOnlyList<ItemPlace> shown = null;
+            int lists = 0;
+            Game.Events.Frame.Ended.Subscribe(_ =>
+            {
+                var places = Game.Items.Places.All;
+                if (ReferenceEquals(places, shown)) return;
+                shown = places;
+                ctx.Log($"places {++lists}: told by {Game.Items.Places.ToldBy ?? "nobody"}, {places.Count}, {places.Count(p => p.IsTaken)} taken, " +
+                        string.Join(" ", places.GroupBy(p => p.Reach).Select(g => $"{g.Key} {g.Count()}")) + $", {places.Count(p => p.SeenItem != null)} seen");
+                if (lists <= 3)
+                    foreach (var p in places.Take(3)) ctx.Log($"places   {p} at {p.Spot} {(p.IsDarkWorld ? "dark" : "light")} {p.X},{p.Y} holds {p.SeenItem ?? "?"}");
+            });
+        }
+        // PWEAPONS=1: once in play, what each of the 16 classes of weapons takes from each kind of enemy, one line a kind.
+        if (Game.Launch.Get("PWEAPONS") != null)
+        {
+            bool said = false;
+            Game.Events.Frame.Ended.Subscribe(_ =>
+            {
+                if (said || !Game.World.IsPlaying) return;
+                said = true;
+                for (int kind = 0; kind < 0xd8; kind++)
+                    ctx.Log($"weapons {kind:x2} " + string.Join(" ", Enumerable.Range(0, 16).Select(type =>
+                    {
+                        int hurt = Triforge.ZeldaGame.GameHost.Enemies.HurtLike((byte)kind);
+                        int row = type * 8 | Triforge.ZeldaGame.GameHost.Enemies.WeaponRow(hurt, type, Triforge.ZeldaGame.Ram.g_ram[0x16000 + hurt * 16 + type]);
+                        return Triforge.ZeldaGame.GameHost.Items.WeaponDamage(row, (byte)Game.Items.Functions.OriginalWeaponDamage(row));
+                    })));
+            });
+        }
+        // PPEGS=1 (outdoors, once Link walks): the three pegs before Turtle Rock struck in the six orders; the one that opens it is logged.
+        if (Game.Launch.Get("PPEGS") != null)
+        {
+            bool struck = false;
+            Game.Events.Frame.Ended.Subscribe(_ =>
+            {
+                if (struck || !Game.World.IsPlaying || Game.World.IsIndoors) return;
+                struck = true;
+                var game = Triforge.ZeldaGame.Ram.g_ram;
+                var (area, module, flags, count) = (game[0x8a], game[0x11], game[0xf287], (game[0x4c8], game[0x4c9]));
+                var where = new (string Name, ushort At)[] { ("right", 0x826), ("top", 0x5a0), ("left", 0x81a) };
+                foreach (var order in new[] { "012", "021", "102", "120", "201", "210" })
+                {
+                    (game[0x8a], game[0xf287], game[0x4c8], game[0x4c9]) = (7, 0, 0, 0);
+                    foreach (char peg in order) Triforge.ZeldaGame.Overworld.HandlePegPuzzles(where[peg - '0'].At);
+                    ctx.Log($"pegs {string.Join(", ", order.Select(c => where[c - '0'].Name))}: {((game[0xf287] & 0x20) != 0 ? "OPEN" : "no")}");
+                }
+                (game[0x8a], game[0x11], game[0xf287], game[0x4c8], game[0x4c9]) = (area, module, flags, count.Item1, count.Item2);
+            });
+        }
+        // PMODMENU=LABEL[:FRAME]: at that frame (560) the screen or the menu of this label of a mod's page, opened.
+        if (Game.Launch.Get("PMODMENU") is { Length: > 0 } modMenu)
+        {
+            var words = modMenu.Split(':');
+            int at = words.Length > 1 ? int.Parse(words[1]) : 560, now = 0;
+            Game.Events.Frame.Ended.Subscribe(_ =>
+            {
+                if (++now != at) return;
+                const System.Reflection.BindingFlags any = System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic
+                    | System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.Instance;
+                foreach (var entry in (System.Collections.IEnumerable)typeof(ModContext).Assembly.GetType("Triforge.Modding.ModLoader").GetProperty("MenuEntries", any).GetValue(null))
+                {
+                    object Of(string name) => entry.GetType().GetProperty(name, any).GetValue(entry);
+                    if ((string)Of("Label") != words[0]) continue;
+                    if (Of("OpenHd") is Func<ModHdScreen> hd) Game.Ui.Screens.Open(hd());
+                    else if (Of("Build") is Func<ModMenu> menu) Game.Ui.Screens.Open(menu());
+                    ctx.Log($"menu: {words[0]} opened");
+                }
             });
         }
         // PMENU=KEY: at frame 300 the options opened on the line KEY (e.g. WorldMap: its live preview), kept open.
@@ -2984,6 +3093,21 @@ public sealed class ProbeMod : Mod
                     .Do(() => ctx.Log("cs text closed"))
                     .CameraBack(4)
                     .Do(() => ctx.Log($"cs camera back {Game.Camera.X:x} {Game.Camera.Y:x} led {Game.Camera.IsLed}"))
+                    .Start();
+            });
+        }
+        // PROBE=says: once outdoors, a cutscene of three texts one after the other, each closed by the player's button; logs each one.
+        if (p == "says")
+        {
+            bool said = false;
+            Game.Events.Frame.Ended.Subscribe(_ =>
+            {
+                if (said || !Game.World.IsPlaying || Game.World.IsIndoors) return;
+                said = true;
+                new Cutscene()
+                    .Say("The first text.").Do(() => ctx.Log("says: 1 closed"))
+                    .Say("The second text.").Do(() => ctx.Log("says: 2 closed"))
+                    .Say("The third text.").Do(() => ctx.Log("says: 3 closed"))
                     .Start();
             });
         }
@@ -4625,6 +4749,12 @@ public sealed class ProbeMod : Mod
                     int area = mem.overworld_area_index;
                     if (offAt >= 0)
                     {
+                        // POWTRACE=1: what the game keeps for the area, every 6 frames
+                        if (Game.Launch.Get("POWTRACE") == "1" && tk % 6 == 0)
+                        {
+                            int U(int at) => BitConverter.ToUInt16(Triforge.ZeldaGame.Ram.g_ram, at);
+                            ctx.Log($"owoff:   {tk} area {area:x2} mod {mem.main_module_index:x}.{mem.submodule_index:x} link {Game.Link.X:x},{Game.Link.Y:x} view {mem.BG2HOFS_copy2:x},{mem.BG2VOFS_copy2:x} bounds {U(0x604):x}-{U(0x606):x},{U(0x600):x}-{U(0x602):x} fits {Triforge.ZeldaGame.OpenWorld.FitsArea()} wrong {WrongTiles()}");
+                        }
                         if (house && tk >= offAt && inside >= 0)
                         {
                             if (inside == 0) { Game.World.EnterEntrance(EntranceId.KakarikoTavernSouth); inside = 1; }
@@ -5223,6 +5353,8 @@ public sealed class ProbeMod : Mod
                 entryRoom = ProbeBigRoom.Seam(ctx, NewPart, (r, x, y, w, t) => Go(r, x, y, w, t), Hold, Do, Where);
             else if (bigT == "live")
                 entryRoom = ProbeBigRoom.Live(ctx, NewPart, (r, x, y, w, t) => Go(r, x, y, w, t), Hold, Do, Where);
+            else if (bigT is "traps" or "slots" or "stands" or "behind")
+                entryRoom = ProbeWays.Start(bigT, ctx, NewPart, (r, x, y, w, t) => Go(r, x, y, w, t), Hold, Do, Where);
             else if (bigT == "boss")
                 entryRoom = ProbeBigRoom.Boss(ctx, NewPart, (r, x, y, w, t) => Go(r, x, y, w, t), Hold, Do, Where);
             else if (bigT == "dark" || bigT == "stairs")
@@ -5242,7 +5374,10 @@ public sealed class ProbeMod : Mod
                 }
                 else
                 {
-                    b.Objects[0].Add(new RoomObject((RoomSpecialObject)0x1e, 8, 4));
+                    a.Sprites.Add(new RoomSprite(SpriteId.Rat, 6, 24));   // (with PENEMIES=1: a sprite of the other part runs while Link takes them)
+                    // PSTAIRKIND=floor: the stairs down in the floor, as in the Palace of Darkness (else straight ones, in the wall)
+                    bool floor = Game.Launch.Get("PSTAIRKIND") == "floor";
+                    b.Objects[0].Add(floor ? new RoomObject(RoomSingleObject.FloorStairsUpRoom, 8, 4) : new RoomObject((RoomSpecialObject)0x1e, 8, 4));
                     b.SetStairDestination(0, (RoomId)0x11d1);
                     var to = NewPart();
                     to.Objects[0].Add(new RoomObject((RoomSpecialObject)0x29, 8, 55));
@@ -5286,6 +5421,7 @@ public sealed class ProbeMod : Mod
                     Go(h0, 0x180, 0x80, "toward the seam");
                     Go(h0 + 1, 0x50, 0x80, "right of the seam, below the stairs");
                     Do("cam", () => camLog = true);
+                    Do("rat", () => ctx.Log($"bo rat {Where()} sprites {string.Join(", ", Game.Actors.Sprites.Select(s => $"{s.Slot} {s.Type} {s.X:x} {s.Y:x}"))}"));
                     Go(h0 + 1, 0x50, 0x10, "up the stairs", 300);
                     Do("after", () => ctx.Log($"bo after {Where()}"));
                 }
@@ -5299,6 +5435,7 @@ public sealed class ProbeMod : Mod
                 {
                     a.Objects[0].Add(new RoomObject((RoomObjectId)0xa4, 46, 20, 0, 0));   // a hole near the seam, to the room below
                     a.HoleDestination = (RoomId)0x1180;
+                    b.Sprites.Add(new RoomSprite(SpriteId.Rat, 24, 24));   // (with PENEMIES=1: a sprite of the other part runs while Link falls)
                     Game.World.Rooms[(RoomId)0x1180].Set(NewPart());
                 }
                 else
@@ -5336,7 +5473,7 @@ public sealed class ProbeMod : Mod
             Game.Events.Input.Read.Subscribe(e =>
             {
                 int mod = Game.Memory.main_module_index, sub = Game.Memory.submodule_index;
-                if (bt3 < 0 && Game.World.IsIndoors && RoomNumbers.Now == entryRoom) bt3 = 0;
+                if (bt3 < 0 && Game.World.IsIndoors && (int)(Game.World.LoadedRoom ?? (RoomId)0xffff) == entryRoom) bt3 = 0;   // (a mod's room may stand for one of the game's)
                 if (bt3 < 0) return;
                 bt3++;
                 int room = Game.Memory.dungeon_room_index;
@@ -5371,7 +5508,7 @@ public sealed class ProbeMod : Mod
                         camLog = false;
                     }
                 }
-                if ((mod == 0x12 || mod == 0x0e && bigT is "own" or "boss") && bt3 % 40 < 3)
+                if ((mod == 0x12 || mod == 0x0e && bigT is "own" or "boss" or "stands") && bt3 % 40 < 3)
                     e.Held |= Buttons.A;   // the game over menu: Continue; a text: go on
                 if (si >= steps.Count || mod != 7 || sub != 0)
                     return;

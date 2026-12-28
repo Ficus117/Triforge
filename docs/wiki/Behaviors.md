@@ -30,12 +30,15 @@ Speeds in 1/16 pixel per frame (16 = one pixel each frame); places in world pixe
 | `static Behavior All(params IBehavior[] parts)` | Several behaviors each frame, in order (the moving ones run the game's look once). |
 | `static MoveBehavior Chase(int speed, IPlaced target = null)` | Goes straight at the target. |
 | `static MoveBehavior Flee(int speed, IPlaced from = null)` | Runs away from the target. |
+| `static MoveBehavior Hunt(int speed, IPlaced target = null, int reach = 512)` | Goes to the target by a way of its own, around walls, pits and water ([Sprite.WalkTo](Sprite)). When there is no way it goes as near as it can. `reach`: how far from itself it looks for one, in pixels ([Sprite.FindWay](Sprite)). |
 | `static MoveBehavior KeepDistance(int min, int max, int speed, IPlaced from = null)` | Stays between `min` and `max` pixels from the target. |
 | `static Behavior Near(int range, IBehavior near, IBehavior far = null, IPlaced target = null)` | `near` within `range` pixels of the target, else `far` (null: the game's own). |
 | `static MoveBehavior Patrol(int speed, bool loop, params (int, int)[] points)` | Walks from point to point (world pixels): back to the first after the last when `loop`, else back and forth. |
 | `static Behavior Shoot(CreatureType projectile, int every, int speed, int range = 0, IPlaced target = null)` | Shoots one of `projectile` at the target every `every` frames, from its place, when the target is within `range` pixels (0: any). It does not move: put it with a moving one ([Behaviors.All](Behaviors)). The shot's speed is set once the game has set it up. |
+| `static Behavior ShootAhead(Shot projectile, int every, int speed, int range = 0, IPlaced target = null, double skill = 1)` | [Behaviors.Shoot](Behaviors), at the place where the target will be when the shot gets there, by how it has been moving. `projectile`: What is shot. `every`: Frames from one shot to the next. `speed`: The shot's speed, in 1/16 pixel per frame. `range`: Only when the target is within so many pixels (0: any). `target`: Whom it shoots at (left out: its squad's target, or Link). `skill`: How well it judges: 1 right where the target will be, 0.5 half as far ahead, 0 where it is now. |
 | `static MoveBehavior Still()` | Stays where it is (the game's look and fight). |
 | `static MoveBehavior Wander(int speed, int radius = 64, int turnEvery = 60)` | Walks about at random around where it started, never farther than `radius` pixels, turning every `turnEvery` frames or at a wall. |
+| `static MoveBehavior Watch(int turnEvery = 50)` | Stays where it is and looks around, turning every `turnEvery` frames: a guard, a lookout. |
 | `static Behavior When(Func<Actor, bool> test, IBehavior then, IBehavior otherwise = null)` | `then` while the test holds, else `otherwise` (null: the game's own). |
 
-**Types used here:** [Actor](Actor), [Behavior](Behavior), [CreatureType](CreatureType), [IBehavior](IBehavior), [IPlaced](IPlaced), [MoveBehavior](MoveBehavior)
+**Types used here:** [Actor](Actor), [Behavior](Behavior), [CreatureType](CreatureType), [IBehavior](IBehavior), [IPlaced](IPlaced), [MoveBehavior](MoveBehavior), [Shot](Shot)

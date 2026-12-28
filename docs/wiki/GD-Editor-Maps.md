@@ -35,6 +35,18 @@ holds the blocks you kept with **Edit › Keep the tiles chosen as my object...*
 A click on a tile, or a rectangle dragged over several, makes it the brush. The brush shows under the mouse on the
 map, see-through, before you click.
 
+### Tiles of another place
+
+On a map of your own, **Tiles from**, at the top of the palette, shows the tiles of any other place of the game: Kakariko's houses and its
+weathervane, the castle's walls, the water of the Dark World. What you take there keeps its own picture and its own colors on your map,
+whatever the map looks like, and its water moves. A part of another map copied and pasted does the same.
+
+- The map's own look does not change: choose the map again in the list to be back to its own tiles.
+- The plain ground of the other place becomes your map's own ground, so that no square of another green is left around a tree.
+- **Give the whole map this look**, beside the list, turns the map itself: every tile that is its own is shown with that place's pictures.
+  The tiles taken elsewhere stay as they are.
+- Link walks on them, cuts them and lifts them as in the place they come from; what is left of a bush once cut keeps that place's colors.
+
 ### The tools
 
 | Tool | Key | What it does |
@@ -44,12 +56,52 @@ map, see-through, before you click.
 | **Rectangle** | R | Drag to fill a rectangle with the brush |
 | **Ellipse** | O | Drag to fill an ellipse with the brush |
 | **Fill** | G | Replaces the tiles alike that touch the one clicked |
+| **Terrain brush** | | Lower layer: drag to grow a patch of ground with its borders, from a sample of 3 x 3 tiles, or 5 x 3 with the inward corners (below) |
+| **Blend surfaces** | | A map of your own, lower layer: drag to paint sand, mud, gravel and others, blended into the ground and into each other (below) |
 | **Eraser** | E | Lower layer: puts the ground back (the map's most common tile). Upper layer: takes the tiles away. In a room: deletes the pieces under the mouse |
 
 ### Right click picks
 
 On a tile layer, a right click takes the tile under the mouse as the brush, as in RPG Maker; a right drag takes
 a block of tiles. Alt + click and a middle click do the same, and also take a room's piece.
+
+### The terrain brush
+
+It draws a patch of ground (dirt, sand, tall grass, water) and puts its borders by itself.
+
+1. Take a sample: right drag over 3 x 3 tiles of the map that show a whole small patch, its four corners, its borders and
+   its middle.
+2. Choose **Terrain brush**, beside **Fill**, and drag. The patch grows, its borders follow.
+
+A later stroke with the same sample joins the first one where they touch, even after the project was closed. One drag is
+one step to undo. The game gets ordinary tiles: you can go over them with any other tool.
+
+**The inward corners too.** Where a patch turns, the corner inside the turn has a tile of its own. To have it put as well,
+take a sample of 5 x 3 tiles: the 3 x 3 patch on the left, and at its right a square of 2 x 2 with the four inward corners
+(top left, top right, bottom left, bottom right). The two tiles left under that square do not count. The brush still
+paints 3 x 3 tiles, and going over an older patch with this sample mends its corners.
+
+### Blend surfaces
+
+It paints a surface on a map of your own, with edges that blend into what is beside it: the ground, or another surface.
+
+1. Choose **Blend surfaces**, beside **Terrain brush**. A list appears above the palette.
+2. Pick a surface in it: dirty grass, dry dirt, rocky ground, gravel, sand or mud.
+3. Drag over the ground. The brush paints 3 x 3 tiles, and the edges are made again as you go.
+
+**Restore local ground**, the last of the list, puts the plain ground back. One drag is one step to undo.
+
+**A surface of your choice.** With **Sampled ground and surface**, the first of the list, click a tile of the palette (one that is
+not animated): it is painted with a shaded edge into the ground. To choose the ground too, right drag over two tiles side by side:
+the ground on the left, the surface on the right.
+
+The brush only changes the plain ground Link walks on, the most common tile of the area the map takes its look from. Water,
+cliffs, trees, events, the start and what lies under the upper layer stay as they are. A map whose area is mostly water has no
+such ground: nothing is painted there.
+
+The surfaces are drawn from the player's own game, in the colors of the map's look: change the look, they follow. They
+are kept with the map as numbers, never as pictures, and go with **Share my game**. A map with a tileset of its own (a PNG)
+cannot have them, a map has one or the other.
 
 ### Select
 
@@ -83,7 +135,7 @@ undo.
 |---|---|---|
 | **Grid** | Ctrl+G | The tiles' grid |
 | **Tile types (what Link meets)** | C | Each square's type in colour: wall, water, grass, ledge... |
-| **Areas beside** | N | The areas around this one, faded along its edges; a click goes there |
+| **Areas beside** | N | The areas around this one, faded along its edges. With the **Pencil**, the brush paints on them too: a path or a river goes on across the edge. With **Select**, a click opens the area |
 | **The maps beside, named on the edges** | | A label on each edge names the map there; a click opens it |
 | **After its event** | | An area as it is once its event has happened (a hole opened, water drained, a grave pushed), its changed tiles marked; the brushes paint those tiles |
 | **The mirror's places** | | Where the mirror puts Link in the Light World; a click marks or unmarks a place |

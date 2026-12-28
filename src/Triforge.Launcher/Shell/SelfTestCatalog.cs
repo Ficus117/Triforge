@@ -119,6 +119,23 @@ internal static class SelfTestCatalog
             GameApi.Known(new Version(1, 0, 0, 0)) == null && GameApi.Known(new Version(14, 0, 0, 0)) == new Version(14, 0));
         check("versions compared by their numbers", Versions.Compare("1.10.0", "1.9.0") > 0 && Versions.Same("1.2", "1.2.0") && Versions.Compare("0.9", "1.0.0") < 0);
 
+        // (what a Flatpak's system says: its home in memory, its own folder, the downloads given, and as 1.0.6 was given them, a card)
+        var seen = SharedFolders.Read(new[]
+        {
+            "977 799 0:127 /newroot / rw,nosuid,nodev,relatime - tmpfs tmpfs rw,uid=1000,gid=1000",
+            "1054 977 8:32 /home/me/.var/app/triforge /home/me/.var/app/triforge rw,nosuid,nodev,relatime - ext4 /dev/sdc rw,discard",
+            "1055 977 8:32 /home/me/My\\040Downloads /home/me/My\\040Downloads rw,nosuid,nodev,relatime - ext4 /dev/sdc rw,discard",
+            "1056 977 8:32 /home/me/Downloads /home/me/Downloads ro,nosuid,nodev,relatime - ext4 /dev/sdc rw,discard",
+            "1057 977 0:24 /media /run/media ro,nosuid,nodev master:5 - tmpfs tmpfs rw,mode=755",
+            "1058 1057 179:1 / /run/media/me/card ro,nosuid,nodev,relatime master:9 - ext4 /dev/mmcblk0p1 rw",
+        });
+        bool Kept(string folder) => SharedFolders.Of(seen, folder) is { Memory: false, ReadOnly: false };
+        check("a Flatpak: a file is kept in the downloads it is given, never in the home folder that goes away with it; a card is only read",
+            Kept("/home/me/My Downloads") && Kept("/home/me/My Downloads/games") && Kept("/home/me/.var/app/triforge/data")
+            && !Kept("/home/me") && !Kept("/") && !Kept("/home/me/My Downloads2") && !Kept("/home/me/Downloads") && !Kept("/run/media/me/card/roms")
+            && !SharedFolders.Of(seen, "/run/media/me/card/roms").Memory && SharedFolders.Of(seen, "/run/media/me").Memory
+            && (OperatingSystem.IsLinux() || SharedFolders.Keeps(AppContext.BaseDirectory)));
+
         var ok = Library.Outcome(0, "OK A-1.0.0.tfmod: installed A 1.0.0 into Mods/A\n");
         var refused = Library.Outcome(1, "OK A-1.0.0.tfmod: installed already\r\nERROR B-2.0.0.tfmod: made for a newer Triforge (API 15.0)\r\n");
         var crashed = Library.Outcome(-1073741819, "");
@@ -142,6 +159,10 @@ internal static class SelfTestCatalog
             && News.UpdateOf(With(null), "1.0.0") == null
             && News.UpdateOf(With("{ \"version\": \"2.0.0\", \"url\": \"file:///C:/x.exe\" }"), "1.0.0") == null
             && News.UpdateOf(With("{ \"version\": 2, \"url\": 5 }"), "1.0.0") == null);
+        check("news: the same version is offered only to a copy made for another computer",
+            News.UpdateOf(With("{ \"version\": \"1.0.0\", \"url\": \"https://example.org/\", \"notes\": \"n\" }"), "1.0.0", same: true) is { Better: true, Notes: null, Version: "1.0.0" }
+            && News.UpdateOf(With("{ \"version\": \"1.1.0\", \"url\": \"https://example.org/\" }"), "1.0.0", same: true) == null
+            && !newer!.Better);
         var old = News.Parse("{ \"items\": [ { \"date\": \"2026-12-24\", \"title\": \"with a mistake\" } ] }");
         var fresh = News.Parse("{ \"items\": [ { \"date\": \"2026-12-24\", \"title\": \"corrected\" } ] }");
         var stale = News.Parse("{ \"items\": [ { \"date\": \"2026-11-01\", \"title\": \"old\" } ] }");
@@ -224,7 +245,7 @@ internal static class SelfTestCatalog
             deps: string.Join(",", ModInfo.OfPackage(file).Dependencies.Select(d => $"\"{d}\"")));
         string M(string id, string versions, string extra = "") => $"{{ \"id\": \"{id}\", \"name\": \"{id} name\", \"author\": \"A\", \"description\": \"d\", \"license\": \"MIT\", \"tags\": [\"test\"], {extra} \"versions\": [ {versions} ] }}";
         string index = "{ \"format\": 1, \"updated\": \"2026-12-20T00:00:00Z\", \"mods\": [ "
-            + M(real.Id, V(real.Version, "real.tfmod", realSha, realSize, real.Api ?? "14.0"), $"\"icon\": \"{server.Url}icon.png\", \"website\": \"https://example.org/\",") + ", "
+            + M(real.Id, V(real.Version, "real.tfmod", realSha, realSize, real.Api ?? "14.0"), $"\"icon\": \"{server.Url}icon.png\", \"website\": \"https://example.org/\", \"downloads\": 1234,") + ", "
             + M("SelfTestBadSha", V("1.0.0", "real.tfmod", new string('a', 64), realSize)) + ", "
             + M("SelfTestOtherId", V(real.Version, "real.tfmod", realSha, realSize)) + ", "
             + M("SelfTestSmaller", V("1.0.0", "real.tfmod", realSha, realSize - 1)) + ", "
@@ -252,6 +273,11 @@ internal static class SelfTestCatalog
         check($"catalogue: read from a file (--CATALOG), the entries that are not well formed left out ({listed.Length} kept)",
             changed && !Catalog.Offline && listed.Length == 7 && !listed.Contains("SelfTestHttp") && !listed.Contains("9 bad id") && !listed.Contains("SelfTestEmpty"));
         check("catalogue: kept for the next time without the internet", File.Exists(Path.Combine(ProfileStore.LauncherFolder, "catalog.json")));
+
+        // how many times a mod was downloaded: said on its card and on its page; a mod the catalogue tells nothing of has none
+        string list = JsonSerializer.Serialize(ModsBridge.CatalogList(false)), page = JsonSerializer.Serialize(ModsBridge.Details(real.Id));
+        check("catalogue: a mod's number of downloads told to the page, in the list and on its own page",
+            list.Contains("\"downloads\":1234") && list.Contains("\"downloads\":0") && page.Contains("\"downloads\":1234"));
 
         // the real mod: downloaded, checked, in the library, known as the catalogue's
         if (Library.VersionsOf(real.Id).Count > 0)

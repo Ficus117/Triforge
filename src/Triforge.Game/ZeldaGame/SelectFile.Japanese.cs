@@ -161,7 +161,7 @@ public static partial class SelectFile
                     return;
                 }
                 music_control = 0xf1;
-                BitConverter.GetBytes((ushort)(selectfile_R16 * 0x500)).CopyTo(Ram.g_ram, 0);
+                BitConverter.TryWriteBytes(Ram.g_ram.AsSpan(0), (ushort)(selectfile_R16 * 0x500));
                 srm_var1 = (ushort)(selectfile_R16 * 2 + 2);
                 CopySaveToWRAM();
                 return;
@@ -186,8 +186,8 @@ public static partial class SelectFile
         // A used file on the file select and the erase screen: Link, the death count, the 4 letters, the hearts.
         private static void FileSelect_CopyNameToStripes(int k)
         {
-            ushort[] kNameOffset = { 0x0a, 0x6e, 0xd2 };
-            ushort[] kHeartsOffset = { 0x1e, 0x82, 0xe6 };
+            ReadOnlySpan<ushort> kNameOffset = [0x0a, 0x6e, 0xd2];
+            ReadOnlySpan<ushort> kHeartsOffset = [0x1e, 0x82, 0xe6];
 
             FileSelect_DrawLink(k);
             FileSelect_DrawDeaths(k);
@@ -218,13 +218,13 @@ public static partial class SelectFile
         // ========== FileSelect_DrawLink (0C:D594) ==========
         private static void FileSelect_DrawLink(int k)
         {
-            byte[] kOffsetY = { 0x45, 0x65, 0x85 };
-            byte[] kOamOffset = { 0x28, 0x3c, 0x50 };
-            byte[] kSwordGfx = { 0x85, 0xa1, 0xa1, 0xa1 };
-            byte[] kShieldGfx = { 0xc4, 0xca, 0xe0 };
-            byte[] kSwordProps = { 0x72, 0x76, 0x7a };
-            byte[] kShieldProps = { 0x32, 0x36, 0x3a };
-            byte[] kLinkProps = { 0x30, 0x34, 0x38 };
+            ReadOnlySpan<byte> kOffsetY = [0x45, 0x65, 0x85];
+            ReadOnlySpan<byte> kOamOffset = [0x28, 0x3c, 0x50];
+            ReadOnlySpan<byte> kSwordGfx = [0x85, 0xa1, 0xa1, 0xa1];
+            ReadOnlySpan<byte> kShieldGfx = [0xc4, 0xca, 0xe0];
+            ReadOnlySpan<byte> kSwordProps = [0x72, 0x76, 0x7a];
+            ReadOnlySpan<byte> kShieldProps = [0x32, 0x36, 0x3a];
+            ReadOnlySpan<byte> kLinkProps = [0x30, 0x34, 0x38];
 
             link_dma_graphics_index = 0x116 * 2;
             byte[] sram = ZeldaRtl.Env.sram;
@@ -257,10 +257,10 @@ public static partial class SelectFile
         // ========== FileSelect_DrawDeaths (0C:D6C0) ==========
         private static void FileSelect_DrawDeaths(int k)
         {
-            byte[] kDigitChar = { 0xd0, 0xac, 0xad, 0xbc, 0xbd, 0xae, 0xaf, 0xbe, 0xbf, 0xc0 };
-            byte[] kBufferOffset = { 0x04, 0x10, 0x1c };
-            byte[] kDigitPositionX = { 0x34, 0x2c, 0x24 };   // ones, tens, hundreds
-            byte[] kDigitPositionY = { 0x59, 0x79, 0x99 };
+            ReadOnlySpan<byte> kDigitChar = [0xd0, 0xac, 0xad, 0xbc, 0xbd, 0xae, 0xaf, 0xbe, 0xbf, 0xc0];
+            ReadOnlySpan<byte> kBufferOffset = [0x04, 0x10, 0x1c];
+            ReadOnlySpan<byte> kDigitPositionX = [0x34, 0x2c, 0x24];   // ones, tens, hundreds
+            ReadOnlySpan<byte> kDigitPositionY = [0x59, 0x79, 0x99];
 
             int deaths = BitConverter.ToUInt16(ZeldaRtl.Env.sram, k * 0x500 + kSrmOffs_DiedCounter);
             if (deaths == 0xffff)
@@ -326,7 +326,7 @@ public static partial class SelectFile
         // ========== FilePicker_DeleteHeaderStripe (0C:CFBB) ==========
         private static void FilePicker_DeleteHeaderStripe()
         {
-            ushort[] kOffset = { 4, 0x16 };
+            ReadOnlySpan<ushort> kOffset = [4, 0x16];
             for (int j = 1; j >= 0; j--)
             {
                 int dst = vram_upload_data_offset + kOffset[j];
@@ -338,9 +338,9 @@ public static partial class SelectFile
         // ========== CopyFile_SelectionAndBlinker (0C:D02E) ==========
         private static void CopyFile_SelectionAndBlinker()
         {
-            byte[] kCopyFile_FairyHeight = { 0x47, 0x67, 0x87, 0xc7 };
-            ushort[] kCopyFile_NameStripeBufferOffset = { 0x2c, 0x58, 0x84 };
-            byte[] kCopyFile_TargetStripeOffsetAdjuster = { 0x00, 0x0c };
+            ReadOnlySpan<byte> kCopyFile_FairyHeight = [0x47, 0x67, 0x87, 0xc7];
+            ReadOnlySpan<ushort> kCopyFile_NameStripeBufferOffset = [0x2c, 0x58, 0x84];
+            ReadOnlySpan<byte> kCopyFile_TargetStripeOffsetAdjuster = [0x00, 0x0c];
 
             vram_upload_offset = 0xc0;
             byte[] header = Table("CopyFile_HeaderStripe");
@@ -420,10 +420,10 @@ public static partial class SelectFile
         // ========== CopyFile_TargetSelectionAndBlink (0C:D173) ==========
         private static void CopyFile_TargetSelectionAndBlink()
         {
-            byte[] kCopyFile_TargetFairyX = { 0x8c, 0x8c, 0x14 };
-            byte[] kCopyFile_TargetFairyY = { 0x47, 0x67, 0xc7 };
-            ushort[] kCopyFile_BufferOffset = { 0x28, 0x54 };
-            ushort[] kCopyFile_TargetNumerals = { 0x1d41, 0x1d42, 0x1d43 };
+            ReadOnlySpan<byte> kCopyFile_TargetFairyX = [0x8c, 0x8c, 0x14];
+            ReadOnlySpan<byte> kCopyFile_TargetFairyY = [0x47, 0x67, 0xc7];
+            ReadOnlySpan<ushort> kCopyFile_BufferOffset = [0x28, 0x54];
+            ReadOnlySpan<ushort> kCopyFile_TargetNumerals = [0x1d41, 0x1d42, 0x1d43];
 
             // the two files it can be copied to
             for (int t = 4, x = 1; t >= 0; t -= 2)
@@ -501,7 +501,7 @@ public static partial class SelectFile
         // ========== CopyFile_HandleConfirmation (0C:D263) ==========
         private static void CopyFile_HandleConfirmation()
         {
-            byte[] kFairyY = { 0xae, 0xc7 };
+            ReadOnlySpan<byte> kFairyY = [0xae, 0xc7];
             FileSelect_DrawFairy(0x14, kFairyY[selectfile_R16]);
 
             byte a = (byte)((filtered_joypad_L & 0xc0 | filtered_joypad_H) & 0xfc);
@@ -564,8 +564,8 @@ public static partial class SelectFile
         // ========== KILLFile_ChooseTarget (0C:D391) ==========
         private static void KILLFile_ChooseTarget()
         {
-            byte[] kKILLFile_FairyY = { 0x4a, 0x6a, 0x8a, 0xc7 };
-            byte[] kKILL_OK_FileNameStripesAdjustment = { 0x00, 0x0c };
+            ReadOnlySpan<byte> kKILLFile_FairyY = [0x4a, 0x6a, 0x8a, 0xc7];
+            ReadOnlySpan<byte> kKILL_OK_FileNameStripesAdjustment = [0x00, 0x0c];
 
             byte[] blank = Table("KILLFile_BlankNameStripes");
             Array.Copy(blank, 0, Ram.g_ram, vram_upload_data_offset, blank.Length);
@@ -632,7 +632,7 @@ public static partial class SelectFile
         // The C's SelectFile_Func16, which also draws Link and the death count of the file to erase.
         private static void KILLFile_VerifyDeletion()
         {
-            byte[] kFairyPosY = { 0xa7, 0xc7 };
+            ReadOnlySpan<byte> kFairyPosY = [0xa7, 0xc7];
 
             FileSelect_DrawLink(subsubmodule_index);
             FileSelect_DrawDeaths(subsubmodule_index);
@@ -693,7 +693,7 @@ public static partial class SelectFile
             attract_legend_ctr = (ushort)offs;
             Array.Clear(ZeldaRtl.Env.sram, offs, 0x500);
             for (int i = 0; i < 4; i++)
-                BitConverter.GetBytes(kNameBlank).CopyTo(ZeldaRtl.Env.sram, offs + kSrmOffs_Name + i * 2);
+                BitConverter.TryWriteBytes(ZeldaRtl.Env.sram.AsSpan(offs + kSrmOffs_Name + i * 2), kNameBlank);
         }
 
         /// <summary>The name screen's tables in its bank, from NameFile_CharacterLayout (0C:D7DF: 320 bytes) on, as the
@@ -808,7 +808,7 @@ public static partial class SelectFile
                 {
                     // the font's code to its tile in the 8x16 sheet
                     ushort tile = (ushort)((c & 0xf0) << 1 | (c & 0x0f));
-                    BitConverter.GetBytes(tile).CopyTo(ZeldaRtl.Env.sram, attract_legend_ctr + selectfile_var4 * 2 + kSrmOffs_Name);
+                    BitConverter.TryWriteBytes(ZeldaRtl.Env.sram.AsSpan(attract_legend_ctr + selectfile_var4 * 2 + kSrmOffs_Name), tile);
                     NameFile_DrawSelectedCharacter(selectfile_var4, tile);
                     selectfile_var4 = (byte)((selectfile_var4 + 1) & 3);
                     return;
@@ -834,10 +834,10 @@ public static partial class SelectFile
             srm_var1 = (ushort)(selectfile_R16 * 2 + 2);
             byte[] sram = ZeldaRtl.Env.sram;
             int off = selectfile_R16 * 0x500;
-            BitConverter.GetBytes((ushort)0x55aa).CopyTo(sram, off + kFileUsed);
-            BitConverter.GetBytes((ushort)0xf000).CopyTo(sram, off + 0x20c);
-            BitConverter.GetBytes((ushort)0xf000).CopyTo(sram, off + 0x20e);
-            BitConverter.GetBytes((ushort)0xffff).CopyTo(sram, off + kSrmOffs_DiedCounter);
+            BitConverter.TryWriteBytes(sram.AsSpan(off + kFileUsed), (ushort)0x55aa);
+            BitConverter.TryWriteBytes(sram.AsSpan(off + 0x20c), (ushort)0xf000);
+            BitConverter.TryWriteBytes(sram.AsSpan(off + 0x20e), (ushort)0xf000);
+            BitConverter.TryWriteBytes(sram.AsSpan(off + kSrmOffs_DiedCounter), (ushort)0xffff);
             Array.Copy(kSramInit, 0, sram, off + 0x340, 60);   // DefaultSaveFileItems+0x3C: the same bytes
             GameHost.Story.NewFileMade(sram, off);   // port: a new file's start (the editor's database, mods)
             Intro_FixCksum(sram, off);
@@ -903,7 +903,7 @@ public static partial class SelectFile
         // ========== NameFile_DrawSelectedCharacter (0C:DC8A) ==========
         private static void NameFile_DrawSelectedCharacter(int k, ushort chr)
         {
-            ushort[] kVramPositionLow = { 0x75, 0x77, 0x79, 0x7b };
+            ReadOnlySpan<ushort> kVramPositionLow = [0x75, 0x77, 0x79, 0x7b];
             int dst = vram_upload_data_offset;
             ushort addr = (ushort)(0x6000 | kVramPositionLow[k]);
             WriteU16(dst, Swap16(addr));

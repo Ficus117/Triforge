@@ -53,13 +53,13 @@ public static partial class Hud
     private static ushort uvram_read(int index)
         => BitConverter.ToUInt16(g_ram, 0x1000 + index * 2);
     private static void uvram_write(int index, ushort value)
-        => BitConverter.GetBytes(value).CopyTo(g_ram, 0x1000 + index * 2);
+        => BitConverter.TryWriteBytes(g_ram.AsSpan(0x1000 + index * 2), value);
 
     // --- Helper: hud_tile_indices_buffer as ushort array at g_ram+0xC700 ---
     private static ushort hud_read(int index)
         => BitConverter.ToUInt16(g_ram, 0xC700 + index * 2);
     private static void hud_write(int index, ushort value)
-        => BitConverter.GetBytes(value).CopyTo(g_ram, 0xC700 + index * 2);
+        => BitConverter.TryWriteBytes(g_ram.AsSpan(0xC700 + index * 2), value);
 
     // --- Helper: link_bottle_info ---
     private static byte get_link_bottle_info(int i) => g_ram[0xF35C + i];
@@ -388,7 +388,7 @@ public static partial class Hud
         uvram_write(p + HUDXY(-1, 2), (ushort)(pp | 0x2060 | 0x8000));
     }
 
-    private static void DrawHudComponents(int dstIdx, ushort[] src, int w, int h)
+    private static void DrawHudComponents(int dstIdx, ReadOnlySpan<ushort> src, int w, int h)
     {
         int si = 0;
         for (int row = 0; row < h; row++)
@@ -544,7 +544,7 @@ public static partial class Hud
         if (a == 0xc0)
             a = 0;
         // WORD(hud_floor_changed_timer) = a
-        BitConverter.GetBytes(a).CopyTo(g_ram, 0x4A0);
+        BitConverter.TryWriteBytes(g_ram.AsSpan(0x4A0), a);
 
         // port: the tiles around the floor's number, a version's own (VersionTables)
         ushort[] kBase = VersionTables.Words("kHudFloorIndicator_Base", new ushort[] { 0x251e, 0x251f, 0x2520, 0x250f });   // f2, 134, 132, f4
@@ -557,7 +557,7 @@ public static partial class Hud
 
         if (!sign8(dung_cur_floor))
         {
-            if (BitConverter.ToUInt16(g_ram, 0xA4) == 0 && dungeon_room_index != 2 && GameHost.StoryAnswer(GameHost.kStoryRain, GameHost.Story.WorldStep() < 2))
+            if (BitConverter.ToUInt16(g_ram, 0xA4) == 0 && RoomStore.Here != 2 && GameHost.StoryAnswer(GameHost.kStoryRain, GameHost.Story.WorldStep() < 2))
                 sound_effect_ambient = 3;
             j = dung_cur_floor;
             if (GameCode.Has(CodeDifference.PalFloorNames))
@@ -778,7 +778,7 @@ public static partial class Hud
     private static void Hud_ClearTileMap()
     {
         for (int i = 0; i < 1024; i++)
-            BitConverter.GetBytes((ushort)0x207f).CopyTo(g_ram, 0x1000 + i * 2);
+            BitConverter.TryWriteBytes(g_ram.AsSpan(0x1000 + i * 2), (ushort)0x207f);
         sound_effect_2 = MenuSound(17);
         nmi_subroutine_index = 1;
         g_ram[0x116] = 0x22; // BYTE(nmi_load_target_addr)
@@ -1025,21 +1025,21 @@ public static partial class Hud
 
     internal static byte Hud_LookupInventoryItem(byte item)
     {
-        byte[] kHudItemToItemOrg = {
+        ReadOnlySpan<byte> kHudItemToItemOrg = [
             0,
             3,  2, 14, 1,  10,  5,
             6, 15, 16, 17,  9,  4,
             8,  7, 12, 11, 18, 13,
             19, 20,
-        };
+        ];
 
-        byte[] kHudItemToItemNew = {
+        ReadOnlySpan<byte> kHudItemToItemNew = [
             0,
             3,  2, 14, 1,  10,  5,
             6, 15, 16, 17,  9,  4,
             8,  7, 12, 21, 18, 13,
             19, 20, 11, 11, 11, 11,
-        };
+        ];
         return kNewStyleInventory != 0 ? kHudItemToItemNew[item] : kHudItemToItemOrg[item];
     }
 
@@ -1466,6 +1466,31 @@ public static partial class Hud
 
     private static void Hud_DrawSelectedYButtonItem()
     {
+        int dstBoxBase = kNewStyleInventory != 0 ? 1 : 0;
+
+        int btn_index = GetCurrentItemButtonIndex();
+        int item = GetItemByIndex(GetCurrentItemButtonPtr(btn_index));
+        Hud_DrawBox(dstBoxBase, 21, 5, 21 + 9, 10, kSwitchLR_palettes[btn_index]);
+        if (GameCode.Has(CodeDifference.SelectedItemOnlyWithItems) && !Hud_HaveAnyItems())
+            return;
+        if (btn_index == 0 && ModItems_DrawSelected(dstBoxBase, kSwitchLR_palettes[btn_index]))   // port: mods' items page
+            return;
+
+        if (item != 0)
+        {
+            int p = kHudItemInVramPtr[Hud_GetItemPosition(item)];
+            Hud_Copy2x2(dstBoxBase + HUDXY(25, 6), p);
+            if ((timer_for_flashing_circle & 0x10) != 0)
+                Hud_DrawFlashingCircle(p, kSwitchLR_palettes[btn_index]);
+        }
+
+        var (src_p, src_offset) = Hud_ItemName(item, btn_index);
+        Hud_DrawNxN(dstBoxBase + HUDXY(22, 8), src_p, src_offset, 8, 2);
+    }
+
+    // port: the name of an item as the menu shows it, eight tiles by two (apart from the C's function: Hud_ItemLine shows it too)
+    private static (ushort[] Text, int At) Hud_ItemName(int item, int btn_index)
+    {
         ushort[] kHudBottlesItemText = VersionTables.Words("kHudBottlesItemText", new ushort[] {
             0x24f5, 0x24f5, 0x24f5, 0x24f5, 0x24f5, 0x24f5, 0x24f5, 0x24f5, 0x255c, 0x2564, 0x2562, 0x2557, 0x2561, 0x255e, 0x255e, 0x255c,
             0x24f5, 0x24f5, 0x24f5, 0x24f5, 0x24f5, 0x24f5, 0x24f5, 0x24f5, 0x2551, 0x255e, 0x2563, 0x2563, 0x255b, 0x2554, 0x24f5, 0x24f5,
@@ -1523,24 +1548,6 @@ public static partial class Hud
             L('A'), L('S'), L('S'), L('I'), L('G'), L('N'), L('E'), L('D'),
         };
 
-        int dstBoxBase = kNewStyleInventory != 0 ? 1 : 0;
-
-        int btn_index = GetCurrentItemButtonIndex();
-        int item = GetItemByIndex(GetCurrentItemButtonPtr(btn_index));
-        Hud_DrawBox(dstBoxBase, 21, 5, 21 + 9, 10, kSwitchLR_palettes[btn_index]);
-        if (GameCode.Has(CodeDifference.SelectedItemOnlyWithItems) && !Hud_HaveAnyItems())
-            return;
-        if (btn_index == 0 && ModItems_DrawSelected(dstBoxBase, kSwitchLR_palettes[btn_index]))   // port: mods' items page
-            return;
-
-        if (item != 0)
-        {
-            int p = kHudItemInVramPtr[Hud_GetItemPosition(item)];
-            Hud_Copy2x2(dstBoxBase + HUDXY(25, 6), p);
-            if ((timer_for_flashing_circle & 0x10) != 0)
-                Hud_DrawFlashingCircle(p, kSwitchLR_palettes[btn_index]);
-        }
-
         ushort[] src_p;
         int src_offset;
         if (item == kHudItem_BottleOld && kNewStyleInventory == 0 && link_item_bottle_index != 0)
@@ -1590,7 +1597,7 @@ public static partial class Hud
             src_p = kHudItemText;
             src_offset = (item - 1) * 16;
         }
-        Hud_DrawNxN(dstBoxBase + HUDXY(22, 8), src_p, src_offset, 8, 2);
+        return (src_p, src_offset);
     }
 
     private static readonly ItemBoxGfx[] kHudItemHeartPieces = {
@@ -1697,7 +1704,7 @@ public static partial class Hud
         n &= 0xff;
         animate_heart_refill_countdown = 1;
 
-        ushort[] kAnimHeartPartial = { 0x24A3, 0x24A4, 0x24A3, 0x24A0 };
+        ReadOnlySpan<ushort> kAnimHeartPartial = [0x24A3, 0x24A4, 0x24A3, 0x24A0];
         hud_write(pBase + (n >> 1), kAnimHeartPartial[animate_heart_refill_countdown_subpos]);
 
         animate_heart_refill_countdown_subpos = (byte)((animate_heart_refill_countdown_subpos + 1) & 3);
@@ -1741,7 +1748,7 @@ public static partial class Hud
             Hud_DrawItem_Hud(HUDXY(5, 1), Hud_GetIconForItem(hud_cur_item));
     }
 
-    private static void Hud_UpdateHearts_Inner(int dstIdx, ushort[] src, int n)
+    private static void Hud_UpdateHearts_Inner(int dstIdx, ReadOnlySpan<ushort> src, int n)
     {
         int x = 0;
         while (n > 0)
@@ -1760,8 +1767,8 @@ public static partial class Hud
     private static void Hud_Update_Hearts()
     {
         if (ExtStats.On) { Hud_Update_HeartsExt(); return; }   // port: Link's counters past the game's limits (mods)
-        ushort[] kHudItemBoxTab1 = { 0x24A2, 0x24A2, 0x24A2 };
-        ushort[] kHudItemBoxTab2 = { 0x24A2, 0x24A1, 0x24A0 };
+        ReadOnlySpan<ushort> kHudItemBoxTab1 = [0x24A2, 0x24A2, 0x24A2];
+        ReadOnlySpan<ushort> kHudItemBoxTab2 = [0x24A2, 0x24A1, 0x24A0];
         Hud_UpdateHearts_Inner(HUDXY(20, 1), kHudItemBoxTab1, link_health_capacity);
         Hud_UpdateHearts_Inner(HUDXY(20, 1), kHudItemBoxTab2, (link_health_current + 3) & ~3);
     }
@@ -1794,10 +1801,10 @@ public static partial class Hud
 
         int inv_offs = (d[0] == 0x90 && !WideCounters) ? 1 : 0;   // port: the host's capacity of four digits always shows them
 
-        ushort[] kHudInventoryBg = {
+        ReadOnlySpan<ushort> kHudInventoryBg = [
             0x207f, 0x207f, 0x3ca8, 0x207f, 0x207f, 0x2c88, 0x2c89, 0x207f, 0x20a7, 0x20a9, 0x207f, 0x2871, 0x207f,
             0x207f, 0x207f, 0x207f, 0x207f, 0x207f, 0x207f, 0x207f, 0x207f, 0x207f, 0x207f, 0x207f, 0x207f, 0x207f,
-        };
+        ];
 
         int dstIdx = HUDXY(8, 0);
         for (int i = 0; i < 12; i++)
@@ -1858,14 +1865,14 @@ public static partial class Hud
                 hud_write(i, 0x207f);
         }
 
-        ushort[] kHudTilemapLeftPart = {
+        ReadOnlySpan<ushort> kHudTilemapLeftPart = [
             0x207f, 0x207f, 0x2850, 0xa856, 0x2852, 0x285b, 0x285b, 0x285c,
             0x207f, 0x207f, 0x2854, 0x2871, 0x2858, 0x207f, 0x207f, 0x285d,
             0x207f, 0x207f, 0x2854, 0x304e, 0x2858, 0x207f, 0x207f, 0x285d,
             0x207f, 0x207f, 0x2854, 0x305e, 0x2859, 0xa85b, 0xa85b, 0xa85c,
             0x207f, 0x207f, 0x2854, 0x305e, 0x6854, 0x207f, 0x207f, 0x207f,
             0x207f, 0x207f, 0xa850, 0x2856, 0xe850, 0, 0, 0,
-        };
+        ];
         DrawHudComponents(0, kHudTilemapLeftPart, 8, 6);
 
         ushort[] kHudTilemapRightPart = VersionTables.WordsPrefix("kHudTilemapRightPart", new ushort[] {
@@ -1901,6 +1908,7 @@ public static partial class Hud
     {
         if (!(GameHost.Menus.LRSwapItems ?? (Features.enhanced_features0 & kFeatures0_SwitchLR) != 0))   // port: the host's word first
             return;
+        ItemLine_Hold();   // port: L or R kept down
 
         bool direction;
 

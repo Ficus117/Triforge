@@ -126,6 +126,7 @@ public sealed partial class DungeonRegistry
         ModHost.World.PrizeCrystal = null;
         ModHost.World.PrizeBit = null;
         ModHost.World.PrizeFalling = null;
+        ModHost.World.OwnPrizes = null;
     }
 
     // AncillaAdd_FallingPrize: 1 the pendant of Courage, 2 Power, 3 Wisdom, 6 a crystal.

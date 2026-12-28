@@ -124,14 +124,19 @@ public abstract class Actor : IActor
         if (!Exists)
             return;
         int x = X, y = Y, z = Z;
+        var parts = PixelParts;
         RunGameBehavior();
         if (!move && Exists)
         {
             X = x;
             Y = y;
             Z = z;
+            PixelParts = parts;
         }
     }
+
+    // The parts of a pixel it has gone beyond its place, where the game keeps them (left as they are, a slow step would add up wrong).
+    internal virtual (byte X, byte Y, byte Z) PixelParts { get => default; set { } }
 
     internal virtual void RunGameBehavior() { }
 

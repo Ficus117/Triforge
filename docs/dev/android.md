@@ -57,12 +57,17 @@ The release's apk is made by `tools/package-release.sh` (`<version> android` for
 - **A second screen** (`SecondDisplay`): a `Presentation` that never takes the keys, holding a surface. The game's thread draws the
   panel's picture there with the game's own GL context, made current on that surface for the time of one quad. Nothing in Android tells
   a built-in screen from a television: the device's or the screen's name does (`SecondDisplay.BuiltIn`), to be completed
-  with the consoles to come.
+  with the consoles to come. The screens the system opens to the apps (`FLAG_PRESENTATION`) are taken first; with the option on
+  *Always* the others are tried too, and one that refuses is left for the next (`WhyNot`).
+- **What the game says of the second screen** (`Triforge.Host.SecondScreen`): what happens to it (a screen found, lost or refused, its
+  size, the buttons gone to another window, an error of its picture) goes in the log as `[SCREEN]` lines; a bug report has a "Second screen" part
+  (`Report`): every screen of the device and what is done with it, the time a picture takes there, the touches felt, the last notes.
 - **The screens under a finger**: the engine's own (`UiScreen.TouchSized`) are drawn bigger, with no pad, and a Back button
   (`TouchBack`); a tap is a click, a drag scrolls. A mod's own screen (`ModHdScreen`) is drawn the same way when it says
   `MadeForTouch`; else it was made for keys and a pointer: it is drawn between two columns of buttons
-  (`TouchPad.Column`), and a tap or a drag in it is a click or the wheel. With `KeepsGameButtons`, and for the retro screens, the
-  pad stays over them as it is over the game.
+  (`TouchPad.Column`), or above the pad on a phone held upright, where the pad stays as it is in the game (`TouchPad.Room`: the
+  part of the window the screen has), and a tap or a drag in it is a click or the wheel. With `KeepsGameButtons`, and for the
+  retro screens, the pad stays over them as it is over the game.
 - **A phone on this PC**: `--TF_TOUCH=DENSITY` draws and reads the touch screen as on a phone of that density (a phone of
   2772x1272 at half its size: `1.9375` in a window of 1386x636), `--TF_FINGER="FRAME:X,Y;FROM-TO:X,Y>X2,Y2"` touches it, and
   `--TF_GLYPHS=xbox` with them is a phone with a controller connected. A window higher than wide is a phone held upright.
@@ -93,6 +98,11 @@ adb exec-out screencap -p > screen.png
 ```
 
 A phone's shape is given to it with `adb shell wm size 1272x2772` and `wm density 620` (`reset` puts them back).
+
+**A trial version for a few players** (a console nobody has here): `bash tools/package-release.sh 1.0.6-trial1 android` makes 1.0.6 marked
+"trial 1" in the launcher, on the title and on the second screen (`Host/TrialStamp`, `News.Trial`). Its version code is over 1.0.6's and under
+1.0.7's: it installs over the player's Triforge, keeps all that is his, is not offered 1.0.6 again and gets 1.0.7 as everybody. It is given in private: a private
+repository, the players invited one by one, with what to try and how to send the report.
 
 With the published app already there, build another beside it: `-p:ApplicationId=io.github.lejiww.triforge.trial` (and another
 `FilesProvider.Authority` for that build); `-read-only` on the emulator's command line leaves it as it was.

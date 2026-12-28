@@ -22,23 +22,25 @@ public sealed partial class MainWindow
         catch (Exception e) { _decor = new DecorBook(); _state.Text = "Your objects could not be read: " + e.Message; }
     }
 
-    /// <summary>The palette's "My objects": those made with the open area's graphics.</summary>
-    private List<Control> MyObjects(string find)
+    /// <summary>The palette's "My objects": those made with the graphics it shows.</summary>
+    private List<Control> MyObjects(string find, MapPicture from)
     {
         var l = new List<Control>();
         if (_openPicture == null) return l;
         for (int i = 0; i < _decor.Objects.Count; i++)
         {
             var it = _decor.Objects[i];
-            if (it.Look != _openPicture.Look || !Matches(it.Name, find) && !Matches("My objects", find)) continue;
-            l.Add(MyObjectButton(i, it));
+            if (it.Look != from.Look || !Matches(it.Name, find) && !Matches("My objects", find)) continue;
+            l.Add(MyObjectButton(i, it, from));
         }
         return l;
     }
 
-    private Button MyObjectButton(int index, DecorBook.Item it)
+    private Button MyObjectButton(int index, DecorBook.Item it, MapPicture from)
     {
         var stamp = it.Stamp;
+        if (from.Taken != null)
+            for (int y = 0; y < stamp.GetLength(0); y++) for (int x = 0; x < stamp.GetLength(1); x++) stamp[y, x] = from.Taken.GetValueOrDefault(stamp[y, x], stamp[y, x]);
         var b = ObjectButton(new MapObject(stamp, "My objects", 0), it.Name);
         var menu = new ContextMenu();
         void Item(string text, Action a) { var m = new MenuItem { Header = text }; m.Click += (_, _) => a(); menu.Items.Add(m); }

@@ -77,6 +77,7 @@ public static partial class Overlord
     {
         if ((submodule_index | flag_unk1) != 0)
             return;
+        DungBigRoom.CallOverlords();   // port: a mod's big room: those of Link's part that had no place
         for (int i = 7; i >= 0; i--)
         {
             if (Get_overlord_type(i) != 0 && DungBigRoom.BeginOverlord(i))   // port: a mod's big room: Link in its part
@@ -85,6 +86,7 @@ public static partial class Overlord
                 DungBigRoom.EndRun();
             }
         }
+        DungBigRoom.OverlordsRan();
     }
 
     public static void Overlord_ExecuteSingle(int k)
@@ -124,7 +126,7 @@ public static partial class Overlord
 
     public static void Overlord19_ArmosCoordinator_bounce(int k)
     {
-        byte[] kArmosCoordinator_BackWallX = { 49, 77, 105, 131, 159, 187 };
+        ReadOnlySpan<byte> kArmosCoordinator_BackWallX = [49, 77, 105, 131, 159, 187];
 
         if (Get_overlord_gen2(k) != 0)
             Set_overlord_gen2(k, (byte)(Get_overlord_gen2(k) - 1));
@@ -208,9 +210,9 @@ public static partial class Overlord
 
     public static void Overlord18_InvisibleStalfos(int k)
     {
-        sbyte[] kRedStalfosTrap_X = { 0, 0, -48, 48 };
-        sbyte[] kRedStalfosTrap_Y = { -40, 56, 8, 8 };
-        byte[] kRedStalfosTrap_Delay = { 0x30, 0x50, 0x70, 0x90 };
+        ReadOnlySpan<sbyte> kRedStalfosTrap_X = [0, 0, -48, 48];
+        ReadOnlySpan<sbyte> kRedStalfosTrap_Y = [-40, 56, 8, 8];
+        ReadOnlySpan<byte> kRedStalfosTrap_Delay = [0x30, 0x50, 0x70, 0x90];
 
         ushort x = (ushort)(Get_overlord_x_lo(k) | Get_overlord_x_hi(k) << 8);
         ushort y = (ushort)(Get_overlord_y_lo(k) | Get_overlord_y_hi(k) << 8);
@@ -247,7 +249,7 @@ public static partial class Overlord
 
     public static void Overlord16_ZoroSpawner(int k)
     {
-        sbyte[] kOverlordZoroFactory_X = { -4, -2, 0, 2, 4, 6, 8, 12 };
+        ReadOnlySpan<sbyte> kOverlordZoroFactory_X = [-4, -2, 0, 2, 4, 6, 8, 12];
         Set_overlord_gen2(k, (byte)(Get_overlord_gen2(k) - 1));
         ushort x = (ushort)(Overlord_GetX(k) + 8);
         ushort y = (ushort)(Overlord_GetY(k) + 8);
@@ -277,9 +279,9 @@ public static partial class Overlord
 
     public static void Overlord15_WizzrobeSpawner(int k)
     {
-        sbyte[] kOverlordWizzrobe_X = { 48, -48, 0, 0 };
-        sbyte[] kOverlordWizzrobe_Y = { 16, 16, 64, -32 };
-        byte[] kOverlordWizzrobe_Delay = { 0, 16, 32, 48 };
+        ReadOnlySpan<sbyte> kOverlordWizzrobe_X = [48, -48, 0, 0];
+        ReadOnlySpan<sbyte> kOverlordWizzrobe_Y = [16, 16, 64, -32];
+        ReadOnlySpan<byte> kOverlordWizzrobe_Delay = [0, 16, 32, 48];
 
         if (Get_overlord_gen2(k) != 128)
         {
@@ -330,14 +332,14 @@ public static partial class Overlord
 
     public static int TileRoom_SpawnTile(int k)
     {
-        byte[] kSpawnFlyingTile_X = {
+        ReadOnlySpan<byte> kSpawnFlyingTile_X = [
             0x70, 0x80, 0x60, 0x90, 0x90, 0x60, 0x70, 0x80, 0x80, 0x70, 0x50, 0xa0, 0xa0, 0x50, 0x50, 0xa0,
             0xa0, 0x50, 0x70, 0x80, 0x80, 0x70,
-        };
-        byte[] kSpawnFlyingTile_Y = {
+        ];
+        ReadOnlySpan<byte> kSpawnFlyingTile_Y = [
             0x80, 0x80, 0x70, 0x90, 0x70, 0x90, 0x60, 0xa0, 0x60, 0xa0, 0x60, 0xb0, 0x60, 0xb0, 0x80, 0x90,
             0x80, 0x90, 0x70, 0x90, 0x70, 0x90,
-        };
+        ];
         Sprite.SpriteSpawnInfo info = new();
         int j = Sprite.Sprite_SpawnDynamically(k, 0x94, out info);
         if (j < 0) return j;
@@ -361,7 +363,7 @@ public static partial class Overlord
 
     public static void Overlord10_PirogusuSpawner_left(int k)
     {
-        byte[] kOverlordPirogusu_A = { 2, 3, 0, 1 };
+        ReadOnlySpan<byte> kOverlordPirogusu_A = [2, 3, 0, 1];
 
         tmp_counter = (byte)(Get_overlord_type(k) - 16);
         if (Get_overlord_gen2(k) != 128)
@@ -392,7 +394,7 @@ public static partial class Overlord
 
     public static void Overlord0A_FallingSquare(int k)
     {
-        byte[] kCrumbleTilePathData = {
+        ReadOnlySpan<byte> kCrumbleTilePathData = [
             2, 2, 2, 2, 2, 2, 1, 1, 1, 1, 1, 1, 1, 3, 3, 3,
             3, 3, 3, 0, 0, 0, 0, 0, 0, 0, 3, 1, 3, 0, 3, 1,
             3, 0, 3, 1, 3, 0, 3, 1, 3, 0, 3, 1, 3, 0, 3, 1,
@@ -400,10 +402,10 @@ public static partial class Overlord
             3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 2, 2,
             2, 2, 2, 2, 2, 2, 2, 1, 1, 1, 1, 1, 1, 1, 1, 1,
             1, 1, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 0xff
-        };
-        byte[] kCrumbleTilePathOffs = { 0, 25, 66, 77, 87, 98, 108 };
-        sbyte[] kCrumbleTilePath_X = { 16, -16, 0, 0 };
-        sbyte[] kCrumbleTilePath_Y = { 0, 0, 16, -16 };
+        ];
+        ReadOnlySpan<byte> kCrumbleTilePathOffs = [0, 25, 66, 77, 87, 98, 108];
+        ReadOnlySpan<sbyte> kCrumbleTilePath_X = [16, -16, 0, 0];
+        ReadOnlySpan<sbyte> kCrumbleTilePath_Y = [0, 0, 16, -16];
 
         if (Get_overlord_gen2(k) != 0)
         {
@@ -497,8 +499,8 @@ public static partial class Overlord
         int j = Sprite.Sprite_SpawnDynamicallyEx(k, 0x8f, out info, 12);
         if (j >= 0)
         {
-            sbyte[] kOverlordZol_X = { 0, 0, -48, 48 };
-            sbyte[] kOverlordZol_Y = { -40, 56, 8, 8 };
+            ReadOnlySpan<sbyte> kOverlordZol_X = [0, 0, -48, 48];
+            ReadOnlySpan<sbyte> kOverlordZol_Y = [-40, 56, 8, 8];
             int ii = link_direction_facing >> 1;
             Sprite.Sprite_SetX(j, (ushort)(link_x_coord + kOverlordZol_X[ii]));
             Sprite.Sprite_SetY(j, (ushort)(link_y_coord + kOverlordZol_Y[ii]));
@@ -551,7 +553,7 @@ public static partial class Overlord
 
     public static void Overlord05_FallingStalfos(int k)
     {
-        byte[] kStalfosTrap_Trigger = { 255, 224, 192, 160, 128, 96, 64, 32 };
+        ReadOnlySpan<byte> kStalfosTrap_Trigger = [255, 224, 192, 160, 128, 96, 64, 32];
 
         ushort x = (ushort)((Get_overlord_x_lo(k) | Get_overlord_x_hi(k) << 8) - BG2HOFS_copy2);
         ushort y = (ushort)((Get_overlord_y_lo(k) | Get_overlord_y_hi(k) << 8) - BG2VOFS_copy2);
@@ -582,7 +584,7 @@ public static partial class Overlord
 
     public static void Overlord06_BadSwitchSnake(int k)
     {
-        byte[] kSnakeTrapOverlord_Tab1 = { 0x20, 0x30, 0x40, 0x50, 0x60, 0x70, 0x80, 0x90 };
+        ReadOnlySpan<byte> kSnakeTrapOverlord_Tab1 = [0x20, 0x30, 0x40, 0x50, 0x60, 0x70, 0x80, 0x90];
 
         byte a = Get_overlord_gen1(k);
         if (a == 0)
@@ -625,9 +627,9 @@ public static partial class Overlord
 
     public static void Overlord02_FullRoomCannons(int k)
     {
-        byte[] kAllDirectionMetalBallFactory_Idx = { 2, 2, 2, 2, 1, 1, 1, 1, 3, 3, 3, 3, 0, 0, 0, 0 };
-        byte[] kAllDirectionMetalBallFactory_X = { 64, 96, 144, 176, 240, 240, 240, 240, 176, 144, 96, 64, 0, 0, 0, 0 };
-        byte[] kAllDirectionMetalBallFactory_Y = { 16, 16, 16, 16, 64, 96, 160, 192, 240, 240, 240, 240, 192, 160, 96, 64 };
+        ReadOnlySpan<byte> kAllDirectionMetalBallFactory_Idx = [2, 2, 2, 2, 1, 1, 1, 1, 3, 3, 3, 3, 0, 0, 0, 0];
+        ReadOnlySpan<byte> kAllDirectionMetalBallFactory_X = [64, 96, 144, 176, 240, 240, 240, 240, 176, 144, 96, 64, 0, 0, 0, 0];
+        ReadOnlySpan<byte> kAllDirectionMetalBallFactory_Y = [16, 16, 16, 16, 64, 96, 160, 192, 240, 240, 240, 240, 192, 160, 96, 64];
 
         ushort x = (ushort)((Get_overlord_x_lo(k) | Get_overlord_x_hi(k) << 8) - BG2HOFS_copy2);
         ushort y = (ushort)((Get_overlord_y_lo(k) | Get_overlord_y_hi(k) << 8) - BG2VOFS_copy2);
@@ -710,7 +712,7 @@ public static partial class Overlord
 
     public static void Overlord_CheckIfActive(int k)
     {
-        short[] kOverlordInRangeOffs = { 0x130, -0x40 };
+        ReadOnlySpan<short> kOverlordInRangeOffs = [0x130, -0x40];
         if (player_is_indoors != 0)
             return;
         int j = frame_counter & 1;
@@ -750,12 +752,12 @@ public static partial class Overlord
 
     public static void ArmosCoordinator_Rotate(int k)
     {
-        ushort[] kArmosCoordinator_Tab0 = { 0, 425, 340, 255, 170, 85 };
+        ReadOnlySpan<ushort> kArmosCoordinator_Tab0 = [0, 425, 340, 255, 170, 85];
 
         // WORD(overlord_x_lo[0]) += (int8)overlord_floor[k]
         ushort wordVal = BitConverter.ToUInt16(g_ram, overlord_x_lo_offset);
         wordVal = (ushort)(wordVal + (sbyte)Get_overlord_floor(k));
-        BitConverter.GetBytes(wordVal).CopyTo(g_ram, overlord_x_lo_offset);
+        BitConverter.TryWriteBytes(g_ram.AsSpan(overlord_x_lo_offset), wordVal);
 
         for (int i = 0; i != 6; i++)
         {

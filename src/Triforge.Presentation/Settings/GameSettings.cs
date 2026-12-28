@@ -102,6 +102,9 @@ internal static class GameSettings
     // MODS tab: one line per mod found, opening its page (information and the mod's own screens).
     private static readonly List<Setting> s_modLines = new();
 
+    private static readonly List<string> s_sizes = new();   // the window's, as the settings write them (Resolution)
+    private static Setting s_resolution;
+
     public static readonly List<Setting> All = Build();
 
     /// <summary>Settings of a tab; OriginalGameOnly ones are hidden while a modified game is played, the
@@ -123,7 +126,7 @@ internal static class GameSettings
     private static readonly (string Tab, string Group, string[] Keys)[] kGroups =
     {
         (GameFileTab, "This game file", new[] { "PlayTime", "Achievements" }),
-        (GameFileTab, "Items and buttons", new[] { "ItemSwitchLR", "ItemSwitchLRLimit", "ShowLRItems", "TurnWhileDashing", "CollectItemsWithSword",
+        (GameFileTab, "Items and buttons", new[] { "ItemSwitchLR", "ItemLine", "ItemSwitchLRLimit", "ShowLRItems", "TurnWhileDashing", "CollectItemsWithSword",
             "BreakPotsWithSword", "BreakPotsWithFirstSword", "MoreActiveBombs", "CarryMoreRupees", "CancelBirdTravel" }),
         (GameFileTab, "The world", new[] { "OpenWorld", "MapFog", "MirrorToDarkworld", "MushroomOnce", "PondBigGifts" }),
         (GameFileTab, "On the screen", new[] { "ShowMaxItemsInYellow", "CarriedObjectsOnTop", "DisableLowHealthBeep" }),
@@ -134,7 +137,7 @@ internal static class GameSettings
         ("VIDEO", "The screen", new[] { "Fullscreen", "WindowSize", "Orientation", "SecondScreen", "HudOnPanel", "FillScreen", "RenderLines", "FpsLimit", "MotionSmoothing", "VSync" }),
         ("VIDEO", "How much you see", new[] { "ExtendedAspectRatio", "ExtendY", "WideCamera", "ConsoleEnemies" }),
         ("VIDEO", "The picture", new[] { "Filter", "ScreenEffect", "Brightness", "LinkHairColor" }),
-        ("VIDEO", "The HUD and the menus", new[] { "HudSize", "HudAtEdges", "HudLayout", "MenuTextSize" }),
+        ("VIDEO", "The HUD and the menus", new[] { "HudSize", "LargeNumbers", "HudAtEdges", "HudLayout", "MenuTextSize" }),
         ("VIDEO", "Counters", new[] { "ShowPlayTime", "ShowFps", "ShowUps" }),
         ("HD EFFECTS", "The map", new[] { "WorldMap", "MapNames", "EnhancedMode7" }),
         ("HD EFFECTS", "Water", new[] { "EnhWater", "EnhWaterSurface", "EnhWaterStyle", "EnhWaterFoam", "EnhWaterMist", "EnhReflections",
@@ -148,9 +151,14 @@ internal static class GameSettings
         ("CONTROLS", "Controller", new[] { "SwapButtons", "StickAsDpad", "Deadzone", "ControllerInBackground", "Vibration" }),
         ("SYSTEM", "The game", new[] { "Autosave", "SkipIntroOnKeypress", "BugLog", "DebugMenu" }),
         ("SYSTEM", "Comfort", new[] { "DimFlashes" }),
-        ("SYSTEM", "This device", new[] { "SpeedTest" }),
+        ("SYSTEM", "This device", new[] { "SpeedTest", "Benchmark" }),
         ("SYSTEM", "Debug", new[] { "DebugMode", "OpenReplay" }),
     };
+
+    /// <summary>
+    /// The headers there are.
+    /// </summary>
+    public static IEnumerable<string> Groups => kGroups.Select(g => g.Group).Distinct();
 
     /// <summary>
     /// A tab's settings in their groups' order, each with its group's name (null: the reset line, under no group).
@@ -324,47 +332,49 @@ internal static class GameSettings
         // ---- GAME FILE: how the game plays, each game file its own (the game's [Features]) ----
         PlayTime(),
         FileOption("ItemSwitchLR", "Items on L and R", Features.kFeatures0_SwitchLR, o => o.ItemsOnLR, (o, v) => o.ItemsOnLR = v,
-            "L and R switch the equipped item. In the item menu hold X or L or R to put the selected item on that button. B with it takes the item off again and gives the button its own work back. Y plus a direction reorders the items."),
+            "L and R switch the equipped item. In the item menu, hold X, L or R to put the selected item on that button. B with it takes the item off again and gives the button its own work back. Y plus a direction reorders the items."),
+        FileOption("ItemLine", "Hold L or R to choose", Features.kFeatures0_ItemLine, o => o.ItemLine, (o, v) => o.ItemLine = v,
+            "With Items on L and R turned on, keep L or R down and your items show in a line, while the game waits. Left and right choose the one on Y. Hold Y with them to sort the line. Let go of L or R to play on."),
         FileOption("ItemSwitchLRLimit", "L and R: first four only", Features.kFeatures0_SwitchLRLimit, o => o.LRCycleLimit, (o, v) => o.LRCycleLimit = v,
-            "With Items on L and R turned on the L and R buttons only cycle through the first four items of the menu instead of all of them."),
+            "With Items on L and R turned on, the L and R buttons only cycle through the first four items of the menu instead of all of them."),
         FileOption("ShowLRItems", "Show the items on L and R", 0, o => o.ShowLRItems, (o, v) => o.ShowLRItems = v,
-            "With Items on L and R turned on the items you put on L and R and X are shown at the top of the screen under the one on Y."),
+            "With Items on L and R turned on, the items you put on L, R and X are shown at the top of the screen, under the one on Y."),
         FileOption("TurnWhileDashing", "Turn while dashing", Features.kFeatures0_TurnWhileDashing, o => o.TurnWhileDashing, (o, v) => o.TurnWhileDashing = v,
-            "Lets Link change direction while dashing with the Pegasus Boots. In the original game a dash always goes straight until it hits something or is stopped."),
+            "Lets Link change direction while dashing with the Pegasus Boots. In the original game, a dash always goes straight until it hits something or is stopped."),
         FileOption("MirrorToDarkworld", "Mirror to the Dark World", Features.kFeatures0_MirrorToDarkworld, o => o.MirrorToDarkWorld, (o, v) => o.MirrorToDarkWorld = v,
-            "The Magic Mirror can also warp Link from the Light World to the Dark World. In the original game it only works from the Dark World back to the Light World."),
+            "The Magic Mirror can also warp Link from the Light World to the Dark World. In the original game, it only works from the Dark World back to the Light World."),
         FileOption("CollectItemsWithSword", "Sword picks up items", Features.kFeatures0_CollectItemsWithSword, o => o.SwordCollectsItems, (o, v) => o.SwordCollectsItems = v,
-            "A sword swing picks up hearts and rupees and other items lying on the ground so you no longer have to walk over them."),
+            "A sword swing picks up hearts, rupees and other items lying on the ground, so you no longer have to walk over them."),
         FileOption("BreakPotsWithSword", "Sword breaks pots", Features.kFeatures0_BreakPotsWithSword, o => o.SwordBreaksPots, (o, v) => o.SwordBreaksPots = v,
-            "With the Master Sword or a better sword a swing breaks pots instead of only lifting them. The weakest sword keeps the original behavior."),
+            "With the Master Sword or a better sword, a swing breaks pots instead of only lifting them. The weakest sword keeps the original behavior."),
         FileOption("BreakPotsWithFirstSword", "The first sword too", Features.kFeatures0_PotsWithFirstSword, o => o.FirstSwordBreaksPots, (o, v) => o.FirstSwordBreaksPots = v,
-            "With Sword breaks pots turned on the first sword of the game breaks the pots too."),
+            "With Sword breaks pots turned on, the first sword of the game breaks the pots too."),
         FileOption("DisableLowHealthBeep", "No low health beep", Features.kFeatures0_DisableLowHealthBeep, o => o.NoLowHealthBeep, (o, v) => o.NoLowHealthBeep = v,
             "Turns off the repeated warning beep that plays while Link has very little health left."),
         FileOption("ShowMaxItemsInYellow", "Full counters in yellow", Features.kFeatures0_ShowMaxItemsInYellow, o => o.MaxInYellow, (o, v) => o.MaxInYellow = v,
-            "The rupee and bomb and arrow counters turn yellow when they reach their maximum so you know you cannot carry more."),
+            "The rupee, bomb and arrow counters turn yellow when they reach their maximum, so you know you cannot carry more."),
         FileOption("MoreActiveBombs", "Four bombs at once", Features.kFeatures0_MoreActiveBombs, o => o.MoreBombs, (o, v) => o.MoreBombs = v,
             "Up to four bombs can be on screen at the same time. The original game only allows two."),
         FileOption("CarryMoreRupees", "Big wallet", Features.kFeatures0_CarryMoreRupees, o => o.BigWallet, (o, v) => o.BigWallet = v,
             "The wallet holds ten times more rupees than in the original game. The rupee counter grows to show the extra digit."),
         FileOption("CarriedObjectsOnTop", "Carried items in front", Features.kFeatures0_CarriedObjectsOnTop, o => o.CarriedObjectsOnTop, (o, v) => o.CarriedObjectsOnTop = v,
-            "An item that Link carries over his head such as a pot or a rock stays visible in front of cell bars and wall tops. In the original game part of it hides behind them."),
+            "An item that Link carries over his head, such as a pot or a rock, stays visible in front of cell bars and wall tops. In the original game, part of it hides behind them."),
         FileOption("MushroomOnce", "Mushroom taken once", Features.kFeatures0_MushroomOnce, o => o.MushroomOnce, (o, v) => o.MushroomOnce = v,
-            "The mushroom of the Lost Woods does not come back once Link took it. In the original game it is there again until the witch's powder is ready."),
+            "The mushroom of the Lost Woods does not come back once Link took it. In the original game, it is there again until the witch's powder is ready."),
         FileOption("PondBigGifts", "Big gifts to the pond", Features.kFeatures0_PondBigGifts, o => o.PondBigGifts, (o, v) => o.PondBigGifts = v,
-            "The fairy of the Pond of Happiness takes 100 rupees at once for one upgrade. Or enough for all the bomb or arrow upgrades you still miss: she gives them together and each one costs 100 rupees as before. In the original game it is 5 to 50 rupees at a time."),
+            "The fairy of the Pond of Happiness takes 100 rupees at once for one upgrade. Or enough for all the bomb or arrow upgrades you still miss: she gives them together and each one costs 100 rupees as before. In the original game, it is 5 to 50 rupees at a time."),
         FileOption("OpenWorld", "Open world", Features.kFeatures0_OpenWorld, o => o.OpenWorld, (o, v) => o.OpenWorld = v,
-            "No screen change between the areas of the Light and the Dark World: the view follows Link from one to the next. Where the two areas do not look alike the view fades out and in. Enemies move only while Link can see them."),
+            "No screen change between the areas of the Light and the Dark World: the view follows Link from one to the next. Where the two areas do not look alike, the view fades out and in. Enemies move only while Link can see them."),
         FileOption("MapFog", "Map fog", 0, o => o.MapFog, (o, v) => o.MapFog = v,
-            "The world map shows only the places Link has been to. The rest stays under the clouds on the Real world map and is not drawn yet on the Parchment. The places count from the start of the game file."),
+            "The world map shows only the places Link has been to. The rest stays under the clouds on the Real world map, and is not drawn yet on the Parchment. The places count from the start of the game file."),
         FileOption("CancelBirdTravel", "Cancel the bird's flight", Features.kFeatures0_CancelBirdTravel, o => o.CancelBirdTravel, (o, v) => o.CancelBirdTravel = v,
-            "While choosing where the bird flies Link with the flute pressing X cancels the trip and leaves Link where he was."),
+            "While choosing where the bird flies Link with the flute, pressing X cancels the trip and leaves Link where he was."),
         Kept(FileOption("Achievements", "Achievements", 0, o => o.Achievements, (o, v) => o.Achievements = v,
-            "Achievements are unlocked as this game file is played: the game's own and those of the mods. Each game file has its own. Off nothing is unlocked and nothing pops up. They are listed in the pause menu.")),
+            "Achievements are unlocked as this game file is played: the game's own and those of the mods. Each game file has its own. Off, nothing is unlocked and nothing pops up. They are listed in the pause menu.")),
         FileOption("MiscBugFixes", "Bug fixes", Features.kFeatures0_MiscBugFixes, o => o.BugFixes, (o, v) => o.BugFixes = v,
             "Fixes various bugs and glitches of the original game. These fixes do not change how the game plays."),
         FileOption("GameChangingBugFixes", "Bug fixes that change play", Features.kFeatures0_GameChangingBugFixes, o => o.GameChangingBugFixes, (o, v) => o.GameChangingBugFixes = v,
-            "Fixes deeper bugs of the original game. Some well known tricks and glitches that speedrunners use will no longer work."),
+            "Fixes deeper bugs of the original game. Some well-known tricks and glitches that speedrunners use will no longer work."),
 
         // ---- VIDEO ----
         new Setting
@@ -396,26 +406,28 @@ internal static class GameSettings
             null, original: 0),
         Pick("VIDEO", "Brightness", "Brightness", new[] { "50%", "60%", "70%", "80%", "90%", "100%", "110%", "120%", "130%", "140%", "150%" },
             new[] { 50, 60, 70, 80, 90, 100, 110, 120, 130, 140, 150 }, () => (int)Math.Round(Math.Clamp(G.Display.Brightness, 50, 150) / 10.0) * 10, v => G.Display.Brightness = v,
-            "How bright the game's picture is. Above 100% the dark places get lighter the most: black stays black and white is not washed out. Below 100% the whole picture is dimmer. The menus drawn over the game do not change.", original: 5),
+            "How bright the game's picture is. Above 100%, the dark places get lighter the most: black stays black and white is not washed out. Below 100%, the whole picture is dimmer. The menus drawn over the game do not change.", original: 5),
         Pick("VIDEO", "FpsLimit", "FPS limit", new[] { "30", "50", "60", "90", "120", "144", "160", "Max" }, new[] { 30, 50, 60, 90, 120, 144, 160, 0 },
             () => G.Display.FpsLimit, v => G.Display.FpsLimit = v,
-            "Most pictures shown per second. The game always runs at its normal speed of sixty frames per second whatever you pick. A limit above what your screen can show follows the screen. Max draws as fast as it can: with VSync it follows the screen too.", original: 2),
+            "Most pictures shown per second. The game always runs at its normal speed of sixty frames per second, whatever you pick. A limit above what your screen can show follows the screen. Max draws as fast as it can: with VSync it follows the screen too.", original: 2),
         Toggle("VIDEO", "VSync", "VSync", () => G.Display.VSync, v => G.Display.VSync = v,
-            "Waits for the screen to refresh before showing a picture so no tearing line appears (with Max too). With an FPS limit at or above your screen's refresh rate the pictures always follow the screen.", original: -1),
+            "Waits for the screen to refresh before showing a picture, so no tearing line appears (with Max too). With an FPS limit at or above your screen's refresh rate, the pictures always follow the screen.", original: -1),
         Toggle("VIDEO", "MotionSmoothing", "Motion smoothing", () => G.Display.MotionSmoothing, v => G.Display.MotionSmoothing = v,
             "With an FPS limit above 60, the pictures between two of the game's frames show the scrolling and the characters part of the way, so the motion looks as smooth as the screen allows. The game itself still runs at 60 frames per second; the picture shows about half a frame later."),
         AspectRatio(),
         Toggle("VIDEO", "ExtendY", "Taller screen", () => G.Display.TallerScreen, v => G.Display.TallerScreen = v,
             "Shows sixteen more lines at the bottom of the picture."),
         Toggle("VIDEO", "WideCamera", "Wide camera", () => G.Effects.WideCamera, v => G.Effects.WideCamera = v,
-            "With a wide or taller screen the view stays inside the current area at its edges so no black band shows. Link is then off center near the edges."),
+            "With a wide or taller screen, the view stays inside the current area at its edges, so no black band shows. Link is then off center near the edges."),
         Toggle("VIDEO", "ConsoleEnemies", "Enemies as on the console", () => G.Display.ConsoleEnemies, v => G.Display.ConsoleEnemies = v,
-            "With a wide or taller screen the enemies wake up and move only once they are where the original 4:3 picture would show them, for those who know the game's timing by heart. Some then appear inside the picture instead of walking in from its edge."),
+            "With a wide or taller screen, the enemies wake up and move only once they are where the original 4:3 picture would show them, for those who know the game's timing by heart. Some then appear inside the picture instead of walking in from its edge."),
         Pick("VIDEO", "HudSize", "HUD size", kHudSizes.Select(o => o + "%").ToArray(), kHudSizes,
             () => kHudSizes.MinBy(o => Math.Abs(o - G.Display.HudSize)), v => { G.Display.HudSize = v; HudPlaces.Redraw(); },
             "How big the hearts, the magic, the item, the counters and what your mods add to them are. Above 100% they grow as far as they fit side by side in the picture: a little in the original 4:3 picture, much more in a wide one.", original: Array.IndexOf(kHudSizes, 100)),
+        Toggle("VIDEO", "LargeNumbers", "Large counter numbers", () => G.Display.LargeNumbers, v => { G.Display.LargeNumbers = v; HudPlaces.Redraw(); },
+            "The numbers of rupees, bombs, arrows and keys are taller, with a dark line around them, so they read well over any ground. The rest of the display keeps its size: HUD size makes all of it bigger."),
         Toggle("VIDEO", "HudAtEdges", "Spread the HUD", () => G.Display.HudAtEdges, v => G.Display.HudAtEdges = v,
-            "With a wide screen the magic and the item go to the left of the picture, the counters to its middle and the hearts to its right, with the same space between them, instead of staying where the 4:3 picture ends."),
+            "With a wide screen, the magic and the item go to the left of the picture, the counters to its middle and the hearts to its right, with the same space between them, instead of staying where the 4:3 picture ends."),
         new Setting
         {
             Tab = "VIDEO", Key = "HudLayout", Label = "Move the HUD", Choices = new[] { "Open" }, Get = () => 0, Set = v => { },
@@ -470,49 +482,49 @@ internal static class GameSettings
         Toggle("HD EFFECTS", "EnhancedMode7", "HD zoom effects", () => G.Effects.ZoomEffects, v => G.Effects.ZoomEffects = v,
             "Draws the game's other zoom and rotation effects (the title's Triforce, the ending...) at a much higher resolution than the Super Nintendo could. The world map has its own choice."),
         Toggle("HD EFFECTS", "EnhWater", "HD water", () => G.Effects.Water, v => G.Effects.Water = v,
-            "Enhancement. Lakes rivers and moats get smooth waves drawn at the full size of your screen. The water bends what lies under it and rain makes rings on it. The game itself is not changed."),
+            "Enhancement. Lakes, rivers and moats get smooth waves drawn at the full size of your screen. The water bends what lies under it, and rain makes rings on it. The game itself is not changed."),
         Toggle("HD EFFECTS", "EnhWaterSurface", "Water surface", () => G.Effects.WaterSurface, v => G.Effects.WaterSurface = v,
-            "Enhancement. With HD water the water is drawn anew at the full size of your screen in the color of each place, deeper and darker away from the shore, with fine moving waves. Off the effects are laid over the game's own water."),
+            "Enhancement. With HD water, the water is drawn anew at the full size of your screen in the color of each place, deeper and darker away from the shore, with fine moving waves. Off, the effects are laid over the game's own water."),
         Pick("HD EFFECTS", "EnhWaterStyle", "Water style", new[] { "Painted", "Realistic" },
             new[] { WaterStyle.Painted, WaterStyle.Realistic }, () => G.Effects.WaterStyle, v => G.Effects.WaterStyle = v,
             "Enhancement. The look of the HD water surface. Realistic has the waves of real water and keeps the shallow water you can walk in clearly apart from the deep water.", original: 0),
         Toggle("HD EFFECTS", "EnhWaterFoam", "Foam on the shores", () => G.Effects.WaterFoam, v => G.Effects.WaterFoam = v,
-            "Enhancement. With the HD water surface soft foam laps along the shores."),
+            "Enhancement. With the HD water surface, soft foam laps along the shores."),
         Toggle("HD EFFECTS", "EnhWaterMist", "Mist over lakes", () => G.Effects.WaterMist, v => G.Effects.WaterMist = v,
-            "Enhancement. With HD water now and then a thin veil of mist drifts low over lakes and rivers. Never in the rain."),
+            "Enhancement. With HD water, now and then a thin veil of mist drifts low over lakes and rivers. Never in the rain."),
         Toggle("HD EFFECTS", "EnhReflections", "Reflections", () => G.Effects.Reflections, v => G.Effects.Reflections = v,
-            "Enhancement. With HD water Link and the enemies and people standing by the water are mirrored in it and the reflection ripples with the waves."),
+            "Enhancement. With HD water, Link, the enemies and the people standing by the water are mirrored in it, and the reflection ripples with the waves."),
         Toggle("HD EFFECTS", "EnhSkyReflection", "Sky in the water", () => G.Effects.SkyReflection, v => G.Effects.SkyReflection = v,
-            "Enhancement. With HD water the sky and the clouds passing over are mirrored in the water. The same clouds as their shadows. Grey in the rain. Indoors the dim light of the room."),
+            "Enhancement. With HD water, the sky and the clouds passing over are mirrored in the water. The same clouds as their shadows. Grey in the rain. Indoors, the dim light of the room."),
         Toggle("HD EFFECTS", "EnhWaterGlints", "Sun glints", () => G.Effects.WaterGlints, v => G.Effects.WaterGlints = v,
-            "Enhancement. With HD water the sun shines softly on the waves. No glints under the shadow of a cloud. Indoors the light of the room glints faintly."),
+            "Enhancement. With HD water, the sun shines softly on the waves. No glints under the shadow of a cloud. Indoors, the light of the room glints faintly."),
         Toggle("HD EFFECTS", "EnhCaustics", "Caustics", () => G.Effects.Caustics, v => G.Effects.Caustics = v,
-            "Enhancement. With HD water faint moving patterns of light play on the bottom of shallow water."),
+            "Enhancement. With HD water, faint moving patterns of light play on the bottom of shallow water."),
         Toggle("HD EFFECTS", "EnhLights", "Torches and lamps light", () => G.Effects.Lights, v => G.Effects.Lights = v,
-            "Enhancement. Torches flames and fire glow softly. In dark rooms the lantern casts a smooth flickering light around Link toward where he looks instead of the hard cone."),
+            "Enhancement. Torches, flames and fire glow softly. In dark rooms, the lantern casts a smooth flickering light around Link, toward where he looks, instead of the hard cone."),
         Pick("HD EFFECTS", "LightStrength", "Light strength", new[] { "25%", "50%", "75%", "100%" }, new[] { 25, 50, 75, 100 },
             () => (int)Math.Round(Math.Clamp(G.Effects.LightStrength, 25, 100) / 25.0) * 25, v => G.Effects.LightStrength = v,
-            "With HD lights how strong the glow of the flames is and how much they color what is around them. Less keeps the room closer to its own colors."),
+            "With HD lights, how strong the glow of the flames is and how much they color what is around them. Less keeps the room closer to its own colors."),
         Toggle("HD EFFECTS", "EnhAmbience", "Room ambience", () => G.Effects.Ambience, v => G.Effects.Ambience = v,
-            "Enhancement. With HD lights the lit rooms are in a dim light: their torches glow, Link's lamp lights around him and the more torches burn the brighter the room. The dark rooms stay as the game has them."),
+            "Enhancement. With HD lights, the lit rooms are in a dim light: their torches glow, Link's lamp lights around him, and the more torches burn, the brighter the room. The dark rooms stay as the game has them."),
         Toggle("HD EFFECTS", "EnhCloudShadows", "Cloud shadows", () => G.Effects.CloudShadows, v => G.Effects.CloudShadows = v,
             "Enhancement. The shadows of big soft clouds drift with the wind over the overworld, but not under the trees of the Lost Woods. More clouds in the rain and in the Dark World."),
         Toggle("HD EFFECTS", "EnhDarkMiasma", "Dark World miasma", () => G.Effects.DarkMiasma, v => G.Effects.DarkMiasma = v,
-            "Enhancement. In the Dark World a purple haze creeps over the ground and dim sparks of dark magic drift up into the air."),
+            "Enhancement. In the Dark World, a purple haze creeps over the ground, and dim sparks of dark magic drift up into the air."),
         Toggle("HD EFFECTS", "EnhAtmosphere", "Atmosphere", () => G.Effects.Atmosphere, v => G.Effects.Atmosphere = v,
-            "Enhancement. Mist floats in the Lost Woods. Fine rain falls during the storm and the Dark World looks colder."),
+            "Enhancement. Mist floats in the Lost Woods. Fine rain falls during the storm, and the Dark World looks colder."),
         Toggle("HD EFFECTS", "EnhShadows", "Soft shadows", () => G.Effects.SoftShadows, v => G.Effects.SoftShadows = v,
             "Enhancement. Enemies and people that have no shadow of their own get a soft shadow on the ground under their feet."),
         NoSpriteLimit(),
 
         // ---- AUDIO ----
         Toggle("AUDIO", "Music", "Music", () => G.Audio.Music, v => G.Audio.Music = v,
-            "Plays the background music. Turn it off to keep only the sound effects while you play. The game itself is not changed so music cues still happen silently.", original: 1),
+            "Plays the background music. Turn it off to keep only the sound effects while you play. The game itself is not changed, so music cues still happen silently.", original: 1),
         Toggle("AUDIO", "SoundEffects", "Sound effects", () => G.Audio.SoundEffects, v => G.Audio.SoundEffects = v,
-            "Plays the sound effects such as sword swings and menu sounds and enemy noises. Turn it off to keep only the music.", original: 1),
+            "Plays the sound effects, such as sword swings, menu sounds and enemy noises. Turn it off to keep only the music.", original: 1),
         Pick("AUDIO", "EffectSides", "Effects to the sides", new[] { "Original", "Softer", "Off" }, new[] { 0, 1, 2 }, () => (int)G.Audio.EffectSides,
             v => G.Audio.EffectSides = (EffectSidesMode)v,
-            "The game plays a sound at the side of the screen almost only in the speaker of that side. On headphones a sword swing or an enemy there can seem faint. Softer keeps the side but plays more in the other speaker. Off plays every effect in both speakers alike.", original: 0),
+            "The game plays a sound at the side of the screen almost only in the speaker of that side. On headphones, a sword swing or an enemy there can seem faint. Softer keeps the side, but plays more in the other speaker. Off plays every effect in both speakers alike.", original: 0),
 
         Pick("AUDIO", "Volume", "Volume", new[] { "0%", "10%", "20%", "30%", "40%", "50%", "60%", "70%", "80%", "90%", "100%" },
             new[] { 0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100 }, () => (int)Math.Round(Math.Clamp(G.Audio.Volume, 0, 100) / 10.0) * 10, v => G.Audio.Volume = v,
@@ -527,9 +539,9 @@ internal static class GameSettings
         // ---- CONTROLS ----
         Pick("CONTROLS", "GameSpeed", "Game speed", new[] { "Normal", "x2" }, new[] { 1, 2 }, () => G.Controls.GameSpeed >= 2 ? 2 : 1,
             v => G.Controls.GameSpeed = v,
-            "Normal runs the game at the Super Nintendo speed. Two runs the whole game twice as fast all the time with faster sound too. " + (Input.TouchPad.Exists ? "The fast-forward button" : "The turbo key") + " still goes faster. Playing faster than the console means the achievements earned after it are not marked clean until the game file is opened again.", original: 0),
+            "Normal runs the game at the Super Nintendo speed. Two runs the whole game twice as fast all the time, with faster sound too. " + (Input.TouchPad.Exists ? "The fast-forward button" : "The turbo key") + " still goes faster. Playing faster than the console means the achievements earned after it are not marked clean until the game file is opened again.", original: 0),
         Toggle("CONTROLS", "TurboKey", "Turbo", () => G.Controls.TurboKey, v => G.Controls.TurboKey = v,
-            "While the turbo key or button is held the game runs faster as set by Turbo speed. The key is the one left of the one key until you choose another under Change buttons where a controller button can do it too. On a French keyboard it is the square key under Escape. Holding it while a game file is played means the achievements earned after it are not marked clean until the game file is opened again."),
+            "While the turbo key or button is held, the game runs faster, as set by Turbo speed. The key is the one left of the one key until you choose another under Change buttons, where a controller button can do it too. On a French keyboard, it is the square key under Escape. Holding it while a game file is played means the achievements earned after it are not marked clean until the game file is opened again."),
         Pick("CONTROLS", "TurboSpeed", "Turbo speed", new[] { "x2", "x4", "x8" }, new[] { 2, 4, 8 }, () => G.Controls.TurboSpeed, v => G.Controls.TurboSpeed = v,
             (Input.TouchPad.Exists ? "How much faster the game runs with the fast-forward button. Two four" : "How much faster the game runs while the turbo key is held. Two four") + " or eight times the normal speed. The sound plays faster too like a fast forward.", original: 1),
         Toggle("CONTROLS", "SwapButtons", "Swap A/B and X/Y", () => G.Controls.SwapButtons,
@@ -546,7 +558,7 @@ internal static class GameSettings
             "The controller still plays while another window is in front: a chat, a guide or the program that streams your game. The keyboard and the mouse only play while the game's own window is in front.", original: 0),
         Toggle("CONTROLS", "Vibration", "Vibration", () => G.Controls.Vibration, v => G.Controls.Vibration = v,
             Input.TouchPad.Exists ? "The controller or the phone shakes when a mod asks for it, such as a fish biting. The game itself has no vibration."
-                : "The controller shakes when a mod asks for it, such as a fish biting. The game itself has no vibration.", original: 1),
+                : "The controller shakes when a mod asks for it, such as a fish biting. The game itself has no vibration.", original: -1),
 
         // ---- SYSTEM ----
         Toggle("SYSTEM", "Autosave", "Autosave", () => G.System.Autosave, v => G.System.Autosave = v,
@@ -554,12 +566,13 @@ internal static class GameSettings
         Toggle("SYSTEM", "SkipIntroOnKeypress", "Skip the intro", () => G.System.SkipIntro, v => G.System.SkipIntro = v,
             "Pressing a button during the opening story and the title sequence jumps straight to the file select screen instead of waiting."),
         Toggle("SYSTEM", "DimFlashes", "Dim flashes", () => G.System.DimFlashes, v => G.System.DimFlashes = v,
-            "Softens the bright full screen flashes such as lightning like in the Virtual Console releases. Easier on the eyes."),
+            "Softens the bright full-screen flashes, such as lightning, as in the Virtual Console releases. Easier on the eyes."),
         Toggle("SYSTEM", "BugLog", "Bug log", () => G.System.BugLog, v => G.System.BugLog = v,
             "Keeps what happens as you play, in this profile's folder, so that a moment you mark as a bug can be reported with all it takes to find it. Nothing is sent by itself. Turn it off if the game is slow on this device."),
         Toggle("SYSTEM", "DebugMenu", "Debug menu", () => DebugMenu, v => (G.System.DebugMenu, G.System.DebugMode) = (v, v && G.System.DebugMode),
             "Shows the Debug options under this page: the mod makers' tools, and the replays of bug reports, to watch or play again. Turning it off turns the debug mode off too. You do not need it to report a bug: use Mark this moment for bug report in the pause menu."),
         SpeedTestLine(),
+        BenchmarkLine(),
         DebugLine(),
         ReplayLine(),
     }.Where(OnThisSystem).Select(WithChoiceHelp).Select(WithStartChoice).Select(WithNeeds).ToList();
@@ -588,7 +601,7 @@ internal static class GameSettings
         }
         switch (s.Key)
         {
-            case "ItemSwitchLRLimit" or "ShowLRItems": Parent("ItemSwitchLR"); break;
+            case "ItemSwitchLRLimit" or "ShowLRItems" or "ItemLine": Parent("ItemSwitchLR"); break;
             case "BreakPotsWithFirstSword": Parent("BreakPotsWithSword"); break;
             case "EnhWaterSurface" or "EnhWaterMist" or "EnhReflections" or "EnhSkyReflection" or "EnhWaterGlints" or "EnhCaustics":
                 Parent("EnhWater"); break;
@@ -637,6 +650,16 @@ internal static class GameSettings
         Tab = "SYSTEM", Key = "OpenReplay", InDebugMenu = true, Label = "Replay", Choices = new[] { "Open" }, Get = () => 0, Set = v => { },
         Run = () => OpenReplay?.Invoke(),
         Help = "Opens a replay (.tfreplay), from a bug report or from this profile's own bug log: go to any moment of it, at any speed, and play on from there. Your saves are not touched.",
+    };
+
+    /// <summary>Opens the list of the benchmarks (the program sets it).</summary>
+    public static Action OpenBenchmarks;
+
+    private static Setting BenchmarkLine() => new()
+    {
+        Tab = "SYSTEM", Key = "Benchmark", Label = "Benchmark", Choices = new[] { "Open" }, Get = () => 0, Set = v => { },
+        Run = () => OpenBenchmarks?.Invoke(),
+        Help = "Link follows a recorded walk by himself while this device draws as many pictures as it can. Tells the average and the lowest FPS, what each step of the picture and each mod takes, and which settings to change. Mods can bring their own. Your game waits and comes back as it was. Nothing is sent anywhere.",
     };
 
     /// <summary>Asks for the speed test and runs it (the program sets it).</summary>
@@ -812,7 +835,7 @@ internal static class GameSettings
     }
 
     private static Setting AspectRatio() => Pick("VIDEO", "ExtendedAspectRatio", "Aspect ratio",
-        new[] { "Auto", "4x3", "16x9", "16x10", "18x9", "21x9" }, new[] { "auto", "4:3", "16:9", "16:10", "18:9", "21:9" },
+        new[] { "Auto", "4x3", "16x9", "16x10", "18x9", "21x9", "32x9" }, new[] { "auto", "4:3", "16:9", "16:10", "18:9", "21:9", "32:9" },
         () => (G.Display.AspectRatio ?? "4:3").Split(',')[0].Trim(), v => G.Display.AspectRatio = v,
         "Shows more of the world on the sides. Auto matches the shape of your screen or of the chosen resolution. Rooms stay dark past their walls.",
         original: 1);
@@ -823,29 +846,32 @@ internal static class GameSettings
     /// </summary>
     private static Setting Resolution()
     {
-        var modes = new List<string>();
         try
         {
             foreach (var m in Microsoft.Xna.Framework.Graphics.GraphicsAdapter.DefaultAdapter.SupportedDisplayModes)
-                if (m.Width >= 640 && m.Height >= 480 && !modes.Contains($"{m.Width}x{m.Height}"))
-                    modes.Add($"{m.Width}x{m.Height}");
+                if (m.Width >= 640 && m.Height >= 480)
+                    AddSize($"{m.Width}x{m.Height}");
         }
         catch (Exception) { }  // no graphics adapter (e.g. ZeldaDiff): only "Auto"
-        string set = G.Display.Resolution;
-        if (!string.IsNullOrEmpty(set) && !set.Equals("auto", StringComparison.OrdinalIgnoreCase) && !modes.Contains(set))
-            modes.Add(set);   // keep a size set by hand
-        modes.Sort((a, b) =>
+        AddSize("1280x720");   // (the debug mode's: DebugQuestion)
+        AddSize(G.Display.Resolution);   // (a size set by hand)
+        s_resolution = new Setting
         {
-            int[] x = Array.ConvertAll(a.Split('x'), int.Parse), y = Array.ConvertAll(b.Split('x'), int.Parse);
-            return x[0] != y[0] ? x[0].CompareTo(y[0]) : x[1].CompareTo(y[1]);
-        });
-        var choices = new List<string> { "Auto" };
-        choices.AddRange(modes);
-        var values = new List<string> { "auto" };
-        values.AddRange(modes);
-        return Pick("VIDEO", "WindowSize", "Resolution", choices.ToArray(), values.ToArray(),
-            () => string.IsNullOrEmpty(G.Display.Resolution) ? "auto" : G.Display.Resolution.ToLowerInvariant() == "auto" ? "auto" : G.Display.Resolution,
-            v => G.Display.Resolution = v,
-            "The size of the game's window. Auto makes it as large as your screen comfortably allows. In fullscreen Auto keeps your screen as it is and a resolution switches the screen to it.");
+            Tab = "VIDEO", Key = "WindowSize", Label = "Resolution", Choices = s_sizes.Prepend("Auto").ToArray(),
+            Get = () => s_sizes.IndexOf(G.Display.Resolution) + 1, Set = v => G.Display.Resolution = v == 0 ? "auto" : s_sizes[v - 1],
+            Help = "The size of the game's window. Auto makes it as large as your screen comfortably allows. In fullscreen Auto keeps your screen as it is and a resolution switches the screen to it.",
+        };
+        return s_resolution;
+    }
+
+    /// <summary>A size of the window ("1024x896") the list has to show too: one set by hand, or an older version's.</summary>
+    public static void AddSize(string size)
+    {
+        if (string.IsNullOrEmpty(size) || s_sizes.Contains(size) || size.Split('x') is not { Length: 2 } n || !n.All(x => int.TryParse(x, out _)))
+            return;
+        static (int, int) Of(string s) => (int.Parse(s.Split('x')[0]), int.Parse(s.Split('x')[1]));
+        s_sizes.Insert(s_sizes.TakeWhile(x => Of(x).CompareTo(Of(size)) < 0).Count(), size);
+        if (s_resolution != null)
+            s_resolution.Choices = s_sizes.Prepend("Auto").ToArray();
     }
 }

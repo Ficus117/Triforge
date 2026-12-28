@@ -14,7 +14,9 @@
 - [Controls](Controls)
 - [Playing online](Playing-Online)
 - [Dedicated server](Dedicated-Server)
+- [Running a benchmark](Running-a-Benchmark)
 - [Troubleshooting](Troubleshooting)
+- [Translating Triforge](Translating)
 - [FAQ](FAQ)
 
 **Create**
@@ -36,6 +38,7 @@
 - [Actors](Actors)
 - [Behaviors](Writing-Behaviors)
 - [New enemies and bosses](New-Enemies-and-Bosses)
+- [Enemies that think](Enemies-That-Think)
 - [New moves for Link](Moves-for-Link)
 - [Texts](Texts)
 - [Graphics](Graphics)
@@ -51,6 +54,7 @@
 - [A complete game](A-Complete-Game)
 - [Debug tools](Debug-Tools)
 - [Bug reports and replays](Bug-Reports-and-Replays)
+- [Benchmarks](Benchmarks)
 - [Publishing a mod](Publishing-a-Mod)
 - [Compatibility and versioning](Compatibility-and-Versioning)
 - [Rules and limits](Rules-and-Limits)

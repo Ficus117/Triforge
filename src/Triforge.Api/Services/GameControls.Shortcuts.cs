@@ -72,7 +72,7 @@ public sealed partial class GameControls
         if (inMenus)
         {
             if (inputs is not { Length: 1 } || inputs[0] == null)
-                return "One input.";
+                return Language.Say("One input.");
             int way = Array.IndexOf(inputs[0].IsKeyboard ? InputBindings.Keyboard : InputBindings.Controller, inputs[0].Binding);
             if (way is >= (int)SnesButton.Up and <= (int)SnesButton.Right)
                 return $"{inputs[0].Name} moves through the menus.";
@@ -80,7 +80,7 @@ public sealed partial class GameControls
             return null;
         }
         if (what == GameShortcut.SaveAndQuit && inputs is { Length: 1 })
-            return "Two to four inputs, held together.";
+            return Language.Say("Two to four inputs, held together.");
         if (Refused(inputs, null, what) is { } why)
             return why;
         bool keyboard = inputs[0].IsKeyboard;
@@ -125,10 +125,10 @@ public sealed partial class GameControls
     internal static string Refused(ControlInput[] inputs, ExtraControl of, GameShortcut? what = null)
     {
         if (inputs == null || inputs.Length is < 1 or > InputBindings.Together || Array.Exists(inputs, i => i == null))
-            return "One input, or up to four held together.";
+            return Language.Say("One input, or up to four held together.");
         bool keyboard = inputs[0].IsKeyboard;
         if (Array.Exists(inputs, i => i.IsKeyboard != keyboard))
-            return "All on the keyboard, or all on a controller.";
+            return Language.Say("All on the keyboard, or all on a controller.");
         if (inputs.Length == 1 && Array.IndexOf(keyboard ? InputBindings.Keyboard : InputBindings.Controller, inputs[0].Binding) is >= 0 and var i)
             return $"{inputs[0].Name} alone is the game's {Instance.All[i]}: hold another input with it.";
         foreach (var input in inputs)

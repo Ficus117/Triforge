@@ -134,7 +134,7 @@ internal sealed class AndroidGameSystem(LauncherActivity launcher) : GameSystem
             }
             catch (Exception ex) when (ex is ActivityNotFoundException or Java.Lang.SecurityException)
             {
-                Android.Widget.Toast.MakeText(launcher, "Open the Files app: Triforge is in its menu.", Android.Widget.ToastLength.Long)!.Show();
+                Android.Widget.Toast.MakeText(launcher, Launcher.Language.Say("Open the Files app: Triforge is in its menu."), Android.Widget.ToastLength.Long)!.Show();
             }
         });
     }

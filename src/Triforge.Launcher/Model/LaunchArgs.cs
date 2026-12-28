@@ -10,8 +10,8 @@ namespace Triforge.Launcher.Model;
 /// --NEWS=&lt;address or file&gt; and --CATALOG=&lt;address or file&gt; (the news and the mod catalogue read from elsewhere),
 /// --RELEASES=&lt;address&gt; (the versions' files, for ProgramUpdate), --ALLOW_LOCAL (http on 127.0.0.1 accepted, for the tests' own server); --TF_DECK (as on a Steam Deck: GameSystem.IsSteamDeck); --VERSION (says the
 /// launcher's version and ends), --UPDATED=&lt;process&gt; (started by an update: the launcher to wait for), --APPIMAGE=&lt;file&gt; (the
-/// AppImage it is in, given by the AppImage itself); anything else is a file to open. The launcher reads
-/// no environment variable.
+/// AppImage it is in, given by the AppImage itself). A player's own: --play=&lt;profile&gt;, or --play &lt;profile&gt; (that profile
+/// played at once: DirectStart). Anything else is a file to open. The launcher reads no environment variable.
 /// </summary>
 public static class LaunchArgs
 {
@@ -23,8 +23,11 @@ public static class LaunchArgs
     public static void Read(string[] args)
     {
         var files = new List<string>();
-        foreach (string a in args)
+        for (int i = 0; i < args.Length; i++)
         {
+            string a = args[i];
+            if (a == "--play" && i + 1 < args.Length && !args[i + 1].StartsWith("--", StringComparison.Ordinal))
+                a = "--play=" + args[++i];
             if (!a.StartsWith("--", StringComparison.Ordinal))
             {
                 if (System.IO.File.Exists(a))

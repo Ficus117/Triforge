@@ -1,6 +1,7 @@
 using Triforge.Api;
 using Triforge.Editor.Engine;
 using Triforge.Editor.Views;
+using Triforge.Modding;
 
 namespace Triforge.Editor;
 
@@ -146,6 +147,7 @@ internal static partial class SelfTest
         Go(MapKind.Area, big);
         said = Run(w.Import(System.Text.Json.JsonSerializer.Deserialize<MainWindow.SharedMap>(File.ReadAllText(afile))));
         Check("an area of another size refused, said why", said.Contains("area: open one of that size"), said);
+        MapsOfOnesOwn();
 
         // ---------------------------------------------------------------- the map as a picture
         string png = Path.Combine(folder, "map.png");
@@ -177,6 +179,102 @@ internal static partial class SelfTest
         else Check("one language in the game data: nothing to choose", langs.Count == 1, string.Join(",", langs));
 
         Log($"tools9: {ok} OK, {failed} FAILED of {n}");
+
+        // the project's own maps: exported with their tileset, upper layer, events and doors; imported as a new map, onto another, onto an area
+        void MapsOfOnesOwn()
+        {
+            int cave = w.MakeField("Shared cave", 0, 20, 18, 0x43); Settle();
+            int field = w.MakeField("Shared field", 0, 24, 20, 0x2c, (int)Triforge.Api.MusicTrack.Cave, 1); Settle();
+            var px = new uint[32 * 16];
+            for (int i = 0; i < px.Length; i++) px[i] = i % 32 < 16 ? 0xff2040c0u : 0xffc04020u;
+            string set = Path.Combine(folder, "shared_set.png");
+            Controls.Png.Write(set, px, 32, 16);
+            int tiles = w.NewTileset(set, "Two tiles");
+            w.World.Tilesets.First(t => t.Id == tiles).Types[1] = 8;
+            var fm = w.World.Map(field);
+            w.ChangeField(field, fm.Name, fm.Folder, fm.Width, fm.Height, fm.Look, fm.Music, fm.Weather, tiles); Settle();
+            Go(MapKind.Field, field);
+            w.SetTool(PaintTool.Pencil);
+            void Paint(int tile, int x, int y) { w.TestSetBrush(new[,] { { tile } }); w.MapGrid.TestPress(new(x, y), false); w.MapGrid.TestRelease(new(x, y)); Settle(4); }
+            Paint(BookMap.OwnBase + 1, 3, 4); Paint(0x112, 5, 6);
+            w.SetLayer(EditLayer.Upper); Paint(0x113, 7, 8); w.ToggleUpperSolid(); w.SetLayer(EditLayer.Lower);
+            string here = Triforge.Api.EventBook.FieldKey(field);
+            Triforge.Api.EventCommand Door(int map) => new("transfer", null, 3, map, 2, 2, 2, 1);
+            w.TestBook(b => b.Events.Add(new Triforge.Api.ScriptEvent { Id = b.NewEventId(), Name = "Shared doors", Map = here, X = 3, Y = 3, Pages = { new Triforge.Api.EventPage { Commands = { Door(field), Door(cave) } } } }));
+            string file = Path.Combine(folder, "mine.tfmap");
+            w.TestSharePath = file;
+            Pump(w.TestExportMap()); Settle();
+            var m = File.Exists(file) ? MainWindow.ReadShared(file) : null;
+            Check("a map of one's own exported: its size, look, music, weather, tileset with its picture, events",
+                m is { Kind: "map", Map: { Width: 24, Height: 20, Look: 0x2c, Weather: 1 }, TilesetPicture.Length: > 0, Events.Count: 1 } && m.Map.Music == (int)Triforge.Api.MusicTrack.Cave && m.Doors.Count == 2, m == null ? "none" : $"{m.Kind} {new FileInfo(file).Length} bytes");
+
+            // as a new map: all the same, its door onto itself follows, the other finds the map of that name
+            int maps = w.World.Maps.Count, sets = w.World.Tilesets.Count;
+            string said = Run(w.Import(m, MainWindow.ImportTo.New)); Settle();
+            var made = w.World.Maps[^1];
+            bool Same(BookMap a, BookMap b) => a.Width == b.Width && a.Height == b.Height && a.Look == b.Look && a.Music == b.Music && a.Weather == b.Weather && a.Tiles == b.Tiles && a.Own == b.Own && a.Upper == b.Upper && a.Tileset == b.Tileset;
+            Check("imported as a new map: the same tiles on both layers, the same tileset (not a second one)", w.World.Maps.Count == maps + 1 && Same(made, w.World.Map(field)) && w.World.Tilesets.Count == sets && w.OpenNode is { Kind: MapKind.Field } o && o.Id == made.Id, said);
+            var doors = w.BookModel.Events.First(e => e.Map == Triforge.Api.EventBook.FieldKey(made.Id)).Pages[^1].Commands;
+            Check("its door onto itself leads onto the new map, the other onto the map of that name", doors[0].N[1] == made.Id && doors[1].N[1] == cave, $"{doors[0].N[1]} {doors[1].N[1]}");
+            Pump(w.UndoStep(true)); Settle();
+            Check("Ctrl+Z: the new map and its event gone", w.World.Maps.Count == maps && !w.BookModel.Events.Any(e => e.Map == Triforge.Api.EventBook.FieldKey(made.Id)));
+
+            // in another project (nothing of the first there): the tileset comes with it, the door without its map is said
+            string there = "";
+            w.TestBook(b => b.Events.RemoveAll(e => e.Map == here));
+            Pump(w.DeleteNode(w.Find(MapKind.Field, cave))); Settle();
+            Pump(w.DeleteNode(w.Find(MapKind.Field, field))); Settle();
+            w.RemoveTileset(tiles);
+            there = Run(w.Import(m, MainWindow.ImportTo.New)); Settle(20);
+            made = w.World.Maps[^1];
+            var brought = w.World.Tilesets?.FirstOrDefault(t => t.Id == made.Tileset);
+            Check("where nothing of it is: its tileset brought with its types, the door that leads nowhere said", brought is { Types: [0, 8] } && w.OpenTiles[4, 3] == BookMap.OwnBase + 1 && there.Contains("Shared cave"), there);
+            Snap(w, Path.Combine(folder, "tools9_mine.png"));
+
+            // onto a map open, of the same size and of another: undone, done again
+            int other = w.MakeField("Another", 0, 24, 20, 0x18); Settle();
+            Go(MapKind.Field, other);
+            string was = w.World.ToJson();
+            var tilesWas = (int[,])w.OpenTiles.Clone();
+            bool TilesAre(int[,] t) => w.OpenTiles.GetLength(0) == t.GetLength(0) && w.OpenTiles.GetLength(1) == t.GetLength(1) && w.OpenTiles.Cast<int>().SequenceEqual(t.Cast<int>());
+            said = Run(w.Import(m)); Settle(20);
+            var on = w.World.Map(other);
+            Check("onto the map open: its tiles, look and tileset, its name kept", on.Name == "Another" && on.Look == 0x2c && w.OpenTiles[4, 3] == BookMap.OwnBase + 1 && w.OpenTiles[6, 5] == 0x112 && w.OpenNode.Id == other, said);
+            Pump(w.UndoStep(true)); Settle(20);
+            Check("Ctrl+Z: the map as it was", TilesAre(tilesWas) && w.World.Map(other).Look == 0x18, "");
+            Pump(w.UndoStep(false)); Settle(20);
+            Check("Ctrl+Y: the import again", w.OpenTiles[4, 3] == BookMap.OwnBase + 1 && w.World.Map(other).Look == 0x2c, "");
+            Pump(w.UndoStep(true)); Settle(20);
+
+            // a game's area as a map of one's own, and a map of one's own onto an area of its size
+            var area = MainWindow.ReadShared(Path.Combine(folder, "area2c.tfmap"));
+            said = Run(w.Import(area)); Settle(20);
+            int side = area.Large ? 64 : 32;
+            Check("a game's area put on a map of one's own: its size, its look, its tiles", w.World.Map(other) is { Look: 0x2c } a2 && a2.Width == side && a2.Height == side && w.OpenTiles[9, 11] == area.Tiles[9][11], said);
+            Pump(w.UndoStep(true)); Settle(20);
+            Check("Ctrl+Z: its size too", TilesAre(tilesWas), $"{w.OpenTiles.GetLength(1)} × {w.OpenTiles.GetLength(0)}");
+            int small = Enumerable.Range(0, 0x40).First(a => !MapCatalog.IsLarge(a) && w.Find(MapKind.Area, a) != null);
+            Go(MapKind.Area, small);
+            said = Run(w.Import(m));
+            Check("a map of another size than the area refused, said why", said.Contains("24 × 20 tiles"), said);
+            var plain = new MainWindow.SharedMap { Kind = "map", Name = "Plain", Map = new BookMap { Width = 32, Height = 32, Look = small, Upper = null } };
+            plain.Map.SetTiles(Enumerable.Range(0, 1024).Select(i => i == 5 ? 0xfff0 : 0x112).ToArray());
+            said = Run(w.Import(plain)); Settle(20);
+            Check("a map of its size put on an area (a tile the game data does not have: the ground), the area's look kept", w.OpenTiles[3, 3] == 0x112 && w.OpenTiles[0, 5] < 0x1000 && said.Contains("1 tile"), said);
+            Pump(w.UndoStep(true)); Settle(20);
+
+            // its events alone, onto a map of one's own; a room's file refused there; a file that is not one
+            Go(MapKind.Field, other);
+            int before = w.BookModel.Events.Count;
+            said = Run(w.Import(new MainWindow.SharedMap { Kind = "events", Name = "x", Events = m.Events })); Settle();
+            Check("events put on a map of one's own", w.BookModel.Events.Count == before + 1 && w.BookModel.Events[^1].Map == Triforge.Api.EventBook.FieldKey(other), said);
+            said = Run(w.Import(MainWindow.ReadShared(Path.Combine(folder, "room12.tfmap"))));
+            Check("a room refused there, said why", said.Contains("is a room"), said);
+            string bad = Path.Combine(folder, "bad.tfmap");
+            File.WriteAllText(bad, "{\"Kind\":\"map\",\"Map\":{\"Width\":90000,\"Height\":3}}");
+            Check("a file with a map that cannot be: not read", MainWindow.ReadShared(bad) == null && MainWindow.ReadShared(set) == null);
+            Go(MapKind.Area, 0x2c);
+        }
     }
 
     private static T Run<T>(Task<T> t) { Pump(t); return t.Result; }

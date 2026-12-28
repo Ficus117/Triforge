@@ -62,6 +62,7 @@ public sealed class App : Application
     public override void Initialize()
     {
         SystemKeys.Install();
+        UiSize.Install();
         // Fluent's controls in the launcher's colours (its "Evening"), then the editor's own look (Theme.axaml)
         var fluent = new FluentTheme();
         fluent.Palettes[Avalonia.Styling.ThemeVariant.Dark] = new ColorPaletteResources
@@ -110,6 +111,7 @@ public sealed class App : Application
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
             desktop.ShutdownMode = ShutdownMode.OnLastWindowClose;
+            MainWindow.UseInterfaceSize();
             desktop.MainWindow = _data != null ? new MainWindow(_data) : UseTheLauncher();
         }
         base.OnFrameworkInitializationCompleted();

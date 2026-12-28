@@ -90,7 +90,7 @@ public static partial class TileDetect
             int a = Ram.state_for_spin_attack - 2;
             if (a < 0 || a >= 8)
                 return;
-            byte[] kDoSwordInteractionWithTiles_o = { 10, 6, 14, 2, 12, 4, 8, 0 };
+            ReadOnlySpan<byte> kDoSwordInteractionWithTiles_o = [10, 6, 14, 2, 12, 4, 8, 0];
             o = (ushort)(kDoSwordInteractionWithTiles_o[a] + 0x40);
         }
         else
@@ -99,7 +99,7 @@ public static partial class TileDetect
         }
         o >>= 1;
 
-        sbyte[] kDoSwordInteractionWithTiles_x = { 8, 8, 8, 8, 6, 8, -1, 22, 19, 19, 0, 19, 6, 8, -1, 22, 8, 8, 8, 8, 8, 8, 0, 15, 6, 8, -10, 29, 6, 8, -6, 22, 6, 8, -4, 22, -4, 22, -4, 22 };
+        ReadOnlySpan<sbyte> kDoSwordInteractionWithTiles_x = [8, 8, 8, 8, 6, 8, -1, 22, 19, 19, 0, 19, 6, 8, -1, 22, 8, 8, 8, 8, 8, 8, 0, 15, 6, 8, -10, 29, 6, 8, -6, 22, 6, 8, -4, 22, -4, 22, -4, 22];
         short[] kDoSwordInteractionWithTiles_y = VersionTables.Shorts("kDoSwordInteractionWithTiles_y", kDoSwordInteractionWithTiles_y_C);
         ushort x = (ushort)(((Ram.link_x_coord + kDoSwordInteractionWithTiles_x[o]) & Ram.tilemap_location_calc_mask) >> 3);
         ushort y = (ushort)((Ram.link_y_coord + kDoSwordInteractionWithTiles_y[o]) & Ram.tilemap_location_calc_mask);
@@ -308,8 +308,8 @@ public static partial class TileDetect
 
     public static void Hookshot_CheckSingleLayerTileCollision(ushort x, ushort y, int dir)
     {
-        byte[] kHookShot_CheckColl_X = { 0, 15, 0, 15, 0, 0, 8, 8 };
-        byte[] kHookShot_CheckColl_Y = { 0, 0, 7, 7, 0, 15, 0, 15 };
+        ReadOnlySpan<byte> kHookShot_CheckColl_X = [0, 15, 0, 15, 0, 0, 8, 8];
+        ReadOnlySpan<byte> kHookShot_CheckColl_Y = [0, 0, 7, 7, 0, 15, 0, 15];
         ushort y0 = (ushort)((y + kHookShot_CheckColl_Y[dir * 2 + 0]) & Ram.tilemap_location_calc_mask);
         ushort y1 = (ushort)((y + kHookShot_CheckColl_Y[dir * 2 + 1]) & Ram.tilemap_location_calc_mask);
         ushort x0 = (ushort)(((x + kHookShot_CheckColl_X[dir * 2 + 0]) & Ram.tilemap_location_calc_mask) >> 3);
@@ -329,8 +329,8 @@ public static partial class TileDetect
         Ram.tiledetect_pit_tile = 0;
         TileDetect_ResetState();
 
-        sbyte[] kDetectTiles_7_Y = { 8, 23, 16, 16 };
-        sbyte[] kDetectTiles_7_X = { 8, 8, 0, 15 };
+        ReadOnlySpan<sbyte> kDetectTiles_7_Y = [8, 23, 16, 16];
+        ReadOnlySpan<sbyte> kDetectTiles_7_X = [8, 8, 0, 15];
 
         ushort x0 = (ushort)(((Ram.link_x_coord + kDetectTiles_7_X[y]) & Ram.tilemap_location_calc_mask) >> 3);
         ushort y0 = (ushort)((Ram.link_y_coord + kDetectTiles_7_Y[y]) & Ram.tilemap_location_calc_mask);
@@ -371,8 +371,8 @@ public static partial class TileDetect
         Ram.tiledetect_pit_tile = 0;
         TileDetect_ResetState();
 
-        sbyte[] kDoorwayDetectX = { 8, 8, -1, 16 };
-        sbyte[] kDoorwayDetectY = { -1, 24, 16, 16 };
+        ReadOnlySpan<sbyte> kDoorwayDetectX = [8, 8, -1, 16];
+        ReadOnlySpan<sbyte> kDoorwayDetectY = [-1, 24, 16, 16];
         int o = (dw - 1) * 2;
         ushort x0 = (ushort)(((Ram.link_x_coord + kDoorwayDetectX[o + 0]) & Ram.tilemap_location_calc_mask) >> 3);
         ushort x1 = (ushort)(((Ram.link_x_coord + kDoorwayDetectX[o + 1]) & Ram.tilemap_location_calc_mask) >> 3);
@@ -589,7 +589,7 @@ public static partial class TileDetect
                 break;
             case 0x50: case 0x51: case 0x52: case 0x53: case 0x54: case 0x55: case 0x56:
             {
-                byte[] kTile50data = { 0x54, 0x52, 0x50, 0x51, 0x53, 0x55, 0x56 };
+                ReadOnlySpan<byte> kTile50data = [0x54, 0x52, 0x50, 0x51, 0x53, 0x55, 0x56];
                 for (int i = 6; i >= 0; i--)
                 {
                     if (kTile50data[i] == tile)

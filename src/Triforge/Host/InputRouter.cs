@@ -70,6 +70,7 @@ public sealed class InputRouter
     {
         _screenWasOpen = true;
         Modding.ModControls.ScreenOpen();
+        Api.GameMouse.Instance.ScreenOpen();
     }
 
     /// <summary>Reads the keyboard and the controllers, only while the window has the focus (the controllers behind another

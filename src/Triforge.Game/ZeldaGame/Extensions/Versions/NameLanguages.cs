@@ -121,7 +121,7 @@ public static class NameLanguages
                 if (!SelectFile.Intro_CheckCksum(sram, copy))
                     continue;
                 for (int i = 0; i < tiles.Length; i++)
-                    BitConverter.GetBytes(tiles[i]).CopyTo(sram, copy + kNameOffs + i * 2);
+                    BitConverter.TryWriteBytes(sram.AsSpan(copy + kNameOffs + i * 2), tiles[i]);
                 SelectFile.Intro_FixCksum(sram, copy);
             }
             e[slot] = new Entry { Language = Current, Letters = letters };
@@ -137,6 +137,48 @@ public static class NameLanguages
     /// <summary>The player's name of a file (slot 0-2) as the version played writes it, blanks trimmed.</summary>
     public static string NameOf(int slot) =>
         string.Concat(NameScript.Current.ReadName(ZeldaRtl.Env.sram, slot * kSlotSize + kNameOffs)).Trim();
+
+    /// <summary>
+    /// What <paramref name="take"/> gives of the game while it does not know the player's name: every file is called Link, by as many letters
+    /// as its own name has (the texts that say it are as long). The game is then as it was. For what goes to others: a benchmark's states.
+    /// </summary>
+    public static T WithoutNames<T>(Func<T> take)
+    {
+        const int kSaveBlock = 0xf000, kText = Ram.messaging_text_buffer_offset, kTextSize = 0x800;   // in WRAM: the file played, the text shown last
+        byte[] sram = ZeldaRtl.Env.sram;
+        var rams = new[] { Ram.g_ram, OpenWorld.RamCopy }.Where(m => m != null).ToArray();   // (the open world draws the areas around in a copy of it)
+        var was = rams.Append(sram).Select(m => (Memory: m, Bytes: m.ToArray())).ToList();
+        var script = NameScript.Current;
+        ushort[] link = script.TilesFor((SelectFile.JapaneseNames ? "リンクリ" : "LinkLi").Select(c => c.ToString()).ToArray());
+        try
+        {
+            for (int at = 0; at < 3 * kSlotSize; at += kSlotSize)
+            {
+                byte[] said = script.CodesOf(sram, at + kNameOffs);
+                foreach (int copy in new[] { at, at + kBackup })
+                {
+                    bool good = SelectFile.Intro_CheckCksum(sram, copy);
+                    script.Rename(sram, copy + kNameOffs, link);
+                    if (good)
+                        SelectFile.Intro_FixCksum(sram, copy);
+                }
+                byte[] instead = script.CodesOf(sram, at + kNameOffs);
+                if (said.Length > 1)
+                    foreach (byte[] ram in rams)
+                        for (int i = kText; i <= kText + kTextSize - said.Length; i++)
+                            if (ram.AsSpan(i, said.Length).SequenceEqual(said))
+                                instead.CopyTo(ram, i);
+            }
+            foreach (byte[] ram in rams)
+                script.Rename(ram, kSaveBlock + kNameOffs, link);
+            return take();
+        }
+        finally
+        {
+            foreach (var (memory, bytes) in was)
+                bytes.CopyTo(memory, 0);
+        }
+    }
 
     /// <summary>A letter as plain as can be: without its accent.</summary>
     private static string Plain(string s)
@@ -168,6 +210,23 @@ public static class NameLanguages
         /// <summary>The name's letters (a blank: " ").</summary>
         public string[] ReadName(byte[] sram, int at) =>
             Enumerable.Range(0, Count).Select(i => LetterOf(BitConverter.ToUInt16(sram, at + i * 2))).ToArray();
+
+        /// <summary>Other letters where the name has some.</summary>
+        public void Rename(byte[] data, int at, ushort[] tiles)
+        {
+            for (int i = 0; i < Count; i++)
+                if (BitConverter.ToUInt16(data, at + i * 2) is var t && t != 0 && t != Blank)
+                    BitConverter.GetBytes(tiles[i]).CopyTo(data, at + i * 2);
+        }
+
+        /// <summary>The name as the texts have it, up to its last letter.</summary>
+        public byte[] CodesOf(byte[] data, int at)
+        {
+            int n = Count;
+            while (n > 0 && BitConverter.ToUInt16(data, at + (n - 1) * 2) is var t && (t == 0 || t == Blank))
+                n--;
+            return Enumerable.Range(0, n).Select(i => BitConverter.ToUInt16(data, at + i * 2)).Select(t => Messaging.Text_FilterPlayerNameCharacters((byte)(t & 0xf | (t >> 1) & 0xf0))).ToArray();
+        }
 
         /// <summary>Letters in this script's tiles: as many as it writes.</summary>
         public ushort[] TilesFor(string[] letters)

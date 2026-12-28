@@ -25,6 +25,7 @@ One of the game's dungeons: its name, its prize, and what the game file holds of
 | `string Name { get; set; }` | Its name ("Eastern Palace"); set: one of its own (null: the game's again). |
 | `string OriginalName { get; }` | Its name in the game. |
 | `DungeonPrize? OriginalPrize { get; }` | The game's own prize of it (null for a dungeon with none). |
+| `OwnPrize OwnPrize { get; set; }` | Any item as its prize, in place of its pendant or crystal, for every game file; null (and set to null): [Dungeon.Prize](Dungeon) falls ([DungeonRegistry.ResetPrizes](DungeonRegistry) takes it away too). |
 | `DungeonPrize? Prize { get; set; }` | What it gives once its boss is beaten (2, 3, 5-12 have one, null for the others); set: another, for every game file ([DungeonRegistry.ResetPrizes](DungeonRegistry) puts the game's back). |
 
 **Methods**
@@ -33,4 +34,4 @@ One of the game's dungeons: its name, its prize, and what the game file holds of
 |---|---|
 | `override string ToString()` | Its [Dungeon.Name](Dungeon). |
 
-**Types used here:** [DungeonId](DungeonId), [DungeonMap](DungeonMap), [DungeonPrize](DungeonPrize)
+**Types used here:** [DungeonId](DungeonId), [DungeonMap](DungeonMap), [DungeonPrize](DungeonPrize), [OwnPrize](OwnPrize)

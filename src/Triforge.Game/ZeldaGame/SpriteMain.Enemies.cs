@@ -18,7 +18,138 @@ public static partial class SpriteMain
             Sprite_Cannonball(k);
             return;
         }
-        // Base cannon trooper not used standalone - only spawned as cannonball
+        // port: the C stops here, no room of the game holds one. A mod may put it somewhere (the Randomizer's shuffle of the enemies):
+        // the soldier as the cartridge has him (85abec), who faces Link, fires, is thrown back by his shot and walks back to his place.
+        byte dir = sprite_D[k];
+        if (sprite_delay_aux1[k] != 0)
+            sprite_D[k] = kSoldier_DirectionLockSettings[dir];
+        CannonTrooper_Draw(k);
+        sprite_D[k] = dir;
+        if (Sprite_ReturnIfInactive(k))
+            return;
+        Sprite_CheckDamageToAndFromLink(k);
+        switch (sprite_ai_state[k])
+        {
+            case 0:   // looks where Link is
+                sprite_A[k] = 0;
+                if (sprite_delay_main[k] != 0)
+                    break;
+                sprite_ai_state[k]++;
+                sprite_delay_main[k] = 0x60;
+                sprite_D[k] = Sprite_DirectionToFaceLink(k);
+                if (dir != sprite_D[k] && ((dir ^ sprite_D[k]) & 2) == 0)   // (behind him: he turns by his side)
+                    sprite_delay_aux1[k] = 12;
+                break;
+            case 1:   // aims, then fires
+                if (sprite_delay_main[k] != 0)
+                {
+                    sprite_A[k] = (byte)(sprite_delay_main[k] >= 0x30 ? 0 : 2);
+                    break;
+                }
+                sprite_ai_state[k]++;
+                sprite_delay_main[k] = 4;
+                CannonTrooper_Fire(k);
+                break;
+            case 2:   // thrown back
+                if (sprite_delay_main[k] == 0)
+                {
+                    sprite_ai_state[k]++;
+                    sprite_delay_main[k] = 32;
+                }
+                sprite_x_vel[k] = (byte)kCannonTrooper_Recoil_Xvel[dir];
+                sprite_y_vel[k] = (byte)kCannonTrooper_Recoil_Yvel[dir];
+                Sprite_MoveXY(k);
+                break;
+            case 3:
+                if (sprite_delay_main[k] == 0)
+                {
+                    sprite_ai_state[k]++;
+                    sprite_delay_main[k] = 16;
+                }
+                break;
+            case 4:   // walks back to his place
+                if (sprite_delay_main[k] == 0)
+                {
+                    sprite_ai_state[k] = 0;
+                    sprite_delay_main[k] = 0x80;
+                }
+                sprite_x_vel[k] = (byte)kCannonTrooper_Walk_Xvel[dir];
+                sprite_y_vel[k] = (byte)kCannonTrooper_Walk_Yvel[dir];
+                Sprite_MoveXY(k);
+                sprite_A[k] = (byte)(frame_counter >> 2 & 1);
+                break;
+        }
+    }
+
+    private static readonly sbyte[] kCannonTrooper_Recoil_Xvel = { -32, 32, 0, 0 };
+    private static readonly sbyte[] kCannonTrooper_Recoil_Yvel = { 0, 0, -32, 32 };
+    private static readonly sbyte[] kCannonTrooper_Walk_Xvel = { 8, -8, 0, 0 };
+    private static readonly sbyte[] kCannonTrooper_Walk_Yvel = { 0, 0, 8, -8 };
+    private static readonly sbyte[] kCannonTrooper_Ball_X = { 16, -16, 0, 0 };
+    private static readonly sbyte[] kCannonTrooper_Ball_Y = { 0, 0, 8, -16 };
+    private static readonly sbyte[] kCannonTrooper_Ball_Xvel = { 24, -24, 0, 0 };
+    private static readonly sbyte[] kCannonTrooper_Ball_Yvel = { 0, 0, 24, -24 };
+
+    private static void CannonTrooper_Fire(int k)  // 85ac83
+    {
+        int j = Sprite_SpawnDynamically(k, 0x6b, out SpriteSpawnInfo info);
+        if (j < 0)
+            return;
+        Misc.SpriteSfx_QueueSfx3WithPan(k, 0x7);
+        sprite_C[j] = 1;
+        int dir = sprite_D[k];
+        Sprite_SetX(j, (ushort)(info.r0_x + kCannonTrooper_Ball_X[dir]));
+        Sprite_SetY(j, (ushort)(info.r2_y + kCannonTrooper_Ball_Y[dir]));
+        sprite_x_vel[j] = (byte)kCannonTrooper_Ball_Xvel[dir];
+        sprite_y_vel[j] = (byte)kCannonTrooper_Ball_Yvel[dir];
+        sprite_flags2[j] = (byte)(sprite_flags2[j] & 0xf0 | 1);
+        sprite_flags3[j] |= 0x47;
+        sprite_defl_bits[j] |= 0x44;
+        sprite_delay_main[j] = 32;
+    }
+
+    // five pieces for each of his twelve pictures: right 9-11, left 3-5, down 0-2, up 6-8
+    private static readonly sbyte[] kCannonTrooper_Draw_X = {
+        -4, 4, 0, 0, 0, -4, 4, 0, 0, 0, -4, 4, 0, 0, 12, 4, 4, -8, -8, -8,
+        4, 4, -8, -8, -8, 4, 4, -8, 9, 9, 0, -4, 4, 0, 0, 0, -4, 4, 0, 0,
+        0, -4, 4, 0, -5, -4, -4, 8, 8, 8, -4, -4, 8, 8, 8, -4, -4, 8, -1, -1,
+    };
+    private static readonly sbyte[] kCannonTrooper_Draw_Y = {
+        0, 0, -9, 7, 7, 0, 0, -9, 7, 7, 0, 0, -9, 7, -3, 0, -9, 0, 0, 0,
+        0, -9, 0, 0, 0, 0, -9, 0, 0, 0, -12, 0, 0, -9, -9, -12, 0, 0, -9, -9,
+        -12, 0, 0, -9, -3, 0, -9, 0, 0, 0, 0, -9, 0, 0, 0, 0, -9, 0, 0, 0,
+    };
+    private static readonly byte[] kCannonTrooper_Draw_Char = {
+        0x46, 0x46, 0x00, 0x24, 0x24, 0x48, 0x49, 0x00, 0x24, 0x24, 0x46, 0x06, 0x00, 0x24, 0x2f, 0x4e, 0x02, 0x26, 0x26, 0x26,
+        0x60, 0x02, 0x26, 0x26, 0x26, 0x08, 0x02, 0x26, 0x2f, 0x2f, 0x28, 0x64, 0x64, 0x04, 0x04, 0x28, 0x66, 0x67, 0x04, 0x04,
+        0x28, 0x0a, 0x64, 0x04, 0x2f, 0x4e, 0x02, 0x26, 0x26, 0x26, 0x60, 0x02, 0x26, 0x26, 0x26, 0x08, 0x02, 0x26, 0x2f, 0x2f,
+    };
+    private static readonly byte[] kCannonTrooper_Draw_Flags = {
+        0x00, 0x40, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+        0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x40, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+        0x00, 0x00, 0x40, 0x00, 0x40, 0x40, 0x40, 0x40, 0x40, 0x40, 0x40, 0x40, 0x40, 0x40, 0x40, 0x40, 0x40, 0x40, 0x40, 0x40,
+    };
+    private static readonly byte[] kCannonTrooper_Draw_Big = {
+        2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 0, 2, 2, 2, 2, 2,
+        2, 2, 2, 2, 2, 2, 2, 2, 0, 0, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2,
+        2, 2, 2, 2, 0, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 0, 0,
+    };
+    private static readonly byte[] kCannonTrooper_Draw_Gfx = { 9, 3, 0, 6 };
+
+    private static void CannonTrooper_Draw(int k)  // 85aef9
+    {
+        PrepOamCoordsRet info = default;
+        if (Sprite_PrepOamCoordOrDoubleRet(k, ref info))
+            return;
+        int oam = Oam.GetOamCurPtr(), first = (kCannonTrooper_Draw_Gfx[sprite_D[k]] + sprite_A[k]) * 5;
+        for (int i = 4; i >= 0; i--, oam += 4)
+        {
+            int j = first + i;
+            byte ch = kCannonTrooper_Draw_Char[j], flags = (byte)(kCannonTrooper_Draw_Flags[j] | info.flags);
+            if (ch is >= 0x24 and <= 0x28)   // the cannon: its own colors
+                flags = (byte)(flags & 0xf1 | 6);
+            Oam.SetOamHelper0(oam, (ushort)(info.x + kCannonTrooper_Draw_X[j]), (ushort)(info.y + kCannonTrooper_Draw_Y[j]), ch, flags, kCannonTrooper_Draw_Big[j]);
+        }
     }
 
     private static void Sprite_Cannonball(int k)  // 85ab54
@@ -530,8 +661,8 @@ public static partial class SpriteMain
 
     public static void Sprite_5B_Spark_Clockwise(int k)
     {
-        byte[] kSpark_OamFlags = { 0, 0x40, 0x80, 0xc0 };
-        byte[] kSpark_directions = { 1, 3, 2, 0, 7, 5, 6, 4 };
+        ReadOnlySpan<byte> kSpark_OamFlags = [0, 0x40, 0x80, 0xc0];
+        ReadOnlySpan<byte> kSpark_directions = [1, 3, 2, 0, 7, 5, 6, 4];
 
         SpriteDraw_SingleLarge(k);
         if (Sprite_ReturnIfInactive(k)) return;
@@ -583,8 +714,8 @@ public static partial class SpriteMain
     // =========================================================================
     public static void Sprite_58_Crab(int k)
     {
-        sbyte[] kCrab_Xvel = { 28, -28, 0, 0 };
-        sbyte[] kCrab_Yvel = { 0, 0, 12, -12 };
+        ReadOnlySpan<sbyte> kCrab_Xvel = [28, -28, 0, 0];
+        ReadOnlySpan<sbyte> kCrab_Yvel = [0, 0, 12, -12];
         Crab_Draw(k);
         if (Sprite_ReturnIfInactive(k)) return;
         if (Sprite_ReturnIfRecoiling(k)) return;
@@ -682,9 +813,9 @@ public static partial class SpriteMain
     }
     private static void Sprite_Zora_Main(int k)
     {
-        sbyte[] kSprite_Zora_Surface_XY = { -32, -24, -16, -8, 8, 16, 24, 32 };
-        byte[] kSprite_Zora_AttackGfx = { 5, 5, 6, 10, 6, 5, 5, 5 };
-        byte[] kSprite_Zora_SubmergeGfx = { 12, 11, 9, 8, 7, 0, 0, 0, 0, 0, 0, 0 };
+        ReadOnlySpan<sbyte> kSprite_Zora_Surface_XY = [-32, -24, -16, -8, 8, 16, 24, 32];
+        ReadOnlySpan<byte> kSprite_Zora_AttackGfx = [5, 5, 6, 10, 6, 5, 5, 5];
+        ReadOnlySpan<byte> kSprite_Zora_SubmergeGfx = [12, 11, 9, 8, 7, 0, 0, 0, 0, 0, 0, 0];
         PrepOamCoordsRet info = new();
         if (sprite_ai_state[k] == 0)
             Sprite_PrepOamCoord(k, ref info);
@@ -907,13 +1038,13 @@ public static partial class SpriteMain
 
     public static void Sprite_6D_Rat(int k)
     {
-        byte[] kSpriteRat_Tab0 = { 0, 0, 3, 3, 1, 2, 4, 5, 1, 2, 4, 5, 0, 0, 3, 3 };
-        byte[] kSpriteRat_Tab1 = { 0, 0x40, 0, 0x40, 0, 0, 0, 0, 0x40, 0x40, 0x40, 0x40, 0x80, 0xc0, 0x80, 0xc0 };
-        byte[] kSpriteRat_Tab2 = { 10, 11, 6, 7, 2, 3, 14, 15 };
-        byte[] kSpriteRat_Tab4 = { 8, 9, 4, 5, 0, 1, 12, 13 };
-        sbyte[] kSpriteRat_Xvel = { 24, -24, 0, 0 };
-        sbyte[] kSpriteRat_Yvel = { 0, 0, 24, -24 };
-        byte[] kSpriteRat_Tab3 = { 2, 3, 1, 0 };
+        ReadOnlySpan<byte> kSpriteRat_Tab0 = [0, 0, 3, 3, 1, 2, 4, 5, 1, 2, 4, 5, 0, 0, 3, 3];
+        ReadOnlySpan<byte> kSpriteRat_Tab1 = [0, 0x40, 0, 0x40, 0, 0, 0, 0, 0x40, 0x40, 0x40, 0x40, 0x80, 0xc0, 0x80, 0xc0];
+        ReadOnlySpan<byte> kSpriteRat_Tab2 = [10, 11, 6, 7, 2, 3, 14, 15];
+        ReadOnlySpan<byte> kSpriteRat_Tab4 = [8, 9, 4, 5, 0, 1, 12, 13];
+        ReadOnlySpan<sbyte> kSpriteRat_Xvel = [24, -24, 0, 0];
+        ReadOnlySpan<sbyte> kSpriteRat_Yvel = [0, 0, 24, -24];
+        ReadOnlySpan<byte> kSpriteRat_Tab3 = [2, 3, 1, 0];
 
         int j = sprite_A[k];
         sprite_graphics[k] = kSpriteRat_Tab0[j];
@@ -1026,8 +1157,8 @@ public static partial class SpriteMain
 
     public static void Sprite_6F_Keese(int k)
     {
-        sbyte[] kSpriteKeese_Tab1_local = { 1, -1 };
-        sbyte[] kSpriteKeese_Tab0_local = { 2, 10, 6, 14 };
+        ReadOnlySpan<sbyte> kSpriteKeese_Tab1_local = [1, -1];
+        ReadOnlySpan<sbyte> kSpriteKeese_Tab0_local = [2, 10, 6, 14];
 
         sprite_obj_prio[k] |= 0x30;
         SpriteDraw_SingleLarge(k);
@@ -1342,9 +1473,9 @@ public static partial class SpriteMain
 
     private static void ArcherSoldier_Draw(int k)
     {
-        byte[] kArcherSoldier_WeaponOamOffs = { 0, 0, 0, 16 };
-        byte[] kArcherSoldier_HeadOamOffs = { 16, 16, 16, 0 };
-        byte[] kArcherSoldier_BodyOamOffs = { 20, 20, 20, 4 };
+        ReadOnlySpan<byte> kArcherSoldier_WeaponOamOffs = [0, 0, 0, 16];
+        ReadOnlySpan<byte> kArcherSoldier_HeadOamOffs = [16, 16, 16, 0];
+        ReadOnlySpan<byte> kArcherSoldier_BodyOamOffs = [20, 20, 20, 4];
         PrepOamCoordsRet info = new();
         if (Sprite_PrepOamCoordOrDoubleRet(k, ref info)) return;
         Guard_AnimateHead(k, kArcherSoldier_HeadOamOffs[sprite_D[k]] >> 2, ref info);
@@ -1576,8 +1707,8 @@ public static partial class SpriteMain
 
     private static void Bot_Draw(int k)
     {
-        byte[] kBot_Gfx = { 0, 1, 0, 1 };
-        byte[] kBot_OamFlags = { 0, 0, 0x40, 0x40 };
+        ReadOnlySpan<byte> kBot_Gfx = [0, 1, 0, 1];
+        ReadOnlySpan<byte> kBot_OamFlags = [0, 0, 0x40, 0x40];
         int j = sprite_A[k];
         sprite_graphics[k] = kBot_Gfx[j];
         sprite_oam_flags[k] = (byte)((sprite_oam_flags[k] & ~0x40) | kBot_OamFlags[j]);
@@ -1589,9 +1720,9 @@ public static partial class SpriteMain
     // =========================================================================
     public static void Sprite_4C_Geldman(int k)
     {
-        byte[] kGerudoMan_EmergeGfx = { 3, 2, 0, 0, 0, 0, 0, 0 };
-        byte[] kGerudoMan_PursueGfx = { 4, 5 };
-        byte[] kGerudoMan_SubmergeGfx = { 0, 1, 2, 3, 3 };
+        ReadOnlySpan<byte> kGerudoMan_EmergeGfx = [3, 2, 0, 0, 0, 0, 0, 0];
+        ReadOnlySpan<byte> kGerudoMan_PursueGfx = [4, 5];
+        ReadOnlySpan<byte> kGerudoMan_SubmergeGfx = [0, 1, 2, 3, 3];
         PrepOamCoordsRet info = new();
         if (sprite_ai_state[k] < 2)
             Sprite_PrepOamCoord(k, ref info);
@@ -1662,8 +1793,8 @@ public static partial class SpriteMain
     // =========================================================================
     public static void Sprite_4D_Toppo(int k)
     {
-        sbyte[] kToppo_XOffs = { -32, 32, 0, 0 };
-        sbyte[] kToppo_YOffs = { 0, 0, -32, 32 };
+        ReadOnlySpan<sbyte> kToppo_XOffs = [-32, 32, 0, 0];
+        ReadOnlySpan<sbyte> kToppo_YOffs = [0, 0, -32, 32];
         if (sprite_ai_state[k] != 0)
         {
             sprite_obj_prio[k] |= 0x30;
@@ -1928,9 +2059,9 @@ public static partial class SpriteMain
 
     private static void BombGuard_CreateBomb(int k)
     {
-        sbyte[] kBombTrooperBomb_X = { 0, 1, 9, -8 };
-        sbyte[] kBombTrooperBomb_Y = { -12, -12, -15, -13 };
-        sbyte[] kBombTrooperBomb_Zvel = { 32, 40, 48, 56, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64 };
+        ReadOnlySpan<sbyte> kBombTrooperBomb_X = [0, 1, 9, -8];
+        ReadOnlySpan<sbyte> kBombTrooperBomb_Y = [-12, -12, -15, -13];
+        ReadOnlySpan<sbyte> kBombTrooperBomb_Zvel = [32, 40, 48, 56, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64];
         SpriteSpawnInfo info;
         int j = Sprite_SpawnDynamically(k, 0x4a, out info);
         if (j >= 0)
@@ -2262,7 +2393,7 @@ public static partial class SpriteMain
     // =========================================================================
     public static void Sprite_48_RedJavelinGuard(int k)
     {
-        byte[] kJavelinTrooper_Gfx = { 12, 0, 18, 8 };
+        ReadOnlySpan<byte> kJavelinTrooper_Gfx = [12, 0, 18, 8];
         byte bak0 = sprite_graphics[k];
         int j = sprite_D[k];
         if (sprite_delay_aux1[k] != 0)
@@ -2296,9 +2427,9 @@ public static partial class SpriteMain
 
     private static void SoldierThrowing_Common(int k)
     {
-        byte[] kSolderThrowing_DirFlags = { 3, 3, 12, 12 };
-        sbyte[] kSolderThrowing_Xd = { -80, 80, 0, -8, -80, 80, -8, 8 };
-        sbyte[] kSolderThrowing_Yd = { 8, 8, -80, 80, 8, 8, -80, 80 };
+        ReadOnlySpan<byte> kSolderThrowing_DirFlags = [3, 3, 12, 12];
+        ReadOnlySpan<sbyte> kSolderThrowing_Xd = [-80, 80, 0, -8, -80, 80, -8, 8];
+        ReadOnlySpan<sbyte> kSolderThrowing_Yd = [8, 8, -80, 80, 8, 8, -80, 80];
 
         if (Sprite_ReturnIfInactive(k)) return;
         if ((Sprite_CheckDamageToAndFromLink(k) || sprite_alert_flag != 0) && sprite_ai_state[k] < 3)
@@ -2430,11 +2561,11 @@ public static partial class SpriteMain
     private static readonly sbyte[] kJavelinProjectile_Yvel_C = { 0, 0, 48, -48, 0, 0, 32, -32 };   // (a version's own: tools/RomData/code_operands.txt)
     private static void Guard_LaunchProjectile(int k)
     {
-        sbyte[] kJavelinProjectile_X = { 16, -8, 3, 11, 12, -4, 12, -4 };
-        sbyte[] kJavelinProjectile_Y = { 2, 2, 16, -8, -2, -2, 2, -8 };
+        ReadOnlySpan<sbyte> kJavelinProjectile_X = [16, -8, 3, 11, 12, -4, 12, -4];
+        ReadOnlySpan<sbyte> kJavelinProjectile_Y = [2, 2, 16, -8, -2, -2, 2, -8];
         sbyte[] kJavelinProjectile_Xvel = VersionTables.SBytes("kJavelinProjectile_Xvel", kJavelinProjectile_Xvel_C);
         sbyte[] kJavelinProjectile_Yvel = VersionTables.SBytes("kJavelinProjectile_Yvel", kJavelinProjectile_Yvel_C);
-        byte[] kJavelinProjectile_Flags4 = { 5, 5, 6, 6 };
+        ReadOnlySpan<byte> kJavelinProjectile_Flags4 = [5, 5, 6, 6];
         SpriteSpawnInfo info;
         int j = Sprite_SpawnDynamically(k, 0x1b, out info);
         if (j < 0) return;
@@ -2508,11 +2639,11 @@ public static partial class SpriteMain
 
     private static void Sprite_BushGuard_Main(int k)
     {
-        byte[] kBushSoldier_Gfx = {
+        ReadOnlySpan<byte> kBushSoldier_Gfx = [
             4, 4, 4, 4, 4, 4, 4, 4, 0, 1, 0, 1, 0, 1, 0, 1,
             0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1
-        };
-        byte[] kBushSoldier_Gfx2 = { 0, 1, 0, 1, 0, 1, 0, 1, 0, 2, 3, 4, 4, 4, 4, 4 };
+        ];
+        ReadOnlySpan<byte> kBushSoldier_Gfx2 = [0, 1, 0, 1, 0, 1, 0, 1, 0, 2, 3, 4, 4, 4, 4, 4];
         if (Sprite_ReturnIfInactive(k)) return;
         sprite_ignore_projectile[k] = 1;
         switch (sprite_ai_state[k])
@@ -4584,8 +4715,8 @@ public static partial class SpriteMain
             {
                 if (sprite_delay_main[k] == 0)
                 {
-                    sbyte[] kLynel_Xtarget = { -96, 96, 0, 0 };
-                    sbyte[] kLynel_Ytarget = { 8, 8, -96, 112 };
+                    ReadOnlySpan<sbyte> kLynel_Xtarget = [-96, 96, 0, 0];
+                    ReadOnlySpan<sbyte> kLynel_Ytarget = [8, 8, -96, 112];
                     int j = sprite_D[k];
                     int x = link_x_coord + kLynel_Xtarget[j];
                     sprite_A[k] = (byte)x; sprite_B[k] = (byte)(x >> 8);
@@ -5112,8 +5243,8 @@ public static partial class SpriteMain
                 break;
             case 2: // wiggle
             {
-                sbyte[] kSwamola_Z_Accel = { 2, -2 };
-                sbyte[] kSwamola_Z_Vel_Target = { 12, -12 };
+                ReadOnlySpan<sbyte> kSwamola_Z_Accel = [2, -2];
+                ReadOnlySpan<sbyte> kSwamola_Z_Vel_Target = [12, -12];
                 j = sprite_G[k] & 1;
                 sprite_z_vel[k] = (byte)(sprite_z_vel[k] + kSwamola_Z_Accel[j]);
                 if (sprite_z_vel[k] == (byte)kSwamola_Z_Vel_Target[j]) sprite_G[k]++;
@@ -5240,7 +5371,7 @@ public static partial class SpriteMain
         if (Sprite.Sprite_ReturnIfInactive(k)) return;
         if (Sprite.Sprite_CheckDamageToLink_same_layer(k))
         {
-            if ((byte)overworld_screen_index == 0x43 && !GameHost.World.Inverted)   // port: GanonTowerInvertedCheck
+            if (OpenWorld.AreaOf(k) == 0x43 && !GameHost.World.Inverted)   // port: GanonTowerInvertedCheck
                 Ancilla.AncillaAdd_GTCutscene();
             else
                 Ancilla.AncillaAdd_WaterfallSplash();
@@ -5373,22 +5504,22 @@ public static partial class SpriteMain
 
     public static void BatCrash_SpawnDebris(int k)
     {
-        sbyte[] kPyramidDebris_X = {
+        ReadOnlySpan<sbyte> kPyramidDebris_X = [
             -8,  0,  8, 16, 24, 32, -8,  0,  8, 16, 24, 32, -8,  0, 8, 16,
             24, 32, -8,  0,  8, 16, 24, 32, -8,  0,  8, 16, 24, 32,
-        };
-        sbyte[] kPyramidDebris_Y = {
+        ];
+        ReadOnlySpan<sbyte> kPyramidDebris_Y = [
             0x30, 0x30, 0x30, 0x30, 0x30, 0x30, 0x28, 0x28, 0x28, 0x28, 0x28, 0x28, 0x20, 0x20, 0x20, 0x20,
             0x20, 0x20, 0x18, 0x18, 0x18, 0x18, 0x18, 0x18, 0x10, 0x10, 0x10, 0x10, 0x10, 0x10,
-        };
-        sbyte[] kPyramidDebris_Xvel = {
+        ];
+        ReadOnlySpan<sbyte> kPyramidDebris_Xvel = [
             -30, -25,  -8,   8,  25, 30, -50, -45, -20,  20,  45, 50, -50, -35, -25, 25,
              35,  50, -45, -50, -60, 60,  50,  45, -30, -35, -40, 40,  35,  30,
-        };
-        sbyte[] kPyramidDebris_Yvel = {
+        ];
+        ReadOnlySpan<sbyte> kPyramidDebris_Yvel = [
              2,  5,  10,  10,   5,   2,   5,  20,  30,  30,  20,   5,  10,  30, 40, 40,
             30, 10, -20, -40, -60, -60, -40, -20, -10, -20, -40, -40, -20, -10,
-        };
+        ];
         for (int j = 29; j >= 0; j--)
             GarnishSpawn_PyramidDebris(kPyramidDebris_X[j], kPyramidDebris_Y[j], kPyramidDebris_Xvel[j], kPyramidDebris_Yvel[j]);
         sprite_delay_aux3[k] = 32;
@@ -5460,8 +5591,8 @@ public static partial class SpriteMain
 
     public static void Sprite_MagicBat_SpawnLightning(int k)
     {
-        sbyte[] kSpawnMadderBolts_Xvel = { -8, -4, 4, 8 };
-        byte[] kSpawnMadderBolts_St2 = { 0, 0x11, 0x22, 0x33 };
+        ReadOnlySpan<sbyte> kSpawnMadderBolts_Xvel = [-8, -4, 4, 8];
+        ReadOnlySpan<byte> kSpawnMadderBolts_St2 = [0, 0x11, 0x22, 0x33];
         for (int i = 0; i < 4; i++)
         {
             int j = Sprite.Sprite_SpawnDynamically(k, 0x3a, out SpriteSpawnInfo info);
@@ -5601,8 +5732,8 @@ public static partial class SpriteMain
         switch (sprite_ai_state[k]) {
         case 0:
             if (sprite_delay_main[k] == 0) {
-                sbyte[] kXvel = { 0, 8, 11, 14, 16, 14, 11, 8, 0, -8, -11, -14, -16, -14, -11, -8 };
-                sbyte[] kYvel = { -16, -14, -11, -8, 0, 8, 11, 14, 16, 14, 11, 8, 0, -9, -11, -14 };
+                ReadOnlySpan<sbyte> kXvel = [0, 8, 11, 14, 16, 14, 11, 8, 0, -8, -11, -14, -16, -14, -11, -8];
+                ReadOnlySpan<sbyte> kYvel = [-16, -14, -11, -8, 0, 8, 11, 14, 16, 14, 11, 8, 0, -9, -11, -14];
                 if (++sprite_subtype2[k] == 4) {
                     sprite_subtype2[k] = 0;
                     sprite_ai_state[k] = 2;
@@ -5744,9 +5875,9 @@ public static partial class SpriteMain
         if (sign8(sprite_z[k])) { sprite_z[k] = 0; sprite_z_vel[k] = 0; }
         switch (sprite_ai_state[k]) {
         case 0: {
-            byte[] kDir = { 3, 2, 1, 0 };
-            sbyte[] kXvel = { 16, -16, 16, -16 };
-            sbyte[] kYvel = { 16, 16, -16, -16 };
+            ReadOnlySpan<byte> kDir = [3, 2, 1, 0];
+            ReadOnlySpan<sbyte> kXvel = [16, -16, 16, -16];
+            ReadOnlySpan<sbyte> kYvel = [16, 16, -16, -16];
             PointU8 pt;
             int j = Sprite_DirectionToFaceLink(k, out pt);
             if ((byte)(pt.x + 40) < 80 && (byte)(pt.y + 40) < 80 && player_oam_y_offset != 0x80 &&
@@ -5863,7 +5994,7 @@ public static partial class SpriteMain
                 sprite_ai_state[k] = 1;
                 sprite_z_vel[k] = 16;
             } else {
-                byte[] kHokbok_B = { 8, 7, 6, 5, 4, 5, 6, 7 };
+                ReadOnlySpan<byte> kHokbok_B = [8, 7, 6, 5, 4, 5, 6, 7];
                 sprite_B[k] = kHokbok_B[sprite_delay_main[k] >> 1];
             }
             break;
@@ -6051,9 +6182,9 @@ public static partial class SpriteMain
     }
 
     static void Thief_SpillItems(int k) {
-        byte[] kItems = { 0xd9, 0xe1, 0xdc, 0xd9 };
-        sbyte[] kXvel = { 0, 24, 24, 0, -24, -24 };
-        sbyte[] kYvel = { -32, -16, 16, 32, 16, -16 };
+        ReadOnlySpan<byte> kItems = [0xd9, 0xe1, 0xdc, 0xd9];
+        ReadOnlySpan<sbyte> kXvel = [0, 24, 24, 0, -24, -24];
+        ReadOnlySpan<sbyte> kYvel = [-32, -16, 16, 32, 16, -16];
         tmp_counter = 5;
         do {
             byte_7E0FB6 = (byte)(GetRandomNumber() & 3);
@@ -6144,8 +6275,8 @@ public static partial class SpriteMain
                 sprite_A[k]++;
                 int jj = Sprite_SpawnDynamically(k, 0xc3, out var info);
                 if (jj >= 0) {
-                    sbyte[] kXvel = { 16, 16, 0, -16, -16, -16, 0, 16 };
-                    sbyte[] kYvel = { 0, 0, 16, -16, 16, 16, -16, -16 };
+                    ReadOnlySpan<sbyte> kXvel = [16, 16, 0, -16, -16, -16, 0, 16];
+                    ReadOnlySpan<sbyte> kYvel = [0, 0, 16, -16, 16, 16, -16, -16];
                     Sprite_SetSpawnedCoordinates(jj, ref info);
                     sprite_head_dir[k] = (byte)jj;
                     sprite_flags2[jj] = 1;
@@ -7111,12 +7242,12 @@ public static partial class SpriteMain
     // -----------------------------------------------------------------------
 
     static void HelmasaurFireball_TriSplit(int k) {
-        sbyte[] kXvel = { 0, 28, -28 };
-        sbyte[] kYvel = { -32, 24, 24 };
+        ReadOnlySpan<sbyte> kXvel = [0, 28, -28];
+        ReadOnlySpan<sbyte> kYvel = [-32, 24, 24];
         Misc.SpriteSfx_QueueSfx3WithPan(k, 0x36);
         sprite_state[k] = 0;
         byte_7E0FB6 = GetRandomNumber();
-        byte[] kDelay = { 32, 80, 128, 32, 80, 128 };
+        ReadOnlySpan<byte> kDelay = [32, 80, 128, 32, 80, 128];
         for (int i = 2; i >= 0; i--) {
             int j = Sprite_SpawnDynamically(k, 0x70, out var info);
             if (j >= 0) {
@@ -7134,8 +7265,8 @@ public static partial class SpriteMain
     }
 
     static void HelmasaurFireball_QuadSplit(int k) {
-        sbyte[] kXvel = { 32, 32, -32, -32 };
-        sbyte[] kYvel = { -32, 32, -32, 32 };
+        ReadOnlySpan<sbyte> kXvel = [32, 32, -32, -32];
+        ReadOnlySpan<sbyte> kYvel = [-32, 32, -32, 32];
         Misc.SpriteSfx_QueueSfx3WithPan(k, 0x36);
         sprite_state[k] = 0;
         for (int i = 3; i >= 0; i--) {
@@ -7385,7 +7516,7 @@ public static partial class SpriteMain
                 }
                 else
                 {
-                    byte[] kGfx2 = { 4, 4, 4, 3, 3, 3, 2, 2, 2 };
+                    ReadOnlySpan<byte> kGfx2 = [4, 4, 4, 3, 3, 3, 2, 2, 2];
                     int gi = sprite_delay_aux1[k] >> 2;
                     sprite_graphics[k] = gi < kGfx2.Length ? kGfx2[gi] : (byte)4;
                 }
@@ -7411,7 +7542,7 @@ public static partial class SpriteMain
 
     static void FireBat_Animate(int k)
     {
-        byte[] kGfx = { 4, 5, 6, 5 };
+        ReadOnlySpan<byte> kGfx = [4, 5, 6, 5];
         sprite_graphics[k] = kGfx[++sprite_subtype2[k] >> 2 & 3];
     }
 
@@ -7583,9 +7714,9 @@ public static partial class SpriteMain
         sprite_G[k] = 9;
         sprite_graphics[k] = 4;
         int j = Sprite_SpawnDynamicallyEx(k, 0x4, out var info, 13);
-        sbyte[] kX = { 8, 22, -8, -22, 0, 14, 19, 33, 26, -14, -19, -33, -26 };
-        sbyte[] kY = { -8, -12, -8, -12, 0, -20, -1, -12, -24, -20, -1, -12, -24 };
-        sbyte[] kGfx = { 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
+        ReadOnlySpan<sbyte> kX = [8, 22, -8, -22, 0, 14, 19, 33, 26, -14, -19, -33, -26];
+        ReadOnlySpan<sbyte> kY = [-8, -12, -8, -12, 0, -20, -1, -12, -24, -20, -1, -12, -24];
+        ReadOnlySpan<sbyte> kGfx = [1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0];
         for (j = 13; j != 0; j--) {
             DungBigRoom.Spawned(j);   // port: a mod's big room
             sprite_state[j] = 9;
@@ -7654,7 +7785,7 @@ public static partial class SpriteMain
                 if ((Sprite_ShowSolicitedMessage(k, kTalkingTree_Msgs2[j]) & 0x100) == 0)
                     sprite_A[k] = 0;
             } else {
-                j = Util.FindInByteArray(kTalkingTree_Screens, (byte)overworld_screen_index, 4);
+                j = Util.FindInByteArray(kTalkingTree_Screens, OpenWorld.AreaOf(k), 4);
                 Sprite_ShowMessageUnconditional(kTalkingTree_Msgs_m1[j + 1]);
                 sprite_A[k] = 0;
             }
@@ -7691,9 +7822,9 @@ public static partial class SpriteMain
     }
 
     static void RupeePull_SpawnPrize(int k) {
-        sbyte[] kXvel = { -18, -12, 12, 18 };
-        sbyte[] kYvel = { 16, 24, 24, 16 };
-        byte[] kType = { 0xd9, 0xda, 0xdb };
+        ReadOnlySpan<sbyte> kXvel = [-18, -12, 12, 18];
+        ReadOnlySpan<sbyte> kYvel = [16, 24, 24, 16];
+        ReadOnlySpan<byte> kType = [0xd9, 0xda, 0xdb];
         if (num_sprites_killed != 0) {
             byte_7E0FB6 = (byte)(num_sprites_killed < 4 ? 0 :
                           number_of_times_hurt_by_sprites != 0 ? 1 : 2);
@@ -7728,7 +7859,7 @@ public static partial class SpriteMain
             new( 2, 0, 0x4120, 2), new( 0, 8, 0x4122, 2),
             new( 2, 1, 0x4120, 2), new( 0, 9, 0x4122, 2),
         };
-        byte[] kDma = { 0x20, 0xc0, 0x20, 0xc0, 0, 0xa0, 0, 0xa0, 0x40, 0x80, 0x40, 0x60, 0x40, 0x80, 0x40, 0x60 };
+        ReadOnlySpan<byte> kDma = [0x20, 0xc0, 0x20, 0xc0, 0, 0xa0, 0, 0xa0, 0x40, 0x80, 0x40, 0x60, 0x40, 0x80, 0x40, 0x60];
         if (sprite_subtype2[k] != 2) {
             int j = sprite_D[k] * 4 + sprite_graphics[k] * 2;
             if (j + 1 < kDma.Length) {
@@ -7784,8 +7915,8 @@ public static partial class SpriteMain
 
     // IceBall split
     static void IceBall_Split(int k) {
-        sbyte[] kXvel = { 0, 32, 0, -32, 24, 24, -24, -24 };
-        sbyte[] kYvel = { -32, 0, 32, 0, -24, 24, -24, 24 };
+        ReadOnlySpan<sbyte> kXvel = [0, 32, 0, -32, 24, 24, -24, -24];
+        ReadOnlySpan<sbyte> kYvel = [-32, 0, 32, 0, -24, 24, -24, 24];
         Misc.SpriteSfx_QueueSfx2WithPan(k, 0x1f);
         int b = FightDraws.Draw(FightDraws.Kholdstare) & 4;
         for (int i = 3; i >= 0; i--) {
@@ -7875,7 +8006,7 @@ public static partial class SpriteMain
             new( 2, -8, 0x404e, 2), new( 0,  0, 0x406c, 2),
             new( 2, -7, 0x404e, 2), new( 0,  0, 0x406e, 2),
         };
-        byte[] kGoriyaDmdOffs = { 0, 4, 8, 12, 16, 20, 24, 26, 28, 30, 32 };
+        ReadOnlySpan<byte> kGoriyaDmdOffs = [0, 4, 8, 12, 16, 20, 24, 26, 28, 30, 32];
         if (sprite_delay_aux1[k] != 0 && sprite_D[k] != 3)
             Sprite_DrawMultiple(k, kGoriya_Dmd2, sprite_D[k], 1);
         oam_cur_ptr += 4; oam_ext_cur_ptr++;
@@ -7919,8 +8050,8 @@ public static partial class SpriteMain
     private static readonly sbyte[] kSpawnFirePhlegm_Xvel_C = { 48, -48, 0, 0 };   // (a version's own: tools/RomData/code_operands.txt)
     private static readonly sbyte[] kSpawnFirePhlegm_Yvel_C = { 0, 0, 48, -48 };
     static int Sprite_SpawnFirePhlegm(int k) {
-        sbyte[] kX = { 16, -8, 4, 4 };
-        sbyte[] kY = { -2, -2, 8, -20 };
+        ReadOnlySpan<sbyte> kX = [16, -8, 4, 4];
+        ReadOnlySpan<sbyte> kY = [-2, -2, 8, -20];
         sbyte[] kXvel = VersionTables.SBytes("kSpawnFirePhlegm_Xvel", kSpawnFirePhlegm_Xvel_C);
         sbyte[] kYvel = VersionTables.SBytes("kSpawnFirePhlegm_Yvel", kSpawnFirePhlegm_Yvel_C);
         int j = Sprite_SpawnDynamically(k, 0xa5, out var info);
@@ -8018,7 +8149,7 @@ public static partial class SpriteMain
                     sprite_y_vel[k] = sprite_x_vel[k] = 1;
                     if (Sprite.Sprite_CheckTileCollision(k) == 0)
                     {
-                        byte[] kWizzrobe_Cloak_Gfx = { 4, 2, 0, 6 };
+                        ReadOnlySpan<byte> kWizzrobe_Cloak_Gfx = [4, 2, 0, 6];
                         sprite_ai_state[k] = 1;
                         sprite_delay_main[k] = 63;
                         sprite_D[k] = (byte)(j = Sprite.Sprite_DirectionToFaceLink(k));
@@ -8040,8 +8171,8 @@ public static partial class SpriteMain
                 break;
             case 2: // attack
             {
-                byte[] kWizzrobe_Attack_Gfx = { 0, 1, 1, 1, 1, 1, 1, 0 };
-                byte[] kWizzrobe_Attack_DirGfx = { 4, 2, 0, 6 };
+                ReadOnlySpan<byte> kWizzrobe_Attack_Gfx = [0, 1, 1, 1, 1, 1, 1, 0];
+                ReadOnlySpan<byte> kWizzrobe_Attack_DirGfx = [4, 2, 0, 6];
                 sprite_ignore_projectile[k] = 0;
                 Sprite.Sprite_CheckDamageToAndFromLink(k);
                 j = sprite_delay_main[k];
@@ -8070,7 +8201,7 @@ public static partial class SpriteMain
 
     static void Wizzrobe_FireBeam(int k)
     {
-        sbyte[] kWizzrobe_Beam_XYvel = { 32, -32, 0, 0, 32, -32 };
+        ReadOnlySpan<sbyte> kWizzrobe_Beam_XYvel = [32, -32, 0, 0, 32, -32];
         int j = Sprite.Sprite_SpawnDynamically(k, 0x9b, out SpriteSpawnInfo info);
         if (j >= 0)
         {
@@ -8164,9 +8295,9 @@ public static partial class SpriteMain
                 break;
             case 2: // coagulate
             {
-                sbyte[] kKyameron_Coagulate_Gfx = { 4, 7, 14, 13, 12, 6, 6, 5 };
-                sbyte[] kKyameron_Xvel = { 32, -32, 32, -32 };
-                sbyte[] kKyameron_Yvel = { 32, 32, -32, -32 };
+                ReadOnlySpan<sbyte> kKyameron_Coagulate_Gfx = [4, 7, 14, 13, 12, 6, 6, 5];
+                ReadOnlySpan<sbyte> kKyameron_Xvel = [32, -32, 32, -32];
+                ReadOnlySpan<sbyte> kKyameron_Yvel = [32, 32, -32, -32];
                 int j = sprite_delay_main[k];
                 if (j == 0)
                 {
@@ -8185,7 +8316,7 @@ public static partial class SpriteMain
             }
             case 3: // moving
             {
-                byte[] kKyameron_Moving_Gfx = { 3, 2, 1, 0 };
+                ReadOnlySpan<byte> kKyameron_Moving_Gfx = [3, 2, 1, 0];
                 sprite_ignore_projectile[k] = 0;
                 if (!Sprite.Sprite_CheckDamageToAndFromLink(k))
                 {
@@ -8299,7 +8430,7 @@ public static partial class SpriteMain
             {
                 if (((k ^ frame_counter) & 3) == 0)
                 {
-                    sbyte[] kPengator_XYVel = { 1, -1, 0, 0, 1, -1 };
+                    ReadOnlySpan<sbyte> kPengator_XYVel = [1, -1, 0, 0, 1, -1];
                     bool flag = false;
                     int j = sprite_D[k];
                     if (sprite_x_vel[k] != (byte)kFluteBoyAnimal_Xvel[j])
@@ -8317,7 +8448,7 @@ public static partial class SpriteMain
             }
             case 2: // jump
             {
-                byte[] kPengator_Jump = { 4, 4, 3, 2 };
+                ReadOnlySpan<byte> kPengator_Jump = [4, 4, 3, 2];
                 if (sprite_delay_main[k] == 0)
                     sprite_ai_state[k]++;
                 else if (sprite_delay_main[k] == 5)
@@ -8329,8 +8460,8 @@ public static partial class SpriteMain
             {
                 if (((k ^ frame_counter) & 7 | sprite_z[k]) == 0)
                 {
-                    sbyte[] kPengator_Garnish_Y = { 8, 10, 12, 14, 12, 12, 12, 12 };
-                    sbyte[] kPengator_Garnish_X = { 4, 4, 4, 4, 0, 4, 8, 12 };
+                    ReadOnlySpan<sbyte> kPengator_Garnish_Y = [8, 10, 12, 14, 12, 12, 12, 12];
+                    ReadOnlySpan<sbyte> kPengator_Garnish_X = [4, 4, 4, 4, 0, 4, 8, 12];
                     int i = sprite_D[k];
                     int x = kPengator_Garnish_X[(GetRandomNumber() & 3) + (i >= 2 ? 4 : 0)];
                     int y = kPengator_Garnish_Y[(GetRandomNumber() & 3) + (i >= 2 ? 4 : 0)];
@@ -8421,12 +8552,12 @@ public static partial class SpriteMain
     // -----------------------------------------------------------------------
     static void Sprite_94_Pirogusu(int k)
     {
-        byte[] kPirogusu_A0 = { 2, 3, 0, 1 };
-        byte[] kPirogusu_A1 = { 9, 11, 5, 7, 5, 11, 7, 9 };
-        byte[] kPirogusu_A2 = { 16, 17, 18, 19, 12, 13, 14, 15 };
-        sbyte[] kPirogusu_XYvel = { 0, 0, 4, -4, 0, 0 };
-        sbyte[] kPirogusu_XYvel2 = { 2, -2, 0, 0, 2, -2 };
-        sbyte[] kPirogusu_XYvel3 = { 24, -24, 0, 0, 24, -24 };
+        ReadOnlySpan<byte> kPirogusu_A0 = [2, 3, 0, 1];
+        ReadOnlySpan<byte> kPirogusu_A1 = [9, 11, 5, 7, 5, 11, 7, 9];
+        ReadOnlySpan<byte> kPirogusu_A2 = [16, 17, 18, 19, 12, 13, 14, 15];
+        ReadOnlySpan<sbyte> kPirogusu_XYvel = [0, 0, 4, -4, 0, 0];
+        ReadOnlySpan<sbyte> kPirogusu_XYvel2 = [2, -2, 0, 0, 2, -2];
+        ReadOnlySpan<sbyte> kPirogusu_XYvel3 = [24, -24, 0, 0, 24, -24];
 
         if (sprite_E[k] != 0)
         {
@@ -8495,7 +8626,7 @@ public static partial class SpriteMain
                     Sprite.Sprite_MoveXY(k);
                     if ((Sprite.Sprite_CheckTileCollision(k) & 15) != 0)
                     {
-                        byte[] kPirogusu_Dir = { 2, 3, 2, 3, 0, 1, 0, 1 };
+                        ReadOnlySpan<byte> kPirogusu_Dir = [2, 3, 2, 3, 0, 1, 0, 1];
                         sprite_D[k] = kPirogusu_Dir[sprite_D[k] << 1 | (GetRandomNumber() & 1)];
                     }
                     int j = sprite_D[k];
@@ -8509,7 +8640,7 @@ public static partial class SpriteMain
 
     static void Pirogusu_SpawnSplash(int k)
     {
-        byte[] kPirogusu_Tab0 = { 3, 4, 5, 4 };
+        ReadOnlySpan<byte> kPirogusu_Tab0 = [3, 4, 5, 4];
         if (((k ^ frame_counter) & 3) != 0)
             return;
         int x = kPirogusu_Tab0[GetRandomNumber() & 3];
@@ -8617,7 +8748,7 @@ public static partial class SpriteMain
             }
             case 2:
             {
-                byte[] kStalfosKnight_Case2_Gfx = { 0, 1 };
+                ReadOnlySpan<byte> kStalfosKnight_Case2_Gfx = [0, 1];
                 enemy_damage_data[0x918] = 0;
                 Sprite.Sprite_CheckDamageToAndFromLink(k);
                 if (sprite_delay_main[k] == 0)
@@ -8644,7 +8775,7 @@ public static partial class SpriteMain
                 }
                 else
                 {
-                    byte[] kStalfosKnight_Case2_Dir = { 0, 0, 0, 2, 1, 1, 1, 2, 0, 0, 0, 2, 1, 1, 1, 2 };
+                    ReadOnlySpan<byte> kStalfosKnight_Case2_Dir = [0, 0, 0, 2, 1, 1, 1, 2, 0, 0, 0, 2, 1, 1, 1, 2];
                     sprite_head_dir[k] = kStalfosKnight_Case2_Dir[sprite_delay_main[k] >> 3];
                     sprite_C[k] = 0;
                     sprite_graphics[k] = 0;
@@ -8732,7 +8863,7 @@ public static partial class SpriteMain
                 }
                 else
                 {
-                    byte[] kStalfosKnight_Case7_Gfx = { 1, 4 };
+                    ReadOnlySpan<byte> kStalfosKnight_Case7_Gfx = [1, 4];
                     sprite_graphics[k] = kStalfosKnight_Case7_Gfx[sprite_delay_main[k] >> 2 & 1];
                 }
                 break;
@@ -8936,7 +9067,7 @@ public static partial class SpriteMain
                 }
                 else
                 {
-                    sbyte[] kZol_PoppingOutGfx = { 0, 1, 7, 7, 6, 6, 5, 5, 6, 6, 5, 5, 4, 4, 4, 4 };
+                    ReadOnlySpan<sbyte> kZol_PoppingOutGfx = [0, 1, 7, 7, 6, 6, 5, 5, 6, 6, 5, 5, 4, 4, 4, 4];
                     sprite_graphics[k] = (byte)kZol_PoppingOutGfx[sprite_delay_main[k] >> 3];
                 }
                 break;
@@ -8969,9 +9100,9 @@ public static partial class SpriteMain
                 }
                 else
                 {
-                    sbyte[] kZol_FallingGfx = { 0, 1 };
+                    ReadOnlySpan<sbyte> kZol_FallingGfx = [0, 1];
                     sprite_graphics[k] = (byte)kZol_FallingGfx[((sprite_delay_main[k] - 1) >> 4) & 1];
-                    sbyte[] kZol_FallingXvel = { -8, 8 };
+                    ReadOnlySpan<sbyte> kZol_FallingXvel = [-8, 8];
                     sprite_x_vel[k] = (byte)kZol_FallingXvel[frame_counter >> 1 & 1];
                     Sprite.Sprite_MoveX(k);
                 }
@@ -9024,7 +9155,7 @@ public static partial class SpriteMain
         byte gfx = sprite_graphics[k];
         if (gfx < 4)
         {
-            byte[] kZol_OamFlags = { 0, 0, 0x40, 0x40 };
+            ReadOnlySpan<byte> kZol_OamFlags = [0, 0, 0x40, 0x40];
             byte bak1 = sprite_oam_flags[k];
             sprite_oam_flags[k] = (byte)(bak1 ^ kZol_OamFlags[gfx]);
             sprite_graphics[k] = (byte)(gfx + (((sprite_oam_flags[k] & 1) ^ 1) << 2));
@@ -9051,10 +9182,10 @@ public static partial class SpriteMain
     static void Sprite_8E_Terrorpin(int k)
     {
         int j;
-        sbyte[] kTerrorpin_Xvel = { 8, -8, 0, 0, 12, -12, 0, 0 };
-        sbyte[] kTerrorpin_Yvel = { 0, 0, 8, -8, 0, 0, 12, -12 };
-        byte[] kTerrorpin_Oamflags = { 0, 0x40 };
-        sbyte[] kTerrorpin_Overturned_Xvel = { 8, -8 };
+        ReadOnlySpan<sbyte> kTerrorpin_Xvel = [8, -8, 0, 0, 12, -12, 0, 0];
+        ReadOnlySpan<sbyte> kTerrorpin_Yvel = [0, 0, 8, -8, 0, 0, 12, -12];
+        ReadOnlySpan<byte> kTerrorpin_Oamflags = [0, 0x40];
+        ReadOnlySpan<sbyte> kTerrorpin_Overturned_Xvel = [8, -8];
         Sprite.SpriteDraw_SingleLarge(k);
         Sprite.Sprite_CheckTileCollision(k);
         if (Sprite.Sprite_ReturnIfInactive(k))
@@ -9175,8 +9306,8 @@ public static partial class SpriteMain
         {
             case 0:
             {
-                byte[] kGibdo_DirTarget = { 2, 6, 4, 0 };
-                byte[] kGibdo_Gfx = { 4, 8, 11, 10, 0, 6, 3, 7 };
+                ReadOnlySpan<byte> kGibdo_DirTarget = [2, 6, 4, 0];
+                ReadOnlySpan<byte> kGibdo_Gfx = [4, 8, 11, 10, 0, 6, 3, 7];
                 sprite_graphics[k] = kGibdo_Gfx[sprite_D[k]];
                 if ((frame_counter & 7) == 0)
                 {
@@ -9195,8 +9326,8 @@ public static partial class SpriteMain
             }
             case 1:
             {
-                sbyte[] kGibdo_XyVel = { -16, 0, 0, 0, 16, 0, 0, 0, -16, 0 };
-                byte[] kGibdo_Gfx2 = { 9, 2, 0, 4, 11, 3, 1, 5 };
+                ReadOnlySpan<sbyte> kGibdo_XyVel = [-16, 0, 0, 0, 16, 0, 0, 0, -16, 0];
+                ReadOnlySpan<byte> kGibdo_Gfx2 = [9, 2, 0, 4, 11, 3, 1, 5];
                 int j = sprite_D[k];
                 sprite_x_vel[k] = (byte)kGibdo_XyVel[j + 2];
                 sprite_y_vel[k] = (byte)kGibdo_XyVel[j];
@@ -9247,11 +9378,11 @@ public static partial class SpriteMain
 
     static void Sprite_86_Kodongo(int k)
     {
-        sbyte[] kKodondo_Xvel = { 1, -1, 0, 0 };
-        sbyte[] kKodondo_Yvel = { 0, 0, 1, -1 };
-        byte[] kKodondo_Gfx = { 2, 2, 0, 5, 3, 3, 0, 5 };
-        byte[] kKodondo_OamFlags = { 0x40, 0, 0, 0, 0x40, 0, 0x40, 0x40 };
-        byte[] kKodondo_FlameGfx = { 2, 2, 0, 5, 4, 4, 1, 6 };
+        ReadOnlySpan<sbyte> kKodondo_Xvel = [1, -1, 0, 0];
+        ReadOnlySpan<sbyte> kKodondo_Yvel = [0, 0, 1, -1];
+        ReadOnlySpan<byte> kKodondo_Gfx = [2, 2, 0, 5, 3, 3, 0, 5];
+        ReadOnlySpan<byte> kKodondo_OamFlags = [0x40, 0, 0, 0, 0x40, 0, 0x40, 0x40];
+        ReadOnlySpan<byte> kKodondo_FlameGfx = [2, 2, 0, 5, 4, 4, 1, 6];
         int j;
         Sprite.SpriteDraw_SingleLarge(k);
         if (Sprite.Sprite_ReturnIfInactive(k)) return;
@@ -9311,10 +9442,10 @@ public static partial class SpriteMain
 
     static void Kodongo_SpawnFire(int k)
     {
-        sbyte[] kKodondo_Flame_X = { 8, -8, 0, 0 };
-        sbyte[] kKodondo_Flame_Y = { 0, 0, 8, -8 };
-        sbyte[] kKodondo_Flame_Xvel = { 24, -24, 0, 0 };
-        sbyte[] kKodondo_Flame_Yvel = { 0, 0, 24, -24 };
+        ReadOnlySpan<sbyte> kKodondo_Flame_X = [8, -8, 0, 0];
+        ReadOnlySpan<sbyte> kKodondo_Flame_Y = [0, 0, 8, -8];
+        ReadOnlySpan<sbyte> kKodondo_Flame_Xvel = [24, -24, 0, 0];
+        ReadOnlySpan<sbyte> kKodondo_Flame_Yvel = [0, 0, 24, -24];
         int j = Sprite.Sprite_SpawnDynamicallyEx(k, 0x87, out SpriteSpawnInfo info, 13);
         if (j >= 0)
         {
@@ -9329,7 +9460,7 @@ public static partial class SpriteMain
 
     static void Sprite_87_KodongoFire(int k)
     {
-        byte[] kFlame_OamFlags = { 0, 0x40, 0xc0, 0x80 };
+        ReadOnlySpan<byte> kFlame_OamFlags = [0, 0x40, 0xc0, 0x80];
         if (sprite_delay_main[k] == 0)
         {
             Sprite.SpriteDraw_SingleLarge(k);
@@ -9384,9 +9515,9 @@ public static partial class SpriteMain
     // -----------------------------------------------------------------------
     static void Sprite_7C_GreenStalfos(int k)
     {
-        byte[] kDir = { 4, 6, 0, 2 };
-        byte[] kOamFlags = { 0x40, 0, 0, 0 };
-        byte[] kGfx = { 0, 0, 1, 2 };
+        ReadOnlySpan<byte> kDir = [4, 6, 0, 2];
+        ReadOnlySpan<byte> kOamFlags = [0x40, 0, 0, 0];
+        ReadOnlySpan<byte> kGfx = [0, 0, 1, 2];
         int j = sprite_D[k];
         sprite_oam_flags[k] = (byte)((sprite_oam_flags[k] & ~0x40) | kOamFlags[j & 3]);
         sprite_graphics[k] = kGfx[j & 3];
@@ -9425,9 +9556,9 @@ public static partial class SpriteMain
     // -----------------------------------------------------------------------
     static void Sprite_80_Firesnake(int k)
     {
-        byte[] kOamFlags = { 0, 0x40, 0x80, 0xc0 };
-        sbyte[] kXvel = { 24, -24, 0, 0 };
-        sbyte[] kYvel = { 0, 0, 24, -24 };
+        ReadOnlySpan<byte> kOamFlags = [0, 0x40, 0x80, 0xc0];
+        ReadOnlySpan<sbyte> kXvel = [24, -24, 0, 0];
+        ReadOnlySpan<sbyte> kYvel = [0, 0, 24, -24];
         Sprite.SpriteDraw_SingleLarge(k);
         if (Sprite.Sprite_ReturnIfInactive(k)) return;
         if (Sprite.Sprite_ReturnIfRecoiling(k)) return;
@@ -9470,7 +9601,7 @@ public static partial class SpriteMain
     // -----------------------------------------------------------------------
     static void Sprite_81_Hover(int k)
     {
-        sbyte[] kOamFlags = { 0x40, 0, 0x40, 0 };
+        ReadOnlySpan<sbyte> kOamFlags = [0x40, 0, 0x40, 0];
         sprite_obj_prio[k] |= 48;
         Sprite.SpriteDraw_SingleLarge(k);
         if (Sprite.Sprite_ReturnIfInactive(k)) return;
@@ -9495,10 +9626,10 @@ public static partial class SpriteMain
                 break;
             case 1:
             {
-                sbyte[] kAX0 = { 1, -1, 1, -1 };
-                sbyte[] kAY0 = { 1, 1, -1, -1 };
-                sbyte[] kAX1 = { -1, 1, -1, 1 };
-                sbyte[] kAY1 = { -1, -1, 1, 1 };
+                ReadOnlySpan<sbyte> kAX0 = [1, -1, 1, -1];
+                ReadOnlySpan<sbyte> kAY0 = [1, 1, -1, -1];
+                ReadOnlySpan<sbyte> kAX1 = [-1, 1, -1, 1];
+                ReadOnlySpan<sbyte> kAY1 = [-1, -1, 1, 1];
                 int j = sprite_D[k] & 3;
                 if (sprite_delay_main[k] != 0)
                 {
@@ -9526,8 +9657,8 @@ public static partial class SpriteMain
     // -----------------------------------------------------------------------
     static void Sprite_82_AntifairyCircle(int k)
     {
-        sbyte[] kVel = { 1, -1 };
-        byte[] kTarget = { 18, unchecked((byte)-18) };
+        ReadOnlySpan<sbyte> kVel = [1, -1];
+        ReadOnlySpan<byte> kTarget = [18, unchecked((byte)-18)];
         SpriteDraw_Antfairy(k);
         if (Sprite.Sprite_ReturnIfInactive(k)) return;
         int j = sprite_A[k] & 1;

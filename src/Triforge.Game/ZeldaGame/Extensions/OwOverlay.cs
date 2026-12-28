@@ -104,8 +104,10 @@ public static class OwOverlay
         // The wide camera's shift moves it as the camera does: the fog not at all, the canopy by a quarter, the rain by half.
         int part = id == kFog ? 0 : id == kCanopy ? 1 : 2;
         o.IsOnGround = id == kFog && Config.Instance.EnhAtmosphere;   // (ZeldaRtl: the fog pinned to the ground)
-        o.X = x + (ppu.viewShiftX * part >> 2);
-        o.Y = y - (ppu.viewShiftY * part >> 2);
+        // (a larger picture's, a mod's camera farther away: what it has more of the world lies around it)
+        int moreX = ppu.Grown ? ppu.viewShiftX - ppu.ownShiftX : 0, moreY = ppu.Grown ? ppu.viewShiftY - ppu.ownShiftY : 0;
+        o.X = x + ((ppu.viewShiftX - moreX) * part >> 2) + moreX;
+        o.Y = y - ((ppu.viewShiftY - moreY) * part >> 2) - moreY;
         o.IsHalf = !isLive || (CGADSUB_copy & 0x40) != 0;   // (not half: the rain's lightning)
         o.ReplacesGame = isLive;
         ppu.placedOverlay = o;

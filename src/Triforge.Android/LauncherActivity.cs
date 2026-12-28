@@ -198,6 +198,8 @@ public sealed class LauncherActivity : Activity, ILauncherWindow
         return done.Task.Result;
     }
 
+    public string OpenFolder(string title) => null;   // (the profiles stay in the app's own folder)
+
     public string[] OpenFiles(string title, bool several, params (string Name, string[] Patterns)[] kinds)
     {
         var ask = new Intent(Intent.ActionOpenDocument).AddCategory(Intent.CategoryOpenable)!.SetType("*/*")!.PutExtra(Intent.ExtraAllowMultiple, several);

@@ -87,7 +87,7 @@ public sealed partial class GameShops
         {
             s_wares = value;
             ModHost.Menus.ShopWare = value == null ? null : (place, item) =>
-                s_wares(new ShopPlace((RoomId)Ram.dungeon_room_index, (AreaId)Ram.overworld_area_index, place, (ShopWareKind)item)) is { } w ? new Adapter(w) : null;
+                s_wares(new ShopPlace((RoomId)RoomStore.Here, (AreaId)Ram.overworld_area_index, place, (ShopWareKind)item)) is { } w ? new Adapter(w) : null;
         }
     }
 
@@ -104,7 +104,7 @@ public sealed partial class GameShops
         set
         {
             s_keeperHidden = value;
-            ModHost.Menus.ShopKeeperHidden = value == null ? null : () => value((RoomId)Ram.dungeon_room_index, (AreaId)Ram.overworld_area_index);
+            ModHost.Menus.ShopKeeperHidden = value == null ? null : () => value((RoomId)RoomStore.Here, (AreaId)Ram.overworld_area_index);
         }
     }
 
@@ -120,7 +120,7 @@ public sealed partial class GameShops
         set
         {
             s_keeperSilent = value;
-            ModHost.Menus.ShopKeeperSilent = value == null ? null : () => value((RoomId)Ram.dungeon_room_index, (AreaId)Ram.overworld_area_index);
+            ModHost.Menus.ShopKeeperSilent = value == null ? null : () => value((RoomId)RoomStore.Here, (AreaId)Ram.overworld_area_index);
         }
     }
 
@@ -136,7 +136,7 @@ public sealed partial class GameShops
         set
         {
             s_keeperDark = value;
-            ModHost.Menus.ShopKeeperDark = value == null ? null : () => value((RoomId)Ram.dungeon_room_index, (AreaId)Ram.overworld_area_index);
+            ModHost.Menus.ShopKeeperDark = value == null ? null : () => value((RoomId)RoomStore.Here, (AreaId)Ram.overworld_area_index);
         }
     }
 

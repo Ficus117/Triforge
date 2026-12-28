@@ -28,12 +28,12 @@ public static partial class SelectFile
     private static ushort selectfile_R18
     {
         get => BitConverter.ToUInt16(Ram.g_ram, 0xca);
-        set => BitConverter.GetBytes(value).CopyTo(Ram.g_ram, 0xca);
+        set => BitConverter.TryWriteBytes(Ram.g_ram.AsSpan(0xca), value);
     }
     private static ushort selectfile_R20
     {
         get => BitConverter.ToUInt16(Ram.g_ram, 0xcc);
-        set => BitConverter.GetBytes(value).CopyTo(Ram.g_ram, 0xcc);
+        set => BitConverter.TryWriteBytes(Ram.g_ram.AsSpan(0xcc), value);
     }
 
     private static readonly byte[] kSelectFile_Draw_Y = { 0x43, 0x63, 0x83 };
@@ -144,7 +144,7 @@ public static partial class SelectFile
         for (int i = 0; i < 0x27f; i++)
             sum += BitConverter.ToUInt16(s, offset + i * 2);
         ushort fix = (ushort)(0x5a5a - sum);
-        BitConverter.GetBytes(fix).CopyTo(s, offset + 0x27f * 2);
+        BitConverter.TryWriteBytes(s.AsSpan(offset + 0x27f * 2), fix);
     }
 
     // ========== SelectFile_Func1 ==========
@@ -152,7 +152,7 @@ public static partial class SelectFile
     // Returns the byte offset past the written data (relative to Ram.g_ram[0x1002])
     private static int SelectFile_Func1()
     {
-        ushort[] kTab = { 0x3581, 0x3582, 0x3591, 0x3592 };
+        ReadOnlySpan<ushort> kTab = [0x3581, 0x3582, 0x3591, 0x3592];
         int dst = vram_upload_data_offset; // 0x1002
         WriteU16(dst, 0x10); dst += 2;
         WriteU16(dst, 0xff07); dst += 2;
@@ -167,12 +167,12 @@ public static partial class SelectFile
     // ========== SelectFile_Func5_DrawOams ==========
     private static void SelectFile_Func5_DrawOams(int k)
     {
-        byte[] kOamIdx = { 0x28, 0x3c, 0x50 };
-        byte[] kSwordChar = { 0x85, 0xa1, 0xa1, 0xa1 };
-        byte[] kShieldChar = { 0xc4, 0xca, 0xe0 };
-        byte[] kFlags = { 0x72, 0x76, 0x7a };
-        byte[] kFlags2 = { 0x32, 0x36, 0x3a };
-        byte[] kFlags3 = { 0x30, 0x34, 0x38 };
+        ReadOnlySpan<byte> kOamIdx = [0x28, 0x3c, 0x50];
+        ReadOnlySpan<byte> kSwordChar = [0x85, 0xa1, 0xa1, 0xa1];
+        ReadOnlySpan<byte> kShieldChar = [0xc4, 0xca, 0xe0];
+        ReadOnlySpan<byte> kFlags = [0x72, 0x76, 0x7a];
+        ReadOnlySpan<byte> kFlags2 = [0x32, 0x36, 0x3a];
+        ReadOnlySpan<byte> kFlags3 = [0x30, 0x34, 0x38];
 
         link_dma_graphics_index = 0x116 * 2;
         byte[] sram = ZeldaRtl.Env.sram;
@@ -207,9 +207,9 @@ public static partial class SelectFile
     // ========== SelectFile_Func6_DrawOams2 ==========
     private static void SelectFile_Func6_DrawOams2(int k)
     {
-        byte[] kDigitChar = { 0xd0, 0xac, 0xad, 0xbc, 0xbd, 0xae, 0xaf, 0xbe, 0xbf, 0xc0 };
-        int[] kDigitOamIdx = { 4, 16, 28 };
-        int[] kDigitX = { 12, 4, -4 };
+        ReadOnlySpan<byte> kDigitChar = [0xd0, 0xac, 0xad, 0xbc, 0xbd, 0xae, 0xaf, 0xbe, 0xbf, 0xc0];
+        ReadOnlySpan<int> kDigitOamIdx = [4, 16, 28];
+        ReadOnlySpan<int> kDigitX = [12, 4, -4];
 
         byte[] sram = ZeldaRtl.Env.sram;
         int sramOff = 0x500 * k;
@@ -241,8 +241,8 @@ public static partial class SelectFile
     // ========== SelectFile_Func17 ==========
     private static void SelectFile_Func17(int k)
     {
-        ushort[] kVramOffs = { 8, 0x5c, 0xb0 };
-        ushort[] kHealthVramOffs = { 0x16, 0x6a, 0xbe };
+        ReadOnlySpan<ushort> kVramOffs = [8, 0x5c, 0xb0];
+        ReadOnlySpan<ushort> kHealthVramOffs = [0x16, 0x6a, 0xbe];
         byte[] sram = ZeldaRtl.Env.sram;
         int sramOff = 0x500 * k;
 
@@ -273,7 +273,7 @@ public static partial class SelectFile
     // ========== SelectFile_Func16 ==========
     private static void SelectFile_Func16()
     {
-        byte[] kFaerieY = { 175, 191 };
+        ReadOnlySpan<byte> kFaerieY = [175, 191];
         FileSelect_DrawFairy(0x1c, kFaerieY[selectfile_R16]);
 
         int k = selectfile_R16;
@@ -576,7 +576,7 @@ public static partial class SelectFile
                 {
                     music_control = 0xf1;
                     srm_var1 = (ushort)(selectfile_R16 * 2 + 2);
-                    BitConverter.GetBytes((ushort)(selectfile_R16 * 0x500)).CopyTo(Ram.g_ram, 0);
+                    BitConverter.TryWriteBytes(Ram.g_ram.AsSpan(0), (ushort)(selectfile_R16 * 0x500));
                     CopySaveToWRAM();
                 }
             }
@@ -654,7 +654,7 @@ public static partial class SelectFile
     // ========== FilePicker_DeleteHeaderStripe ==========
     private static void FilePicker_DeleteHeaderStripe()
     {
-        ushort[] kDst = { 4, 0x1e };
+        ReadOnlySpan<ushort> kDst = [4, 0x1e];
         for (int j = 1; j >= 0; j--)
         {
             int dst = vram_upload_data_offset + kDst[j];
@@ -726,7 +726,7 @@ public static partial class SelectFile
             0x11, 0x5c, 0xc0,  0xe, 0x96, 0x35, 0x12, 0x50,    0,    1, 0x93, 0x35, 0x12, 0x51, 0x40, 0x14,
             0x95, 0x35, 0x12, 0x5c,    0,    1, 0x94, 0x35, 0xff,
         });
-        ushort[] kDst = { 0x3c, 0x64, 0x8c };
+        ReadOnlySpan<ushort> kDst = [0x3c, 0x64, 0x8c];
 
         vram_upload_offset = 0xac;
         Array.Copy(kTab, 0, Ram.g_ram, vram_upload_data_offset, kTab.Length);
@@ -836,11 +836,11 @@ public static partial class SelectFile
             0xff,
         });
         byte[] kFaerieX = VersionTables.Bytes("kCopyFile_TargetSelectionAndBlink_FaerieX", new byte[] { 0x8c, 0x8c, 0x1c });
-        byte[] kFaerieY = { 0x67, 0x7f, 0xbf };
+        ReadOnlySpan<byte> kFaerieY = [0x67, 0x7f, 0xbf];
         // C: 2 entries; with the phantom source file of CopyFile_SelectionAndBlinker (selectfile_R20 not 0/2/4) the loop
         // reaches kDst[2], the next bytes of the reference build: Tab1[0] (tools/scripts/ref_oob_bytes.py).
-        ushort[] kDst = { 0x38, 0x60, 0x18e7 };
-        ushort[] kTab1 = { 0x18e7, 0x18e8, 0x18e9 };
+        ReadOnlySpan<ushort> kDst = [0x38, 0x60, 0x18e7];
+        ReadOnlySpan<ushort> kTab1 = [0x18e7, 0x18e8, 0x18e9];
 
         Array.Copy(kTab0, 0, Ram.g_ram, vram_upload_data_offset, kTab0.Length);
 
@@ -915,7 +915,7 @@ public static partial class SelectFile
     // ========== CopyFile_HandleConfirmation ==========
     private static void CopyFile_HandleConfirmation()
     {
-        byte[] kFaerieY = { 0xaf, 0xbf };
+        ReadOnlySpan<byte> kFaerieY = [0xaf, 0xbf];
         FileSelect_DrawFairy(0x1c, kFaerieY[selectfile_R16]);
 
         byte a = (byte)((filtered_joypad_L & 0xc0 | filtered_joypad_H) & 0xfc);
@@ -1043,8 +1043,8 @@ public static partial class SelectFile
             0x17, 0x18, 0xbf, 0x18, 0x32, 0x18, 0xa9, 0x18, 0x1f, 0x18, 0x1b, 0x18, 0x10, 0x18, 0x38, 0x18,
             0x14, 0x18, 0x31, 0x18, 0xff,
         });
-        byte[] kFaerieX = { 36, 36, 36, 28 };
-        byte[] kFaerieY = { 103, 127, 151, 191 };
+        ReadOnlySpan<byte> kFaerieX = [36, 36, 36, 28];
+        ReadOnlySpan<byte> kFaerieY = [103, 127, 151, 191];
 
         Array.Copy(kTab, 0, Ram.g_ram, vram_upload_data_offset, kTab.Length);
         for (int k = 0; k < 3; k++)
@@ -1139,7 +1139,7 @@ public static partial class SelectFile
         Array.Clear(ZeldaRtl.Env.sram, offs, 0x500);
         int nameBase = offs + kSrmOffs_Name;
         for (int i = 0; i < 6; i++)
-            BitConverter.GetBytes((ushort)0xa9).CopyTo(ZeldaRtl.Env.sram, nameBase + i * 2);
+            BitConverter.TryWriteBytes(ZeldaRtl.Env.sram.AsSpan(nameBase + i * 2), (ushort)0xa9);
     }
 
     // ========== NameFile_DoTheNaming ==========
@@ -1242,7 +1242,7 @@ public static partial class SelectFile
             {
                 int p = selectfile_var4 * 2 + attract_legend_ctr;
                 ushort chr = kCodes[3] != 0 ? t : (ushort)((t & 0xfff0) * 2 + (t & 0xf));
-                BitConverter.GetBytes(chr).CopyTo(ZeldaRtl.Env.sram, p + kSrmOffs_Name);
+                BitConverter.TryWriteBytes(ZeldaRtl.Env.sram.AsSpan(p + kSrmOffs_Name), chr);
                 NameFile_DrawSelectedCharacter(selectfile_var4, chr);
                 selectfile_var4++;
                 if (selectfile_var4 == 6)
@@ -1268,10 +1268,10 @@ public static partial class SelectFile
         srm_var1 = (ushort)(selectfile_R16 * 2 + 2);
         byte[] sramSlot = ZeldaRtl.Env.sram;
         int slotOff = selectfile_R16 * 0x500;
-        BitConverter.GetBytes((ushort)0x55aa).CopyTo(sramSlot, slotOff + 0x3e5);
-        BitConverter.GetBytes((ushort)0xf000).CopyTo(sramSlot, slotOff + 0x20c);
-        BitConverter.GetBytes((ushort)0xf000).CopyTo(sramSlot, slotOff + 0x20e);
-        BitConverter.GetBytes((ushort)0xffff).CopyTo(sramSlot, slotOff + kSrmOffs_DiedCounter);
+        BitConverter.TryWriteBytes(sramSlot.AsSpan(slotOff + 0x3e5), (ushort)0x55aa);
+        BitConverter.TryWriteBytes(sramSlot.AsSpan(slotOff + 0x20c), (ushort)0xf000);
+        BitConverter.TryWriteBytes(sramSlot.AsSpan(slotOff + 0x20e), (ushort)0xf000);
+        BitConverter.TryWriteBytes(sramSlot.AsSpan(slotOff + kSrmOffs_DiedCounter), (ushort)0xffff);
 
         Array.Copy(kSramInit, 0, sramSlot, slotOff + 0x340, 60);
         GameHost.Story.NewFileMade(sramSlot, slotOff);   // port: a new file's start (the editor's database, mods)
@@ -1361,7 +1361,7 @@ public static partial class SelectFile
     // ========== NameFile_DrawSelectedCharacter ==========
     private static void NameFile_DrawSelectedCharacter(int k, ushort chr)
     {
-        ushort[] kCharTab = { 0x84, 0x86, 0x88, 0x8a, 0x8c, 0x8e };
+        ReadOnlySpan<ushort> kCharTab = [0x84, 0x86, 0x88, 0x8a, 0x8c, 0x8e];
         int dst = vram_upload_data_offset;
         ushort addrVal = (ushort)(kCharTab[k] | 0x6100);
         WriteU16(dst, Swap16(addrVal)); dst += 2;

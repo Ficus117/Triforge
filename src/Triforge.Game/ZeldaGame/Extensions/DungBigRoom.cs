@@ -59,6 +59,10 @@ public static class DungBigRoom
     private static readonly Dictionary<int, int> s_born = new();
     // The same for the overlords (a room's spawner, its falling tiles, its moving floor), -1: none.
     private static readonly int[] s_overlordRoom = { -1, -1, -1, -1, -1, -1, -1, -1 };
+    // The overlords the game's eight places do not hold: each one's part, then its ten bytes (kOverlordBytes), until Link is in it (CallOverlords).
+    private static readonly List<int[]> s_waiting = new();
+    // The eight places' types as the game left them: a mod that changes them sets its own traps, and nothing waits any more.
+    private static readonly byte[] s_overlordTypes = new byte[8];
     // The parts Link has been in (by index): the boss of another waits for him (Asleep).
     private static bool[] s_visited = Array.Empty<bool>();
 
@@ -114,6 +118,9 @@ public static class DungBigRoom
 
     /// <summary>An extra sprite slot for one of the game's sprites (run by the game's code), -1 when none is free.</summary>
     public static Func<int> AllocExtSlot;
+
+    /// <summary>Sprite_SpawnDynamically found none of the game's 16 slots free: an extra one in a big room, whose parts' enemies are more than a room's. -1: none.</summary>
+    public static int AllocBeyond16() => s_active && AllocExtSlot != null ? AllocExtSlot() : -1;
     /// <summary>A part's attribute table was just built in WRAM (room id): the mods' tile behaviors go over it.</summary>
     public static Action<int> AttributesLoaded;
 
@@ -487,12 +494,14 @@ public static class DungBigRoom
                 s_slotRoom[k] = cur;
         for (int k = 0; k < s_overlordRoom.Length; k++)
             s_overlordRoom[k] = overlord_type[k] != 0 ? cur : -1;
+        s_waiting.Clear();
         s_visited = new bool[n];
         Visit();
         if (AllocExtSlot != null)
             foreach (int r in PartsOf(head, w, h))
                 if (r != cur)
                     Sprite.BigRoom_LoadPartSprites(r, PartX(r), PartY(r), AllocExtSlot, s_slotRoom, s_overlordRoom);
+        OverlordsRan();
     }
 
     // room_bounds' b values (the full-size ones) from left / top part to right / bottom part.
@@ -676,6 +685,7 @@ public static class DungBigRoom
         s_slotRoom.Clear();
         s_born.Clear();
         Array.Fill(s_overlordRoom, -1);
+        s_waiting.Clear();
         s_visited = Array.Empty<bool>();
         s_ram = Array.Empty<byte[]>();
         s_travelHi = Array.Empty<int[]>();
@@ -884,16 +894,12 @@ public static class DungBigRoom
     /// <summary>The room a sprite slot's death flag goes to (its part), else <paramref name="room"/>.</summary>
     public static int SlotRoom(int k, int room) => s_active && (s_slotRoom.TryGetValue(k, out int r) || s_born.TryGetValue(k, out r)) ? r : room;
 
-    /// <summary>Sprite_CheckIfRoomIsClear / ScreenIsClear: the other parts' enemies in the extra slots count too.</summary>
+    /// <summary>Sprite_CheckIfRoomIsClear / ScreenIsClear: the parts' enemies in the extra slots count too, and what these put in the game.</summary>
     public static bool ExtSlotsClear(bool onScreen)
     {
-        foreach (var (k, _) in s_slotRoom)
-        {
-            if (k < ExtSpriteSlots.First || sprite_state[k] == 0 || (sprite_flags4[k] & 0x40) != 0)
-                continue;
-            if (!onScreen || OnScreen(k))
+        for (int k = ExtSpriteSlots.First; k <= ExtSpriteSlots.Last; k++)
+            if (sprite_state[k] != 0 && (sprite_flags4[k] & 0x40) == 0 && !ExtSpriteSlots.IsMods(k) && HomeOf(k) >= 0 && (!onScreen || OnScreen(k)))
                 return false;
-        }
         return true;
     }
 
@@ -1067,16 +1073,120 @@ public static class DungBigRoom
         return true;
     }
 
+    // An overlord's bytes, the first place's: its type, x, y (low, high), its three counters, its floor, the area it came in.
+    private static readonly int[] kOverlordBytes = { 0xB00, 0xB08, 0xB10, 0xB18, 0xB20, 0xB28, 0xB30, 0xB38, 0xB40, 0xCCA };
+
+    // Overlord k with its part, taken out of its place / put in it.
+    private static int[] TakeOverlord(int k, int room)
+    {
+        var o = new int[1 + kOverlordBytes.Length];
+        o[0] = room;
+        for (int i = 0; i < kOverlordBytes.Length; i++)
+            o[1 + i] = g_ram[kOverlordBytes[i] + k];
+        overlord_type[k] = 0;
+        return o;
+    }
+
+    private static void PutOverlord(int k, int[] o)
+    {
+        for (int i = 0; i < kOverlordBytes.Length; i++)
+            g_ram[kOverlordBytes[i] + k] = (byte)o[1 + i];
+    }
+
+    /// <summary>One more overlord than the game has places for, set up by <paramref name="load"/>: it waits until Link is in its part.</summary>
+    internal static void WaitOverlord(int room, Action load)
+    {
+        var there = TakeOverlord(0, s_overlordRoom[0]);
+        load();   // (into the only place free)
+        s_waiting.Add(TakeOverlord(0, room));
+        PutOverlord(0, there);
+    }
+
+    /// <summary>
+    /// Before the overlords run: those of the part Link is in that wait take a free place, else one of another part's, which waits in
+    /// its turn. A room has eight at most: all its own run together, as in a room of its own.
+    /// </summary>
+    public static void CallOverlords()
+    {
+        if (!s_active || s_waiting.Count == 0)
+            return;
+        for (int k = 0; k < s_overlordTypes.Length; k++)
+            if (overlord_type[k] != s_overlordTypes[k])
+            {
+                s_waiting.Clear();
+                return;
+            }
+        int here = LinkPart();
+        for (int i = 0; i < s_waiting.Count; i++)
+        {
+            if (s_waiting[i][0] != here)
+                continue;
+            int k = 7;
+            while (k >= 0 && overlord_type[k] != 0) k--;
+            if (k < 0)
+                k = Array.FindIndex(s_overlordRoom, r => r >= 0 && r != here);
+            if (k < 0)
+                return;
+            var comes = s_waiting[i];
+            if (overlord_type[k] != 0)
+                s_waiting[i] = TakeOverlord(k, s_overlordRoom[k]);
+            else
+                s_waiting.RemoveAt(i--);
+            PutOverlord(k, comes);
+            s_overlordRoom[k] = here;
+        }
+    }
+
+    /// <summary>After the overlords ran (and each time the game or the mods' interface changes them): the eight places' types.</summary>
+    public static void OverlordsRan()
+    {
+        if (s_active && s_waiting.Count != 0)
+            for (int k = 0; k < s_overlordTypes.Length; k++)
+                s_overlordTypes[k] = overlord_type[k];
+    }
+
+    /// <summary>Sprite_CheckIfOverlordsClear: no flying tile and no hidden Stalfos to come among those that wait (<paramref name="room"/>: of that part only).</summary>
+    public static bool WaitingClear(int room = -1)
+    {
+        foreach (var o in s_waiting)
+            if (o[1] is 0x14 or 0x18 && (room < 0 || o[0] == room))
+                return false;
+        return true;
+    }
+
+    /// <summary>The part overlord <paramref name="k"/> belongs to: it runs while Link is in it. -1: wherever he is (and out of a big room).</summary>
+    public static int OverlordRoom(int k) => s_active ? s_overlordRoom[k] : -1;
+
+    /// <summary>Gives overlord <paramref name="k"/> to a part of the big room (-1: to none).</summary>
+    public static void SetOverlordRoom(int k, int room)
+    {
+        if (!s_active)
+            return;
+        s_overlordRoom[k] = room;
+        OverlordsRan();
+    }
+
+    /// <summary>The room (part) at world pixel (<paramref name="wx"/>, <paramref name="wy"/>), -1: none, or no big room.</summary>
+    public static int RoomAt(int wx, int wy) => s_active && PartAt(wx, wy) is >= 0 and int i ? IndexRoom(i) : -1;
+
+    /// <summary>The overlords that wait for a place are taken away.</summary>
+    public static void ForgetWaiting() => s_waiting.Clear();
+
     /// <summary>A sprite just put an overlord in the game (Ganon's falling floor): of the same part.</summary>
     public static void OverlordSpawned(int k)
     {
-        if (s_active)
-            s_overlordRoom[k] = s_home;
+        if (!s_active)
+            return;
+        s_overlordRoom[k] = s_home;
+        OverlordsRan();
     }
 
     // The bosses and what they are made of: Moldorm, the Armos Knights, Lanmolas, Agahnim, Mothula, Arrghus and its puffs, the
     // Helmasaur King, Kholdstare with its shell and its ice, Vitreous and its eyes, Trinexx's three heads, Blind, Ganon.
     private static readonly bool[] kBossPart = Table(0x09, 0x53, 0x54, 0x7a, 0x88, 0x8c, 0x8d, 0x92, 0xa2, 0xa3, 0xa4, 0xbd, 0xbe, 0xcb, 0xcc, 0xcd, 0xce, 0xd6, 0xd7);
+
+    /// <summary>This type is a boss's, or a part of one: its code counts on its slots.</summary>
+    public static bool IsBossPart(byte type) => kBossPart[type];
 
     private static bool[] Table(params byte[] types)
     {
@@ -1135,7 +1245,7 @@ public static class DungBigRoom
         for (int o = 0; o < s_overlordRoom.Length; o++)
             if (overlord_type[o] is 0x14 or 0x18 && (s_overlordRoom[o] < 0 || s_overlordRoom[o] == room))
                 return false;
-        return true;
+        return WaitingClear(room);
     }
 
     // Sprite_CheckIfScreenIsClear's test
@@ -1314,6 +1424,26 @@ public static class DungBigRoom
     /// <summary>The part in WRAM now (the current room), -1 outside a big room.</summary>
     public static int CurrentPart => s_active ? s_cur : -1;
 
+    /// <summary>
+    /// A mod wrote the flags kept of a room (Room.Flags, a chest closed again): the room Link is in, or a part of it, holds them too, else the
+    /// game writes its own over them when he leaves (Dung_SaveDataForCurrentRoom). The quarters he saw stay.
+    /// </summary>
+    public static void FlagsGiven(int room, int flags)
+    {
+        if (player_is_indoors == 0)
+            return;
+        room = RoomStore.PlayedAs(room);
+        foreach (int part in s_active ? ActiveParts : [dungeon_room_index])
+            if (RoomStore.PlayedAs(part) == room)
+            {
+                // (while something runs with another part's values, that part's are in WRAM and Link's in its own copy: BeginSprite)
+                int i = s_active ? PartIndex(part) : -1;
+                var ram = !s_active || (s_ownPart >= 0 ? s_ownPart == i : part == s_cur) ? g_ram : s_ram[i];
+                ram[0x401] = (byte)(ram[0x401] & 0x0f | flags >> 12 << 4);   // dung_door_opened: the first four doors
+                ram[0x403] = (byte)(flags >> 4);                             // dung_savegame_state_bits
+            }
+    }
+
     /// <summary>A byte of a part's kept live state (WRAM address), for checks; the current part reads WRAM.</summary>
     public static int PartRam(int room, int adr)
     {
@@ -1337,8 +1467,8 @@ public static class DungBigRoom
 
     // ---- Save states (Modding/ModStates.cs) ----
 
-    // -4: kPartRam's last ranges, the sprites born from a part's, the overlords' parts and the parts visited; -3: the parts' DoorSlots; -2 before
-    private const int kStateVersion = -4;
+    // -5: the overlords that wait; -4: kPartRam's last ranges, the sprites born from a part's, the overlords' parts and the parts visited; -3: the parts' DoorSlots; -2 before
+    private const int kStateVersion = -5;
 
     public static byte[] SaveState()
     {
@@ -1366,6 +1496,9 @@ public static class DungBigRoom
         foreach (var (k, r) in s_born) { wr.Write(k); wr.Write(r); }
         foreach (int r in s_overlordRoom) wr.Write(r);
         for (int i = 0; i < s_w * s_h; i++) wr.Write(i >= s_visited.Length || s_visited[i]);
+        wr.Write(s_waiting.Count);
+        foreach (var w in s_waiting)
+            foreach (int v in w) wr.Write(v);
         return o.ToArray();
     }
 
@@ -1380,6 +1513,7 @@ public static class DungBigRoom
         s_chests = Array.Empty<List<ushort>>();
         s_doorSlots = Array.Empty<byte[]>();
         Array.Fill(s_overlordRoom, -1);
+        s_waiting.Clear();
         s_visited = Array.Empty<bool>();
         if (a == null || a.Length < 12)
             return;
@@ -1437,7 +1571,15 @@ public static class DungBigRoom
             s_visited = new bool[n];
             for (int i = 0; i < n; i++) s_visited[i] = rd.ReadBoolean();
         }
+        if (first <= -5)
+            for (int c = rd.ReadInt32(); c > 0; c--)
+            {
+                var w = new int[1 + kOverlordBytes.Length];
+                for (int i = 0; i < w.Length; i++) w[i] = rd.ReadInt32();
+                s_waiting.Add(w);
+            }
         s_active = true;
+        OverlordsRan();
         // The current part's state is WRAM's (loaded with the state); its lists the kept ones.
         Restore(s_cur);
         s_uploadPending = true;

@@ -339,7 +339,7 @@ public static partial class Util
     /// Finds the index of a byte value in an array, searching from the end.
     /// Returns -1 if not found.
     /// </summary>
-    public static int FindInByteArray(byte[] data, byte lookfor, int size)
+    public static int FindInByteArray(ReadOnlySpan<byte> data, byte lookfor, int size)
     {
         for (int i = size - 1; i >= 0; i--)
             if (data[i] == lookfor)

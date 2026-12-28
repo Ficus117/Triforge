@@ -13,6 +13,7 @@
 # Usage: tools/package-release.sh <version> [rid...]
 #   default rids: win-x64 win-x86 linux-x64 flatpak appimage osx-x64 osx-arm64 android
 #   --android-key=FOLDER  the folder of the apk's signing key (default local/android-key: docs/dev/release.md)
+#   --flatpak-key=FOLDER  the folder of the Flatpak's (default local/flatpak-key; none there: a file that brings no new version by itself)
 set -o pipefail
 R=$(cd "$(dirname "$0")/.." && pwd)
 cd "$R"
@@ -20,9 +21,10 @@ V=$1
 [[ "$V" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.]+)?$ ]] || { echo "Usage: tools/package-release.sh <version, e.g. 1.0.0> [rid...]"; exit 1; }
 shift
 KEYS=$R/local/android-key
+FLATPAK_KEY=$R/local/flatpak-key
 RIDS=""
 for a in "$@"; do
-  case "$a" in --android-key=*) KEYS=${a#*=} ;; *) RIDS="$RIDS $a" ;; esac
+  case "$a" in --android-key=*) KEYS=${a#*=} ;; --flatpak-key=*) FLATPAK_KEY=${a#*=} ;; *) RIDS="$RIDS $a" ;; esac
 done
 RIDS=${RIDS:-win-x64 win-x86 linux-x64 flatpak appimage osx-x64 osx-arm64 android}
 ANDROID=0
@@ -95,10 +97,11 @@ for rid in $RIDS; do
   fi
 done
 
-# the Android app. Its version code must grow with each release: 1.2.3 is 1020399, its betas 10203<their number>.
+# the Android app. Its version code must grow with each release: 1.2.3 is 1020399, its betas 10203<their number>; a trial
+# made of it for a few players (1.2.3-trial1) is 1020400: it goes over 1.2.3, and 1.2.4 goes over it.
 if [ $ANDROID = 1 ]; then
   IFS=. read -r a b c <<< "$NUM"
-  n=99; [[ "$V" == *-* ]] && { n=$(grep -o '[0-9]*$' <<< "$V"); n=$((10#${n:-0} % 99)); }
+  n=99; [[ "$V" == *-* ]] && { n=$(grep -o '[0-9]*$' <<< "$V"); n=$((10#${n:-0} % 99)); [[ "$V" == *-trial* ]] && n=$((n + 99)); }
   A=$OUT/stage/android
   mkdir -p "$A"
   dotnet publish src/Triforge.Android -c Release -o "$(cygpath -w "$A")" -v q -p:Version="$NUM" -p:InformationalVersion="$V" \
@@ -146,7 +149,8 @@ if found:
 PY
 
 if [ $FLATPAK = 1 ]; then
-  bash tools/release/flatpak.sh "$OUT/stage/linux-x64/Triforge" "$V" "$OUT/Triforge-$V-linux-x64.flatpak" || { echo "flatpak: failed"; exit 1; }
+  SIGNED=(); [ -f "$FLATPAK_KEY/triforge-flatpak.asc" ] && SIGNED=("--key=$FLATPAK_KEY")
+  bash tools/release/flatpak.sh "$OUT/stage/linux-x64/Triforge" "$V" "$OUT/Triforge-$V-linux-x64.flatpak" "${SIGNED[@]}" || { echo "flatpak: failed"; exit 1; }
 fi
 if [ $APPIMAGE = 1 ]; then
   bash tools/release/appimage.sh "$OUT/stage/linux-x64/Triforge" "$V" "$OUT/Triforge-$V-linux-x64.AppImage" || { echo "appimage: failed"; exit 1; }

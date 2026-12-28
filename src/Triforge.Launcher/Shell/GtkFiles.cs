@@ -7,7 +7,7 @@ using System.Runtime.InteropServices;
 namespace Triforge.Launcher.Shell;
 
 /// <summary>
-/// Linux's own dialogs to choose a file (GTK's native chooser: the desktop's - KDE's on a Steam Deck -, and for a Flatpak
+/// Linux's own dialogs to choose a file or a folder (GTK's native chooser: the desktop's - KDE's on a Steam Deck -, and for a Flatpak
 /// the one the system shows from outside, which gives the app that file alone). Photino's are GTK's built-in ones: a
 /// Flatpak would see none of the player's files in them, and they suggest no name to save under. Called on the
 /// window's thread.
@@ -15,7 +15,7 @@ namespace Triforge.Launcher.Shell;
 internal static class GtkFiles
 {
     private const string Gtk = "libgtk-3.so.0", GLib = "libglib-2.0.so.0", GObject = "libgobject-2.0.so.0";
-    private const int kOpen = 0, kSave = 1, kAccept = -3;
+    private const int kOpen = 0, kSave = 1, kFolder = 2, kAccept = -3;
 
     [DllImport(Gtk)] private static extern IntPtr gtk_file_chooser_native_new([MarshalAs(UnmanagedType.LPUTF8Str)] string title, IntPtr parent, int action, IntPtr accept, IntPtr cancel);
     [DllImport(Gtk)] private static extern int gtk_native_dialog_run(IntPtr dialog);
@@ -43,6 +43,8 @@ internal static class GtkFiles
 
     public static string Save(string title, string name, (string Name, string[] Patterns)[] kinds) => Show(title, kSave, false, name, kinds)?.FirstOrDefault();
 
+    public static string Folder(string title) => Show(title, kFolder, false, null, Array.Empty<(string, string[])>())?.FirstOrDefault();
+
     private static string[] Show(string title, int action, bool several, string name, (string Name, string[] Patterns)[] kinds)
     {
         IntPtr d = gtk_file_chooser_native_new(title, IntPtr.Zero, action, IntPtr.Zero, IntPtr.Zero);
@@ -58,7 +60,7 @@ internal static class GtkFiles
                 gtk_file_chooser_add_filter(d, f);
             }
             string home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), downloads = Path.Combine(home, "Downloads");
-            gtk_file_chooser_set_current_folder(d, action == kOpen && Directory.Exists(downloads) ? downloads : home);
+            gtk_file_chooser_set_current_folder(d, (action == kOpen || !SharedFolders.Keeps(home)) && Directory.Exists(downloads) ? downloads : home);
             if (action == kSave)
             {
                 gtk_file_chooser_set_current_name(d, name);

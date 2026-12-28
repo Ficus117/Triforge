@@ -104,7 +104,8 @@ internal sealed class SpeedTestScreen : UiScreen
     {
         double fps = r.Min(x => x.Fps), speed = r.Min(x => x.Speed);
         int pauses = r.Sum(x => x.Pauses);
-        string word = fps >= 57 && speed >= 98 && pauses == 0 ? EngineTexts.SpeedGood : fps >= 40 && speed >= 90 ? EngineTexts.SpeedFair : EngineTexts.SpeedPoor;
+        // (a long pause in a place now and then is the system's, not the options': a run that has no more than one in each is a good one)
+        string word = fps >= 57 && speed >= 98 && r.All(x => x.Pauses <= 1) ? EngineTexts.SpeedGood : fps >= 40 && speed >= 90 ? EngineTexts.SpeedFair : EngineTexts.SpeedPoor;
         return EngineTexts.SpeedLine.Format(word, Math.Round(fps), pauses);
     }
 

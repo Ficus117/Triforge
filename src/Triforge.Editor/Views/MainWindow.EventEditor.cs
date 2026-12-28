@@ -17,7 +17,7 @@ namespace Triforge.Editor.Views;
 /// layer, the doorway, the dungeon, the floor, the graphics, the music, the door drawn outside - and every raw value;</item>
 /// <item>a way out: the room it is the way out of, the area, Link's place, the view, the doors drawn opened, raw values;</item>
 /// <item>where Link comes into a room and the game's starting points: the arrival as above;</item>
-/// <item>a sprite (the world's: the steps of the story it is in; a room's: subtype, upper floor, overlord, the key it
+/// <item>a sprite (the world's: the steps of the story it is in; a room's: subtype, floor, overlord, the key it
 /// drops), a secret, a chest (its content, a big chest), a pot, a room's door (wall, place, type).</item>
 /// </list>
 /// </summary>
@@ -470,7 +470,7 @@ public sealed partial class MainWindow
                 if (VariantOf(cur.Variant) is { } own) g.Children.Add(EventWindow.Row("Its own", new TextBlock { Text = own.Name + " (the database's)", VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center }));
             g.Children.Add(EventWindow.Row("Place, x", w.Number(cur.X, 0, 31, v => Set(cur.At(v, cur.Y))), "The tile (16 pixels) from the room's left"));
             g.Children.Add(EventWindow.Row("Place, y", w.Number(cur.Y, 0, 31, v => Set(cur.At(cur.X, v))), "The tile from the room's top"));
-            g.Children.Add(w.Check("On the upper floor (a room with two floors)", (cur.B0 & 0x80) != 0, on => Set(cur with { B0 = (byte)(cur.B0 & 0x7f | (on ? 0x80 : 0)) })));
+            g.Children.Add(w.Check("On the lower floor (a room with two floors)", (cur.B0 & 0x80) != 0, on => Set(cur with { B0 = (byte)(cur.B0 & 0x7f | (on ? 0x80 : 0)) })));
             if (!cur.IsOverlord)
             {
                 int sub = (cur.B0 >> 5 & 3) << 3 | cur.B1 >> 5;

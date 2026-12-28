@@ -148,7 +148,10 @@ public abstract class UiScreen
     /// <summary>The finger drags something of it (a color, a button): it is the mouse, held; else a drag scrolls.</summary>
     internal virtual bool TakesDrag => false;
 
-    /// <summary>On a touch screen it is drawn between the buttons, one column of them on each side (a mod's own screen: Input.TouchPad.Column).</summary>
+    /// <summary>
+    /// On a touch screen it is drawn beside the buttons: between two columns of them, or above them on a phone held upright (a
+    /// mod's own screen: Input.TouchPad.Room).
+    /// </summary>
     internal virtual bool TouchColumns => false;
 
     /// <summary>The screens under it are not drawn: the game alone behind it, not dimmed.</summary>
@@ -321,6 +324,7 @@ internal static partial class UiScreens
         var p = new UiPainter(sb, gd, s_pool, s_time) { GameView = gameView, GameWidth = gameWidth, GameHeight = gameHeight, TextZoom = TextZoom };
         p.Begin();
         float design = p.S;
+        var whole = gd.Viewport.Bounds;
         var bottom = s_stack[0];
         bool alone = Top.Alone;
         if (bottom.ShowsGame && bottom.DimsGame && !alone)
@@ -328,12 +332,16 @@ internal static partial class UiScreens
         foreach (var s in alone ? new[] { Top } : s_stack.ToArray())
         {
             p.Alpha = (float)Math.Min(1, s.Age / 0.18);   // a quick fade in
-            int column = s.TouchColumns ? Input.TouchPad.Column : 0;
-            if (column > 0 && !s.ShowsGame)
-                p.Fill(new Rectangle(0, 0, p.Width, p.Height), UiTheme.BarBack);
-            p.Between(column);
-            if (column == 0)
+            var room = s.TouchColumns ? Input.TouchPad.Room : Rectangle.Empty;
+            p.Within(whole);
+            if (room.IsEmpty)
                 p.S = s.TouchSized ? design * TouchZoom(design) : design;
+            else
+            {
+                if (!s.ShowsGame)
+                    p.Fill(whole, UiTheme.BarBack);
+                p.Within(room);
+            }
             Scale = p.S;
             p.Touching = s.TouchSized && Input.TouchPad.Touching;
             s_keyAreas.Clear();
@@ -350,7 +358,7 @@ internal static partial class UiScreens
                 s.Close();
             }
         }
-        p.Between(0);
+        p.Within(whole);
         p.End();
     }
 
@@ -415,15 +423,40 @@ internal static partial class UiScreens
         p.Begin();
         foreach (var d in draws)
         {
+            Apart(p, d.Draw);
             p.Alpha = 1f;
+            Diagnostics.ModTimes.Enter(d.Draw);
             try { d.Paint(p); }
             catch (Exception ex)
             {
                 Host.HudFailed(d.Draw, ex);
                 RemoveHud(d);
             }
+            Diagnostics.ModTimes.Leave();
         }
         p.End();
+        Apart(null, null);
+    }
+
+    /// <summary>Told, while a benchmark measures, that what was drawn till now is that drawing's (null: the engine's own).</summary>
+    internal static Action<Delegate> Drew { get; set; }
+    private static Delegate s_drawing;
+
+    // Each mod's drawings are given to the graphics card on their own then, to be timed: all in one go else.
+    private static void Apart(UiPainter p, Delegate next)
+    {
+        if (Drew == null)
+            return;
+        if (s_drawing?.Method.Module != next?.Method.Module || p == null)
+        {
+            if (p != null)
+            {
+                p.End();
+                p.Begin();
+            }
+            Drew(s_drawing);
+        }
+        s_drawing = next;
     }
 
     // ---- drawings that are part of the game's picture, under its HUD (Game.Ui.Hud.AddUnder) ----
@@ -450,19 +483,23 @@ internal static partial class UiScreens
         if (draws.Length == 0 || !UiTheme.Ready)
             return false;
         long before = gd.Metrics.DrawCount;
-        var p = new UiPainter(sb, gd, s_underPool, s_time) { GameView = gd.Viewport.Bounds, GameWidth = gameWidth, GameHeight = gameHeight };
+        var p = new UiPainter(sb, gd, s_underPool, s_time) { Under = true, GameView = gd.Viewport.Bounds, GameWidth = gameWidth, GameHeight = gameHeight };
         p.Begin();
         foreach (var draw in draws)
         {
+            Apart(p, draw);
             p.Alpha = 1f;
+            Diagnostics.ModTimes.Enter(draw);
             try { draw(p); }
             catch (Exception ex)
             {
                 Host.HudFailed(draw, ex);
                 lock (s_under) s_under.Remove(draw);
             }
+            Diagnostics.ModTimes.Leave();
         }
         p.End();
+        Apart(null, null);
         return gd.Metrics.DrawCount != before;
     }
 
@@ -609,7 +646,7 @@ internal static partial class UiScreens
         s_prevMouse = mouse;
         Pointed(input);
         if (Input.TouchPad.Exists && (active || Input.TouchPad.Scripted != null))
-            s_touches.Read(input, Input.TouchPad.Finger, Top, Input.TouchPad.Column, Input.TouchPad.Density, seconds);
+            s_touches.Read(input, Input.TouchPad.Finger, Top, Input.TouchPad.Room, Input.TouchPad.Density, seconds);
         return input;
     }
 
@@ -677,10 +714,14 @@ internal static partial class UiScreens
         /// <summary>The page still runs on by itself.</summary>
         public bool Runs => _speed != 0;
 
-        public void Read(UiInput input, Input.TouchPad.FingerState f, UiScreen top, int column, float density, double seconds)
+        // (room: where a screen beside the touch screen's buttons is, TouchPad.Room; what it is told is counted from there)
+        public void Read(UiInput input, Input.TouchPad.FingerState f, UiScreen top, Rectangle room, float density, double seconds)
         {
+            bool beside = top.TouchColumns && !room.IsEmpty;
             if (f.Pressed)
-                _touched = top;
+                _touched = beside && f.Start.Y >= room.Bottom ? null : top;   // (among the buttons under it: not the screen's)
+            if (beside)
+                f = f with { At = f.At - room.Location.ToVector2(), Start = f.Start - room.Location.ToVector2() };
             if ((f.Down || f.Released) && _touched != top)
                 return;
             if (f.Down)
@@ -723,8 +764,6 @@ internal static partial class UiScreens
             else if (f.Released && !f.Moved && !_stopped)
             {
                 input.Mouse = f.Start.ToPoint();
-                if (top.TouchColumns)
-                    input.Mouse = new Point(input.Mouse.X - column, input.Mouse.Y);
                 input.Click = input.MouseMoved = input.Touch = true;
                 if (Back.Contains(input.Mouse))
                 {

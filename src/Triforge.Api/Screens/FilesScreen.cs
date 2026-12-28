@@ -95,53 +95,12 @@ internal sealed class FilesScreen : UiScreen
         return Path.Combine(home, "Downloads");
     }
 
-    // A Flatpak has only the player's folders it was given. The rest of their home is there too, but empty and its own: what is
-    // written to it is gone once the game closes, without an error.
-    private const string FlatpakInfo = "/.flatpak-info";
-    private static readonly string s_flatpak = ReadFlatpak();
-
-    private static string ReadFlatpak()
-    {
-        try { return OperatingSystem.IsLinux() && File.Exists(FlatpakInfo) ? File.ReadAllText(FlatpakInfo) : null; }
-        catch (Exception ex) when (Fails(ex)) { return null; }
-    }
-
-    /// <summary>What is written to that folder is still there after the game.</summary>
-    private static bool Lasts(string folder)
-    {
-        string home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
-        return s_flatpak == null || Lasts(folder, s_flatpak, home, Downloads(home));
-    }
-
-    internal static bool Lasts(string folder, string flatpakInfo, string home, string downloads)
-    {
-        static bool In(string path, string of) => path == of || path.StartsWith(of.TrimEnd('/') + "/", StringComparison.Ordinal);
-        const string kGiven = "filesystems=";
-        folder = Path.GetFullPath(folder);
-        // (the app's own folder, where the profiles are)
-        if (In(folder, Path.Combine(home, ".var", "app")))
-            return true;
-        string line = flatpakInfo.Split('\n').FirstOrDefault(l => l.StartsWith(kGiven, StringComparison.Ordinal)) ?? kGiven;
-        foreach (string given in line[kGiven.Length..].Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
-        {
-            string place = given.Split(':')[0];
-            if (place.StartsWith('!'))
-                continue;
-            if (place == "host" && !In(folder, "/tmp") && folder != "/" || place == "home" && In(folder, home) || place == "xdg-download" && In(folder, downloads)
-                || place == "xdg-desktop" && In(folder, Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory))
-                || place == "xdg-documents" && In(folder, Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments))
-                || place.StartsWith("~/", StringComparison.Ordinal) && In(folder, Path.Combine(home, place[2..])) || place.StartsWith('/') && In(folder, place))
-                return true;
-        }
-        return false;
-    }
-
     private static List<(string, string)> Places()
     {
         var places = new List<(string Name, string Path)>();
         void Add(string name, string path)
         {
-            if (!string.IsNullOrEmpty(path) && Directory.Exists(path) && places.All(p => p.Path != path))
+            if (!string.IsNullOrEmpty(path) && Directory.Exists(path) && SharedFolders.Theirs(path) && places.All(p => p.Path != path))
                 places.Add((name, path));
         }
         // (automated tests: a folder of their own, never the player's)
@@ -152,10 +111,9 @@ internal sealed class FilesScreen : UiScreen
         }
         string home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
         Add(EngineTexts.FilesDownloads, Downloads(home));
-        foreach (var (name, path) in new[] { (EngineTexts.FilesDesktop, Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory)),
-                                             (EngineTexts.FilesDocuments, Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments)), (EngineTexts.FilesHome, home) })
-            if (!string.IsNullOrEmpty(path) && Lasts(path))
-                Add(name, path);
+        Add(EngineTexts.FilesDesktop, Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory));
+        Add(EngineTexts.FilesDocuments, Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments));
+        Add(EngineTexts.FilesHome, home);
         try
         {
             if (OperatingSystem.IsWindows())
@@ -169,6 +127,8 @@ internal sealed class FilesScreen : UiScreen
                             Add(Path.GetFileName(card), card);
         }
         catch (Exception ex) when (Fails(ex)) { }
+        if (places.Count == 0)   // (a Flatpak that is given no folder: its own, which stays)
+            Add(EngineTexts.FilesHome, Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData));
         return places;
     }
 
@@ -198,13 +158,14 @@ internal sealed class FilesScreen : UiScreen
             if (_folder != null)
                 return;
         }
-        _said = null;
+        bool keeps = SharedFolders.Keeps(folder);
+        _said = _bytes != null && !keeps ? EngineTexts.FilesReadOnly : null;
         _folder = folder;
         _rows.Clear();
-        if (_bytes != null)
+        if (_bytes != null && keeps)
             _rows.Add(new(What.Save, EngineTexts.FilesSaveHere, folder, _name));
         _rows.AddRange(files);
-        if (Path.GetDirectoryName(folder.TrimEnd(Path.DirectorySeparatorChar)) is { Length: > 0 } above)
+        if (Path.GetDirectoryName(folder.TrimEnd(Path.DirectorySeparatorChar)) is { Length: > 0 } above && SharedFolders.Theirs(above))
             _rows.Add(new(What.Above, EngineTexts.FilesUp, above));
         _rows.AddRange(folders);
         _place = Math.Max(0, _places.FindIndex(p => p.Path == folder));
@@ -288,11 +249,6 @@ internal sealed class FilesScreen : UiScreen
                     _chosen(row.Name, bytes);
                     break;
                 case What.Save:
-                    if (!Lasts(_folder))
-                    {
-                        _said = EngineTexts.FilesNotKept;
-                        break;
-                    }
                     string path = Free(_folder, _name);
                     File.WriteAllBytes(path, _bytes);
                     s_last = _folder;

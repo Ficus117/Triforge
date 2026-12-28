@@ -637,8 +637,8 @@ public static partial class Player
     // C: player.c:4652-4673
     public static void Link_HopInOrOutOfWater_Y()
     {
-        byte[] kRecoilVelY = { 24, 16, 16 };
-        byte[] kRecoilVelZ = { 36, 24, 24 };
+        ReadOnlySpan<byte> kRecoilVelY = [24, 16, 16];
+        ReadOnlySpan<byte> kRecoilVelZ = [36, 24, 24];
         int ts = player_is_indoors == 0 ? 2 : about_to_jump_off_ledge != 0 ? 0 : TS_copy;
         sbyte vel = (sbyte)kRecoilVelY[ts];
         if (link_last_direction_moved_towards == 0) vel = (sbyte)-vel;
@@ -654,8 +654,8 @@ public static partial class Player
     // C: player.c:5238-5257
     public static void Link_HopInOrOutOfWater_X()
     {
-        byte[] kRecoilVelX = { 28, 24, 16 };
-        byte[] kRecoilVelZ = { 32, 24, 24 };
+        ReadOnlySpan<byte> kRecoilVelX = [28, 24, 16];
+        ReadOnlySpan<byte> kRecoilVelZ = [32, 24, 24];
         int ts = player_is_indoors == 0 ? 2 : about_to_jump_off_ledge != 0 ? 0 : TS_copy;
         sbyte vel = (sbyte)kRecoilVelX[ts];
         if ((link_last_direction_moved_towards & 1) == 0) vel = (sbyte)-vel;
@@ -704,8 +704,8 @@ public static partial class Player
 
     public static void Sprite_Dungeon_DrawSinglePushBlock(int j)
     {  // 87f0d9
-        byte[] kPushedBlock_Tab1 = { 0, 1, 2, 3, 4, 0, 0, 0, 0 };
-        byte[] kPushedblock_Char = { 0xc, 0xc, 0xc, 0xff };
+        ReadOnlySpan<byte> kPushedBlock_Tab1 = [0, 1, 2, 3, 4, 0, 0, 0, 0];
+        ReadOnlySpan<byte> kPushedblock_Char = [0xc, 0xc, 0xc, 0xff];
         j >>= 1;
         Sprite.Oam_AllocateFromRegionB(4);
         int oam = Oam.GetOamCurPtr();
@@ -786,9 +786,9 @@ public static partial class Player
         link_y_coord -= 16;
         link_y_coord_original = (ushort)(link_y_coord_original - link_y_coord);
         link_y_coord = y_bak;
-        byte[] kDy = { 16,16,20,20,24,24,28,28,32,32,36,36,40,40,44,44,48,48,48,48,48,48,48,48,48,48,48,48,48,48,48,48 };
-        byte[] kDz = { 24,24,24,24,28,28,28,28,32,32,32,32,36,36,36,36,40,40,40,40,44,44,44,44,48,48,48,48,52,52,52,52 };
-        byte[] kTimer = { 16,16,20,20,24,24,28,28,32,32,36,36,40,40,44,44,48,48,48,48,48,48,48,48,48,48,48,48,48,48,48,48 };
+        ReadOnlySpan<byte> kDy = [16,16,20,20,24,24,28,28,32,32,36,36,40,40,44,44,48,48,48,48,48,48,48,48,48,48,48,48,48,48,48,48];
+        ReadOnlySpan<byte> kDz = [24,24,24,24,28,28,28,28,32,32,32,32,36,36,36,36,40,40,40,40,44,44,44,44,48,48,48,48,52,52,52,52];
+        ReadOnlySpan<byte> kTimer = [16,16,20,20,24,24,28,28,32,32,36,36,40,40,44,44,48,48,48,48,48,48,48,48,48,48,48,48,48,48,48,48];
         int o = (byte)link_y_coord_original >> 3;
         sbyte dy = (sbyte)kDy[o];
         link_actual_vel_y = (byte)(link_last_direction_moved_towards != 0 ? dy : -dy);
@@ -812,9 +812,9 @@ public static partial class Player
         link_y_coord_safe_return_lo = b0;
         int o = (ushort)(link_y_coord_original - link_y_coord) >> 3;
         link_y_coord = link_y_coord_original;
-        byte[] kDx = { 8,8,8,8,16,16,16,16,24,24,24,24,16,16,16,16,8,20,20,20,24,24,24,24,28,28,28,28,32,32,32,32 };
-        byte[] kDy2 = { 8,8,8,8,16,16,20,20,24,24,24,24,32,32,32,32,8,20,20,20,24,24,24,24,28,28,28,28,32,32,32,32 };
-        byte[] kDz = { 32,32,32,32,32,32,32,32,36,36,36,36,40,40,40,40,32,40,40,40,44,44,44,44,48,48,48,48,52,52,52,52 };
+        ReadOnlySpan<byte> kDx = [8,8,8,8,16,16,16,16,24,24,24,24,16,16,16,16,8,20,20,20,24,24,24,24,28,28,28,28,32,32,32,32];
+        ReadOnlySpan<byte> kDy2 = [8,8,8,8,16,16,20,20,24,24,24,24,32,32,32,32,8,20,20,20,24,24,24,24,28,28,28,28,32,32,32,32];
+        ReadOnlySpan<byte> kDz = [32,32,32,32,32,32,32,32,36,36,36,36,40,40,40,40,32,40,40,40,44,44,44,44,48,48,48,48,52,52,52,52];
         link_actual_vel_y = (byte)(-(sbyte)kDy2[o]);
         byte dx = kDx[o];
         link_actual_vel_x = (byte)(dir != 2 ? dx : -dx);
@@ -863,10 +863,10 @@ public static partial class Player
     // C: player.c:939 - stub for diagonal down landing
     public static void LinkHop_FindLandingSpotDiagonallyDown()
     {
-        sbyte[] kLink_Ledge_Func1_dx = { -8, 8 };
-        sbyte[] kLink_Ledge_Func1_dy = { -9, 9 };
-        byte[] kLink_Ledge_Func1_bits = { 6, 3 };
-        sbyte[] kLink_Ledge_Func1_dy2 = { -24, 24 };
+        ReadOnlySpan<sbyte> kLink_Ledge_Func1_dx = [-8, 8];
+        ReadOnlySpan<sbyte> kLink_Ledge_Func1_dy = [-9, 9];
+        ReadOnlySpan<byte> kLink_Ledge_Func1_bits = [6, 3];
+        ReadOnlySpan<sbyte> kLink_Ledge_Func1_dy2 = [-24, 24];
         link_y_coord_original = link_y_coord;
         link_y_vel = (byte)(link_y_coord - link_y_coord_safe_return_lo);
 
@@ -907,10 +907,10 @@ public static partial class Player
     {
         link_y_coord_original = link_x_coord;
         int i = 7;
-        sbyte[] kTab1 = { -8, 8 };
-        sbyte[] kTab3 = { -16, 16 };
-        byte[] kVelx = { 20,20,20,24,24,24,24,28,28,36,36,36,36,36,36,38,38,38,38,38,38,38,40,40 };
-        byte[] kVelz = { 20,20,20,20,20,20,20,24,24,32,32,32,36,36,36,38,38,38,38,38,38,38,40,40 };
+        ReadOnlySpan<sbyte> kTab1 = [-8, 8];
+        ReadOnlySpan<sbyte> kTab3 = [-16, 16];
+        ReadOnlySpan<byte> kVelx = [20,20,20,24,24,24,24,28,28,36,36,36,36,36,36,38,38,38,38,38,38,38,40,40];
+        ReadOnlySpan<byte> kVelz = [20,20,20,20,20,20,20,24,24,32,32,32,36,36,36,38,38,38,38,38,38,38,40,40];
         do
         {
             link_x_coord = (ushort)(link_x_coord + kTab1[o >> 1]);
@@ -2084,7 +2084,7 @@ public static partial class Player
     public static void LinkItem_Rod()
     {
         // Extra trailing 0: the C reads index 3 (one past the end) when player_handler_timer reaches 3; overwritten right after.
-        byte[] kRodAnimDelays = { 3, 3, 5, 0 };
+        ReadOnlySpan<byte> kRodAnimDelays = [3, 3, 5, 0];
         if ((button_mask_b_y & 0x40) == 0) { if (is_standing_in_doorway != 0 || !CheckYButtonPress()) return; if (!LinkCheckMagicCost(0)) goto @out; link_debug_value_2 = 1; if (eq_selected_rod == 1) Ancilla.AncillaAdd_FireRodShot(2, 1); else Ancilla.AncillaAdd_IceRodShot(11, 1); link_delay_timer_spin_attack = kRodAnimDelays[0]; link_animation_steps = 0; player_handler_timer = 0; link_item_in_hand = 1; }
         HaltLinkWhenUsingItems(); link_direction &= 0xF0;
         if (!sign8(--link_delay_timer_spin_attack)) return;
@@ -2099,7 +2099,7 @@ public static partial class Player
     public static void LinkItem_Hammer()
     {
         // Extra trailing 0: the C reads index 3 (one past the end) when player_handler_timer reaches 3; overwritten right after.
-        byte[] kHammerAnimDelays = { 3, 3, 16, 0 };
+        ReadOnlySpan<byte> kHammerAnimDelays = [3, 3, 16, 0];
         if ((link_item_in_hand & 0x10) != 0) return;
         if ((button_mask_b_y & 0x40) == 0)
         {
@@ -2128,7 +2128,7 @@ public static partial class Player
     {
         // Extra trailing 0: the C reads kBowDelays[3] (one past the end) when player_handler_timer reaches 3;
         // the value is overwritten below (link_delay_timer_spin_attack = 0).
-        byte[] kBowDelays = { 3, 3, 8, 0 };
+        ReadOnlySpan<byte> kBowDelays = [3, 3, 8, 0];
         if ((button_mask_b_y & 0x40) == 0) { if (is_standing_in_doorway != 0 || !CheckYButtonPress()) return; link_cant_change_direction |= 1; link_delay_timer_spin_attack = kBowDelays[0]; link_animation_steps = 0; player_handler_timer = 0; link_item_in_hand = 16; }
         HaltLinkWhenUsingItems(); link_direction &= 0xF0;
         if (!sign8(--link_delay_timer_spin_attack)) return;
@@ -2303,7 +2303,7 @@ public static partial class Player
 
     public static void LinkItem_Powder()
     {
-        byte[] kMushroomTimer = { 2, 1, 1, 3, 2, 2, 2, 2, 6, 0 };
+        ReadOnlySpan<byte> kMushroomTimer = [2, 1, 1, 3, 2, 2, 2, 2, 6, 0];
         if ((button_mask_b_y & 0x40) == 0)
         {
             if (is_standing_in_doorway != 0 || !CheckYButtonPress())
@@ -2341,8 +2341,8 @@ public static partial class Player
 
     public static void LinkItem_Shovel()
     {
-        byte[] kShovelAnimDelay = { 7, 18, 16, 7, 18, 16 };
-        byte[] kShovelAnimDelay2 = { 0, 1, 2, 0, 1, 2 };
+        ReadOnlySpan<byte> kShovelAnimDelay = [7, 18, 16, 7, 18, 16];
+        ReadOnlySpan<byte> kShovelAnimDelay2 = [0, 1, 2, 0, 1, 2];
         if ((button_mask_b_y & 0x40) == 0) { if (is_standing_in_doorway != 0 || !CheckYButtonPress()) return; link_delay_timer_spin_attack = kShovelAnimDelay[0]; link_var30d = 0; player_handler_timer = 0; link_position_mode = 1; link_cant_change_direction |= 1; link_animation_steps = 0; }
         HaltLinkWhenUsingItems(); link_direction &= 0xF0;
         if (!sign8(--link_delay_timer_spin_attack)) return;
@@ -2540,7 +2540,7 @@ public static partial class Player
     public static void LinkItem_CaneOfSomaria()
     {
         // Extra trailing 0: the C reads index 3 (one past the end) when player_handler_timer reaches 3; overwritten right after.
-        byte[] kRodAnimDelays = { 3, 3, 5, 0 };
+        ReadOnlySpan<byte> kRodAnimDelays = [3, 3, 5, 0];
         if ((button_mask_b_y & 0x40) == 0)
         {
             if (player_on_somaria_platform != 0 || is_standing_in_doorway != 0 || !CheckYButtonPress()) return;
@@ -2580,7 +2580,7 @@ public static partial class Player
 
     public static void LinkItem_CaneOfByrna()
     {
-        byte[] kByrnaDelays = { 19, 7, 13, 32 };
+        ReadOnlySpan<byte> kByrnaDelays = [19, 7, 13, 32];
         if (SearchForByrnaSpark()) return;
         if ((button_mask_b_y & 0x40) == 0)
         {
@@ -2610,7 +2610,7 @@ public static partial class Player
     {
         // Extra trailing 0: the C reads kBugNetTimers[40] (one past the end) when facing right and link_var30d == 10;
         // the value is overwritten right after (player_handler_timer = 0).
-        byte[] kBugNetTimers = { 11, 6, 7, 8, 1, 2, 3, 4, 5, 6, 1, 2, 3, 4, 5, 6, 7, 8, 1, 2, 9, 4, 5, 6, 7, 8, 1, 2, 3, 4, 10, 8, 1, 2, 3, 4, 5, 6, 7, 8, 0 };
+        ReadOnlySpan<byte> kBugNetTimers = [11, 6, 7, 8, 1, 2, 3, 4, 5, 6, 1, 2, 3, 4, 5, 6, 7, 8, 1, 2, 9, 4, 5, 6, 7, 8, 1, 2, 3, 4, 10, 8, 1, 2, 3, 4, 5, 6, 7, 8, 0];
         if ((button_mask_b_y & 0x40) == 0)
         {
             if (is_standing_in_doorway != 0 || !CheckYButtonPress()) return;
@@ -2720,7 +2720,7 @@ public static partial class Player
         link_direction_mask_a = 0xf;
         link_direction_mask_b = 0xf;
         link_num_orthogonal_directions = 0;
-        byte[] kMasks = { 7, 0xB, 0xD, 0xE };
+        ReadOnlySpan<byte> kMasks = [7, 0xB, 0xD, 0xE];
         if ((link_direction & 0xC) != 0)
         {
             link_num_orthogonal_directions++;
@@ -3184,7 +3184,7 @@ public static partial class Player
         if ((tiledetect_misc_tiles & 0x2200) != 0)
         {
             ushort dy = (ushort)((tiledetect_misc_tiles & 0x2000) != 0 ? 8 : 0);
-            byte[] kDx = { 8, 8, 0, 15 }; byte[] kDy = { 8, 24, 16, 16 };
+            ReadOnlySpan<byte> kDx = [8, 8, 0, 15]; byte[] kDy = { 8, 24, 16, 16 };
             link_rupees_goal += 5;
             ushort ry = (ushort)(link_y_coord + kDy[link_last_direction_moved_towards] - dy);
             ushort rx = (ushort)(link_x_coord + kDx[link_last_direction_moved_towards]);
@@ -3377,7 +3377,7 @@ public static partial class Player
         if ((tiledetect_misc_tiles & 0x2200) != 0)
         {
             ushort dy = (ushort)((tiledetect_misc_tiles & 0x2000) != 0 ? 8 : 0);
-            byte[] kDx = { 8, 8, 0, 15 }; byte[] kDy = { 8, 24, 16, 16 };
+            ReadOnlySpan<byte> kDx = [8, 8, 0, 15]; byte[] kDy = { 8, 24, 16, 16 };
             link_rupees_goal += 5;
             ushort ry = (ushort)(link_y_coord + kDy[link_last_direction_moved_towards] - dy);
             ushort rx = (ushort)(link_x_coord + kDx[link_last_direction_moved_towards]);
@@ -4060,9 +4060,9 @@ public static partial class Player
 
     public static void Link_ApplyConveyor()
     {
-        byte[] kMovePosDirFlag = { 8, 4, 2, 1 };
-        sbyte[] kMovingBeltY = { -8, 8, 0, 0 };
-        sbyte[] kMovingBeltX = { 0, 0, -8, 8 };
+        ReadOnlySpan<byte> kMovePosDirFlag = [8, 4, 2, 1];
+        ReadOnlySpan<sbyte> kMovingBeltY = [-8, 8, 0, 0];
+        ReadOnlySpan<sbyte> kMovingBeltX = [0, 0, -8, 8];
         if (link_on_conveyor_belt == 0) return;
         if ((byte)link_z_coord != 0 && (byte)link_z_coord != 0xff) return;
         if ((link_grabbing_wall & 1) != 0 || link_player_handler_state == kPlayerState_Hookshot || link_auxiliary_state != 0) return;
@@ -4084,7 +4084,7 @@ public static partial class Player
     public static void Link_HandleMovingAnimation_FullLongEntry()
     {
         if (link_player_handler_state == 4) { Link_HandleMovingAnimationSwimming(); return; }
-        byte[] kTab = { 8, 4, 2, 1 };
+        ReadOnlySpan<byte> kTab = [8, 4, 2, 1];
         byte r0 = link_direction_last;
         if (r0 == 0) return;
         if (link_flag_moving != 0) r0 = link_some_direction_bits;
@@ -4106,7 +4106,7 @@ public static partial class Player
 
     public static void Link_HandleMovingAnimationSwimming()
     {
-        byte[] kTab = { 8, 4, 2, 1 };
+        ReadOnlySpan<byte> kTab = [8, 4, 2, 1];
         if (link_some_direction_bits == 0 || link_cant_change_direction != 0) return;
         byte y;
         if (link_num_orthogonal_directions != 0)
@@ -4219,9 +4219,9 @@ public static partial class Player
 
     public static void Link_HandleMovingAnimation_Dash()
     {
-        byte[] kDashTab3 = { 48, 36, 24, 16, 12, 8, 4 };
-        byte[] kDashTab4 = { 3, 3, 5, 3, 3, 3, 5, 3, 2, 2, 4, 2, 2, 2, 4, 2, 2, 2, 3, 2, 2, 2, 3, 2, 1, 1, 2, 1, 1, 1, 2, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
-        byte[] kDashTab5 = { 1, 2, 2, 2, 2, 2, 2 };
+        ReadOnlySpan<byte> kDashTab3 = [48, 36, 24, 16, 12, 8, 4];
+        ReadOnlySpan<byte> kDashTab4 = [3, 3, 5, 3, 3, 3, 5, 3, 2, 2, 4, 2, 2, 2, 4, 2, 2, 2, 3, 2, 2, 2, 3, 2, 1, 1, 2, 1, 1, 1, 2, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+        ReadOnlySpan<byte> kDashTab5 = [1, 2, 2, 2, 2, 2, 2];
         byte t = 6;
         while (link_countdown_for_dash >= kDashTab3[t] && t != 0)
             t--;
@@ -5028,8 +5028,8 @@ public static partial class Player
                 Sprite.Sprite_NullifyHookshotDrag();
                 return;
             }
-            sbyte[] kSomarianBlock_Yvel = { -40, 40, 0, 0 };
-            sbyte[] kSomarianBlock_Xvel = { 0, 0, -40, 40 };
+            ReadOnlySpan<sbyte> kSomarianBlock_Yvel = [-40, 40, 0, 0];
+            ReadOnlySpan<sbyte> kSomarianBlock_Xvel = [0, 0, -40, 40];
             if (flag_is_ancilla_to_pick_up == k + 1)
                 flag_is_ancilla_to_pick_up = 0;
             Link_CancelDash();
@@ -5061,7 +5061,7 @@ public static partial class Player
         }
         else
         {
-            sbyte[] kSomarianBlock_Zvel = { 48, 24, 16, 8 };
+            ReadOnlySpan<sbyte> kSomarianBlock_Zvel = [48, 24, 16, 8];
             Set_ancilla_z_vel(k, (byte)kSomarianBlock_Zvel[jj - 1]);
             ancilla_y_vel[k] = (byte)((sbyte)ancilla_y_vel[k] / 2);
             ancilla_x_vel[k] = (byte)((sbyte)ancilla_x_vel[k] / 2);
@@ -5112,8 +5112,8 @@ public static partial class Player
     }
     public static void SpawnHammerWaterSplash()
     {
-        sbyte[] kItem_Hammer_SpawnWater_X = { 0, 12, -8, 24 };
-        sbyte[] kItem_Hammer_SpawnWater_Y = { 8, 32, 24, 24 };
+        ReadOnlySpan<sbyte> kItem_Hammer_SpawnWater_X = [0, 12, -8, 24];
+        ReadOnlySpan<sbyte> kItem_Hammer_SpawnWater_Y = [8, 32, 24, 24];
         if ((submodule_index | flag_is_link_immobilized | flag_unk1) != 0)
             return;
         int i = link_direction_facing >> 1;
@@ -5149,8 +5149,8 @@ public static partial class Player
     internal static readonly byte[] kDiggingGameGuy_Items = { 0xdb, 0xda, 0xd9, 0xdf };
     public static void DiggingGameGuy_AttemptPrizeSpawn()
     {
-        sbyte[] kDiggingGameGuy_Xvel = { -16, 16 };
-        sbyte[] kDiggingGameGuy_X = { 0, 19 };
+        ReadOnlySpan<sbyte> kDiggingGameGuy_Xvel = [-16, 16];
+        ReadOnlySpan<sbyte> kDiggingGameGuy_X = [0, 19];
 
         beamos_x_hi[1]++;
         if (link_y_coord >= 0xb18)
@@ -5213,13 +5213,13 @@ public static partial class Player
 
     public static void LinkApplyTileRebound()
     {
-        sbyte[] kDashTab6Y = { 24, -24, 0, 0 };
-        sbyte[] kDashTab6X = { 0, 0, 24, -24 };
-        sbyte[] kDashTabSw11Y = { 1, 0, 0, 0 };
-        sbyte[] kDashTabSw11X = { 0, 0, 1, 0 };
-        ushort[] kDashTabSw7Y = { 384, 384, 0, 0, 256, 256, 0, 0 };
-        ushort[] kDashTabSw7X = { 0, 0, 384, 384, 0, 0, 256, 256 };
-        byte[] kDashTabDir = { 8, 4, 2, 1 };
+        ReadOnlySpan<sbyte> kDashTab6Y = [24, -24, 0, 0];
+        ReadOnlySpan<sbyte> kDashTab6X = [0, 0, 24, -24];
+        ReadOnlySpan<sbyte> kDashTabSw11Y = [1, 0, 0, 0];
+        ReadOnlySpan<sbyte> kDashTabSw11X = [0, 0, 1, 0];
+        ReadOnlySpan<ushort> kDashTabSw7Y = [384, 384, 0, 0, 256, 256, 0, 0];
+        ReadOnlySpan<ushort> kDashTabSw7X = [0, 0, 384, 384, 0, 0, 256, 256];
+        ReadOnlySpan<byte> kDashTabDir = [8, 4, 2, 1];
         link_actual_vel_y = (byte)kDashTab6Y[link_last_direction_moved_towards];
         link_actual_vel_x = (byte)kDashTab6X[link_last_direction_moved_towards];
         link_incapacitated_timer = 24;
@@ -5353,7 +5353,9 @@ public static partial class Player
         if (sign8(--link_delay_timer_spin_attack))
         {
             byte frames = (byte)(button_b_frames + 1);
-            if (frames == 13)
+            // port: >=, the C has ==: a spin attack cut short by a blow leaves 144 here, and with the sword against a wall the delays are
+            // then read past their table, on and on up to 255 (the console reads its own code there)
+            if (frames >= 13)
             {
                 if ((((byte)(link_sword_type + 1) & ~1) != 0) && (bitmask_of_dragstate & 9) != 0)
                 {
@@ -5400,9 +5402,9 @@ public static partial class Player
     public static void HandleSwimStrokeAndSubpixels()
     {
         link_actual_vel_x = link_actual_vel_y = 0;
-        sbyte[] kSwimmingTab4 = { 8, -12, -8, -16, 4, -6, -12, -6, 10, -16, -12, -6 };
-        byte[] kSwimmingTab5 = { ~0xc & 0xff, ~3 & 0xff }; // ~0xc, ~3
-        byte[] kSwimmingTab6 = { 8, 4, 2, 1 };
+        ReadOnlySpan<sbyte> kSwimmingTab4 = [8, -12, -8, -16, 4, -6, -12, -6, 10, -16, -12, -6];
+        ReadOnlySpan<byte> kSwimmingTab5 = [~0xc & 0xff, ~3 & 0xff]; // ~0xc, ~3
+        ReadOnlySpan<byte> kSwimmingTab6 = [8, 4, 2, 1];
         ushort[] S = new ushort[2];
         for (int i = 1; i >= 0; i--)
         {
@@ -5481,7 +5483,7 @@ public static partial class Player
 
     public static void Link_HandleSwimAccels()
     {
-        ushort[] kSwimmingTab3 = { 128, 160, 192, 224, 256, 288, 320, 352, 384 };
+        ReadOnlySpan<ushort> kSwimmingTab3 = [128, 160, 192, 224, 256, 288, 320, 352, 384];
         byte mask = 12;
         for (int i = 0; i < 2; i++, mask >>= 2)
         {
@@ -5563,10 +5565,10 @@ public static partial class Player
 
     public static void AncillaAdd_Hookshot(byte a, byte y)
     {
-        sbyte[] kHookshot_Yvel = { -64, 64, 0, 0 };
-        sbyte[] kHookshot_Xvel = { 0, 0, -64, 64 };
-        sbyte[] kHookshot_Yd = { 4, 20, 8, 8 };
-        sbyte[] kHookshot_Xd = { 0, 0, -4, 11 };
+        ReadOnlySpan<sbyte> kHookshot_Yvel = [-64, 64, 0, 0];
+        ReadOnlySpan<sbyte> kHookshot_Xvel = [0, 0, -64, 64];
+        ReadOnlySpan<sbyte> kHookshot_Yd = [4, 20, 8, 8];
+        ReadOnlySpan<sbyte> kHookshot_Xd = [0, 0, -4, 11];
 
         int k = Ancilla.Ancilla_AddAncilla(a, y);
         if (k >= 0)

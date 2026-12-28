@@ -474,6 +474,12 @@ only), then their steering, `Step()`, `FaceMovement()`; write one with `Steer(ac
   at a wall), `Patrol(speed, loop, params (int X, int Y)[] points)` (back to the first, or back and forth).
 - `Shoot(projectileType, every, speed, range = 0, target)`: one of the type (e.g. `Game.Projectiles[ProjectileId.OctorokRock]`)
   from its place every N frames, aimed once set up; it does not move: put it with a moving one.
+- 14.19: `Hunt(speed, target, reach = 512)`: a chase by a way around walls, pits and water (`Sprite.WalkTo`, `FindWay`, `WayAhead`);
+  `ShootAhead(projectileType, every, speed, range, target, skill = 1)`: aimed where the target will be; `Watch(turnEvery)`: looks around.
+- 14.19: `Squad(params Tactic[])`: one behavior for many that think together, each taking the first strategy that suits it (`When`, `Most`, `For`,
+  `Rest`; or `Choose`): `Tactics.Rush/Flank/Surround/KeepBack/Retreat/Hide/Guard/March`, `Tactic.From(behavior | function)` or a class.
+  `Sight`, `CallRange`, `Callers`, `Alert`: lookouts. `Game.Feuds`: creatures that hate each other. `Sprite.Body`: a body of any size.
+  The guide: docs/wiki/Enemies-That-Think.md.
 - `All(params parts)` (each frame in order, the game's look once), `When(test, then, otherwise = Original)`,
   `Near(range, near, far = Original, target)`.
 ```csharp
@@ -523,7 +529,8 @@ game's texts (zelda3 assets/dialogue.txt): letters, `[commands]` (`[Name]`, `[Ch
 **The engine's texts** (`Game.Texts.Engine`, an `EngineTextRegistry`): every text of the engine's own screens, by key,
 each an `EngineText` (`Key`, `Where` - where it shows, in words -, `Original`, `Text`, `IsChanged`, `Reset()`,
 `Format(parts)`): `this[key]`, `Find(key)`, `Count`, foreach, `Search(words)` (in the text, the original or the key),
-`ResetAll()`.
+`ResetAll()`. `Original` is the English; `Text`, with nothing set, the player's language when the launcher has it
+(docs/dev/launcher.md, "The languages"): a text set by a mod is shown as given.
 - Keys: `pause.*` (the pause menu and its questions; `pause.band` the PAUSE band), `options.title`, `options.on` /
   `options.off`, `options.restart`, `options.atonce`, `options.nextstart`, `options.original` ("Original game: {0}"),
   `options.reset*` (each tab's last line), `options.whose.*`; every setting's `options.<TAB>.<Key>.label`, `.help`,
@@ -710,7 +717,7 @@ awake), `Impose(shape)` / `Release()` (a game played together: the host's). `Gam
 frame; saved beside it as .tfghost, sent with `ToBytes`). Racing it: `Game.Replay.Play(record.StartOnly())` (its start
 alone), then `Game.Replay.ShowGhost(record.Ghost, PlayerColor.Blue)` (drawn where he was, in the place Link is in);
 `HideGhost()`, `IsShowingGhost`.
-14.13: the player's own game goes back, for an item or a song that turns time. `Game.Replay.KeptForRewind = 600` in `Load`
+14.15: the player's own game goes back, for an item or a song that turns time. `Game.Replay.KeptForRewind = 600` in `Load`
 (ten seconds; ten moments a second are kept, about 3 MB), then `Game.Replay.Rewind(frames)`: the frames it will go back, 0
 when it cannot. It is shown backwards, then `Rewound` tells the player has the game again; what it costs is taken there, as
 Link's magic went back too. To stop at the room's door, ask for no more frames than since `World.RoomEntered` (the frame
@@ -1591,13 +1598,13 @@ sealed class RoomDefinition
 }
 new RoomObject(RoomObjectId, x, y, sizeX, sizeY) / new RoomObject(RoomSingleObject, x, y) / new RoomObject(RoomSpecialObject, x, y) / Chest / BigChest / Pot
 new RoomDoor(Facing side /*Up the top wall...*/, position 0-11, RoomDoorType type); door.Side, door.DoorType
-new RoomSprite(SpriteId type, x, y, upperFloor, subtype); sprite.Sprite
+new RoomSprite(SpriteId type, x, y, subtype: 0) { Floor = 1 /*the lower one*/ }; sprite.Sprite
 //   Doors of a mod's room: no limit on locks — every one of its door objects keeps its own opened state
 //   (RoomStore.ExtDoors, saved with the game file; the game's rooms keep 4 and start the 5th-8th open). A door
 //   through an inner wall is ONE entry: a top / left door on the middle wall (positions 6-11) makes its other face
 //   itself (the bottom / right one at position - 6, in the next free slot) and both open together; list the other
 //   face too only when it is a different door (a one-way's trap). Up to DoorSlots.Max (64) objects a room (doors + inner doors' faces; the game's WRAM holds 16, slots 16+ are the port's DoorSlots, their locked tiles 0xF0 + slot & 15).
-new RoomSprite(type, x, y /*16-px cells 0-31*/, upperFloor, subtype) / KeyDrop(big)
+new RoomSprite(type, x, y /*16-px cells 0-31*/, subtype: 0) { Floor = 1 } / OfTrap(kind, x, y, floor) / KeyDrop(big)
 new RoomSecret(x, y /*8-px tiles*/, data /*game item code*/)     RoomChest(item, big)
 Game.World.Rooms { Room this[int id]; int FirstFreeRoom = 0x128, LastRoom = 0x7FFF; bool IsNewRoomId(room);
     IEnumerable<Room> Changed; RoomChecks Checks; }
@@ -1731,15 +1738,27 @@ sealed class Cutscene   // steps one after the other, a game frame at a time; th
     Cutscene Face(Facing f);      Cutscene Wait(int frames);   Cutscene Press(Buttons b, int frames = 1);
     Cutscene Say(int message);    Cutscene Say(string text);   // waits until the player closed it
     Cutscene CameraTo(int x, int y, int speed = 2);   Cutscene CameraBack(int speed = 2);
+    Cutscene Zoom(double zoom, int frames = 30);   // 14.16
+    Cutscene Camera(params CameraShot[] shots);    // 14.16: a smooth way through places, waits until the last one
     Cutscene Do(Action a);        Cutscene WaitUntil(Func<bool> c);   void Start();
 }
 enum Facing { Up, Down, Left, Right }
 Game.Cutscenes { Cutscene Current; bool IsRunning; void StopAll(); }
-Game.Camera { void PanTo(int x, int y, int speed = 2); void Follow(int speed = 2); bool IsLed; bool Arrived; }
+Game.Camera {
+    void PanTo(int x, int y, int speed = 2); void Follow(int speed = 2); bool IsLed; bool Arrived;
+    // 14.16: one smooth curve through the shots; stays at the last one until Follow, or follows Link when it is OnLink
+    void Play(params CameraShot[] shots);
+    // 14.16: nearer or farther away (0.5 .. 8; the HUD, texts and menus keep their size); below 1 no farther than FarthestZoom
+    void ZoomTo(double zoom, int frames = 30); void ZoomOn(int x, int y, int frames = 30); void ZoomOnFollowed(int frames = 30);
+    double Zoom; double FarthestZoom; float ShownZoom; bool IsZooming;
+    // 14.16: the point to look at, asked each frame (null: Link); FollowWith(null): the game's own way
+    void FollowWith(Func<(int X, int Y)?> point, int speed = 4); bool HasOwnFollow;
+}
+record struct CameraShot(int X, int Y, int Frames, double? Zoom = null) { static CameraShot OnLink(int frames, double? zoom = null); }
 ```
 Walk steps wait until Link can walk (coming in through a door...) and end if he cannot go on (30 frames without
 moving). The camera travels with the game's own scrolling (engine: `ZeldaGame/Extensions/ExtCamera.cs`: the game's camera
-functions run on a point of the mod's instead of Link), so it stays inside the area, or the room (all its parts
+functions run on a point of the mod's instead of Link), so it stays inside the area (with Open world, the land around it), or the room (all its parts
 in a room of several), and the overworld's tiles stream in as usual; Link is not drawn while the view is away from
 him. Cutscenes pause during menus and transitions; a reset or a loaded state stops them.
 
@@ -1793,6 +1812,7 @@ Game.World.Tiles.SetPicture(ModWorld world, int x, int y /*world px, multiples o
                     TileLayer layer = Ground, TileBehavior? behavior = null, bool darkWorld = false);
 Game.World.Tiles.SetPictureInRoom(RoomId room, int x, int y /*room px*/, ModImage, frame, layer, behavior);
 Game.World.Tiles.ClearPicture(world, x, y, w, h, darkWorld) / ClearPictureInRoom(room, x, y, w, h);
+Game.World.Tiles.SetLook(world, x, y, w, h /*world px*/, AreaId? look, bool darkWorld = false);   // 14.18: the game's tiles there as that area shows them
 ```
 New tiles beyond the game's graphics: a picture (any size, cut in 8 x 8 tiles, true colors, no palette or VRAM)
 becomes part of one of the game's layers at a world place, replacing the game's tiles it covers (its transparent

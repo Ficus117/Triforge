@@ -72,9 +72,9 @@ public sealed class Overlays
             var band = new Rectangle(picture.X, picture.Bottom - bandH, picture.Width, bandH);
             p.Fill(band, Color.Black * 0.55f);
             Api.ModPainting.PadHints(p, picture.X + 24 * p.S, band.Y + pad,
-                (new[] { Api.Buttons.R }, "Zoom in"), (new[] { Api.Buttons.L }, "Zoom out"),
-                (new[] { Api.Buttons.Up, Api.Buttons.Down, Api.Buttons.Left, Api.Buttons.Right }, "Move"),
-                (new[] { (Api.Buttons)WorldMapCamera.MapButton }, WorldMapCamera.Moved ? "Whole map" : "Close"));
+                (new[] { Api.Buttons.R }, Language.Say("Zoom in")), (new[] { Api.Buttons.L }, Language.Say("Zoom out")),
+                (new[] { Api.Buttons.Up, Api.Buttons.Down, Api.Buttons.Left, Api.Buttons.Right }, Language.Say("Move")),
+                (new[] { (Api.Buttons)WorldMapCamera.MapButton }, WorldMapCamera.Moved ? Language.Say("Whole map") : Language.Say("Close")));
         });
     }
 

@@ -21,7 +21,7 @@ Actors to filter, in any order: `Game.Actors.Enemies.Alive.Near(Game.Link, 64).N
 | `ActorQuery<Ancilla> Ancillas { get; }` | The ancillas among them (arrows, bombs, effects). |
 | `ActorQuery<Boss> Bosses { get; }` | The bosses among them. |
 | `ActorQuery<Creature> Creatures { get; }` | Those with health (the sprites, Link). |
-| `ActorQuery<Enemy> Enemies { get; }` | The enemies, bosses among them. |
+| `ActorQuery<Enemy> Enemies { get; }` | The enemies, bosses among them (not what a guard sends ahead of him to look for Link: an invisible sprite of the blue soldier's type). |
 | `ActorQuery<Hazard> Hazards { get; }` | The hazards among them (traps, spikes...). |
 | `ActorQuery<Npc> Npcs { get; }` | The people and animals among them. |
 | `ActorQuery<Pickup> Pickups { get; }` | The things to pick up among them (hearts, rupees, keys...). |

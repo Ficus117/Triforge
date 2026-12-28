@@ -20,9 +20,9 @@ public static partial class Ending
     private static bool sign16(int v) => (v & 0x8000) != 0;
 
     // ending_which_dung at Ram.g_ram+0xcc (ushort)
-    private static ushort ending_which_dung { get => BitConverter.ToUInt16(Ram.g_ram, 0xcc); set => BitConverter.GetBytes(value).CopyTo(Ram.g_ram, 0xcc); }
+    private static ushort ending_which_dung { get => BitConverter.ToUInt16(Ram.g_ram, 0xcc); set => BitConverter.TryWriteBytes(Ram.g_ram.AsSpan(0xcc), value); }
     // intro_sword macros
-    private static ushort intro_sword_ypos { get => BitConverter.ToUInt16(Ram.g_ram, 0xc8); set => BitConverter.GetBytes(value).CopyTo(Ram.g_ram, 0xc8); }
+    private static ushort intro_sword_ypos { get => BitConverter.ToUInt16(Ram.g_ram, 0xc8); set => BitConverter.TryWriteBytes(Ram.g_ram.AsSpan(0xc8), value); }
     private static byte intro_sword_18 { get => Ram.g_ram[0xca]; set => Ram.g_ram[0xca] = value; }
     private static byte intro_sword_19 { get => Ram.g_ram[0xcb]; set => Ram.g_ram[0xcb] = value; }
     private static byte intro_sword_20 { get => Ram.g_ram[0xcc]; set => Ram.g_ram[0xcc] = value; }
@@ -250,10 +250,10 @@ public static partial class Ending
 
     public static void Polyhedral_InitializeThread()
     {
-        byte[] kPolyThreadInit = { 9, 0, 0x1f, 0, 0, 0, 0, 0, 0, 0x30, 0x1d, 0xf8, 9 };
+        ReadOnlySpan<byte> kPolyThreadInit = [9, 0, 0x1f, 0, 0, 0, 0, 0, 0, 0x30, 0x1d, 0xf8, 9];
         Array.Clear(Ram.g_ram, 0x1f00, 256);
         thread_other_stack = 0x1f31;
-        Array.Copy(kPolyThreadInit, 0, Ram.g_ram, 0x1f32, 13);
+        kPolyThreadInit.CopyTo(Ram.g_ram.AsSpan(0x1f32));   // (13)
     }
 
     public static void Module00_Intro()
@@ -584,8 +584,8 @@ public static partial class Ending
 
     public static void Intro_SpriteType_A_0(int k)
     {
-        short[] kIntroSprite0_X = { -38, 95, 230 };
-        short[] kIntroSprite0_Y = { 200, -67, 200 };
+        ReadOnlySpan<short> kIntroSprite0_X = [-38, 95, 230];
+        ReadOnlySpan<short> kIntroSprite0_Y = [200, -67, 200];
         Set_intro_x_lo(k, (byte)kIntroSprite0_X[k]);
         Set_intro_x_hi(k, (byte)(kIntroSprite0_X[k] >> 8));
         Set_intro_y_lo(k, (byte)kIntroSprite0_Y[k]);
@@ -597,7 +597,7 @@ public static partial class Ending
 
     public static void Intro_SpriteType_B_0(int k)
     {
-        byte[] kIntroSprite0_XLimit = { 75, 95, 117 };
+        ReadOnlySpan<byte> kIntroSprite0_XLimit = [75, 95, 117];
         byte[] kIntroSprite0_YLimit = VersionTables.Bytes("kIntroSprite0_YLimit", new byte[] { 88, 48, 88 });   // (a version's title: its own)
 
         AnimateSceneSprite_DrawTriangle(k);
@@ -756,10 +756,10 @@ public static partial class Ending
 
     public static void InitializeSceneSprite_TriforceRoomTriangle(int k)
     {
-        short[] kIntroTriforce_X = { 0x4e, 0x5f, 0x72 };
-        short[] kIntroTriforce_Y = { 0x9c, 0x9c, 0x9c };
-        sbyte[] kIntroTriforce_Xvel = { -2, 0, 2 };
-        sbyte[] kIntroTriforce_Yvel = { 4, -4, 4 };
+        ReadOnlySpan<short> kIntroTriforce_X = [0x4e, 0x5f, 0x72];
+        ReadOnlySpan<short> kIntroTriforce_Y = [0x9c, 0x9c, 0x9c];
+        ReadOnlySpan<sbyte> kIntroTriforce_Xvel = [-2, 0, 2];
+        ReadOnlySpan<sbyte> kIntroTriforce_Yvel = [4, -4, 4];
         Set_intro_x_lo(k, (byte)kIntroTriforce_X[k]); Set_intro_x_hi(k, 0);
         Set_intro_y_lo(k, (byte)kIntroTriforce_Y[k]); Set_intro_y_hi(k, 0);
         Ram.g_ram[intro_x_vel_offset + k] = (byte)kIntroTriforce_Xvel[k];
@@ -798,9 +798,9 @@ public static partial class Ending
     public static void Intro_SpriteType_B_456(int k)
     {
         // C reference: ending.c Intro_SpriteType_B_456 lines 1118-1155
-        sbyte[] kTriforce_Xacc = { -1, 0, 1 };
-        sbyte[] kTriforce_Yacc = { -1, -1, -1 };
-        byte[] kTriforce_Yfinal2 = { 0x72, 0x66, 0x72 };
+        ReadOnlySpan<sbyte> kTriforce_Xacc = [-1, 0, 1];
+        ReadOnlySpan<sbyte> kTriforce_Yacc = [-1, -1, -1];
+        ReadOnlySpan<byte> kTriforce_Yfinal2 = [0x72, 0x66, 0x72];
 
         Intro_CopySpriteType4ToOam(k);
         if (intro_want_double_ret != 0) return;
@@ -846,8 +846,8 @@ public static partial class Ending
 
     public static void InitializeSceneSprite_CreditsTriangle(int k)
     {
-        byte[] kIntroSprite7_X = { 0x29, 0x5f, 0x97 };
-        byte[] kIntroSprite7_Y = { 0x70, 0x20, 0x70 };
+        ReadOnlySpan<byte> kIntroSprite7_X = [0x29, 0x5f, 0x97];
+        ReadOnlySpan<byte> kIntroSprite7_Y = [0x70, 0x20, 0x70];
         Set_intro_x_lo(k, kIntroSprite7_X[k]); Set_intro_x_hi(k, 0);
         Set_intro_y_lo(k, kIntroSprite7_Y[k]); Set_intro_y_hi(k, 0);
         Set_intro_sprite_isinited(k, (byte)(Get_intro_sprite_isinited(k) + 1));
@@ -856,8 +856,8 @@ public static partial class Ending
     public static void AnimateSceneSprite_CreditsTriangle(int k)
     {
         // C reference: ending.c AnimateSceneSprite_CreditsTriangle lines 1174-1190
-        sbyte[] kIntroSprite7_XAcc = { -1, 0, 1 };
-        sbyte[] kIntroSprite7_YAcc = { 1, -1, 1 };
+        ReadOnlySpan<sbyte> kIntroSprite7_XAcc = [-1, 0, 1];
+        ReadOnlySpan<sbyte> kIntroSprite7_YAcc = [1, -1, 1];
 
         LoadTriforceSpritePalette();
         Intro_CopySpriteType4ToOam(k);
@@ -877,8 +877,8 @@ public static partial class Ending
 
     public static void Intro_DisplayLogo()
     {
-        byte[] kIntroLogo_X = { 0x60, 0x70, 0x80, 0x88 };
-        byte[] kIntroLogo_Tile = { 0x69, 0x6b, 0x6d, 0x6e };
+        ReadOnlySpan<byte> kIntroLogo_X = [0x60, 0x70, 0x80, 0x88];
+        ReadOnlySpan<byte> kIntroLogo_Tile = [0x69, 0x6b, 0x6d, 0x6e];
         for (int i = 0; i < 4; i++)
         {
             int oam = 0x800 + i * 4;
@@ -1087,7 +1087,7 @@ public static partial class Ending
     {
         EnableForceBlank();
         EraseTileMaps_normal();
-        BitConverter.GetBytes(kEnding_Tab1[submodule_index >> 1]).CopyTo(Ram.g_ram, 0x10E);  // WORD(which_entrance)
+        BitConverter.TryWriteBytes(Ram.g_ram.AsSpan(0x10E), kEnding_Tab1[submodule_index >> 1]);  // WORD(which_entrance)
         Dungeon_LoadEntrance();
         dung_num_lit_torches = 0;
         hdr_dungeon_dark_with_lantern = 0;
@@ -2614,7 +2614,7 @@ public static partial class Ending
             }
             RamWSet(sign8(yvel) ? 0x626 : 0x624, (ushort)-w);
             ushort r4 = (ushort)(sbyte)yvel, subp;
-            BitConverter.GetBytes(r4).CopyTo(Ram.g_ram, 0x69E);  // WORD(byte_7E069E[0]) = r4
+            BitConverter.TryWriteBytes(Ram.g_ram.AsSpan(0x69E), r4);  // WORD(byte_7E069E[0]) = r4
             byte oi = (byte)overlay_index;
             if (oi != 0x97 && oi != 0x9d)
             {
@@ -2654,7 +2654,7 @@ public static partial class Ending
             RamWSet(sign8(xvel) ? 0x62A : 0x628, (ushort)-w);
 
             ushort r4 = (ushort)(sbyte)xvel, subp;
-            BitConverter.GetBytes(r4).CopyTo(Ram.g_ram, 0x69F);  // WORD(byte_7E069E[1]) = r4
+            BitConverter.TryWriteBytes(Ram.g_ram.AsSpan(0x69F), r4);  // WORD(byte_7E069E[1]) = r4
             byte oi = (byte)overlay_index;
             if (oi != 0x97 && oi != 0x9d && r4 != 0)
             {
@@ -2703,7 +2703,7 @@ public static partial class Ending
     }
 
     private static ushort RamW(int addr) => BitConverter.ToUInt16(Ram.g_ram, addr);
-    private static void RamWSet(int addr, ushort v) => BitConverter.GetBytes(v).CopyTo(Ram.g_ram, addr);
+    private static void RamWSet(int addr, ushort v) => BitConverter.TryWriteBytes(Ram.g_ram.AsSpan(addr), v);
 
     public static void EndSequence_32()
     {
@@ -2855,7 +2855,7 @@ public static partial class Ending
             if (GameHost.Story.CreditsTellDeaths && ((ending_which_dung & 1) != 0 || R18 * 2 == kEnding_Digits_ScrollY[ending_which_dung >> 1]))
             {
                 int t = VersionTables.Words("kEnding_Credits_DigitChar", kEnding_Credits_DigitChar)[ending_which_dung & 1];   // (a version's own digits)
-                BitConverter.GetBytes((ushort)t).CopyTo(Ram.g_ram, 0xce);  // WORD(g_ram[0xce]) = t
+                BitConverter.TryWriteBytes(Ram.g_ram.AsSpan(0xce), (ushort)t);  // WORD(g_ram[0xce]) = t
 
                 Set_vram_upload_data(dst + 0, swap16((ushort)(R16 + 0x19)));
                 Set_vram_upload_data(dst + 1, 0x500);

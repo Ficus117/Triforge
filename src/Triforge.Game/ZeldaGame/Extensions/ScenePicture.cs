@@ -30,8 +30,8 @@ public sealed class ScenePicture
     public static ScenePicture Capture(int width, int height)
     {
         var env = ZeldaRtl.Env;
-        var (buffer, sheet) = (env.ppu.renderBuffer, env.ppu.hudSheet);
-        (env.ppu.renderBuffer, env.ppu.hudSheet) = (null, null);   // (the picture drawn last: not the moment's)
+        var (buffer, sheet, apart) = (env.ppu.renderBuffer, env.ppu.hudSheet, env.ppu.hudApartPixels);
+        (env.ppu.renderBuffer, env.ppu.hudSheet, env.ppu.hudApartPixels) = (null, null, null);   // (the picture drawn last: not the moment's)
         try
         {
             return new ScenePicture
@@ -41,7 +41,7 @@ public sealed class ScenePicture
                 _ram = (byte[])env.ram.Clone(), _port = PortState.Capture() ?? Array.Empty<byte>(),
             };
         }
-        finally { (env.ppu.renderBuffer, env.ppu.hudSheet) = (buffer, sheet); }
+        finally { (env.ppu.renderBuffer, env.ppu.hudSheet, env.ppu.hudApartPixels) = (buffer, sheet, apart); }
     }
 
     // The build the moment was kept with: the fields written by reflection are this build's own.

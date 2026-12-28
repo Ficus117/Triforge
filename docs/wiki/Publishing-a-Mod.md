@@ -49,6 +49,9 @@ The project's `Package` folder holds what players see of the mod beside its name
 `package.json` (its website, license, tags and what changed in this version). The publish panel of Visual Studio
 (right click on the project, **Publish**) sets all of them.
 
+Its `Benchmarks` folder holds the mod's benchmarks and the settings they weigh. They are chosen in the game, and go out with the mod: see
+[Benchmarks](Benchmarks).
+
 ## Making the file
 
 In Visual Studio: **Publish**, then the panel's **Compile**, which asks where to save the file. In a terminal, from

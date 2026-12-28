@@ -212,7 +212,7 @@ public static partial class SpriteMain
                 break;
             case 2: // Surfacing
             {
-                byte[] kZoraKing_Surfacing_Gfx = { 0, 0, 0, 3, 9, 8, 7, 6, 9, 8, 7, 6, 5, 4, 5, 4 };
+                ReadOnlySpan<byte> kZoraKing_Surfacing_Gfx = [0, 0, 0, 3, 9, 8, 7, 6, 9, 8, 7, 6, 5, 4, 5, 4];
                 if (sprite_delay_main[k] == 0)
                 {
                     sprite_ai_state[k] = 3;
@@ -231,7 +231,7 @@ public static partial class SpriteMain
             }
             case 3: // Dialogue
             {
-                byte[] kZoraKing_Dialogue_Gfx = { 0, 0, 1, 2, 1, 2, 0, 0 };
+                ReadOnlySpan<byte> kZoraKing_Dialogue_Gfx = [0, 0, 1, 2, 1, 2, 0, 0];
                 int j = sprite_delay_main[k];
                 if (j == 0)
                 {
@@ -284,9 +284,9 @@ public static partial class SpriteMain
             }
             case 4: // Submerge
             {
-                byte[] kZoraKing_Submerge_Gfx = {
+                ReadOnlySpan<byte> kZoraKing_Submerge_Gfx = [
                     12, 12, 12, 12, 12, 12, 11, 11, 11, 11, 11, 10, 10, 10, 10, 3, 3, 3, 3, 3, 3
-                };
+                ];
                 int j = sprite_delay_main[k];
                 if (j == 0)
                 {
@@ -507,7 +507,7 @@ public static partial class SpriteMain
 
     static bool Lumberjack_CheckProximity(int k, int j)
     {
-        byte[] kX = { 48, 52 }; byte[] kY = { 19, 20 }; byte[] kW = { 98, 106 }; byte[] kH = { 37, 40 };
+        ReadOnlySpan<byte> kX = [48, 52]; byte[] kY = { 19, 20 }; byte[] kW = { 98, 106 }; byte[] kH = { 37, 40 };
         return (ushort)(cur_sprite_x - link_x_coord + kX[j]) < kW[j] &&
                (ushort)(cur_sprite_y - link_y_coord + kY[j]) < kH[j];
     }
@@ -685,7 +685,7 @@ public static partial class SpriteMain
             break;
         }
         case 1:
-            if ((Ram.Get_save_ow_event_info((byte)overworld_screen_index) & 0x40) != 0) {
+            if ((Ram.Get_save_ow_event_info(OpenWorld.AreaOf(k)) & 0x40) != 0) {
                 Sprite.Sprite_ShowMessageUnconditional(0xcf);
                 sprite_ai_state[k] = 4;
             } else if (word_7FFE04 < 16) {
@@ -2553,7 +2553,7 @@ public static partial class SpriteMain
         PrepOamCoordsRet info = default;
         Sprite.Sprite_PrepOamCoord(k, ref info);
         if (Sprite.Sprite_ReturnIfInactive(k)) return;
-        if ((byte)overworld_screen_index == 0x18)
+        if (OpenWorld.AreaOf(k) == 0x18)
         {
             if (link_item_flute == 3) sprite_state[k] = 0;
         }
@@ -2588,7 +2588,7 @@ public static partial class SpriteMain
             if ((ushort)(link_x_coord - cur_sprite_x + 3) < 6 &&
                 (ushort)(link_y_coord - cur_sprite_y + 11) < 6) {
                 ushort val = (ushort)(BitConverter.ToUInt16(Ram.g_ram, 0xF372) + 0xa0);
-                BitConverter.GetBytes(val).CopyTo(Ram.g_ram, 0xF372); // WORD(link_hearts_filler)
+                BitConverter.TryWriteBytes(Ram.g_ram.AsSpan(0xF372), val); // WORD(link_hearts_filler)
                 sprite_ai_state[k] = 1;
             }
             break;
@@ -2671,7 +2671,7 @@ public static partial class SpriteMain
     }
 
     static void FaerieCloud_Draw(int k) {
-        sbyte[] kXY = { -12, -6, 0, 6, 12, 18, 0, 6 };
+        ReadOnlySpan<sbyte> kXY = [-12, -6, 0, 6, 12, 18, 0, 6];
         if (!sign8(sprite_A[k]) && (sprite_A[k] & sprite_subtype2[k]) == 0) {
             int x = kXY[GetRandomNumber() & 7];
             int y = kXY[GetRandomNumber() & 7];
@@ -2989,7 +2989,7 @@ public static partial class SpriteMain
     }
 
     static void Sprite_9E_HauntedGroveOstritch(int k) {
-        byte[] kGfx = { 0, 1, 0, 2 };
+        ReadOnlySpan<byte> kGfx = [0, 1, 0, 2];
         FluteBoyOstrich_Draw(k);
         if (Sprite_ReturnIfInactive(k)) return;
         switch (sprite_ai_state[k]) {
@@ -3210,8 +3210,8 @@ public static partial class SpriteMain
 
     static void Sprite_BombShop_Clerk(int k)
     {
-        byte[] kGfx = { 0, 1, 0, 1, 0, 1, 0, 1 };
-        byte[] kDelay = { 255, 32, 255, 24, 15, 24, 255, 15 };
+        ReadOnlySpan<byte> kGfx = [0, 1, 0, 1, 0, 1, 0, 1];
+        ReadOnlySpan<byte> kDelay = [255, 32, 255, 24, 15, 24, 255, 15];
         BombShopEntity_Draw(k);
         if (Sprite.Sprite_ReturnIfInactive(k)) return;
         if (sprite_delay_main[k] == 0)
@@ -3288,7 +3288,7 @@ public static partial class SpriteMain
 
     static void Sprite_BombShop_Huff(int k)
     {
-        byte[] kFlags = { 4, 0x44, 0xc4, 0x84 };
+        ReadOnlySpan<byte> kFlags = [4, 0x44, 0xc4, 0x84];
         Sprite.Oam_AllocateFromRegionC(4);
         Sprite.SpriteDraw_SingleSmall(k);
         if (Sprite.Sprite_ReturnIfInactive(k)) return;
@@ -3351,7 +3351,7 @@ public static partial class SpriteMain
             return;
         if ((link_is_bunny_mirror | link_disable_sprite_damage | countdown_for_blink) != 0 || follower_indicator == 10)
             return;
-        if ((Get_save_ow_event_info((byte)overworld_screen_index) & 0x20) != 0)
+        if ((Get_save_ow_event_info(OpenWorld.AreaOf(k)) & 0x20) != 0)
             return;
         if (Sprite.Sprite_CheckDamageToLink_same_layer(k)) {
             // Kiki Big Bomb Fix

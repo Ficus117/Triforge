@@ -80,6 +80,7 @@ public sealed partial class ActorQuery
                 sprite_N_word[k] = OwBigArea.Register(x, y, type, null);   // a mod's world: kept at its place
             return k;
         }
+        SpriteMakers.Forget(k);
         G.Sprite_SetX(k, x);
         G.Sprite_SetY(k, y);
         sprite_floor[k] = link_is_on_lower_level;

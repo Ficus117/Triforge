@@ -1,7 +1,7 @@
 # Making a release
 
 `bash tools/package-release.sh <version> [rid...]` makes the packages, ready and not published, in
-`local/release/<version>/`:
+`local/release/<version>/` (`1.0.6-trial1`: a version for a few players only, see [android.md](android.md), Trying it):
 
 | File | For |
 |---|---|
@@ -26,6 +26,25 @@ Photino's library, which their authors do not ship for it: each source checked b
 (the password, twice: a line for the store, one for the key). Android installs an update only if it is signed with the
 same key: **lost, no player could update any more** without removing the app and its saves. Keep a copy of that folder
 elsewhere. `--android-key=FOLDER` names another place.
+
+**The Flatpak's key and its repository**: `local/flatpak-key/triforge-flatpak.asc` (never in git; "Triforge Flatpak (Lejiww)", RSA 4096, no
+password) signs the `.flatpak` and the repository from which the software centers bring each new version to those who installed it:
+static files, 59 MB, on GitHub Pages (`Lejiww/Triforge-flatpak`, https://lejiww.github.io/Triforge-flatpak/). `tools/release/flatpak-site.sh` adds a
+version to them and `release-push.sh --final` sends them, one commit for the last version alone. **The key lost**, the players must
+uninstall the Flatpak (their data stays) and install a file signed by the new one: keep a copy of that folder elsewhere. Without the key
+the file is still made: it installs, and brings no new version by itself. The repository is made once, before the first final release:
+
+```
+gh repo create Lejiww/Triforge-flatpak --public --description "The updates of Triforge's Flatpak"
+git clone https://github.com/Lejiww/Triforge-flatpak local/public/Triforge-flatpak
+git -C local/public/Triforge-flatpak config user.name Lejiww
+git -C local/public/Triforge-flatpak config user.email 200924567+Lejiww@users.noreply.github.com
+gh api -X POST repos/Lejiww/Triforge-flatpak/pages -f "source[branch]=main" -f "source[path]=/"      # (after the first push)
+```
+
+Tried in WSL with the repository of this computer (`--site=http://127.0.0.1:8123/`, `python3 -m http.server`): installed, updated by `flatpak update`; and
+1.0.6's file with the new one over it, which gives it the repository too (its signature is then not asked for: the case of a software center
+that says it does not trust it, for an installation for all users).
 
 Each computer archive is one `Triforge` folder: the game (`Triforge`, self-contained: no .NET to install), `Launcher/`,
 `Editor/` (the GD Editor), `Triforge.Server` (the dedicated server), `DevPanel/` (Windows only: the mod makers'

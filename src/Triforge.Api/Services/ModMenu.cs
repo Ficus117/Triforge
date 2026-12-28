@@ -72,6 +72,9 @@ public sealed class ModMenu
     /// <summary>Called when the menu closes (to save, apply...).</summary>
     public Action OnClose { get; set; }
 
+    /// <summary>Made again when the player comes back to it from what it opened (null: it stays as it is).</summary>
+    internal Func<ModMenu> Again { get; init; }
+
     /// <summary>The sound goes on while this menu is open (the game's music, a track to hear); else it is silent.</summary>
     public bool KeepsSound { get; set; }
 

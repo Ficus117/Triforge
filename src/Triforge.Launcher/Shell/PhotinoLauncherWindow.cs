@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Linq;
 using System.Threading.Tasks;
 using Photino.NET;
 
@@ -25,8 +26,17 @@ internal sealed class PhotinoLauncherWindow(PhotinoWindow window) : ILauncherWin
     public string[] OpenFiles(string title, bool several, params (string Name, string[] Patterns)[] kinds) =>
         Ui(() => OperatingSystem.IsLinux() ? GtkFiles.Open(title, several, kinds) : window.ShowOpenFile(title, Documents, several, kinds));
 
-    public string SaveFile(string title, string name, params (string Name, string[] Patterns)[] kinds) =>
-        Ui(() => OperatingSystem.IsLinux() ? GtkFiles.Save(title, FileName(name), kinds) : window.ShowSaveFile(title, Path.Combine(Documents, FileName(name)), kinds));
+    public string OpenFolder(string title) =>
+        Ui(() => OperatingSystem.IsLinux() ? GtkFiles.Folder(title) : window.ShowOpenFolder(title, Environment.GetFolderPath(Environment.SpecialFolder.UserProfile))?.FirstOrDefault());
+
+    public string SaveFile(string title, string name, params (string Name, string[] Patterns)[] kinds)
+    {
+        string file = Ui(() => OperatingSystem.IsLinux() ? GtkFiles.Save(title, FileName(name), kinds) : window.ShowSaveFile(title, Path.Combine(Documents, FileName(name)), kinds));
+        // (a Flatpak whose system has no dialog of its own to give, a Steam Deck in Gaming Mode: the program's own folders are shown)
+        if (!string.IsNullOrEmpty(file) && !SharedFolders.Keeps(Path.GetDirectoryName(file)))
+            throw new InvalidOperationException("A file put in this folder would be lost: choose the Downloads folder.");
+        return file;
+    }
 
     public void Saved(string file) { }
 

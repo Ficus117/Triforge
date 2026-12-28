@@ -106,7 +106,7 @@ public static partial class Dungeon
     {
         BG1HOFS_copy2 = BG2HOFS_copy2;
         BG1VOFS_copy2 = BG2VOFS_copy2;
-        if (dungeon_room_index != 54 && dungeon_room_index != 56)
+        if (RoomStore.Here != 54 && RoomStore.Here != 56)
         {
             ushort y = (ushort)(kSpiralTab1[dung_hdr_bg2_properties] != 0 ? 0x116 : 0x16);
             if (y != (TM_copy | (TS_copy << 8)) && (TM_copy == 0x17 || (TM_copy | TS_copy) != 0x17))
@@ -475,7 +475,7 @@ public static partial class Dungeon
                 Dung_HandleExitToOverworld();
                 return;
             }
-            if (dungeon_room_index == GameHost.Story.EndingRoom)   // port: mods may move or remove the ending (-1)
+            if (RoomStore.Here == GameHost.Story.EndingRoom)   // port: mods may move or remove the ending (-1)
             {
                 SaveDungeonKeys();
                 main_module_index = 25;

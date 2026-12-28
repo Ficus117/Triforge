@@ -86,7 +86,9 @@ internal sealed class GameDatabase
         [JsonPropertyName("colors"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public int[] Colors { get; set; }
         /// <summary>How fast it moves, in percent of the game's (null: the game's).</summary>
         [JsonPropertyName("speed"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public int? Speed { get; set; }
-        [JsonIgnore] public bool Empty => Health == null && Damage == null && Look == null && Prize == null && Name == null && Colors == null && Speed == null;
+        /// <summary>How big it is, in percent of the game's (null: the game's).</summary>
+        [JsonPropertyName("size"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public int? Size { get; set; }
+        [JsonIgnore] public bool Empty => Health == null && Damage == null && Look == null && Prize == null && Name == null && Colors == null && Speed == null && Size == null;
     }
 
     /// <summary>The prize packs' things (7 packs of 8 sprite types: what defeated enemies drop), when changed.</summary>
@@ -175,6 +177,8 @@ internal sealed class GameDatabase
         [JsonPropertyName("damage"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public int? Damage { get; set; }
         [JsonPropertyName("prize"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public int? Prize { get; set; }
         [JsonPropertyName("speed"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public int? Speed { get; set; }
+        /// <summary>How big it is, in percent of the game's (null: its type's).</summary>
+        [JsonPropertyName("size"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public int? Size { get; set; }
         [JsonPropertyName("colors"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public int[] Colors { get; set; }
         /// <summary>Its own look (pictures and animations, as a sprite's), else its type's.</summary>
         [JsonPropertyName("look"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public LookData Look { get; set; }
@@ -365,6 +369,7 @@ internal sealed class GameDatabase
             if (s.Damage is int d) { type.ContactDamage = d; n++; }
             if (s.Prize is int pz) { type.PrizePack = pz; n++; prizes++; }
             if (s.Speed is int spd) { type.Speed = spd; n++; }
+            if (s.Size is int size) { type.Scale = size / 100.0; looks++; }   // (the hooks draw it at its size)
             if (s.Colors is { Length: 15 } cols) { Game.Graphics.SpritePalettes.SetColors((SpriteId)id, -1, cols); n++; prizes++; }   // (the hooks draw them)
             if (s.Look != null && DatabaseLook.Make(s.Look, folder, id) is { } look) { type.Look = look; looks++; }
         }
@@ -445,7 +450,7 @@ internal sealed class GameDatabase
             foreach (var (key, v) in vs)
                 if (int.TryParse(key, out int id) && v.Base is >= 0 and <= 0xF2)
                 {
-                    var made = own[id] = new SpriteVariant((SpriteId)v.Base) { Health = v.Health, ContactDamage = v.Damage, PrizePack = v.Prize, Speed = v.Speed, Colors = v.Colors };
+                    var made = own[id] = new SpriteVariant((SpriteId)v.Base) { Health = v.Health, ContactDamage = v.Damage, PrizePack = v.Prize, Speed = v.Speed, Scale = v.Size / 100.0, Colors = v.Colors };
                     if (v.Look != null && DatabaseLook.Make(v.Look, folder, v.Base) is { } vl) { made.Look = vl; looks++; }
                 }
             foreach (var (place, id) in db.Placed ?? new())

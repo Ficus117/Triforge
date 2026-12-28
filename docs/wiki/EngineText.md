@@ -7,7 +7,7 @@
 public sealed class EngineText : IText
 ```
 
-One text of the engine's own screens (the options, the pause menu, the mods' pages, the loading screen...): its key, the text it was made with, the text shown now (a mod may change it). A text with {0}, {1}... has parts filled in when shown ([EngineText.Format](EngineText)).
+One text of the engine's own screens (the options, the pause menu, the mods' pages, the loading screen...): its key, the text it was made with, the text shown now: in the player's language, or a mod's (which may change it). A text with {0}, {1}... has parts filled in when shown ([EngineText.Format](EngineText)).
 
 **Properties**
 
@@ -16,8 +16,8 @@ One text of the engine's own screens (the options, the pause menu, the mods' pag
 | `bool IsChanged { get; }` | A mod changed it. |
 | `string Key { get; }` | Its name, by screen and use ("pause.continue", "options.VIDEO.Filter.label", "hints.back"). |
 | `string Name { get; }` | Its [EngineText.Key](EngineText). |
-| `string Original { get; }` | The text it was made with. |
-| `string Text { get; set; }` | The text shown now; set it to show another (null: the original back). |
+| `string Original { get; }` | The text it was made with, in English. |
+| `string Text { get; set; }` | The text shown now, in the player's language when it is translated; set it to show another (null: that one back). |
 | `string Where { get; }` | Where it shows, in words. |
 
 **Methods**

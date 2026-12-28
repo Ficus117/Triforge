@@ -7,6 +7,7 @@ using Avalonia.Media.Imaging;
 using Avalonia.Threading;
 using Triforge.Editor.Controls;
 using Triforge.Editor.Engine;
+using Triforge.Modding;
 
 namespace Triforge.Editor.Views;
 
@@ -123,10 +124,10 @@ public sealed partial class MainWindow
         _editHost.Children.Clear();
         _editHost.Children.Add(Head("Tile"));
         if (_typeCell is not { } c) { _editHost.Children.Add(Empty("Nothing chosen.\nClick a tile of the map: what Link meets on its four squares, here.")); return; }
-        int tile = Painted[c.Y, c.X];
+        int shown = Painted[c.Y, c.X], tile = BookMap.GameTile(shown);   // (one taken from another area: the game's tile)
         var pic = new Image { Width = 96, Height = 96, Stretch = Stretch.Fill };
         RenderOptions.SetBitmapInterpolationMode(pic, BitmapInterpolationMode.None);
-        if (_openPicture.TilePictures.TryGetValue(tile, out var px)) { var p = new Picture(16, 16); GameEngine.Blit(p, px, 0, 0); pic.Source = Bitmaps.From(p); }
+        if (_openPicture.TilePictures.TryGetValue(shown, out var px)) { var p = new Picture(16, 16); GameEngine.Blit(p, px, 0, 0); pic.Source = Bitmaps.From(p); }
         _editHost.Children.Add(new Border
         {
             Classes = { "card" },
@@ -142,7 +143,7 @@ public sealed partial class MainWindow
                         Children =
                         {
                             new TextBlock { Text = tile >= _tiles.GameCount ? "A tile made here" : "A tile of the game", Classes = { "title" }, FontSize = 15 },
-                            new TextBlock { Text = $"At {c.X}, {c.Y}", Foreground = Ui.Muted, FontSize = 12.5 },
+                            new TextBlock { Text = $"At {c.X}, {c.Y}" + (shown != tile ? $", as in {MapCatalog.AreaName(BookMap.KeptLook(shown))}" : ""), Foreground = Ui.Muted, FontSize = 12.5, TextWrapping = TextWrapping.Wrap },
                         },
                     },
                 },
@@ -166,7 +167,7 @@ public sealed partial class MainWindow
         }
         _editHost.Children.Add(Muted("A square's type is its graphics' own: every tile drawn with the same square changes with it (its tooltip says how many)."));
         var paint = new Button { Content = "Paint with it", Margin = new Thickness(0, 6, 6, 0) };
-        paint.Click += (_, _) => { SetBrush(new[,] { { tile } }); SetTool(PaintTool.Pencil); _state.Text = "The pencil paints this tile."; };
+        paint.Click += (_, _) => { SetBrush(new[,] { { shown } }); SetTool(PaintTool.Pencil); _state.Text = "The pencil paints this tile."; };
         var make = new Button { Content = "New tile from 4 squares...", Margin = new Thickness(0, 6, 0, 0) };
         make.Click += async (_, _) => await NewTile(Enumerable.Range(0, 4).Select(q => _tiles.Square(tile, q)).ToArray());
         _editHost.Children.Add(new WrapPanel { Children = { paint, make } });

@@ -55,6 +55,8 @@ public static partial class Dungeon
                 }
             }
             Hud.Hud_HandleItemSwitchInputs();
+            if (Hud.ItemLineOpen)
+                return;   // port: L or R kept down
         }
         Player.Link_Main();
     }
@@ -262,7 +264,7 @@ public static partial class Dungeon
 
     public static void Module07_07_00_HandleMusicAndResetRoom()
     {
-        if (dungeon_room_index == 0x10 || dungeon_room_index == 7 || dungeon_room_index == 0x17)
+        if (RoomStore.Here == 0x10 || RoomStore.Here == 7 || RoomStore.Here == 0x17)
             music_control = 0xf1;
         ResetTransitionPropsAndAdvance_ResetInterface();
     }
@@ -595,7 +597,7 @@ public static partial class Dungeon
 
     public static void Module07_0E_01_HandleMusicAndResetProps()
     {
-        if ((dungeon_room_index == 7 || dungeon_room_index == 23 && !Audio.ZeldaIsPlayingMusicTrack(17)) && (link_which_pendants & 1) == 0)
+        if ((RoomStore.Here == 7 || RoomStore.Here == 23 && !Audio.ZeldaIsPlayingMusicTrack(17)) && (link_which_pendants & 1) == 0)
             music_control = 0xf1;
         staircase_var1 = (byte)((which_staircase_index & 4) != 0 ? 106 : 88);
         overworld_map_state = 0;
@@ -658,13 +660,13 @@ public static partial class Dungeon
     public static void Dungeon_SetBossMusicUnorthodox()
     {
         byte x = 0x1c;
-        if (dungeon_room_index != 16)
+        if (RoomStore.Here != 16)
         {
             x = 0x15;
-            if (dungeon_room_index != 7)
+            if (RoomStore.Here != 7)
             {
                 x = GameHost.World.HeraMusic;   // port: a mod's (the game: 0x11)
-                if (dungeon_room_index != 23 || Audio.ZeldaIsPlayingMusicTrack(x))
+                if (RoomStore.Here != 23 || Audio.ZeldaIsPlayingMusicTrack(x))
                     return;
             }
             if (music_unk1 != 0xf1 && (link_which_pendants & 1) != 0)
@@ -778,10 +780,10 @@ public static partial class Dungeon
     public static void Dungeon_PlayMusicIfDefeated()
     {
         byte x = 0x14;
-        if (dungeon_room_index != 18)
+        if (RoomStore.Here != 18)
         {
             x = 0x10;
-            if (dungeon_room_index != 2)
+            if (RoomStore.Here != 2)
             {
                 if (Array.IndexOf(kBossRooms, dungeon_room_index) < 0)
                     return;
@@ -934,7 +936,7 @@ public static partial class Dungeon
             link_speed_setting = 2;
         }
         sound_effect_1 = (byte)((which_staircase_index & 4) != 0 ? 24 : 22);
-        if (dungeon_room_index == 48 || dungeon_room_index == 64)
+        if (RoomStore.Here == 48 || RoomStore.Here == 64)
             music_control = 0xf1;
         ResetTransitionPropsAndAdvance_ResetInterface();
     }
@@ -1035,9 +1037,9 @@ public static partial class Dungeon
         if (overworld_map_state == 5 && (byte)darkening_or_lightening_screen == 0)
         {
             subsubmodule_index++;
-            if (dungeon_room_index == 48)
+            if (RoomStore.Here == 48)
                 music_control = 0x1c;
-            else if (dungeon_room_index == 64)
+            else if (RoomStore.Here == 64)
                 music_control = 0x10;
         }
         ApplyGrayscaleFixed_Incremental();
@@ -1134,7 +1136,7 @@ public static partial class Dungeon
     public static void Module07_15_04_SyncRoomPropsAndBuildOverlay()
     {
         ApplyGrayscaleFixed_Incremental();
-        if (dungeon_room_index == 0x17)
+        if (RoomStore.Here == 0x17)
             dung_cur_floor = 4;
         MirrorBg1Bg2Offs();
         Dungeon_AdjustForRoomLayout();

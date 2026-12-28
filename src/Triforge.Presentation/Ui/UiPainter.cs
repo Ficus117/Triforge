@@ -42,6 +42,8 @@ public sealed class UiPainter
     /// <summary>Where the game's picture is in the window (window pixels).</summary>
     public Rectangle GameView { get; internal set; }
     internal int GameWidth = 256, GameHeight = 224;
+    // Drawn under the HUD, into the world's picture: before a mod's own zoom (Hd.Lens).
+    internal bool Under;
 
     /// <summary>
     /// A point of the game's 256-wide view (game pixels: the wide sides are negative / past 256, as Game.Link.ScreenX)
@@ -220,19 +222,18 @@ public sealed class UiPainter
     }
 
     /// <summary>
-    /// From now on the window is only its middle, between two columns that wide (0: all of it again): a mod's screen
-    /// beside the touch screen's buttons. Everything drawn and measured is in that part.
+    /// From now on the window is only that part of it (all of it: the whole again): a mod's screen beside the touch
+    /// screen's buttons. Everything drawn and measured is in that part.
     /// </summary>
-    internal void Between(int column)
+    internal void Within(Rectangle part)
     {
-        var now = _gd.Viewport;
-        int whole = now.Width + 2 * now.X;
-        if (now.X == column)
+        var now = _gd.Viewport.Bounds;
+        if (now == part)
             return;
         _sb.End();
-        GameView = GameView with { X = GameView.X + now.X - column };
-        _gd.Viewport = new Viewport(column, 0, whole - 2 * column, now.Height);
-        Width = _gd.Viewport.Width;
+        GameView = GameView with { X = GameView.X + now.X - part.X, Y = GameView.Y + now.Y - part.Y };
+        _gd.Viewport = new Viewport(part);
+        (Width, Height, Foot) = (part.Width, part.Height, part.Height);
         S = Math.Min(Height / 720f, Width / 1280f);
         Begin();
     }
@@ -644,17 +645,18 @@ public sealed class UiPainter
         return w;
     }
 
-    // The menu actions of an engine key text (null: not one of them).
+    // The menu actions of an engine key text, in the player's language or in English as a mod writes it (null: not one of them).
     private static string[] ActionOf(string key)
     {
-        if (key == EngineTexts.KeysConfirm.Text) return new[] { "Confirm" };
-        if (key == EngineTexts.KeysBack.Text) return new[] { "Back" };
-        if (key == EngineTexts.KeysUpDown.Text) return new[] { "UpDown" };
-        if (key == EngineTexts.KeysLeftRight.Text) return new[] { "LeftRight" };
-        if (key == EngineTexts.KeysArrows.Text) return new[] { "Cross" };
-        if (key == EngineTexts.KeysTab.Text) return new[] { "PrevTab", "NextTab" };
-        if (key == EngineTexts.KeysPages.Text) return new[] { "PageUp", "PageDown" };
-        if (key == EngineTexts.KeysClear.Text) return new[] { "Clear" };
+        bool Is(EngineText t) => key == t.Text || key == t.Original;
+        if (Is(EngineTexts.KeysConfirm)) return new[] { "Confirm" };
+        if (Is(EngineTexts.KeysBack)) return new[] { "Back" };
+        if (Is(EngineTexts.KeysUpDown)) return new[] { "UpDown" };
+        if (Is(EngineTexts.KeysLeftRight)) return new[] { "LeftRight" };
+        if (Is(EngineTexts.KeysArrows)) return new[] { "Cross" };
+        if (Is(EngineTexts.KeysTab)) return new[] { "PrevTab", "NextTab" };
+        if (Is(EngineTexts.KeysPages)) return new[] { "PageUp", "PageDown" };
+        if (Is(EngineTexts.KeysClear)) return new[] { "Clear" };
         return null;
     }
 

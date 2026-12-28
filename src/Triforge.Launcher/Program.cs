@@ -65,6 +65,9 @@ internal static class Program
             return 0;
         }
 
+        string notice = null;
+        if (DirectStart.Asked is { } asked && DirectStart.Play(asked, out notice) is { } ended)
+            return ended;
         if (OpenedFiles.LeftToTheOther(LaunchArgs.Files))
             return 0;
         LinuxDesktop.Prepare();
@@ -88,7 +91,7 @@ internal static class Program
         string icon = Path.Combine(AppContext.BaseDirectory, OperatingSystem.IsLinux() ? "Icon.png" : "Icon.ico");   // (GTK reads no compressed .ico)
         if (File.Exists(icon))
             window.SetIconFile(icon);
-        var bridge = new Bridge(new PhotinoLauncherWindow(window));
+        var bridge = new Bridge(new PhotinoLauncherWindow(window)) { Notice = notice };
         // the tests: the page's first message written, then the window closes
         if (LaunchArgs.Get("TF_BRIDGETEST") is { Length: > 0 } log)
             bridge.OnReady = text =>
@@ -106,6 +109,8 @@ internal static class Program
         }
         else
             window.Center();
+        if (OperatingSystem.IsWindows())
+            window.RegisterWindowCreatedHandler((s, e) => BesideTaskbar.Keep(((PhotinoWindow)s).WindowHandle));
         window.RegisterWindowClosingHandler((s, e) =>
         {
             var w = (PhotinoWindow)s;

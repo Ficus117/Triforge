@@ -48,7 +48,7 @@ internal static class FiresBeyond
         else if (Any)
             Array.Clear(Cells);
         Any = false;
-        if (!HdScene.Indoors && !(HdScene.Outdoors && OwExtTilemap.Active))
+        if (!HdScene.Indoors)   // (outdoors no scenery is a fire: flowers, fences, golden roofs only have its color)
             return;
         if (HdScene.Place != s_place || s_tiles.Count > 20_000)
         {
@@ -66,7 +66,7 @@ internal static class FiresBeyond
                     tx = (right >> 3) - 1;   // (the picture's own: on to its other edge)
                     continue;
                 }
-                if (wx < 0 || wy < 0 || !InSight(wx + 4, wy + 4))
+                if (wx < 0 || wy < 0 || !DungeonWideView.InLinksPart(wx + 4, wy + 4))   // (the camera cannot show it from where Link is)
                     continue;
                 if (FireOf(ppu, wx, wy) is { } fire)
                     Add(fire, wx - left, wy - top);
@@ -81,17 +81,6 @@ internal static class FiresBeyond
                 Cells[i] = Math.Min((Cells[i] + s_warm[i]) / (kCell * kCell) * 3f, 1f);
             s_warm[i] = 0;
         }
-    }
-
-    // The camera can show that place from where Link is.
-    private static bool InSight(int wx, int wy)
-    {
-        if (HdScene.Indoors)
-            return DungeonWideView.InLinksPart(wx, wy);
-        // outdoors: inside the area's own scroll (ow_scroll_vars0: ystart, yend, xstart, xend); the open world has no edge
-        return OpenWorld.Shown
-               || wx >= BitConverter.ToUInt16(g_ram, 0x604) && wx < BitConverter.ToUInt16(g_ram, 0x606) + 256
-               && wy >= BitConverter.ToUInt16(g_ram, 0x600) && wy < BitConverter.ToUInt16(g_ram, 0x602) + 224;
     }
 
     // A tile's fire in the cells its pixels past the picture's edges are in; x, y: its place on the picture.
@@ -137,7 +126,7 @@ internal static class FiresBeyond
         if (HdScene.Chests && HdScene.IsChest(wx, wy) || !ppu.TileColorsAt(1, wx, wy, s_low))
             return null;
         // (BG1 where it goes with the ground: not the lamp's cone, a floor that moves, the clouds)
-        bool high = HdScene.Indoors && (ppu.screenEnabled[0] & 1) != 0
+        bool high = (ppu.screenEnabled[0] & 1) != 0
                     && BG1HOFS_copy2 == BG2HOFS_copy2 && BG1VOFS_copy2 == BG2VOFS_copy2 && ppu.TileColorsAt(0, wx, wy, s_high);
         bool any = false;
         var light = ppu.brightnessMult;

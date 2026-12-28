@@ -40,15 +40,20 @@ public sealed class LinkSprite
     }
 
     /// <summary>Reads a .zspr file (name and author from its header).</summary>
-    public static LinkSprite LoadZspr(string path)
+    public static LinkSprite LoadZspr(string path) => ReadZspr(File.ReadAllBytes(path), Path.GetFileName(path));
+
+    /// <summary>Reads a .zspr file already in memory: given by the player (<see cref="PlayerFiles.Choose"/>), or fetched.</summary>
+    /// <param name="f">What the file holds.</param>
+    /// <param name="fileName">Its name: the sprite's own when its header has none.</param>
+    /// <exception cref="InvalidDataException">It is not a Link sprite.</exception>
+    public static LinkSprite ReadZspr(byte[] f, string fileName)
     {
-        byte[] f = File.ReadAllBytes(path);
         if (f.Length < 29 || Encoding.ASCII.GetString(f, 0, 4) != "ZSPR")
-            throw new InvalidDataException($"{Path.GetFileName(path)} is not a .zspr file");
+            throw new InvalidDataException($"{fileName} is not a .zspr file");
         uint pixOffs = BitConverter.ToUInt32(f, 9), pixLen = BitConverter.ToUInt16(f, 13);
         uint palOffs = BitConverter.ToUInt32(f, 15), palLen = BitConverter.ToUInt16(f, 19);
         if (pixLen != SheetSize || (ulong)pixOffs + pixLen > (ulong)f.Length || (ulong)palOffs + palLen > (ulong)f.Length || palLen < PaletteSize)
-            throw new InvalidDataException($"{Path.GetFileName(path)}: not a Link sprite");
+            throw new InvalidDataException($"{fileName}: not a Link sprite");
         var sheet = new byte[SheetSize];
         Array.Copy(f, pixOffs, sheet, 0, SheetSize);
         var pal = new byte[PaletteSize];
@@ -58,7 +63,7 @@ public sealed class LinkSprite
         string name = ReadUtf16(f, ref p), author = ReadUtf16(f, ref p);
         return new LinkSprite(sheet, pal, gloves)
         {
-            Name = name.Length != 0 ? name : Path.GetFileNameWithoutExtension(path),
+            Name = name.Length != 0 ? name : Path.GetFileNameWithoutExtension(fileName),
             Author = author,
         };
     }

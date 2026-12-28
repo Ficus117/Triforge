@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+using System.Linq;
 using Triforge.ZeldaGame;
 
 namespace Triforge.Engine.Achievements;
@@ -28,6 +30,9 @@ public static class GamePlaces
     private const string kAreas =
         "00011111" + "00111114" + "02233444" + "22255566" + "22255566" + "22B77766" + "88B99AAA" + "88899AAA" +
         "CCCDDDDM" + "CCDDDDDD" + "CEEFFFFF" + "EENGGGHH" + "EEEGGGHH" + "EENIIIHH" + "JJNKKLLL" + "JJJKKLLL";
+
+    /// <summary>The names there are.</summary>
+    public static IEnumerable<string> Names => kDungeons.Concat(kRegions).Distinct();
 
     /// <summary>Where Link is now, or null in a house or a cave of no dungeon (and before a game file plays).</summary>
     public static string Current()

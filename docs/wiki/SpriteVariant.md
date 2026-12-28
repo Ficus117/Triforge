@@ -7,7 +7,7 @@
 public sealed class SpriteVariant
 ```
 
-A sprite of one's own made from one of the game's types (the GD Editor's Duplicate, "New enemy"): the type's code and pictures with its own hit points, contact damage, prize pack, speed, colours and look. Placed on the maps where a sprite of its base type stands ([SpriteVariant.PlaceInRoom](SpriteVariant), [SpriteVariant.PlaceInArea](SpriteVariant)), it gets its numbers as the game sets that sprite up; the other sprites of the type stay the game's.
+A sprite of one's own made from one of the game's types (the GD Editor's Duplicate, "New enemy"): the type's code and pictures with its own hit points, contact damage, prize pack, speed, size, colours and look. Placed on the maps where a sprite of its base type stands ([SpriteVariant.PlaceInRoom](SpriteVariant), [SpriteVariant.PlaceInArea](SpriteVariant)), it gets its numbers as the game sets that sprite up; the other sprites of the type stay the game's.
 
 **Constructors**
 
@@ -25,6 +25,7 @@ A sprite of one's own made from one of the game's types (the GD Editor's Duplica
 | `int? Health { get; set; }` | Its hit points (null: its type's). |
 | `ILook Look { get; set; }` | Its look of its own (null: the game's pictures). |
 | `int? PrizePack { get; set; }` | Its prize pack (0-7; null: its type's). |
+| `double? Scale { get; set; }` | Its size: 1.00 the game's, 0.25 to 4 (its picture and its hit box, as [Actor.Scale](Actor); null: its type's). |
 | `int? Speed { get; set; }` | Its speed (1/16 of its type's per 16: 16 the same, 32 twice; null: its type's). |
 
 **Methods**

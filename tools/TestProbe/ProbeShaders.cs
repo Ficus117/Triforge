@@ -12,6 +12,8 @@ namespace Probe;
 ///   ground  a picture of the mod's own, moving, and an array of numbers
 ///   layers  what drew each pixel (LayerAt), a color each
 ///   mips, nomips   a picture drawn far smaller than it is, on the ground alone, with its smaller copies and without
+///   map     over the HD world map: its areas' borders; the log tells how far a point is from itself, there and back (PlaceAt, PointOn)
+///   bare    the engine's own clouds, fog and mist off, on the map and in the woods
 ///   each    all of those above and below that draw, one after the other (each:lamp,grade  only those)
 ///   two     two mods' shaders in the same place: the last one is drawn
 ///   blink   the water, one second out of two
@@ -106,6 +108,16 @@ internal static class ProbeShaders
                 };
                 break;
             }
+            case "map":
+                Tint(ShaderStep.Map, ShaderPlace.After, "MapGrid", 1f, 1f, 1f);
+                Game.Ui.Hud.AddFixed(p => BackAndForth(ctx, p));
+                break;
+            case "bare":
+                Game.Events.Frame.Ended.Subscribe(_ =>
+                {
+                    (Game.World.Map.Look.Clouds, Game.World.Map.Look.AreaWeather, Game.Graphics.Sky.HideMist) = (0, false, true);
+                });
+                break;
             case "layers": Tint(ShaderStep.Screen, ShaderPlace.After, "Layers", 1f, 1f, 1f); break;
             case "mips":
             case "nomips":
@@ -132,5 +144,27 @@ internal static class ProbeShaders
             case "unknown": Tint(ShaderStep.Grade, ShaderPlace.Instead, "World", 1f, 1f, 1f).Set("Nothing", 1f); break;
         }
         return added;
+    }
+
+    private static int s_pictures;
+
+    // A point of the window on the map, the world's place there, and that place's point again: the farthest of 81, in the window's pixels.
+    private static void BackAndForth(ModContext ctx, Triforge.Presentation.Ui.UiPainter p)
+    {
+        if (!Game.World.Map.IsShown || s_pictures++ % 5 != 0)
+            return;
+        float most = 0;
+        int seen = 0;
+        for (int y = 1; y < 10; y++)
+            for (int x = 1; x < 10; x++)
+            {
+                var at = new Vector2(p.Width * x / 10f, p.Height * y / 10f);
+                if (Game.World.Map.PlaceAt(p, at) is not { } place || place.X < 0 || place.Y < 0 || place.X > 4095 || place.Y > 4095 ||
+                    Game.World.Map.PointOn(p, (int)Math.Round(place.X), (int)Math.Round(place.Y)) is not { } back)
+                    continue;
+                seen++;
+                most = Math.Max(most, Vector2.Distance(at, back));
+            }
+        ctx.Log($"map: {Game.World.Map.Style}, {seen} points there and back, {most:0.00} away at the most, shown {Game.World.Map.Presence:0.00}, sky {Game.World.Map.SkyPresence:0.00}, zoom {Game.World.Map.Zoom:0.00}");
     }
 }

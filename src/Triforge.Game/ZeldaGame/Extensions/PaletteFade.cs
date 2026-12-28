@@ -61,13 +61,18 @@ public static class PaletteFade
         ppu.enhWhite = ppu.bankFade?.White ?? 0f;
     }
 
+    // From Link's death to a fairy's help the game asks for a black background, though the land around him is still shown as
+    // the circle closes: the colors it wanted are those it put aside for his return (Death_Func1, GameOver_RiseALittle).
+    private static bool PutAside => main_module_index == 0x12 && submodule_index is >= 2 and <= 12;
+
     private static Ppu.ColorFade Read(Ppu ppu, int[] places, Ppu.ColorFade fade)
     {
+        bool aside = PutAside;
         bool white = Array.TrueForAll(places, i => (aux_palette_buffer[i] & 0x7fff) == kWhite);
         int changed = 0, held = 0;
         foreach (int i in places)
         {
-            int shown = ppu.cgram[i] & 0x7fff, wanted = aux_palette_buffer[i] & 0x7fff;
+            int shown = ppu.cgram[i] & 0x7fff, wanted = (aside && i < 0x80 ? Get_mapbak_palette(i) : aux_palette_buffer[i]) & 0x7fff;
             if (wanted == kWhite && (white || Ppu.OfLink(i) && shown != kWhite))
                 wanted = s_before[i];
             s_wanted[i] = (ushort)wanted;

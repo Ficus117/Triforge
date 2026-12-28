@@ -27,7 +27,8 @@ public sealed record ReplayAbout(string Triforge = null, string Started = null, 
 /// <item>'S': the whole game at one moment, encrypted;</item>
 /// <item>'I': the frames played from it, and a hash of the game after every <see cref="HashEvery"/> of them;</item>
 /// <item>'C': the mods' own controls held at the frames of the 'I' before it (only when one was);</item>
-/// <item>'L': lines of the bug log told meanwhile (packed text).</item>
+/// <item>'L': lines of the bug log told meanwhile (packed text);</item>
+/// <item>'B': what makes it a benchmark (<see cref="BenchmarkRecording"/>), JSON.</item>
 /// </list>
 /// A state holds the console's whole memory, so graphics and sounds of the original game: it is encrypted (AES-GCM) with
 /// a key made from Link's graphics in the player's own game data, which only a ROM of the game gives. The key, or anything it
@@ -83,6 +84,8 @@ public static class ReplayFile
 
     public static byte[] Setup(ReplaySetup setup) => Piece('W', Packed(JsonSerializer.SerializeToUtf8Bytes(setup)));
 
+    internal static byte[] Benchmark(byte[] about) => Piece('B', about);
+
     public static byte[] Lines(string lines) => Piece('L', Packed(Encoding.UTF8.GetBytes(lines)));
 
     /// <param name="before">the state before it in the file, to tell only what differs; null: it is told whole</param>
@@ -107,7 +110,7 @@ public static class ReplayFile
         w.Write7BitEncodedInt(frames.Count);
         for (int i = 0, run; i < frames.Count; i += run)
         {
-            for (run = 1; i + run < frames.Count && frames[i + run] == frames[i]; run++) { }
+            for (run = 1; i + run < frames.Count && frames[i + run].Buttons == frames[i].Buttons && frames[i + run].Music == frames[i].Music; run++) { }
             w.Write((ushort)(frames[i].Buttons & 0x7FFF | (frames[i].Music ? 0x8000 : 0)));
             w.Write7BitEncodedInt(run);
         }
@@ -115,7 +118,27 @@ public static class ReplayFile
         foreach (ulong h in hashes)
             w.Write(h);
         byte[] piece = Piece('I', o.ToArray());
-        return frames.Any(f => f.Controls != 0) ? piece.Concat(Controls(frames)).ToArray() : piece;
+        if (frames.Any(f => f.Controls != 0))
+            piece = piece.Concat(Controls(frames)).ToArray();
+        return frames.Any(f => f.Pointer != default) ? piece.Concat(Pointers(frames)).ToArray() : piece;
+    }
+
+    private static byte[] Pointers(IReadOnlyList<FrameInput> frames)
+    {
+        var o = new MemoryStream();
+        var w = new BinaryWriter(o);
+        w.Write7BitEncodedInt(frames.Count);
+        for (int i = 0, run; i < frames.Count; i += run)
+        {
+            var p = frames[i].Pointer;
+            for (run = 1; i + run < frames.Count && frames[i + run].Pointer == p; run++) { }
+            w.Write(p.X);
+            w.Write(p.Y);
+            w.Write(p.Buttons);
+            w.Write(p.Wheel);
+            w.Write7BitEncodedInt(run);
+        }
+        return Piece('P', o.ToArray());
     }
 
     private static byte[] Controls(IReadOnlyList<FrameInput> frames)
@@ -237,6 +260,12 @@ public static class ReplayFile
                     case 'C':
                         ReadControls(part ?? throw Damaged(), bytes);
                         break;
+                    case 'P':
+                        ReadPointers(part ?? throw Damaged(), bytes);
+                        break;
+                    case 'B':
+                        r.Benchmark = bytes;
+                        break;
                     case 'L':
                         r.Lines.AddRange(Encoding.UTF8.GetString(Unpacked(bytes)).Split('\n', StringSplitOptions.RemoveEmptyEntries));
                         break;
@@ -247,6 +276,15 @@ public static class ReplayFile
             return r;
         }
         catch (Exception ex) when (ex is EndOfStreamException or JsonException or FormatException or ArgumentException or InvalidOperationException) { throw Damaged(); }
+    }
+
+    /// <summary>With what a file was made, its states left closed: a mod is published where the game's data may not be. Null when it does not say.</summary>
+    public static ReplaySetup SetupOf(byte[] file)
+    {
+        if (!Is(file) || file[Magic.Length] != Version)
+            return null;
+        try { return Pieces(file).Where(p => p.Kind == 'W').Select(p => JsonSerializer.Deserialize<ReplaySetup>(Unpacked(p.Bytes))).FirstOrDefault(); }
+        catch (Exception ex) when (ex is JsonException or InvalidOperationException or InvalidDataException) { return null; }
     }
 
     private static void ReadInputs(ReplayPart part, byte[] bytes)
@@ -280,6 +318,23 @@ public static class ReplayFile
                 throw Damaged();
             for (; run > 0; run--, at++)
                 part.Frames[at] = part.Frames[at] with { Controls = held };
+        }
+    }
+
+    private static void ReadPointers(ReplayPart part, byte[] bytes)
+    {
+        var r = new BinaryReader(new MemoryStream(bytes));
+        int count = r.Read7BitEncodedInt(), at = part.Frames.Count - count;
+        if (count < 0 || at < 0)
+            throw Damaged();
+        while (at < part.Frames.Count)
+        {
+            var p = new PointerInput(r.ReadInt16(), r.ReadInt16(), r.ReadByte(), r.ReadSByte());
+            int run = r.Read7BitEncodedInt();
+            if (run <= 0 || run > part.Frames.Count - at)
+                throw Damaged();
+            for (; run > 0; run--, at++)
+                part.Frames[at] = part.Frames[at] with { Pointer = p };
         }
     }
 
@@ -323,6 +378,8 @@ public sealed class ReplayRecording
     public ReplayAbout About { get; set; } = new();
     public List<ReplayPart> Parts { get; } = new();
     public List<string> Lines { get; } = new();
+    /// <summary>The file is a benchmark's: what it says of it (<see cref="BenchmarkRecording"/>).</summary>
+    internal byte[] Benchmark { get; set; }
 
     /// <summary>How many of its frames are played before that one of the session.</summary>
     public int IndexOf(long frame)
@@ -352,6 +409,8 @@ public sealed class ReplayRecording
         var o = new MemoryStream();
         byte[] salt = RandomNumberGenerator.GetBytes(ReplayFile.SaltSize), last = null;
         o.Write(ReplayFile.Begin(salt, About));
+        if (Benchmark != null)
+            o.Write(ReplayFile.Benchmark(Benchmark));
         ReplaySetup setup = null;
         for (int i = 0; i < Parts.Count; i++)
         {

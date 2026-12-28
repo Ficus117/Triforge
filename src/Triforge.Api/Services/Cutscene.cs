@@ -157,6 +157,35 @@ public sealed class Cutscene
         return this;
     }
 
+    /// <summary>Brings the camera nearer or farther away (<see cref="GameCamera.ZoomTo"/>; 1: as the game has it), and waits until it is there.</summary>
+    public Cutscene Zoom(double zoom, int frames = 30)
+    {
+        _steps.Add(() =>
+        {
+            GameCamera.Instance.ZoomTo(zoom, frames);
+            return new Step { Update = f => f >= frames };
+        });
+        return this;
+    }
+
+    /// <summary>
+    /// Leads the camera through shots, each with its place, time and zoom, in one smooth curve (<see cref="GameCamera.Play"/>), and
+    /// waits until it is at the last one.
+    /// </summary>
+    public Cutscene Camera(params CameraShot[] shots)
+    {
+        ArgumentNullException.ThrowIfNull(shots);
+        int frames = 0;
+        foreach (var shot in shots)
+            frames += Math.Max(1, shot.Frames);
+        _steps.Add(() =>
+        {
+            GameCamera.Instance.Play(shots);
+            return new Step { Update = f => GameCamera.Instance.Arrived || f > frames + 60 * 10 };
+        });
+        return this;
+    }
+
     /// <summary>The camera goes back to Link, and the step waits until it is there.</summary>
     public Cutscene CameraBack(int speed = 2)
     {

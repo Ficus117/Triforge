@@ -26,7 +26,7 @@ public sealed class ServerStatus
 
     /// <summary>What keeps this game from joining it (another version of the game, mods differing), a line each.</summary>
     public IReadOnlyList<string> Differences =>
-        Game.Length == 0 ? new[] { "Another version of the game" }
+        Game.Length == 0 ? new[] { Language.Say("Another version of the game") }
             : Triforge.Engine.Play.SessionFingerprint.Current().ModDifferences(Triforge.Engine.Play.SessionFingerprint.FromJson(Game));
 }
 

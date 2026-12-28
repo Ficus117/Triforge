@@ -40,6 +40,101 @@ public sealed partial class GraphicsRegistry
         return Area((int)a & 0x7f).vram.AsSpan(at, 16).SequenceEqual(Area((int)b & 0x7f).vram.AsSpan(at, 16));
     }
 
+    // What moves (water, flowers): the 32 pictures of 8 x 8 the game copies there every few frames, three times over.
+    private const int kFirstMoving = 0x1c0, kMoving = 32;
+    private readonly Dictionary<int, ushort[]> s_moving = new();
+    private readonly Dictionary<(int, int, int), ushort[]> s_squares = new();
+
+    private ushort[] Moving(int area)
+    {
+        if (s_moving.TryGetValue(area, out var known))
+            return known;
+        // (DecompressAnimatedOverworldTiles: 64 tiles of a pack, then 32 of the next)
+        var frames = new ushort[3 * kMoving * 16 + 0x200];
+        var tmp = new byte[0x1000];
+        int pack = area is 0x03 or 0x05 or 0x07 or 0x43 or 0x45 or 0x47 ? 0x58 : 0x5a;
+        LoadGfx.Decomp_bg(tmp, 0, pack);
+        ThreeToFour(frames, 0, tmp, false);
+        var next = new ushort[0x400];
+        Array.Clear(tmp);
+        LoadGfx.Decomp_bg(tmp, 0, pack + 1);
+        ThreeToFour(next, 0, tmp, false);
+        Array.Copy(next, 0, frames, 2 * kMoving * 16, kMoving * 16);
+        return s_moving[area] = frames;
+    }
+
+    // A quarter (0-3) of a map16 tile as the game's maps hold it: its picture's number, its palette, how it is turned.
+    private static int Quarter(int tile, int quarter) => GetAssetU16(kMap16ToMap8_idx, (tile & 0xfff) * 4 + quarter);
+
+    /// <summary>A map16 tile has a quarter that moves (water, flowers).</summary>
+    internal bool IsMoving(int tile)
+    {
+        for (int q = 0; q < 4; q++)
+            if ((Quarter(tile, q) & 0x3ff) is >= kFirstMoving and < kFirstMoving + kMoving)
+                return true;
+        return false;
+    }
+
+    /// <summary>
+    /// An 8 x 8 tile as the game's maps hold it (its picture's number, its palette, how it is turned) as an area shows it: 64 of
+    /// the game's colors with bit 15, 0 where its ground is seen through; what moves, at one of its three pictures. Kept once
+    /// made: not to be written in.
+    /// </summary>
+    internal ushort[] AreaSquare(int area, int w, int frame)
+    {
+        int ch = w & 0x3ff, pal = w >> 10 & 7;
+        bool moves = ch is >= kFirstMoving and < kFirstMoving + kMoving;
+        var key = (area, w & 0xdfff, moves ? frame : 0);
+        if (s_squares.TryGetValue(key, out var known))
+            return known;
+        var (vram, cg) = Area(area);
+        var from = moves ? Moving(area) : vram;
+        int at = moves ? (frame * kMoving + ch - kFirstMoving) * 16 : 0x2000 + ch * 16 & 0x7fff;
+        var px = new ushort[64];
+        for (int y = 0; y < 8; y++)
+        {
+            int row = (w & 0x8000) != 0 ? 7 - y : y;
+            ushort p01 = from[at + row], p23 = from[at + 8 + row];
+            for (int x = 0; x < 8; x++)
+            {
+                int bit = (w & 0x4000) != 0 ? x : 7 - x;
+                int i = (p01 >> bit & 1) | (p01 >> (8 + bit) & 1) << 1 | (p23 >> bit & 1) << 2 | (p23 >> (8 + bit) & 1) << 3;
+                if (i != 0) px[y * 8 + x] = (ushort)(cg[pal * 16 + i] | 0x8000);
+            }
+        }
+        return s_squares[key] = px;
+    }
+
+    /// <summary>The color of an area's ground, seen through its tiles (with bit 15).</summary>
+    internal ushort AreaGround(int area) => (ushort)(Area(area).cgram[0] | 0x8000);
+
+    /// <summary>A map16 tile looks the same in two areas, what moves in it too.</summary>
+    internal bool LooksSame(int a, int b, int tile)
+    {
+        bool ground = false;
+        for (int q = 0; q < 4; q++)
+            for (int f = 0; f < 3; f++)
+            {
+                var one = AreaSquare(a, Quarter(tile, q), f);
+                if (!one.AsSpan().SequenceEqual(AreaSquare(b, Quarter(tile, q), f))) return false;
+                ground |= Array.IndexOf(one, (ushort)0) >= 0;
+            }
+        return !ground || AreaGround(a) == AreaGround(b);
+    }
+
+    /// <summary>The same as <see cref="TilePixels"/>, its ground drawn, at one of the three pictures of what moves in it.</summary>
+    internal uint[] MovingPixels(int area, int tile, int frame)
+    {
+        var px = new uint[256];
+        for (int q = 0; q < 4; q++)
+        {
+            var square = AreaSquare(area, Quarter(tile, q), frame);
+            for (int i = 0; i < 64; i++)
+                px[((q >> 1) * 8 + i / 8) * 16 + (q & 1) * 8 + i % 8] = Rgba((ushort)((square[i] != 0 ? square[i] : AreaGround(area)) & 0x7fff));
+        }
+        return px;
+    }
+
     private uint[] DrawTile(int area, int tile, bool transparent, int palette, int with)
     {
         var (vram, cg) = Area(area);
@@ -113,6 +208,8 @@ public sealed partial class GraphicsRegistry
     {
         s_areas.Clear();
         s_tiles.Clear();
+        s_moving.Clear();
+        s_squares.Clear();
         s_looks.Clear();
         s_objects.Clear();
     }

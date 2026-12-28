@@ -196,33 +196,33 @@ public static partial class Overworld
 
     // ow_scroll_vars are at g_ram+0x600 (OwScrollVars = 4 ushorts = 8 bytes)
     // ow_scroll_vars0 at 0x600, ow_scroll_vars1 at 0x608
-    private static ushort OW0_ystart { get => BitConverter.ToUInt16(g_ram, 0x600); set => BitConverter.GetBytes(value).CopyTo(g_ram, 0x600); }
-    private static ushort OW0_yend   { get => BitConverter.ToUInt16(g_ram, 0x602); set => BitConverter.GetBytes(value).CopyTo(g_ram, 0x602); }
-    private static ushort OW0_xstart { get => BitConverter.ToUInt16(g_ram, 0x604); set => BitConverter.GetBytes(value).CopyTo(g_ram, 0x604); }
-    private static ushort OW0_xend   { get => BitConverter.ToUInt16(g_ram, 0x606); set => BitConverter.GetBytes(value).CopyTo(g_ram, 0x606); }
-    private static ushort OW1_ystart { get => BitConverter.ToUInt16(g_ram, 0x608); set => BitConverter.GetBytes(value).CopyTo(g_ram, 0x608); }
-    private static ushort OW1_xstart { get => BitConverter.ToUInt16(g_ram, 0x60C); set => BitConverter.GetBytes(value).CopyTo(g_ram, 0x60C); }
+    private static ushort OW0_ystart { get => BitConverter.ToUInt16(g_ram, 0x600); set => BitConverter.TryWriteBytes(g_ram.AsSpan(0x600), value); }
+    private static ushort OW0_yend   { get => BitConverter.ToUInt16(g_ram, 0x602); set => BitConverter.TryWriteBytes(g_ram.AsSpan(0x602), value); }
+    private static ushort OW0_xstart { get => BitConverter.ToUInt16(g_ram, 0x604); set => BitConverter.TryWriteBytes(g_ram.AsSpan(0x604), value); }
+    private static ushort OW0_xend   { get => BitConverter.ToUInt16(g_ram, 0x606); set => BitConverter.TryWriteBytes(g_ram.AsSpan(0x606), value); }
+    private static ushort OW1_ystart { get => BitConverter.ToUInt16(g_ram, 0x608); set => BitConverter.TryWriteBytes(g_ram.AsSpan(0x608), value); }
+    private static ushort OW1_xstart { get => BitConverter.ToUInt16(g_ram, 0x60C); set => BitConverter.TryWriteBytes(g_ram.AsSpan(0x60C), value); }
 
     // ow_scroll_vars0_exit at 0xC154
-    private static ushort OW0_exit_ystart { get => BitConverter.ToUInt16(g_ram, 0xC154); set => BitConverter.GetBytes(value).CopyTo(g_ram, 0xC154); }
-    private static ushort OW0_exit_yend   { get => BitConverter.ToUInt16(g_ram, 0xC156); set => BitConverter.GetBytes(value).CopyTo(g_ram, 0xC156); }
-    private static ushort OW0_exit_xstart { get => BitConverter.ToUInt16(g_ram, 0xC158); set => BitConverter.GetBytes(value).CopyTo(g_ram, 0xC158); }
-    private static ushort OW0_exit_xend   { get => BitConverter.ToUInt16(g_ram, 0xC15A); set => BitConverter.GetBytes(value).CopyTo(g_ram, 0xC15A); }
+    private static ushort OW0_exit_ystart { get => BitConverter.ToUInt16(g_ram, 0xC154); set => BitConverter.TryWriteBytes(g_ram.AsSpan(0xC154), value); }
+    private static ushort OW0_exit_yend   { get => BitConverter.ToUInt16(g_ram, 0xC156); set => BitConverter.TryWriteBytes(g_ram.AsSpan(0xC156), value); }
+    private static ushort OW0_exit_xstart { get => BitConverter.ToUInt16(g_ram, 0xC158); set => BitConverter.TryWriteBytes(g_ram.AsSpan(0xC158), value); }
+    private static ushort OW0_exit_xend   { get => BitConverter.ToUInt16(g_ram, 0xC15A); set => BitConverter.TryWriteBytes(g_ram.AsSpan(0xC15A), value); }
 
     // Mirror HDMA vars at g_ram+0x6A0 (MirrorHdmaVars struct)
     private const int MV = 0x6A0;
-    private static ushort mirror_vars_var0 { get => BitConverter.ToUInt16(g_ram, MV); set => BitConverter.GetBytes(value).CopyTo(g_ram, MV); }
-    private static ushort mirror_vars_var1_0 { get => BitConverter.ToUInt16(g_ram, MV + 2); set => BitConverter.GetBytes(value).CopyTo(g_ram, MV + 2); }
-    private static ushort mirror_vars_var1_1 { get => BitConverter.ToUInt16(g_ram, MV + 4); set => BitConverter.GetBytes(value).CopyTo(g_ram, MV + 4); }
-    private static ushort mirror_vars_var3_0 { get => BitConverter.ToUInt16(g_ram, MV + 6); set => BitConverter.GetBytes(value).CopyTo(g_ram, MV + 6); }
-    private static ushort mirror_vars_var3_1 { get => BitConverter.ToUInt16(g_ram, MV + 8); set => BitConverter.GetBytes(value).CopyTo(g_ram, MV + 8); }
-    private static ushort mirror_vars_var5 { get => BitConverter.ToUInt16(g_ram, MV + 0xA); set => BitConverter.GetBytes(value).CopyTo(g_ram, MV + 0xA); }
-    private static ushort mirror_vars_var6 { get => BitConverter.ToUInt16(g_ram, MV + 0xC); set => BitConverter.GetBytes(value).CopyTo(g_ram, MV + 0xC); }
-    private static ushort mirror_vars_var7 { get => BitConverter.ToUInt16(g_ram, MV + 0xE); set => BitConverter.GetBytes(value).CopyTo(g_ram, MV + 0xE); }
-    private static ushort mirror_vars_var8 { get => BitConverter.ToUInt16(g_ram, MV + 0x10); set => BitConverter.GetBytes(value).CopyTo(g_ram, MV + 0x10); }
-    private static ushort mirror_vars_var9 { get => BitConverter.ToUInt16(g_ram, MV + 0x12); set => BitConverter.GetBytes(value).CopyTo(g_ram, MV + 0x12); }
-    private static ushort mirror_vars_var10 { get => BitConverter.ToUInt16(g_ram, MV + 0x14); set => BitConverter.GetBytes(value).CopyTo(g_ram, MV + 0x14); }
-    private static ushort mirror_vars_var11 { get => BitConverter.ToUInt16(g_ram, MV + 0x16); set => BitConverter.GetBytes(value).CopyTo(g_ram, MV + 0x16); }
+    private static ushort mirror_vars_var0 { get => BitConverter.ToUInt16(g_ram, MV); set => BitConverter.TryWriteBytes(g_ram.AsSpan(MV), value); }
+    private static ushort mirror_vars_var1_0 { get => BitConverter.ToUInt16(g_ram, MV + 2); set => BitConverter.TryWriteBytes(g_ram.AsSpan(MV + 2), value); }
+    private static ushort mirror_vars_var1_1 { get => BitConverter.ToUInt16(g_ram, MV + 4); set => BitConverter.TryWriteBytes(g_ram.AsSpan(MV + 4), value); }
+    private static ushort mirror_vars_var3_0 { get => BitConverter.ToUInt16(g_ram, MV + 6); set => BitConverter.TryWriteBytes(g_ram.AsSpan(MV + 6), value); }
+    private static ushort mirror_vars_var3_1 { get => BitConverter.ToUInt16(g_ram, MV + 8); set => BitConverter.TryWriteBytes(g_ram.AsSpan(MV + 8), value); }
+    private static ushort mirror_vars_var5 { get => BitConverter.ToUInt16(g_ram, MV + 0xA); set => BitConverter.TryWriteBytes(g_ram.AsSpan(MV + 0xA), value); }
+    private static ushort mirror_vars_var6 { get => BitConverter.ToUInt16(g_ram, MV + 0xC); set => BitConverter.TryWriteBytes(g_ram.AsSpan(MV + 0xC), value); }
+    private static ushort mirror_vars_var7 { get => BitConverter.ToUInt16(g_ram, MV + 0xE); set => BitConverter.TryWriteBytes(g_ram.AsSpan(MV + 0xE), value); }
+    private static ushort mirror_vars_var8 { get => BitConverter.ToUInt16(g_ram, MV + 0x10); set => BitConverter.TryWriteBytes(g_ram.AsSpan(MV + 0x10), value); }
+    private static ushort mirror_vars_var9 { get => BitConverter.ToUInt16(g_ram, MV + 0x12); set => BitConverter.TryWriteBytes(g_ram.AsSpan(MV + 0x12), value); }
+    private static ushort mirror_vars_var10 { get => BitConverter.ToUInt16(g_ram, MV + 0x14); set => BitConverter.TryWriteBytes(g_ram.AsSpan(MV + 0x14), value); }
+    private static ushort mirror_vars_var11 { get => BitConverter.ToUInt16(g_ram, MV + 0x16); set => BitConverter.TryWriteBytes(g_ram.AsSpan(MV + 0x16), value); }
     private static byte mirror_vars_ctr2 { get => g_ram[MV + 0x1A]; set => g_ram[MV + 0x1A] = value; }
     private static byte mirror_vars_ctr { get => g_ram[MV + 0x1B]; set => g_ram[MV + 0x1B] = value; }
 
@@ -551,7 +551,7 @@ public static partial class Overworld
         byte sc = (byte)overworld_screen_index;
         byte ow_anim_tiles = 0x58;
         byte xt = 2;
-        byte dr = (byte)dungeon_room_index;
+        byte dr = (byte)RoomStore.Here;
 
         bool doDark = false;
         if (sc == 3 || sc == 5 || sc == 7)
@@ -725,6 +725,8 @@ public static partial class Overworld
                 return;
             }
             Hud_HandleItemSwitchInputs();
+            if (Hud.ItemLineOpen)
+                return;   // port: L or R kept down
         }
         if (trigger_special_entrance != 0)
             Overworld_AnimateEntrance();
@@ -1854,7 +1856,7 @@ public static partial class Overworld
     // ========== Camera ==========
     public static void Overworld_OperateCameraScroll()
     {
-        if (ExtCamera.Active && ExtCamera.Run(Overworld_OperateCameraScroll))   // port: a mod leads the camera (cutscene)
+        if (ExtCamera.Leads && ExtCamera.Run(Overworld_OperateCameraScroll))   // port: a mod leads the camera (cutscene)
             return;
         int z = (allow_scroll_z != 0 && link_z_coord != 0xffff) ? link_z_coord : 0;
         ushort y = (ushort)(link_y_coord - z + 12);
@@ -1877,7 +1879,7 @@ public static partial class Overworld
                         r4 = (ushort)(r4 + OverworldCameraBoundaryCheck(6, 2, vy, 0));
                 }
             } while (--av > 0);
-            BitConverter.GetBytes(r4).CopyTo(g_ram, byte_7E069E_offset);
+            BitConverter.TryWriteBytes(g_ram.AsSpan(byte_7E069E_offset), r4);
             byte oi = (byte)overlay_index;
             if (oi != 0x97 && oi != 0x9d && r4 != 0)
             {
@@ -1929,7 +1931,7 @@ public static partial class Overworld
                         r4 = (ushort)(r4 + OverworldCameraBoundaryCheck(0, 6, vx, 4));
                 }
             } while (--ax > 0);
-            BitConverter.GetBytes(r4).CopyTo(g_ram, byte_7E069E_offset + 1);  // WORD(byte_7E069E[1])
+            BitConverter.TryWriteBytes(g_ram.AsSpan(byte_7E069E_offset + 1), r4);  // WORD(byte_7E069E[1])
             byte oi = (byte)overlay_index;
             if (oi != 0x97 && oi != 0x9d && r4 != 0)
             {
@@ -2334,21 +2336,21 @@ public static partial class Overworld
         {
             if ((Get_save_ow_event_info(7) & 0x20) != 0 || GameHost.World.Inverted)   // port: inverted, solved (TurtleRockPegSolved)
                 return;
-            ushort[] kPegs = { 0x826, 0x5a0, 0x81a };
+            ReadOnlySpan<ushort> kPegs = GameHost.World.TurtleRockPegs ?? [0x826, 0x5a0, 0x81a];   // port: the host's order
             if (word_7E04C8 != 0xffff && kPegs[word_7E04C8 >> 1] == pos)
             {
-                BitConverter.GetBytes((ushort)0x2d00).CopyTo(g_ram, 0x12E);
+                BitConverter.TryWriteBytes(g_ram.AsSpan(0x12E), (ushort)0x2d00);
                 word_7E04C8 += 2;
                 if (word_7E04C8 == 6)
                 {
-                    BitConverter.GetBytes((ushort)0x1b00).CopyTo(g_ram, 0x12E);
+                    BitConverter.TryWriteBytes(g_ram.AsSpan(0x12E), (ushort)0x1b00);
                     Set_save_ow_event_info(7, (byte)(Get_save_ow_event_info(7) | 0x20));
                     submodule_index = 47;
                 }
             }
             else
             {
-                BitConverter.GetBytes((ushort)0x3c).CopyTo(g_ram, 0x12E);
+                BitConverter.TryWriteBytes(g_ram.AsSpan(0x12E), (ushort)0x3c);
                 word_7E04C8 = 0xffff;
             }
         }
@@ -2405,8 +2407,8 @@ public static partial class Overworld
                 g_ram[0x410] = g_ram[0x416] = link_direction = kSpecialSwitchArea_Direction[i];
                 ushort dirEnum = (ushort)DirToEnum(link_direction);
                 // WORD(byte_7E069C) = WORD(overworld_screen_transition) = DirToEnum(link_direction)
-                BitConverter.GetBytes(dirEnum).CopyTo(g_ram, 0x418);
-                BitConverter.GetBytes(dirEnum).CopyTo(g_ram, 0x69C);
+                BitConverter.TryWriteBytes(g_ram.AsSpan(0x418), dirEnum);
+                BitConverter.TryWriteBytes(g_ram.AsSpan(0x69C), dirEnum);
                 submodule_index = 23;
                 main_module_index = 11;
                 break;
@@ -2644,7 +2646,7 @@ public static partial class Overworld
             g_ram[0x14000 + i * 2] = g_ram[0x14400 + i];
 
         // map16_decode_last
-        BitConverter.GetBytes((ushort)0xffff).CopyTo(g_ram, 0x14440);
+        BitConverter.TryWriteBytes(g_ram.AsSpan(0x14440), (ushort)0xffff);
 
         int srcOff = 0x14000;
         int dstIdx = dst_off;
@@ -2667,8 +2669,8 @@ public static partial class Overworld
         ushort last = BitConverter.ToUInt16(g_ram, 0x14440); // map16_decode_last
         if (a != last)
         {
-            BitConverter.GetBytes(a).CopyTo(g_ram, 0x14440); // map16_decode_last = a
-            BitConverter.GetBytes((ushort)(a >> 1)).CopyTo(g_ram, 0x14442); // map16_decode_tmp = a >> 1
+            BitConverter.TryWriteBytes(g_ram.AsSpan(0x14440), a); // map16_decode_last = a
+            BitConverter.TryWriteBytes(g_ram.AsSpan(0x14442), (ushort)(a >> 1)); // map16_decode_tmp = a >> 1
             int x = (a >> 1) + (a >> 2);
 
             // Decode map32 -> map16 using the 4 asset tables (indices 60-63)
@@ -2724,10 +2726,10 @@ public static partial class Overworld
         ushort v2 = BitConverter.ToUInt16(g_ram, 0x14420 + slot);
         ushort v3 = BitConverter.ToUInt16(g_ram, 0x14430 + slot);
         // dst[0] = v0, dst[64] = v2, dst[1] = v1, dst[65] = v3
-        BitConverter.GetBytes(v0).CopyTo(g_ram, dst_off);
-        BitConverter.GetBytes(v2).CopyTo(g_ram, dst_off + 128);
-        BitConverter.GetBytes(v1).CopyTo(g_ram, dst_off + 2);
-        BitConverter.GetBytes(v3).CopyTo(g_ram, dst_off + 130);
+        BitConverter.TryWriteBytes(g_ram.AsSpan(dst_off), v0);
+        BitConverter.TryWriteBytes(g_ram.AsSpan(dst_off + 128), v2);
+        BitConverter.TryWriteBytes(g_ram.AsSpan(dst_off + 2), v1);
+        BitConverter.TryWriteBytes(g_ram.AsSpan(dst_off + 130), v3);
     }
 
     public static void OverworldLoad_LoadSubOverlayMap32()
@@ -2802,7 +2804,7 @@ public static partial class Overworld
             // Write VRAM address header
             ushort vramAddr = (ushort)(r0 | r20);
             // Store into word_7F4000 area
-            BitConverter.GetBytes(vramAddr).CopyTo(g_ram, 0x14000 + r10off + i * 2);
+            BitConverter.TryWriteBytes(g_ram.AsSpan(0x14000 + r10off + i * 2), vramAddr);
 
             for (int j = 0; j < 16; j++, r14 += 4)
             {
@@ -3171,8 +3173,8 @@ public static partial class Overworld
     // ========== Rain overlay ==========
     public static void OverworldOverlay_HandleRain()
     {
-        byte[] kX = { 1, 0, 1, 0 };
-        byte[] kY = { 0, 17, 0, 17 };
+        ReadOnlySpan<byte> kX = [1, 0, 1, 0];
+        ReadOnlySpan<byte> kY = [0, 17, 0, 17];
         byte bright = GameHost.World.FlashesOff ? (byte)0x72 : (byte)0x32;   // port
         if ((byte)overworld_screen_index != 0x70 && !GameHost.StoryAnswer(GameHost.kStoryRain, GameHost.Story.WorldStep() < 2) || (Get_save_ow_event_info(0x70) & 0x20) != 0)
             return;
@@ -3197,7 +3199,7 @@ public static partial class Overworld
     {
         player_is_indoors = 0;
         hdr_dungeon_dark_with_lantern = 0;
-        BitConverter.GetBytes((ushort)0).CopyTo(g_ram, 0xC017); // WORD(overworld_fixed_color_plusminus)
+        BitConverter.TryWriteBytes(g_ram.AsSpan(0xC017), (ushort)0); // WORD(overworld_fixed_color_plusminus)
         if (GameFaults.Corrected(GameFaults.LedgeJumpKept)) about_to_jump_off_ledge = 0;
         cur_palace_index_x2 = 0xff;
         num_memorized_tiles = 0;
@@ -3214,16 +3216,19 @@ public static partial class Overworld
         {
             LoadOverworldFromExit(roomExit);   // port: a mod's room leading out where its mod chose
         }
-        else if (dungeon_room_index != 0x104 && dungeon_room_index < 0x180 && dungeon_room_index >= 0x100
-                 || !RoomStore.IsGameRoom(dungeon_room_index))   // port: a mod's room: the door Link came in by
+        else if (RoomStore.Here != 0x104 && RoomStore.Here < 0x180 && RoomStore.Here >= 0x100
+                 || !RoomStore.IsGameRoom(RoomStore.Here))   // port: a mod's room: the door Link came in by
         {
             LoadCachedEntranceProperties();
         }
         else
         {
             int k = 79;
-            do k--; while (GetAssetU16(kExitDataRooms_idx, k) != dungeon_room_index);
-            LoadOverworldFromExit(k);
+            do k--; while (k >= 0 && GetAssetU16(kExitDataRooms_idx, k) != RoomStore.Here);
+            if (k >= 0)
+                LoadOverworldFromExit(k);
+            else
+                LoadCachedEntranceProperties();   // port: a mod's way out of a room of the game that has none
         }
         Overworld_LoadNewScreenProperties();
     }
@@ -3242,7 +3247,7 @@ public static partial class Overworld
         camera_y_coord_scroll_hi = (ushort)(camera_y_coord_scroll_low - 2);
         camera_x_coord_scroll_low = GetAssetU16(kExitData_CameraXScroll_idx, k);
         camera_x_coord_scroll_hi = (ushort)(camera_x_coord_scroll_low - 2);
-        BitConverter.GetBytes((ushort)2).CopyTo(g_ram, 0x2F); // WORD(link_direction_facing)
+        BitConverter.TryWriteBytes(g_ram.AsSpan(0x2F), (ushort)2); // WORD(link_direction_facing)
         ow_entrance_value = GetAssetU16(kExitData_NormalDoor_idx, k);
         big_rock_starting_address = GetAssetU16(kExitData_FancyDoor_idx, k);
         // C: kExitData_ScreenIndex is uint8*, kExitData_Unk1/Unk3 are int8*
@@ -3280,11 +3285,11 @@ public static partial class Overworld
         link_y_coord = link_y_coord_exit;
         if (dungeon_room_index < 0x124)
             link_y_coord -= 0x10;
-        BitConverter.GetBytes((ushort)2).CopyTo(g_ram, 0x2F);
+        BitConverter.TryWriteBytes(g_ram.AsSpan(0x2F), (ushort)2);
         if (ow_entrance_value == 0xffff)
         {
             link_y_coord += 0x20;
-            BitConverter.GetBytes((ushort)0).CopyTo(g_ram, 0x2F);
+            BitConverter.TryWriteBytes(g_ram.AsSpan(0x2F), (ushort)0);
         }
         overworld_screen_index = overworld_screen_index_exit;
         map16_load_src_off = map16_load_src_off_exit;
@@ -3295,10 +3300,10 @@ public static partial class Overworld
         camera_x_coord_scroll_low = camera_x_coord_scroll_low_exit;
         camera_x_coord_scroll_hi = (ushort)(camera_x_coord_scroll_low - 2);
         // Copy scroll vars
-        BitConverter.GetBytes(OW0_exit_ystart).CopyTo(g_ram, 0x600);
-        BitConverter.GetBytes(OW0_exit_yend).CopyTo(g_ram, 0x602);
-        BitConverter.GetBytes(OW0_exit_xstart).CopyTo(g_ram, 0x604);
-        BitConverter.GetBytes(OW0_exit_xend).CopyTo(g_ram, 0x606);
+        BitConverter.TryWriteBytes(g_ram.AsSpan(0x600), OW0_exit_ystart);
+        BitConverter.TryWriteBytes(g_ram.AsSpan(0x602), OW0_exit_yend);
+        BitConverter.TryWriteBytes(g_ram.AsSpan(0x604), OW0_exit_xstart);
+        BitConverter.TryWriteBytes(g_ram.AsSpan(0x606), OW0_exit_xend);
         up_down_scroll_target = up_down_scroll_target_exit;
         up_down_scroll_target_end = up_down_scroll_target_end_exit;
         left_right_scroll_target = left_right_scroll_target_exit;
@@ -3435,7 +3440,7 @@ public static partial class Overworld
         int k = Get_birdtravel_var1(0);
         // WORD(birdtravel_var1[0]) <<= 1
         ushort val = (ushort)(BitConverter.ToUInt16(g_ram, birdtravel_var1_offset) << 1);
-        BitConverter.GetBytes(val).CopyTo(g_ram, birdtravel_var1_offset);
+        BitConverter.TryWriteBytes(g_ram.AsSpan(birdtravel_var1_offset), val);
         Overworld_LoadBirdTravelPos(k);
     }
 
@@ -4729,8 +4734,8 @@ public static partial class Overworld
         GameHost.Events.OnTerrainBroken(6, link_x_coord + 8, link_y_coord + 12);   // port: mods (a big rock lifted)
 
         // Save pt coords in g_ram[0..3]
-        BitConverter.GetBytes(pt.y).CopyTo(g_ram, 0);
-        BitConverter.GetBytes(pt.x).CopyTo(g_ram, 2);
+        BitConverter.TryWriteBytes(g_ram.AsSpan(0), pt.y);
+        BitConverter.TryWriteBytes(g_ram.AsSpan(2), pt.x);
 
         ushort secret = Overworld_RevealSecret(pos);
 
@@ -4875,7 +4880,7 @@ public static partial class Overworld
             };
             foreach (var (pos, tile) in hole)
                 Overworld_DrawMap16_Persist((ushort)pos, (ushort)tile);
-            BitConverter.GetBytes((ushort)0x3515).CopyTo(g_ram, 0x12D);
+            BitConverter.TryWriteBytes(g_ram.AsSpan(0x12D), (ushort)0x3515);
             Set_save_ow_event_info(0x5b, (byte)(Get_save_ow_event_info(0x5b) | 0x20));
             sound_effect_2 = 3;
             nmi_load_bg_from_vram = 1;
@@ -4890,7 +4895,7 @@ public static partial class Overworld
         Overworld_DrawMap16_Persist(0x4bc, 0xe45);
         Overworld_DrawMap16_Persist(0x4be, 0xe46);
         Overworld_DrawMap16_Persist(0x4c0, 0xe47);
-        BitConverter.GetBytes((ushort)0x3515).CopyTo(g_ram, 0x12D); // WORD(sound_effect_ambient)
+        BitConverter.TryWriteBytes(g_ram.AsSpan(0x12D), (ushort)0x3515); // WORD(sound_effect_ambient)
         Set_save_ow_event_info(0x5b, (byte)(Get_save_ow_event_info(0x5b) | 0x20));
         sound_effect_2 = 3;
         nmi_load_bg_from_vram = 1;
@@ -4904,7 +4909,7 @@ public static partial class Overworld
         overworld_pal_unk3 = byte_7E0AB7;
         darkening_or_lightening_screen = 2;
         palette_filter_countdown = 0;
-        BitConverter.GetBytes((ushort)0).CopyTo(g_ram, 0xC00B); // WORD(mosaic_target_level)
+        BitConverter.TryWriteBytes(g_ram.AsSpan(0xC00B), (ushort)0); // WORD(mosaic_target_level)
         Overworld_CopyPalettesToCache();
     }
 
@@ -5001,7 +5006,7 @@ public static partial class Overworld
         }
         if (main_module_index == 9)
         {
-            if (dungeon_room_index != 0x20)
+            if (RoomStore.Here != 0x20)
                 submodule_index = (byte)(link_direction_facing != 0 ? 0xa : 0xb);
             if (GameHost.World.ModWorld?.TakeArrivalFacing() is int facing)
             {

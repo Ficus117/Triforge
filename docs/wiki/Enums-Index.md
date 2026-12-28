@@ -5,11 +5,13 @@ The game's things have names, never bare numbers: each enum is a list of them. [
 
 | Enum | Values | What it names |
 |---|---|---|
+| [Abilities](Abilities) | 6 | What a kind of creature can do besides walking and touching: what a strategy may go by ([Fighter.Can](Fighter)). |
 | [ActorKind](ActorKind) | 11 | What kind of thing an actor is. |
 | [AmbientSound](AmbientSound) | 13 | The game's ambient sound loops and commands (sound_effect_ambient): [GameSound.PlayAmbient](GameSound), [SoundBus.SetAmbient](SoundBus). |
 | [AncillaId](AncillaId) | 67 | Every ancilla type of the game (0x01-0x43: what Link's items and the scenes put in the world) by name. |
 | [AreaId](AreaId) | 140 | The game's overworld areas (overworld_area_index): the Light World 0x00-0x3F, the Dark World 0x40-0x7F (the same places, 0x40 further), the special areas from 0x80. Each is a screen of an 8 x 8 grid (0x00 at the top left, 0x07 the top right, 0x08 the next row...). A large area (2 x 2 screens) is its top left screen: the game's area number for all of it; its other screens are named after it with NE, SW, SE (they matter for a screen's own map, not as an area). Mods' worlds number their own areas ([ModWorld](ModWorld)): those are plain numbers. |
 | [BackgroundSheetId](BackgroundSheetId) | 115 | The game's scenery sheets (`Game.Graphics.BackgroundSheets[BackgroundSheetId.KakarikoArea1]`), named after the places that load them: a dungeon or a kind of rooms, an overworld area and those around it, or every place of a world (`Common`). |
+| [BenchmarkPicture](BenchmarkPicture) | 4 | The picture a benchmark is played with. |
 | [Biome](Biome) | 10 | What kind of land an overworld area is ([Area.Biome](Area)): what lives there, what grows there. The Dark World's areas are the same lands as their Light World ones, darkened ([Area.IsDarkWorld](Area)). |
 | [BodyPose](BodyPose) | 35 | The poses the game draws Link's body in ([PlayerCharacter.Pose](PlayerCharacter)), each with its own number of steps ([PlayerCharacter.StepsOf](PlayerCharacter)). His sword, his shield and his shadow come with those that have them. |
 | [BossId](BossId) | 18 | The game's sprite types of kind Boss (the same values as [SpriteId](SpriteId)). |
@@ -68,6 +70,7 @@ The game's things have names, never bare numbers: each enum is a list of them. [
 | [PersonMove](PersonMove) | 3 | What a person does by himself. |
 | [PickupId](PickupId) | 20 | The game's sprite types of kind Pickup (the same values as [SpriteId](SpriteId)). |
 | [PlaceKind](PlaceKind) | 2 | What kind of place Link can be in. |
+| [PlaceReach](PlaceReach) | 4 | Whether Link can get to a place with what he has ([ItemPlace.Reach](ItemPlace)). |
 | [PlayerColor](PlayerColor) | 8 | A player's color in a game played together: their Link's tunic and name on the others' screens. |
 | [Precipitation](Precipitation) | 3 | What falls from the sky ([Sky.Fall](Sky)). |
 | [PrizeKind](PrizeKind) | 2 | What a dungeon gives once its boss is beaten. |
@@ -109,7 +112,9 @@ The game's things have names, never bare numbers: each enum is a list of them. [
 | [TileBehavior](TileBehavior) | 9 | How the game treats a tile (its tile attribute): Link, enemies and shots all follow it. |
 | [TileLayer](TileLayer) | 4 | The game's layer a mod's tile picture goes on (see [TileRegistry.SetPicture](TileRegistry)). |
 | [TransportEventKind](TransportEventKind) | 3 | What happened on a transport: a connection opened or closed, a frame of bytes arrived. |
+| [TrapKind](TrapKind) | 27 | What one of the game's traps does ([Trap](Trap)). Its enemies, balls and tiles are sprites like any other. |
 | [UiTextSize](UiTextSize) | 4 | Size of text: the help and details, the lists, the titles. |
+| [WalkState](WalkState) | 3 | How a sprite that finds its way gets on ([Sprite.WalkTo](Sprite)). |
 | [WallSides](WallSides) | 6 | The sides where a sprite ran into a wall this frame (the game's sprite_wallcoll). |
 | [Weapon](Weapon) | 12 | The game's weapons, as their damage classes: what each does to an enemy depends on the enemy (the game's table), e.g. a boomerang stuns most enemies, fire burns some, an arrow kills others at once. |
 | [WeatherKind](WeatherKind) | 7 | The weathers: what the sky does where it is. |

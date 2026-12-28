@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using Triforge.ZeldaGame;
 
 namespace Triforge.Host;
@@ -33,6 +34,10 @@ internal static class ProgramRun
             }
             else if (args[i] == "--profile")
                 GameFolders.PlayProfile(args[++i]);
+            else if (args[i] == "--language")
+                Language.Speak(args[++i]);
+            else if (args[i] == "--shared-profile")
+                SharedProfile.Player = args[++i];
             else if (args[i] == "--assets")
                 GameFolders.UseAssets(args[++i]);
             else if (args[i] == "--build")
@@ -56,6 +61,17 @@ internal static class ProgramRun
         {
             ConsoleOutput.Attach();
             return Modding.ModPackages.CheckFilesCommand(args);
+        }
+        // --texts-export FILE: every text of the game's own screens and where it shows, for their translation (tools/texts.py).
+        if (Array.IndexOf(args, "--texts-export") is >= 0 and var texts && texts + 1 < args.Length)
+        {
+            var said = Presentation.Ui.EngineTexts.All.Select(t => (t.Original, t.Where)).Concat(Presentation.Ui.EngineTexts.OnOtherSystems)
+                .Concat(Presentation.Settings.GameSettings.Groups.Select(g => (g, "the options: the header of a group")))
+                .Concat(Engine.Achievements.GameAchievements.Make().SelectMany(a => new[] { (a.Name, "an achievement"), (a.Description, $"the achievement \"{a.Name}\"") }))
+                .Concat(Engine.Achievements.GamePlaces.Names.Concat(Presentation.Hd.MapPlaceNames.Game.SelectMany(w => w.Select(n => n.Name))).Select(n => (n, "a place's name")))
+                .Concat(ZeldaGame.CodeRevision.All.Select(r => (r.Label, "a version of the game")));
+            File.WriteAllText(args[texts + 1], string.Concat(said.Select(t => t.Item1 + "\x1f" + t.Item2 + "\x1e")));
+            return 0;
         }
         // --install-mods: the profile's .tfmod installed now (the launcher installing a mod into a profile).
         // --settings-export FILE / --settings-set TAB/key=choice...: the profile's options for the launcher (its

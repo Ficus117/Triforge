@@ -1371,8 +1371,8 @@ public static partial class Dungeon
                 if ((ushort)(x - sx + 0x10) < 0x20 && (ushort)(y - sy + 0x10) < 0x20)
                 {
                     sprite_F[j] = 8;
-                    byte[] kPushBlockTab1 = { 0x0, 0x0, 0xe0, 0x20 };
-                    byte[] kPushBlockTab2 = { 0xe0, 0x20, 0x0, 0x0 };
+                    ReadOnlySpan<byte> kPushBlockTab1 = [0x0, 0x0, 0xe0, 0x20];
+                    ReadOnlySpan<byte> kPushBlockTab2 = [0xe0, 0x20, 0x0, 0x0];
                     int k = (byte)Get_pushedblock_facing(i) >> 1;
                     sprite_x_recoil[j] = kPushBlockTab1[k];
                     sprite_y_recoil[j] = kPushBlockTab2[k];

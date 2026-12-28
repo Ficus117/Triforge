@@ -42,10 +42,14 @@ public static partial class Sprite
             }
             else if (x >= 0xe0)
             {
-                int o = AllocOverlord();
+                int o = AllocOverlord(), at = off;
+                if (o < 0)
+                {
+                    DungBigRoom.WaitOverlord(room, () => Dungeon_LoadSingleOverlord(assets, at));   // (more than the game's eight)
+                    continue;
+                }
                 Dungeon_LoadSingleOverlord(assets, off);
-                if (o >= 0)
-                    overlordRoom[o] = room;
+                overlordRoom[o] = room;
                 continue;
             }
             int n = k++;

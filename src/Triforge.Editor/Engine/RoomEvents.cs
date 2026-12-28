@@ -3,7 +3,7 @@ using Triforge.Api;
 namespace Triforge.Editor.Engine;
 
 /// <summary>
-/// A sprite of a room as the game stores it (B0: upper floor 0x80, subtype, y; B1: subtype, x; its type). B0 0xfd /
+/// A sprite of a room as the game stores it (B0: lower floor 0x80, subtype, y; B1: subtype, x; its type). B0 0xfd /
 /// 0xfe: the sprite before drops the room's big / small key. B1's top three bits all set: an overlord.
 /// </summary>
 public sealed record RmSprite(byte B0, byte B1, byte Type)

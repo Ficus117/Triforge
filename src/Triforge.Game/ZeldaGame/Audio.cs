@@ -56,12 +56,12 @@ public static partial class Audio
         // Padding bytes (26..31) are always zero in the C (static storage / memset).
         public void WriteTo(byte[] m, int p)
         {
-            BitConverter.GetBytes(tag).CopyTo(m, p + 0);
-            BitConverter.GetBytes(offset).CopyTo(m, p + 4);
-            BitConverter.GetBytes(samples_until_repeat).CopyTo(m, p + 8);
-            BitConverter.GetBytes(range_cur).CopyTo(m, p + 12);
-            BitConverter.GetBytes(range_repeat).CopyTo(m, p + 14);
-            BitConverter.GetBytes(initial_packet_bytes).CopyTo(m, p + 16);
+            BitConverter.TryWriteBytes(m.AsSpan(p + 0), tag);
+            BitConverter.TryWriteBytes(m.AsSpan(p + 4), offset);
+            BitConverter.TryWriteBytes(m.AsSpan(p + 8), samples_until_repeat);
+            BitConverter.TryWriteBytes(m.AsSpan(p + 12), range_cur);
+            BitConverter.TryWriteBytes(m.AsSpan(p + 14), range_repeat);
+            BitConverter.TryWriteBytes(m.AsSpan(p + 16), initial_packet_bytes);
             m[p + 24] = orig_track;
             m[p + 25] = actual_track;
             Array.Clear(m, p + 26, 6);

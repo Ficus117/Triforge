@@ -292,7 +292,7 @@ internal static class ProbeBigRoom
         var a = newRoom();
         var b = newRoom();
         b.SortsSpritesByFloor = a.SortsSpritesByFloor = true;
-        b.Sprites.Add(new RoomSprite(SpriteId.HeartPiece, 10, 8, upperFloor: true));
+        b.Sprites.Add(new RoomSprite(SpriteId.HeartPiece, 10, 8) { Floor = 1 });
         b.Sprites.Add(new RoomSprite(SpriteId.HeartPiece, 20, 8));
         var way = alone ? b : a;
         way.Doors[2].Add(new RoomDoor(Facing.Down, 7, 0));
@@ -314,12 +314,12 @@ internal static class ProbeBigRoom
             Game.Memory.link_y_coord = (ushort)(Game.World.Rooms[(RoomId)Second].WorldY(8 * 16) - 10);
             Ram.link_is_on_lower_level = Ram.link_is_on_lower_level_mirror = (byte)floor;
         });
-        On("on the upper piece, below it", 10, 0);
+        On("on the lower piece, above it", 10, 0);
         hold(Buttons.None, 60, "...");
-        act("upper", () => ctx.Log($"floors upper piece, Link on the lower floor: {where()} sort {Ram.sort_sprites_setting} slots {string.Join(" ", Enumerable.Range(0, 24).Where(k => k < 16 + ExtSpriteSlots.Count && Ram.sprite_state[k] != 0).Select(k => $"{k}:{Ram.sprite_type[k]:x}/{Ram.sprite_floor[k]}"))}"));
-        On("on the lower piece, above it", 20, 1);
+        act("lower piece", () => ctx.Log($"floors lower piece, Link on the upper floor: {where()} sort {Ram.sort_sprites_setting} slots {string.Join(" ", Enumerable.Range(0, 24).Where(k => k < 16 + ExtSpriteSlots.Count && Ram.sprite_state[k] != 0).Select(k => $"{k}:{Ram.sprite_type[k]:x}/{Ram.sprite_floor[k]}"))}"));
+        On("on the upper piece, below it", 20, 1);
         hold(Buttons.None, 60, "...");
-        act("lower", () => ctx.Log($"floors lower piece, Link on the upper floor: {where()}"));
+        act("upper piece", () => ctx.Log($"floors upper piece, Link on the lower floor: {where()}"));
         hold(Buttons.None, 60, "end");
         return alone ? Second : First;
     }

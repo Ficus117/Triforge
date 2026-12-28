@@ -98,7 +98,7 @@ internal sealed class SessionReplay
         }
         bool music = ZeldaRtl.MusicPlayingGiven >= 0 ? ZeldaRtl.MusicPlayingGiven != 0 : ZeldaRtl.MusicPlayingHeard;
         ZeldaRtl.MusicPlayingGiven = music ? 1 : 0;   // the frame takes what was kept (the sound goes on beside it)
-        _frames.Add(new FrameInput((ushort)buttons, music, Replay.Controls));
+        _frames.Add(new FrameInput((ushort)buttons, music, Replay.Controls, Replay.Pointer));
         _since++;
     }
 

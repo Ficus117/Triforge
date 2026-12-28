@@ -295,12 +295,12 @@ public static partial class Poly
     private static void PolyWriteWord(int addr, ushort mask, ushort color)
     {
         ushort v = BitConverter.ToUInt16(g_ram, addr);
-        BitConverter.GetBytes((ushort)(v ^ ((v ^ color) & mask))).CopyTo(g_ram, addr);
+        BitConverter.TryWriteBytes(g_ram.AsSpan(addr), (ushort)(v ^ ((v ^ color) & mask)));
     }
 
     private static void PolyFillWord(int addr, ushort color)
     {
-        BitConverter.GetBytes(color).CopyTo(g_ram, addr);
+        BitConverter.TryWriteBytes(g_ram.AsSpan(addr), color);
     }
 
     public static void Polyhedral_FillLine()

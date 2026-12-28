@@ -1127,6 +1127,9 @@ float2 GradeLightFace;  // where Link faces (unit: the lamp's cone)
 #define MAX_LIGHTS 15
 float4 GradeLights[MAX_LIGHTS];
 float4 GradeLightTints[MAX_LIGHTS];
+#define FEW_LIGHTS 5
+float4 FewLights[FEW_LIGHTS];   // (the same, for the pass of a few lights: places of its own, a pass being given what it reads)
+float4 FewLightTints[FEW_LIGHTS];
 // The night's light, what NightLights draws: RGB = its color (over NightTintMax), A = how much it lights. A small picture,
 // twice the Super Nintendo's size: a light is soft, and each pixel of the screen only reads it. (Worked out for each of
 // them, the lights made a tablet's night three times as long to draw as its day: 20 pictures a second.)
@@ -1177,30 +1180,71 @@ float OverLink(float2 sp)
                 lerp(OverLinkAt(p + float2(0.0, 1.0)), OverLinkAt(p + float2(1.0, 1.0)), f.x), f.y);
 }
 
+// How much of what is at sp hides Link: what reaches from there down to where he stands (the roof he is behind, the tree at his
+// side). What ends above him he stands before (the arch of a gate, the tree he faces): his lamp lights it as the rest.
+float HidesLink(float2 sp)
+{
+    float over = OverLink(sp);
+    float down = GradeLightPos.y - sp.y;
+    for (int i = 1; i <= 4; i++)
+    {
+        float2 p = floor(float2(sp.x, sp.y + max(down, 0.0) * i / 4.0));   // (a crown is narrower at its foot: 6 pixels around)
+        over = min(over, max(OverLinkAt(p), max(OverLinkAt(p - float2(6.0, 0.0)), OverLinkAt(p + float2(6.0, 0.0)))));
+    }
+    return over;
+}
+
 // The night's light at a point of the picture: around Link the warm light he carries (his lamp's cone only: GradeLightRadius 0
 // without the lamp), and the mods' lights in the world, each its color (where they meet: their light added, their colors mixed).
-float4 NightLightsPS(VertexShaderOutput input) : COLOR
+void NightLamp(float2 sp, out float3 tint, out float weight, out float unlit)
 {
-    float2 sp = input.TextureCoordinates * SourceSize;
     float lightA = LampCone((sp - GradeLightPos) * float2(1.0, 1.15), GradeLightFace, GradeLightRadius);
-    lightA *= 1.0 - OverLink(sp);   // (he holds it low: it does not light the roof he is behind)
-    float3 tint = lerp(float3(1.0, 1.0, 1.0), float3(1.10, 0.93, 0.72), GradeLightWarmth) * lightA;
-    float weight = lightA, unlit = 1.0 - lightA;
-    for (int i = 0; i < MAX_LIGHTS; i++)
-    {
-        float4 l = GradeLights[i];
-        float4 lt = GradeLightTints[i];
-        float ld = length((sp - l.xy) * float2(1.0, 1.15));
-        float la = l.z > 0.0 ? l.w * (1.0 - smoothstep(l.z * 0.30, l.z * lt.a, ld)) : 0.0;
-        tint += lt.rgb * la;
-        weight += la;
-        unlit *= 1.0 - la;
-    }
+    lightA *= 1.0 - HidesLink(sp);   // (he holds it low: it does not light the roof he is behind)
+    tint = lerp(float3(1.0, 1.0, 1.0), float3(1.10, 0.93, 0.72), GradeLightWarmth) * lightA;
+    weight = lightA;
+    unlit = 1.0 - lightA;
+}
+
+void NightLight(float2 sp, float4 l, float4 lt, inout float3 tint, inout float weight, inout float unlit)
+{
+    float ld = length((sp - l.xy) * float2(1.0, 1.15));
+    float la = l.z > 0.0 ? l.w * (1.0 - smoothstep(l.z * 0.30, l.z * lt.a, ld)) : 0.0;
+    tint += lt.rgb * la;
+    weight += la;
+    unlit *= 1.0 - la;
+}
+
+float4 NightOut(float3 tint, float weight, float unlit)
+{
     tint = weight > 0.0 ? tint / weight : float3(1.0, 1.0, 1.0);
     return float4(tint / NightTintMax, 1.0 - unlit);
 }
 
+float4 NightLightsPS(VertexShaderOutput input) : COLOR
+{
+    float2 sp = input.TextureCoordinates * SourceSize;
+    float3 tint;
+    float weight, unlit;
+    NightLamp(sp, tint, weight, unlit);
+    [unroll] for (int i = 0; i < MAX_LIGHTS; i++)
+        NightLight(sp, GradeLights[i], GradeLightTints[i], tint, weight, unlit);
+    return NightOut(tint, weight, unlit);
+}
+
+// A few lights in sight (HdLayers.FewLights): the empty places are not worked out for every pixel.
+float4 NightFewLightsPS(VertexShaderOutput input) : COLOR
+{
+    float2 sp = input.TextureCoordinates * SourceSize;
+    float3 tint;
+    float weight, unlit;
+    NightLamp(sp, tint, weight, unlit);
+    [unroll] for (int i = 0; i < FEW_LIGHTS; i++)
+        NightLight(sp, FewLights[i], FewLightTints[i], tint, weight, unlit);
+    return NightOut(tint, weight, unlit);
+}
+
 technique NightLights { pass P0 { VertexShader = compile VS_SHADERMODEL QuadVS(); PixelShader = compile PS_SHADERMODEL NightLightsPS(); } };
+technique NightFewLights { pass P0 { VertexShader = compile VS_SHADERMODEL QuadVS(); PixelShader = compile PS_SHADERMODEL NightFewLightsPS(); } };
 
 float4 GradePSFull(VertexShaderOutput input)
 {

@@ -125,23 +125,19 @@ public sealed class Recolor : ILook
     /// <summary>A color (0xAABBGGRR, opaque) from its red, green and blue.</summary>
     public static uint Rgb(int r, int g, int b) => 0xff000000u | (uint)Math.Clamp(b, 0, 255) << 16 | (uint)Math.Clamp(g, 0, 255) << 8 | (uint)Math.Clamp(r, 0, 255);
 
-    // the pieces already recolored: by char, size, palette row and the row's colors now
-    private readonly System.Collections.Generic.Dictionary<(int ch, int size, int pal, ulong colors), ModImage> _cache = new();
+    // the pieces already recolored, by their graphics and their colors
+    private readonly System.Collections.Generic.Dictionary<ulong, ModImage> _cache = new();
 
     /// <summary>Draws the pieces the game drew for the actor this frame, each color passed through <see cref="Color"/>.</summary>
     public void Draw(Actor actor, int priority)
     {
-        var cg = Triforge.ZeldaGame.ZeldaRtl.Env.ppu.cgram;
         GraphicsRegistry.Instance.DrawPieces(Piece == null ? LookRunner.Pieces : LookRunner.Changed(Piece), p =>
         {
             int pal = p.Attr >> 1 & 7;
-            ulong colors = 1469598103934665603UL;
-            for (int c = 1; c < 16; c++)
-                colors = (colors ^ cg[0x80 + pal * 16 + c]) * 1099511628211UL;
-            var key = (p.Char, p.Size, pal, colors);
+            ulong key = GraphicsRegistry.CharsKey(p.Char, p.Size, pal);
             if (!_cache.TryGetValue(key, out var img))
             {
-                if (_cache.Count > 256)
+                if (_cache.Count > 512)
                     _cache.Clear();
                 img = GraphicsRegistry.Instance.SpriteChars(p.Char, p.Size, pal).Recolor(c => c >> 24 == 0 ? c : Color(c));
                 _cache[key] = img;
@@ -212,8 +208,10 @@ internal static class LookRunner
         ModHost.Enemies.SpriteHitBoxScale = k => ActorTable.At(k) is { IsScaled: true } a ? (int)Math.Round(a.ActiveScale * 1000) : 1000;
     }
 
-    // The game's picture of each piece, as it is (a sprite drawn again at another size).
-    private static readonly Recolor s_asIs = new(c => c);
+    /// <summary>The graphics and the colors of its own the actor being drawn has (out of its place, of another area, given by a mod); null: those loaded.</summary>
+    internal static Triforge.Snes.Ppu.AreaBank Bank { get; private set; }
+    /// <summary>...its colors, by palette.</summary>
+    internal static ushort[][] Colors { get; private set; }
 
     private static void SpriteDrawn(int k, byte[] before)
     {
@@ -233,7 +231,9 @@ internal static class LookRunner
         if (st == 6 && (frame_counter & 2) != 0 && look != null)
             return;   // dying: it blinks (the game's own picture blinks by itself)
         int mark = GraphicsRegistry.Instance.QueueMark;
-        Draw(a, look ?? s_asIs, priority);
+        (Bank, Colors) = (Triforge.ZeldaGame.Sprite.BankOf(k), ModHost.Enemies.ColorsOf(k));
+        Draw(a, look, priority);
+        (Bank, Colors) = (null, null);
         if (scaled)
             ScaleDrawn(a, mark);
     }
@@ -279,7 +279,7 @@ internal static class LookRunner
             return;
         int priority = Hide(s_oam);
         int mark = GraphicsRegistry.Instance.QueueMark;
-        Draw(a, a.ActiveLook ?? s_asIs, priority);
+        Draw(a, a.ActiveLook, priority);
         if (a.IsScaled)
             ScaleDrawn(a, mark);
     }
@@ -322,8 +322,14 @@ internal static class LookRunner
         return priority < 0 ? 2 : priority;
     }
 
+    // its look, or the game's own picture of it (none: drawn again at another size)
     private static void Draw(Actor a, ILook look, int priority)
     {
+        if (look == null)
+        {
+            GraphicsRegistry.Instance.DrawGamePicture();
+            return;
+        }
         try { look.Draw(a, priority); }
         catch (Exception ex)
         {

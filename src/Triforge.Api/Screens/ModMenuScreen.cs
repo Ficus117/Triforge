@@ -17,7 +17,8 @@ namespace Triforge.Modding;
 /// </summary>
 internal sealed class ModMenuScreen : UiScreen
 {
-    private readonly ModMenu _menu;
+    private ModMenu _menu;
+    private bool _left;   // something was opened over it
     private readonly Mod _mod;
     private int _sel = -1;
     private float _scroll, _contentH;
@@ -70,6 +71,9 @@ internal sealed class ModMenuScreen : UiScreen
 
     public override void Update(UiInput input)
     {
+        if (_left && _menu.Again != null)
+            _menu = _menu.Again();
+        _left = false;
         if (input.Back)
         {
             Close();
@@ -139,6 +143,7 @@ internal sealed class ModMenuScreen : UiScreen
     // What left / right / A do to a line.
     private void Change(ModMenu.Line l, int dir, bool press)
     {
+        _left = press && l.Kind is ModMenu.Kind.Button or ModMenu.Kind.Submenu;
         switch (l.Kind)
         {
             case ModMenu.Kind.Toggle:

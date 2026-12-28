@@ -128,6 +128,7 @@ internal sealed class PanelPainter
         {
             float h = Math.Min(p.Height * 0.4f, 150 * S), wide = p.Logo(0, -2 * h, h);
             p.Logo((p.Width - wide) / 2, (p.Height - h) / 2, h);
+            TrialStamp.OnPanel(p, (p.Height + h) / 2 + kPad * S);
             return;
         }
         float status = kStatus * S;

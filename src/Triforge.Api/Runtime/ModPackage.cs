@@ -477,6 +477,11 @@ internal static class ModPackages
                 }
                 m.Screenshots = list.ToArray();
             }
+            // (put there by the game: the mod's benchmarks and the settings they weigh)
+            string given = Path.Combine(assetsDir, WeighedSettings.Folder);
+            if (Directory.Exists(given))
+                foreach (string f in Directory.GetFiles(given))
+                    files[$"{WeighedSettings.Folder}/{Path.GetFileName(f)}"] = f;
             string changes = Path.Combine(assetsDir, "changes.md");
             if (m.Changes == null && File.Exists(changes))
                 m.Changes = NullIfEmpty(File.ReadAllText(changes).Trim());
@@ -494,6 +499,9 @@ internal static class ModPackages
         if (m.Website == null) r.Warnings.Add("no website: where the players find the mod and report problems");
         if (m.License == null) r.Warnings.Add("no license: say how others may use the mod (MIT, CC BY 4.0...)");
         if (m.Tags.Length == 0) r.Warnings.Add("no tags: a few words for the list of mods (gameplay, graphics, quest...)");
+        foreach (var (rel, f) in files.Where(f => f.Key.EndsWith(Engine.Play.BenchmarkRecording.Extension, StringComparison.OrdinalIgnoreCase)))
+            if (WeighedSettings.MadeWith(f, m.Id) is { } made && !SameVersion(made, m.Version))
+                r.Warnings.Add($"{rel} was made {(made == "" ? "without the mod" : $"with version {made} of the mod")}: update its replay in the game (Options, System, Benchmark, For mod makers)");
         if (!m.Built.Optimized) r.Warnings.Add("the library is built in Debug: publish in Release for the players (the mod's Publish does)");
 
         if (r.Errors.Count > 0)
@@ -526,6 +534,24 @@ internal static class ModPackages
         r.Ok = true;
         return r;
     }
+
+    /// <summary>
+    /// A file of a mod's folder is the mod's maker's: a mod installed from a .tfmod has those its mod.json lists, as they were; one that
+    /// was not is its maker's own build, and has them all.
+    /// </summary>
+    public static bool IsMakers(string folder, string path)
+    {
+        if (IsMakersBuild(folder))
+            return true;
+        string file = Path.Combine(folder, path.Replace('/', Path.DirectorySeparatorChar));
+        if (ModManifest.ReadFile(Path.Combine(folder, ManifestName))?.Files?.TryGetValue(path, out string hash) != true || !File.Exists(file))
+            return false;
+        using var s = File.OpenRead(file);
+        return string.Equals(Sha256(s), hash, StringComparison.OrdinalIgnoreCase);
+    }
+
+    /// <summary>The mod runs as its maker built it: it was not installed from a .tfmod.</summary>
+    public static bool IsMakersBuild(string folder) => !File.Exists(Path.Combine(folder, ManifestName));
 
     /// <summary>
     /// The program's --pack: <c>Triforge.exe --pack BUILD [--pack-assets DIR] [--pack-out DIR or FILE.tfmod]

@@ -23,7 +23,7 @@ public sealed partial class LinkGraphics
         Array.Copy(A.g_asset_ptrs[A.kPalette_ArmorAndGloves_idx], A.g_asset_offsets[A.kPalette_ArmorAndGloves_idx], pal, 0, pal.Length);
         return new LinkSprite((byte[])A.kLinkGraphics.Clone(), pal, (ushort[])LoadGfx.kGlovesColor.Clone())
         {
-            Name = name, Author = author, Description = "The hero as in the original game.",
+            Name = name, Author = author, Description = Language.Say("The hero as in the original game."),
         };
     }
 

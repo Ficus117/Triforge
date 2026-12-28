@@ -399,7 +399,7 @@ public sealed partial class MainWindow
         if (!_viewLevels || _open?.Kind != MapKind.Room) return (null, default);
         bool? lower = ev.Source switch
         {
-            RmSprite s => (s.B0 & 0x80) == 0,
+            RmSprite s => (s.B0 & 0x80) != 0,
             EntranceRef e => (_tables.Entrances.Get(E + "startingBg", e.Entrance) & 0x10) != 0,
             _ => null,
         };

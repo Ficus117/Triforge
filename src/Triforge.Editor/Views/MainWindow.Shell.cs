@@ -69,6 +69,20 @@ public sealed partial class MainWindow
             return m;
         }
         Separator S() => new();
+        // the texts and buttons bigger, where the screen has room for them
+        MenuItem InterfaceSizes()
+        {
+            var m = new MenuItem { Header = "Interface size" };
+            foreach (int p in UiSize.Steps)
+            {
+                int percent = p;
+                var i = Check($"{p} %", () => SetInterfaceSize(percent), () => UiSize.Percent == percent);
+                i.ToggleType = MenuItemToggleType.Radio;
+                m.Items.Add(i);
+            }
+            m.SubmenuOpened += (_, _) => { foreach (var (i, p) in m.Items.OfType<MenuItem>().Zip(UiSize.Steps)) i.IsVisible = p == UiSize.Percent || UiSize.Fits(this, p); };
+            return m;
+        }
         var file = Top("_File",
             Item("Save", () => _ = SaveAsk(), "Ctrl+S"),
             Item("Save as a new game data...", () => _ = SaveAsAsk(), "Ctrl+Shift+S"),
@@ -128,6 +142,7 @@ public sealed partial class MainWindow
             Item("Zoom in", () => StepZoom(1), "OemPlus"),
             Item("Zoom out", () => StepZoom(-1), "OemMinus"),
             Item("The whole map", FitMap, "F"),
+            InterfaceSizes(),
             S(),
             Check("Inspector", () => { if (_inspector?.IsVisible == true) _inspector.Close(); else OpenInspector(_tab == SideTab.Map ? SideTab.Map : SideTab.Edit); }, () => _inspector?.IsVisible == true, "F4"),
         });
@@ -292,9 +307,10 @@ public sealed partial class MainWindow
         test.Padding = new Thickness(12, 5);
         _tourTargets["test"] = test;
 
-        var left = new StackPanel
+        // (a second line when the window has no room for all of it)
+        var left = new WrapPanel
         {
-            Orientation = Orientation.Horizontal, Spacing = 8, VerticalAlignment = VerticalAlignment.Center,
+            ItemSpacing = 8, LineSpacing = 6, VerticalAlignment = VerticalAlignment.Center,
             Children =
             {
                 Group(_saveButton, _undoButton, _redoButton),
@@ -309,7 +325,7 @@ public sealed partial class MainWindow
         var right = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center, Children = { test } };
         var bar = new DockPanel { Margin = new Thickness(8, 6) };
         bar.Children.Add(Docked(right, Dock.Right));
-        bar.Children.Add(new ScrollViewer { Content = left, HorizontalScrollBarVisibility = ScrollBarVisibility.Hidden, VerticalScrollBarVisibility = ScrollBarVisibility.Disabled });
+        bar.Children.Add(left);
         return new Border { Background = Ui.Island, Child = bar };
     }
 
@@ -469,7 +485,7 @@ public sealed partial class MainWindow
 
     private void ShowZoomButtons()
     {
-        foreach (var (z, b) in _zoomButtons) b.IsChecked = Math.Abs(_map.Scale - z) < 0.01;
+        foreach (var (z, b) in _zoomButtons) b.IsChecked = Math.Abs(MapZoom - z) < 0.01;
     }
 
     // ---------------------------------------------------------------- the inspector: the settings of what is chosen, the map's details
@@ -499,7 +515,7 @@ public sealed partial class MainWindow
             _inspector.Closed += (_, _) => { _inspector = null; _inspectScroll.Content = null; };
             _inspector.KeyDown += (s, e) => { if (e.Key == Key.Escape) _inspector?.Close(); };
             var p = ((Window)this).Position;
-            _inspector.Position = new PixelPoint(p.X + (int)(Bounds.Width * RenderScaling) - 400, p.Y + 90);
+            _inspector.Position = new PixelPoint(p.X + (int)((Bounds.Width - 400 * UiSize.Scale) * RenderScaling), p.Y + 90);
             _inspector.Show(this);
         }
         else _inspector.Activate();

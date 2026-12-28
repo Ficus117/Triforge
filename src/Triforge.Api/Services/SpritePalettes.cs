@@ -128,7 +128,7 @@ public sealed partial class SpritePalettes
         }
         if (ExtSpriteSlots.IsMods(k))
             return slot;   // (a mod's own sprite: its type is only the one it borrows its rules from)
-        int at = Ram.player_is_indoors != 0 ? Ram.dungeon_room_index : 0x10000 + Ram.overworld_screen_index;
+        int at = Ram.player_is_indoors != 0 ? RoomStore.Here : 0x10000 + Ram.overworld_screen_index;
         if (s_places.TryGetValue(at, out var types)) types.TryGetValue(type, out place);
         s_types.TryGetValue(type, out all);
         if (slot == null && place == null && all == null)

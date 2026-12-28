@@ -11,7 +11,7 @@ namespace Triforge.Editor.Views;
 /// before and after it. Ctrl+Z undoes the last step wherever it was (the map it was on opened again), Ctrl+Y does it
 /// again. A step's parts:
 /// <list type="bullet">
-/// <item><c>tiles:N</c> an area's tiles; <c>ow:N</c> an area's events (sprites of the story's three moments, secrets,
+/// <item><c>tiles:N</c> an area's tiles; <c>surfaces:N</c> a project map's blended surfaces; <c>ow:N</c> an area's events (sprites of the story's three moments, secrets,
 /// entrances, holes); <c>rm:N</c> a room's events (sprites, pot secrets, chests' contents); <c>ro:N</c> a room's pieces;</item>
 /// <item><c>tables</c> the game's tables behind the events (entrances, exits, starting points, signs, telepathy, the
 /// overworld's layout, the pits); <c>props</c> the maps' properties; <c>book</c> the events with commands, the switches,
@@ -184,7 +184,7 @@ public sealed partial class MainWindow
         if (_open == null) return;
         if (_typesView) ShowTypes();
         // only the open area's tiles: already drawn
-        if (s.Before.Keys.All(p => p == $"tiles:{OpenKey}") && OpenPaints && _openPicture != null) return;
+        if (s.Before.Keys.All(p => p == $"tiles:{OpenKey}" || p.StartsWith("terrain:")) && OpenPaints && _openPicture != null) return;
         var offset = _mapScroll.Offset;
         _drawn.Remove((_open.Kind, _open.Id));
         var n = _open;
@@ -275,12 +275,13 @@ public sealed partial class MainWindow
     {
         int colon = part.IndexOf(':');
         string kind = colon < 0 ? part : part[..colon];
-        int id = colon < 0 ? 0 : int.Parse(part[(colon + 1)..]);
+        int id = colon < 0 || kind == "terrain" ? 0 : int.Parse(part[(colon + 1)..]);
         switch (kind)
         {
             case "tiles": return _work.TryGetValue(id, out var t) ? (int[,])t.Clone() : LoadTiles(id);
             case "upper": return (int[,])UpperOf(id).Clone();
             case "world": return WorldJson();
+            case "surfaces": return SurfacesOf(id);
             case "ow":
                 return new OwPart(
                     Enumerable.Range(0, 3).Select(st => id < 0x90 ? _ow.Sprites(id, st).ToList() : new List<OverworldSprite>()).ToArray(),
@@ -293,6 +294,7 @@ public sealed partial class MainWindow
             case "tables": return _tables.Snapshot();
             case "tileset": return _tiles.Snapshot();
             case "decor": return _decor.ToJson();
+            case "terrain": return _decor.Terrain.GetValueOrDefault(part[(colon + 1)..]);   // (one map's marks: each stroke puts new ones, none is changed)
             case "props": return _props.Snapshot();
             case "book": return _book.ToJson();
             case "texts": return _texts == null ? null : new TextsPart(_texts.Language, _texts.Values());
@@ -341,7 +343,7 @@ public sealed partial class MainWindow
     {
         int colon = part.IndexOf(':');
         string kind = colon < 0 ? part : part[..colon];
-        int id = colon < 0 ? 0 : int.Parse(part[(colon + 1)..]);
+        int id = colon < 0 || kind == "terrain" ? 0 : int.Parse(part[(colon + 1)..]);
         switch (kind)
         {
             case "tiles":
@@ -399,10 +401,15 @@ public sealed partial class MainWindow
             case "tables": _tables.Restore(v); break;
             case "tileset": _tiles.Restore(v); break;
             case "decor": _decor = DecorBook.FromJson((string)v); BuildPalette(); break;
+            case "terrain":
+                if (v is Dictionary<int, DecorBook.TerrainMark> marks) _decor.Terrain[part[(colon + 1)..]] = marks;
+                else _decor.Terrain.Remove(part[(colon + 1)..]);
+                break;
             case "props": _props.Restore(v); break;
             case "book": _book = EventBook.FromJson((string)v); break;
             case "rooms": LoadPlacesJson((string)v); break;
             case "world": LoadWorldJson((string)v); break;
+            case "surfaces": PutSurfaces(id, (SurfacesPart)v); break;
             case "texts":
             {
                 var t = (TextsPart)v;

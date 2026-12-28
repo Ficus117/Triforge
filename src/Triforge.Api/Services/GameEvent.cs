@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 
+using Triforge.Diagnostics;
 using Triforge.Modding;
 
 namespace Triforge.Api;
@@ -64,10 +65,13 @@ public sealed class GameEvent<T>
 
     internal void Raise(T args)
     {
+        bool timed = ModTimes.On;   // (a benchmark measures the mods)
         foreach (var h in _snapshot)
         {
+            if (timed) ModTimes.Enter(h);
             try { h(args); }
             catch (Exception ex) { ModLog.HandlerFailed(Name, h, ex); }
+            if (timed) ModTimes.Leave();
         }
     }
 
@@ -141,10 +145,13 @@ public sealed class GameEvent
 
     internal void Raise()
     {
+        bool timed = ModTimes.On;   // (a benchmark measures the mods)
         foreach (var h in _snapshot)
         {
+            if (timed) ModTimes.Enter(h);
             try { h(); }
             catch (Exception ex) { ModLog.HandlerFailed(Name, h, ex); }
+            if (timed) ModTimes.Leave();
         }
     }
 

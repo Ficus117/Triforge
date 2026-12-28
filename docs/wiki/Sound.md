@@ -36,6 +36,9 @@ Game.Sound.ResetEffect(SoundEffect.Secret);           // the game's own again
 Game.Sound.ResetMusic(MusicTrack.Kakariko);
 ```
 
+If the game is playing that track, the file takes its place at once. One music plays at a time: a mod's own music (`PlayMusicFile`) or a
+replaced track stops a music pack's, which comes back afterwards.
+
 A whole music pack (one file a track, as the MSU-1 packs) is given as a function from the track's number to its
 file:
 

@@ -46,7 +46,7 @@ Under it, one bar:
 | **Game data** | The game data this profile plays. The list chooses another one, and ends with **+ Add game data…** and **Add a shared game…**. See [Game data](Game-Data). |
 | **Play** | Starts the game with this profile. The line beside it says which game file was played last, for example "Last game: file 1 “LINK”", or "No game file yet: a new adventure starts." |
 | **Back up** | Makes a copy of the profile's game files now. |
-| **More** | **Duplicate**, **Share…**, **Export the game files…**, **Import game files…**, **Open the folder** (**Show in Finder** on macOS, **Show in Files** on Android), **Delete this profile…**. |
+| **More** | **Duplicate**, **Share…**, **Export the game files…**, **Import game files…**, **Open the folder** (**Show in Finder** on macOS, **Show in Files** on Android), **Play it from Steam…**, **Delete this profile…**. |
 
 Then four tabs:
 
@@ -65,6 +65,21 @@ Backups, exporting and importing game files are described in [Saves and backups]
 While the game runs, the Play buttons show "Playing…" and the profile's game data cannot be changed. Deleting a
 profile, changing its mods and bringing back or importing game files are refused with "Close the game before changing
 its files."
+
+## Playing it from Steam, or from a shortcut
+
+A profile can start by itself, without the launcher's window. In its page, **More > Play it from Steam…** gives the two things to copy:
+
+1. **The program.** In Steam: **Add a game > Add a non-Steam game > Browse**, and choose that file. On a Steam Deck with the Flatpak:
+   in Desktop Mode, right-click Triforge in the applications' menu and choose "Add to Steam".
+2. **The launch options.** Right-click it in Steam, **Properties**, and paste the words in **Launch options**, for example `--play=my-game`. With the
+   Flatpak, add them at the end of what is there.
+
+Add it once more for each profile you want in Steam, and give each its own name there. When you close the game you are back in Steam, which counts its time.
+
+A shortcut works the same way: the program, then `--play=` and the profile. That word is the name of the profile's folder, which stays the same when you
+rename the profile; the name shown works too, `--play "My game"`. If the profile cannot be played (it was deleted, it has no ROM yet), the
+launcher opens and says why.
 
 ## Renaming
 
@@ -107,6 +122,26 @@ file that is not a shared profile is refused: "this file is not a Triforge profi
 
 A shared profile holds no ROM and no game data. If the game data it played is not on your computer, the profile asks
 which one to play: see [Game data](Game-Data#which-profile-plays-which).
+
+## The same profiles on several computers
+
+A cloud drive (OneDrive, iCloud Drive, Dropbox, Google Drive…) can carry your profiles from one computer to the other.
+
+1. **Settings > Your profiles' folder > Another folder**: press **Choose…** and take a folder of your cloud drive.
+   Your profiles are copied there; the ones they came from go to the [removed things](#removed-things).
+2. On your other computers, once the drive has brought the folder, choose that same folder. The profiles in it are
+   shown; you can add that computer's own to them.
+
+Each computer needs its own ROM, once: a ROM is never put in that folder.
+
+One profile is played on one computer at a time. Before a game, the launcher looks at the profile and tells you when:
+
+- it is **still open on another computer**: close the game there first, or only one of the two games is kept;
+- **your last game is still coming**: the drive has not brought all of its files yet. Wait, then **Look again**.
+
+A folder that is not there (a drive unplugged, a cloud drive not started) is said on the Home page. Nothing is lost:
+**Try again** once it is back. **Bring them back…**, in the settings, copies the profiles to the computer again.
+The profiles of a phone stay on the phone.
 
 ## Deleting
 

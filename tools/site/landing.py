@@ -59,7 +59,7 @@ def build(site: Site, playable: list[str]):
     <div class="tablewrap"><table class="downloads">
       <thead><tr><th scope="col">System</th><th scope="col">File</th><th scope="col">To install it</th></tr></thead>
       <tbody>
-        <tr><td>Windows 10 or 11</td><td><code>Triforge-&lt;version&gt;-win-x64-setup.exe</code></td><td>Start the setup. A <code>.zip</code> needs no installation, and both exist for a 32-bit Windows (<code>win-x86</code>)</td></tr>
+        <tr><td>Windows 10 or 11</td><td><code>Triforge-&lt;version&gt;-win-x64-setup.exe</code></td><td>Start the setup. A <code>.zip</code> needs no installation, and <code>win-x86</code> is only for an old PC whose Windows is a 32-bit one</td></tr>
         <tr><td>Linux (x64), SteamOS</td><td><code>Triforge-&lt;version&gt;-linux-x64.flatpak</code></td><td>Open it with your software center</td></tr>
         <tr><td>Linux (x64), SteamOS, nothing to install</td><td><code>Triforge-&lt;version&gt;-linux-x64.AppImage</code></td><td>Allow it to run, then open it. Unpacked: the <code>.tar.gz</code></td></tr>
         <tr><td>macOS 14 or later, Apple silicon</td><td><code>Triforge-&lt;version&gt;-osx-arm64.tar.gz</code></td><td>Unpack it, drag Triforge to your Applications</td></tr>

@@ -61,9 +61,8 @@ internal static class OwnGraphics
                 // (a boss's explosions are sprites of type 0, a raven, that blow up: the graphics that are always loaded)
                 if (sprite_state[k] == 0 || sprite_state[k] == 4 && sprite_A[k] != 0) return null;
                 var t = (SpriteId)sprite_type[k];
-                if (Inherited(k) is { } kin && kin.Type == t) return ActorTable.At(k)?.ActiveLook != null ? null : kin.Bank;
-                if (!s_banks.TryGetValue(t, out var bank) || bank == null || SpriteFit.OriginalHere((int)t)) return null;
-                return ActorTable.At(k)?.ActiveLook != null ? null : bank;
+                if (Inherited(k) is { } kin && kin.Type == t) return kin.Bank;
+                return s_banks.TryGetValue(t, out var bank) && bank != null && !SpriteFit.OriginalHere((int)t) ? bank : null;
             };
         }
     }

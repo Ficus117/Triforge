@@ -12,6 +12,9 @@ namespace Probe;
 ///   climb    up the wall before him to the ground above it, when there is one
 ///   hover    over pits and water for two seconds, then down
 ///   through  through walls for 30 frames, wherever that ends
+///   fast     as fast as a move goes, for 30 frames, on the ground
+///   monkey   moves and ways at random from a frame to another (monkeywalk: the ways alone): the log tells when he is left inside a
+///            wall or cannot move any more, and how the moves ended
 ///   foe      an enemy on him
 ///   save, load   a state, in the middle of one
 ///   throw    one whose Moving throws: it ends, he walks on
@@ -81,11 +84,20 @@ internal static class ProbeMoves
         var throws = ctx.AddMove("throw");
         throws.Moving = m => { m.SpeedX = 1; if (m.Frame == 5) throw new InvalidOperationException("on purpose"); };
 
-        var all = new[] { jump, high, roll, climb, hover, through, throws };
+        var fast = ctx.AddMove("fast");
+        fast.Moving = m => { m.Steer(LinkMove.MaxSpeed, always: true); if (m.Frame == 30) m.End(); };
+
+        var random = new Random(20261228);
+        var ends = new System.Collections.Generic.SortedDictionary<string, int>();
+        (int way, int until, int inside, int still, int x, int y, int told) = (0, 0, 0, 0, 0, 0, 0);
+        var all = new[] { jump, high, roll, climb, hover, through, throws, fast };
         foreach (var m in all)
         {
             var ended = m.Ended;
-            m.Ended = (move, how) => { ended?.Invoke(move, how); ctx.Log($"moves: {s_frame} {move.Id} {how} after {move.Frame} at {Where} on {On(0, 8)} {On(15, 8)} {On(8, 16)} {On(0, 23)} {On(15, 23)}"); };
+            m.Ended = (move, how) => { ended?.Invoke(move, how); ends[$"{move.Id} {how}"] = ends.TryGetValue($"{move.Id} {how}", out int n) ? n + 1 : 1;
+                if (script.Contains("monkey") && how is LinkMoveEnd.Done or LinkMoveEnd.Landed or LinkMoveEnd.Interrupted && Triforge.ZeldaGame.LinkMoving.Under() == Triforge.ZeldaGame.LinkMoving.Kind.Wall)
+                    ctx.Log($"moves: {s_frame} {move.Id} {how} INSIDE a wall at {Where}, speed {move.SpeedX:0.0} {move.SpeedY:0.0}, on {On(0, 8)} {On(15, 8)} {On(0, 23)} {On(15, 23)}");
+                if (tells || !script.Contains("monkey")) ctx.Log($"moves: {s_frame} {move.Id} {how} after {move.Frame} at {Where} on {On(0, 8)} {On(15, 8)} {On(8, 16)} {On(0, 23)} {On(15, 23)}"); };
         }
 
         Game.Events.Input.Read.Subscribe(e =>
@@ -96,6 +108,7 @@ internal static class ProbeMoves
             {
                 if (s_frame < from || s_frame > to) continue;
                 if (what == "foe") ctx.Log($"moves: {s_frame} foe {Game.Sprites[SpriteId.Octorok].Spawn(Game.Link.X, Game.Link.Y + 4)?.Slot}");
+                else if (what.StartsWith("monkey")) Monkey(e, what == "monkey", s_frame == to);
                 else if (what == "save") ProbeStates.Save();
                 else if (what == "load") ProbeStates.Load();
                 else if (Enum.TryParse<Buttons>(what, true, out var button)) e.Held |= button;
@@ -109,6 +122,29 @@ internal static class ProbeMoves
             if (tells && Game.Link.CurrentMove is { } m)
                 ctx.Log($"moves: {s_frame} {m.Id} {m.Frame} at {Where} blocked {m.IsBlockedX} {m.IsBlockedY}");
         });
+
+        void Monkey(InputArgs e, bool moves, bool last)
+        {
+            if (s_frame >= until)
+                (way, until) = (random.Next(8), s_frame + random.Next(10, 60));
+            e.Held |= way switch { 0 => Buttons.Up, 1 => Buttons.Down, 2 => Buttons.Left, 3 => Buttons.Right, 4 => Buttons.Up | Buttons.Left, 5 => Buttons.Up | Buttons.Right, 6 => Buttons.Down | Buttons.Left, _ => Buttons.Down | Buttons.Right };
+            if (moves && Game.Link.CurrentMove == null && random.Next(20) == 0)
+                new[] { jump, high, roll, hover, fast }[random.Next(5)].Start();
+            bool free = Game.World.IsPlaying && Game.Link.CurrentMove == null && Game.Link.State == LinkState.Ground;
+            bool wall = free && Triforge.ZeldaGame.LinkMoving.Under() == Triforge.ZeldaGame.LinkMoving.Kind.Wall;
+            inside = wall ? inside + 1 : 0;
+            if (inside == 8)
+                ctx.Log($"moves: {s_frame} INSIDE a wall at {Where} on {On(0, 8)} {On(15, 8)} {On(0, 23)} {On(15, 23)}");
+            if (Math.Abs(Game.Link.X - x) + Math.Abs(Game.Link.Y - y) > 24)
+                (x, y, still) = (Game.Link.X, Game.Link.Y, 0);
+            else if (++still == 900)
+                ctx.Log($"moves: {s_frame} STUCK at {Where} on {On(0, 8)} {On(15, 8)} {On(0, 23)} {On(15, 23)}, playing {Game.World.IsPlaying}");
+            if (s_frame - told >= 600 || last)
+            {
+                told = s_frame;
+                ctx.Log($"moves: {s_frame} monkey at {Where} in {(Game.World.IsIndoors ? $"room {Game.World.Room}" : $"area {Game.World.Area}")}: {string.Join(", ", ends.Select(p => $"{p.Key} {p.Value}"))}");
+            }
+        }
 
         void Dust(int n) { (dust.X, dust.Y) = (Game.Link.X + 8, Game.Link.Y + 21); dust.Emit(n); }
     }

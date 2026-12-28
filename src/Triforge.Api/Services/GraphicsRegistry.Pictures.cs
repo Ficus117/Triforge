@@ -32,8 +32,19 @@ public sealed partial class GraphicsRegistry
     /// frame (its pieces, hidden for the look), drawn again (a look that adds to the game's picture instead of
     /// replacing it).
     /// </summary>
-    public void DrawGamePicture() =>
-        DrawPieces(LookRunner.Pieces, p => SpriteChars(p.Char, p.Size, p.Attr >> 1 & 7));
+    public void DrawGamePicture() => DrawPieces(LookRunner.Pieces, PieceImage);
+
+    // a piece's picture, made once for the same graphics in the same colors
+    private readonly System.Collections.Generic.Dictionary<ulong, ModImage> _pieces = new();
+    private ModImage PieceImage(LookRunner.Piece p)
+    {
+        ulong key = CharsKey(p.Char, p.Size, p.Attr >> 1 & 7);
+        if (_pieces.TryGetValue(key, out var img))
+            return img;
+        if (_pieces.Count > 512)
+            _pieces.Clear();
+        return _pieces[key] = SpriteChars(p.Char, p.Size, p.Attr >> 1 & 7);
+    }
 
     /// <summary>
     /// Inside a look's drawing: the squares the game made its picture of the actor with this frame, the first in front of the next ones.
@@ -47,7 +58,7 @@ public sealed partial class GraphicsRegistry
     /// it back as it is, moved, turned, in other colors (<c>piece with { X = piece.X + 8 }</c>), or null to leave it out (a shadow, a weapon).
     /// </summary>
     public void DrawGamePicture(System.Func<GamePiece, GamePiece?> change) =>
-        DrawPieces(LookRunner.Changed(change), p => SpriteChars(p.Char, p.Size, p.Attr >> 1 & 7));
+        DrawPieces(LookRunner.Changed(change), PieceImage);
 
     // OAM pieces drawn in the game's order: all at the actor's depth (the lowest piece's bottom), the first OAM entry in front of the
     // next ones, as the PPU shows them (each piece put in by its own bottom, a boss's overlapping rings would mix their halves).
@@ -178,7 +189,10 @@ public sealed partial class GraphicsRegistry
     /// of the game's view): it shows wherever the game shows its backdrop color (nothing of its layers there), e.g.
     /// a sky, or under a room or an area made without floor. Pictures drawn later this frame are in front.
     /// </summary>
-    public void DrawBackdrop(ModImage image, int frame, int x, int y, bool flipX = false, bool flipY = false)
+    public void DrawBackdrop(ModImage image, int frame, int x, int y, bool flipX = false, bool flipY = false) =>
+        Behind(image, frame, x, y, flipX, flipY, world: false);
+
+    private void Behind(ModImage image, int frame, int x, int y, bool flipX, bool flipY, bool world)
     {
         if (image == null)
             return;
@@ -186,7 +200,7 @@ public sealed partial class GraphicsRegistry
         s_back.Add(new Ppu.ExtObj
         {
             Image = image.Pixels, SrcX = sx, SrcY = sy, Width = image.FrameWidth, Height = image.FrameHeight,
-            X = x, Y = y, HFlip = flipX, VFlip = flipY,
+            X = x, Y = y, HFlip = flipX, VFlip = flipY, World = world,
         });
     }
 
@@ -200,9 +214,12 @@ public sealed partial class GraphicsRegistry
     public void HideGameLayers(bool background, bool foreground) =>
         s_hidden |= (byte)((background ? 2 : 0) | (foreground ? 1 : 0));
 
-    /// <summary>Same as <see cref="DrawBackdrop"/> at a world position (it scrolls with the view).</summary>
-    public void DrawBackdropWorld(ModImage image, int frame, int x, int y) =>
-        DrawBackdrop(image, frame, x - BG2HOFS_copy2, y - BG2VOFS_copy2);
+    /// <summary>
+    /// Same as <see cref="DrawBackdrop"/> at a world position: it goes with the ground, in the pictures the game's motion smoothing
+    /// adds between two frames too (a floor, a pit's bottom, the sea under a bridge).
+    /// </summary>
+    public void DrawBackdropWorld(ModImage image, int frame, int x, int y, bool flipX = false, bool flipY = false) =>
+        Behind(image, frame, x - BG2HOFS_copy2, y - BG2VOFS_copy2, flipX, flipY, world: true);
 
     /// <summary>
     /// Fills the whole view's backdrop with a frame of a picture repeated, shifted by (offsetX, offsetY): e.g. a
@@ -213,9 +230,10 @@ public sealed partial class GraphicsRegistry
         if (image == null)
             return;
         int w = image.FrameWidth, h = image.FrameHeight;
-        int left = -Ppu.kPpuExtraLeftRight, right = 256 + Ppu.kPpuExtraLeftRight;
-        int x0 = left + (((offsetX - left) % w) + w) % w - w, y0 = ((offsetY % h) + h) % h - h;
-        for (int y = y0; y < 240; y += h)
+        var ppu = ZeldaRtl.Env.ppu;
+        int left = -ppu.roomSide, right = 256 + ppu.roomSide, bottom = ppu.roomLines, top = -ppu.moreRows;
+        int x0 = left + (((offsetX - left) % w) + w) % w - w, y0 = top + (((offsetY - top) % h) + h) % h - h;
+        for (int y = y0; y < bottom; y += h)
             for (int x = x0; x < right; x += w)
                 DrawBackdrop(image, frame, x, y);
     }

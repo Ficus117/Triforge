@@ -171,7 +171,7 @@ public sealed partial class TileRegistry
             var (shiftX, shiftY) = plane == 0 ? (ppu.bg1ShiftX, ppu.bg1ShiftY) : (ppu.viewShiftX, ppu.viewShiftY);
             int left = ppu.extBgWorldX[plane] + ((ppu.bgLayer[plane].hScroll - ppu.extBgWorldX[plane] << 22) >> 22) + shiftX - ppu.extraLeftRight - kPast;
             int top = ppu.extBgWorldY[plane] + ((ppu.bgLayer[plane].vScroll - ppu.extBgWorldY[plane] << 22) >> 22) - shiftY - kPast;
-            int right = left + 256 + 2 * (ppu.extraLeftRight + kPast), bottom = top + 240 + 2 * kPast;
+            int right = left + 256 + 2 * (ppu.extraLeftRight + kPast), bottom = top + ppu.roomLines + 2 * kPast;
             for (int y = top & ~7; y < bottom; y += 8)
                 for (int x = left & ~7; x < right; x += 8)
                 {
@@ -199,7 +199,7 @@ public sealed partial class TileRegistry
         {
             Array.Clear(s_overlay);
             var (left, top) = ppu.OverlayPlace(-ppu.extraLeftRight, 0);
-            int across = Math.Min(64, (256 + 2 * ppu.extraLeftRight >> 3) + 2), down = 240 / 8 + 2;
+            int across = Math.Min(64, (256 + 2 * ppu.extraLeftRight >> 3) + 2), down = Math.Min(64, ppu.roomLines / 8 + 2);
             for (int ty = 0; ty < down; ty++)
                 for (int tx = 0; tx < across; tx++)
                 {

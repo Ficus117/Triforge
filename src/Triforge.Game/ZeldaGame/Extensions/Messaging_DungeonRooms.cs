@@ -88,7 +88,7 @@ public static partial class Messaging
     /// <summary>The quarters of a dungeon's room Link has been in, the same bits: those the game file has, and those since he came in
     /// when he is there (in a mod's copy of the room, its number's low byte the room's).</summary>
     internal static int DungeonRoomSeen(int dung, int room) =>
-        (Get_save_dung_info(room) | (dung == DungeonHere && player_is_indoors != 0 && room == (dungeon_room_index & 0xff) ? dung_quadrants_visited : 0)) & 0xf;
+        (Get_save_dung_info(room) | (dung == DungeonHere && player_is_indoors != 0 && room == (RoomStore.Here & 0xff) ? dung_quadrants_visited : 0)) & 0xf;
 
     /// <summary>The picture of <see cref="DungeonFloorTiles"/>, 80 x 80, with the map's own graphics and colors from the game's data.</summary>
     internal static Ppu.ExtImage DungeonFloorPicture(ushort[] tiles) => DungeonFloorPicture(DungeonHere, tiles);
@@ -102,7 +102,7 @@ public static partial class Messaging
     }
 
     /// <summary>The room Link is in, as the map shows it (three rooms stand for others there).</summary>
-    internal static int DungeonMapRoom() => DungeonMapRoom(dungeon_room_index) & 0xff;
+    internal static int DungeonMapRoom() => DungeonMapRoom(RoomStore.Here) & 0xff;
     internal static int DungeonMapRoom(int room)
     {
         int at = Array.IndexOf(kDungMap_Tab21, (ushort)room);

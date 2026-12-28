@@ -68,6 +68,7 @@ internal static class ReplayPlayer
     public static void Open(string name, ReplayRecording recording, BugReport.Story story, int at, bool paused)
     {
         End();
+        BenchmarkMaker.Forget();
         UiScreens.CloseAll();   // (the options it was opened from)
         (Name, s_original, s_story) = (name, recording, story);
         (Paused, SpeedAt) = (paused, 3);
@@ -135,6 +136,17 @@ internal static class ReplayPlayer
         }
         s_goal = at;
     }
+
+    /// <summary>To there by playing every frame, from no state of the recording's on the way (but where the game was changed by one).</summary>
+    public static void Through(int at)
+    {
+        if (s_goal < 0 && !s_live && at > Done)
+            s_goal = Math.Min(at, Total);
+    }
+
+    /// <summary>What it is played with now.</summary>
+    public static ReplaySetup Setup => s_parts[s_part].Setup;
+    public static ReplayAbout About => s_original.About;
 
     /// <summary>A frame back or forward. Forward with the buttons chosen: others than the recording's take the place of what followed.</summary>
     public static void Step(int way, int buttons = -1)
@@ -211,6 +223,7 @@ internal static class ReplayPlayer
         }
         catch (Exception ex) when (ex is InvalidDataException or EndOfStreamException or InvalidOperationException) { problems = new() { ex.Message }; }
         (s_part, s_at) = (part, at);
+        BenchmarkMaker.Jumped();
         if (Replay.Playing)
         {
             foreach (string d in problems)
@@ -219,7 +232,7 @@ internal static class ReplayPlayer
         }
         End();
         UiScreens.CloseAll();
-        UiScreens.Open(new ConfirmScreen(new Question("This replay cannot be played", string.Join(" ", problems), Array.Empty<(string, string)>(), null, "OK"), () => { }));
+        UiScreens.Open(new ConfirmScreen(new Question(Language.Say("This replay cannot be played"), string.Join(" ", problems), Array.Empty<(string, string)>(), null, "OK"), () => { }));
         return false;
     }
 
@@ -246,7 +259,7 @@ internal static class ReplayPlayer
             Add(goesOn: true, s_parts[s_part].Setup, s_parts[s_part].From + s_at);
         bool music = ZeldaRtl.MusicPlayingHeard;
         ZeldaRtl.MusicPlayingGiven = music ? 1 : 0;   // the frame takes what is kept
-        s_parts[s_part].Frames.Add(new FrameInput((ushort)buttons, music, Replay.Controls));
+        s_parts[s_part].Frames.Add(new FrameInput((ushort)buttons, music, Replay.Controls, Replay.Pointer));
         Total++;
         return buttons;
     }
@@ -368,7 +381,38 @@ internal static class ReplayPlayer
             UiScreens.Open(new ReplayControls());
     }
 
-    private static void End()
+    /// <summary>What is played now, put aside for another game to be played here (a benchmark), and how it was.</summary>
+    internal sealed record Aside(string Name, ReplayRecording Original, List<ReplayPart> Parts, BugReport.Story Story, int Part, int At, int Parted, int EditedFrom, bool Edited, int SpeedAt, ZeldaRtl.GameSnapshot State);
+
+    /// <summary>Null: nothing is played.</summary>
+    public static Aside PutAside()
+    {
+        if (!Active)
+            return null;
+        Hold();
+        var a = new Aside(Name, s_original, s_parts, s_story, s_part, s_at, s_parted, s_editedFrom, Edited, SpeedAt, ZeldaRtl.CaptureState());
+        End();
+        return a;
+    }
+
+    /// <summary>It is played again from where it was, paused. The controls open by themselves.</summary>
+    public static void Back(Aside a)
+    {
+        (Name, s_original, s_parts, s_story, Edited, s_editedFrom, SpeedAt) = (a.Name, a.Original, a.Parts, a.Story, a.Edited, a.EditedFrom, a.SpeedAt);
+        (s_live, s_goal, s_next, s_chosen, Paused) = (false, -1, -1, -1, true);
+        s_kept.Clear();
+        Count();
+        if (a.At >= s_parts[a.Part].Frames.Count)   // (at a part's end: the way there again)
+        {
+            (s_part, s_at) = (a.Part, a.At);
+            Go(Done, afresh: true);
+        }
+        else if (Restore(a.Part, a.At, a.State))
+            s_parted = a.Parted;
+    }
+
+    /// <summary>It is no longer played: the player's own saves are back.</summary>
+    public static void End()
     {
         if (!Active)
             return;
@@ -438,7 +482,7 @@ internal static class ReplayPlayer
     {
         if (!Active || UiScreens.IsOpen || s_goal < 0 && Now > s_hintUntil)
             return;
-        string text = s_goal >= 0 ? "Going to that moment..." : s_live ? "The game is yours. L3 or Tab: back to the replay" : "L3 or Tab: controls";
+        string text = s_goal >= 0 ? Language.Say("Going to that moment...") : s_live ? Language.Say("The game is yours. L3 or Tab: back to the replay") : Language.Say("L3 or Tab: controls");
         Say(p, text);
     }
 

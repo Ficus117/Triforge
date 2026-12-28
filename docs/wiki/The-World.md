@@ -66,11 +66,41 @@ Game.World.Rooms[cave].Set(room);
 
 A room is 512 x 512 pixels. A bigger one joins several, played as one: `Game.World.Rooms.SetBigRoom`. Link walks from one to the next
 with no transition, and each keeps what is its own: its keys, its doors, its switches, the enemies beaten there. `Game.World.Room` is the
-one he is in.
+one he is in, and `Game.Events.World.RoomChanged` tells each time he walks into another. A room that opens once cleared waits for the enemies of all of
+them.
 
 A room may be defined, or changed, at any time: the next time Link enters it, he finds it as it was last given. Its blocks and its lamps are
 followed even while he is in the dungeon. For a room made again at each visit, `ForgetState` first: its chests are shut again, its
 enemies back.
+
+### One of the game's rooms, made again
+
+A mod's room may be one of the game's: drawn another way, put elsewhere, joined with others. `StandsFor` says which one:
+
+```csharp
+var game = Game.World.Rooms[RoomId.KakarikoTavernAndInn];
+var mine = Game.World.Rooms[Game.World.Rooms.NewId(bank: 34)];
+mine.Set(game.Original);                    // to change as you like: walls, floor, neighbors
+mine.StandsFor = game.Id;
+```
+
+Its chests are then the game's: opened in one, open in the other. The same goes for its keys, its doors, its pots, the enemies beaten there and the boss. `Game.World.Room`,
+the events and the items' sources name the game's room, so a randomizer or a tracker works in it with nothing to change. `Game.World.LoadedRoom` is the mod's.
+Keep its chests, its sprites and its first four doors in the order of the game's room.
+
+## Hidden traps
+
+Falling floors, Wallmasters, cannon balls, Stalfos that rise around Link: the game keeps eight places for them, `Game.World.Traps`.
+
+```csharp
+// no Wallmaster, and an ambush in the middle of Eastern Palace's first room
+Game.Events.World.RoomEntered.Subscribe(e =>
+{
+    foreach (var trap in Game.World.Traps.Where(t => t.Kind == TrapKind.Wallmasters))
+        trap.Remove();
+});
+Game.World.Rooms[RoomId.EasternPalace1FEntrance].Change(d => d.Sprites.Add(RoomSprite.OfTrap(TrapKind.StalfosAmbush, 15, 12)));
+```
 
 ## Entrances and exits
 
@@ -109,6 +139,22 @@ var plank = context.LoadImage("Content/plank.png", 16, 16);
 Game.World.Areas[AreaId.LinksHouse].SetPicture(22, 30, plank, behavior: TileBehavior.Floor);
 ```
 
+### Tiles of another area
+
+Each area shows the tiles with its own graphics and colors: the hedges, the signs and the houses of a village are something else in the
+mountains. A tile can keep the look another area gives it, its water moving. Kakariko's weathervane in front of the castle:
+
+```csharp
+var castle = Game.World.Areas[AreaId.HyruleCastle];
+var village = Game.World.Areas[AreaId.Kakariko];
+for (int y = 0; y < 4; y++)
+    for (int x = 0; x < 3; x++)
+        castle.SetTile(18 + x, 27 + y, village.OriginalTile(31 + x, 24 + y), AreaId.Kakariko);
+```
+
+What Link meets there is the tile's own, as anywhere. `Game.World.Tiles.SetLook` gives a look to tiles that are there already, in the
+game's world or in a mod's, and `null` takes it back.
+
 `Game.World.Tiles.BehaviorAt(x, y)` says what the tile at a world pixel does, the game's or a mod's, and `ShownAt(x, y)` what it shows.
 `Game.World.Tiles.Recolor` gives the game's own tiles other colors: see [Graphics](Graphics#the-scenery-in-other-colors).
 
@@ -141,6 +187,17 @@ palace.HasBigKey = true;
 palace.HasMap = true;
 context.Log($"{palace.Name}: {palace.Keys} keys, prize {palace.Prize}");
 ```
+
+Once its boss is beaten, a dungeon can leave any item at all instead of its pendant or its crystal:
+
+```csharp
+bool taken = false;    // (kept in your mod's own data of the game file)
+Game.World.Dungeons[DungeonId.EasternPalace].OwnPrize =
+    new OwnPrize(ReceiptId.Hookshot, () => taken) { Touched = () => taken = true };
+```
+
+The item falls where the prize does. Link lifts it with the fanfare, the dungeon counts as finished, and he walks out as usual.
+`Picture` shows another image for it. `null` gives the dungeon its own prize back.
 
 A dungeon of a mod's own is made with `context.CreateDungeon`: its name, its rooms by floor, its boss room.
 

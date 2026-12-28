@@ -24,6 +24,18 @@ public static class Behaviors
     public static MoveBehavior Chase(int speed, IPlaced target = null) =>
         new SteerBehavior((a, d, blocked) => a.SetVelocityToward(target ?? Game.Link, speed));
 
+    /// <summary>
+    /// Goes to the target by a way of its own, around walls, pits and water (<see cref="Sprite.WalkTo(IPlaced, int, int, Func{int, int, bool})"/>). When
+    /// there is no way it goes as near as it can. <paramref name="reach"/>: how far from itself it looks for one, in pixels
+    /// (<see cref="Sprite.FindWay"/>).
+    /// </summary>
+    public static MoveBehavior Hunt(int speed, IPlaced target = null, int reach = 512) =>
+        new SteerBehavior((a, d, blocked) =>
+        {
+            if (a is Sprite s) s.SteerTo(target ?? Game.Link, speed, reach);
+            else a.SetVelocityToward(target ?? Game.Link, speed);
+        });
+
     /// <summary>Runs away from the target.</summary>
     public static MoveBehavior Flee(int speed, IPlaced from = null) =>
         new SteerBehavior((a, d, blocked) => a.SetVelocityAwayFrom(from ?? Game.Link, speed));
@@ -108,6 +120,34 @@ public static class Behaviors
         return new ShootBehavior(projectile, Math.Max(1, every), speed, range, target);
     }
 
+    /// <summary>
+    /// <see cref="Shoot"/>, at the place where the target will be when the shot gets there, by how it has been moving.
+    /// </summary>
+    /// <param name="projectile">What is shot.</param>
+    /// <param name="every">Frames from one shot to the next.</param>
+    /// <param name="speed">The shot's speed, in 1/16 pixel per frame.</param>
+    /// <param name="range">Only when the target is within so many pixels (0: any).</param>
+    /// <param name="target">Whom it shoots at (left out: its squad's target, or Link).</param>
+    /// <param name="skill">How well it judges: 1 right where the target will be, 0.5 half as far ahead, 0 where it is now.</param>
+    public static Behavior ShootAhead(Shot projectile, int every, int speed, int range = 0, IPlaced target = null, double skill = 1)
+    {
+        ArgumentNullException.ThrowIfNull(projectile);
+        return new ShootBehavior(projectile, Math.Max(1, every), speed, range, target, skill);
+    }
+
+    /// <summary>Stays where it is and looks around, turning every <paramref name="turnEvery"/> frames: a guard, a lookout.</summary>
+    public static MoveBehavior Watch(int turnEvery = 50) =>
+        new SteerBehavior((a, d, blocked) =>
+        {
+            a.VelocityX = a.VelocityY = 0;
+            if (d.Timer-- <= 0)
+            {
+                d.Timer = turnEvery;
+                d.Index = d.Index + 1 & 3;
+            }
+            a.Facing = d.Index switch { 0 => Facing.Down, 1 => Facing.Left, 2 => Facing.Up, _ => Facing.Right };
+        });
+
     /// <summary>Several behaviors each frame, in order (the moving ones run the game's look once).</summary>
     public static Behavior All(params IBehavior[] parts) => new AllBehavior(parts);
 
@@ -133,29 +173,40 @@ public static class Behaviors
 
     private sealed class ShootBehavior : Behavior
     {
-        private readonly CreatureType _projectile;
+        private readonly Shot _projectile;
         private readonly int _every, _speed, _range;
         private readonly IPlaced _target;
+        private readonly double _ahead;
 
-        public ShootBehavior(CreatureType projectile, int every, int speed, int range, IPlaced target) =>
-            (_projectile, _every, _speed, _range, _target) = (projectile, every, speed, range, target);
+        public ShootBehavior(Shot projectile, int every, int speed, int range, IPlaced target, double ahead = 0) =>
+            (_projectile, _every, _speed, _range, _target, _ahead) = (projectile, every, speed, range, target, ahead);
 
-        private sealed class Clock { public int Frames; }
+        private sealed class Clock
+        {
+            public int Frames;
+            public readonly TargetTrack Track = new();
+        }
 
         public override void Update(Actor a)
         {
             var c = Data<Clock>(a);
+            var t = _target ?? (a is Sprite s && Squad.MemberOf(s) is { Target: { } own } ? own : Game.Link);
+            if (_ahead > 0)
+                c.Track.Follow(t);
             if (++c.Frames < _every)
                 return;
-            var t = _target ?? Game.Link;
             if (_range > 0 && a.DistanceTo(t) > _range)
                 return;
             c.Frames = 0;
             int floor = a.Floor;
-            _projectile.Spawn(a.X, a.Y, p =>
+            _projectile.Type.Spawn(a.X, a.Y, p =>
             {
                 p.Floor = floor;
-                p.SetVelocityToward(t, _speed);
+                if (p is Sprite made && a is Sprite maker)
+                    ZeldaGame.SpriteMakers.Set(made.Slot, maker.Slot);
+                _projectile.MakeReady(p);
+                var (x, y) = _ahead > 0 ? c.Track.Ahead(p, t, _speed, _ahead) : (t.X, t.Y);
+                p.SetVelocityToward(x, y, _speed);
                 p.FaceMovement();
             });
         }

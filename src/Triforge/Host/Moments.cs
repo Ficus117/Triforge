@@ -80,7 +80,7 @@ internal sealed class Moments
         if (++_for < kSteady)
             return;
         _for = 0;
-        if (Directory.Exists(Folder) && Directory.EnumerateFiles(Folder, "*.tfclip").Any())
+        if (_from == null && Directory.Exists(Folder) && Directory.EnumerateFiles(Folder, "*.tfclip").Any())   // (once: the disk is not to be asked while the game is played)
         {
             _done = true;
             return;

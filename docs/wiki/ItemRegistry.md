@@ -31,6 +31,7 @@ Link's items and equipment ([Game.Items](Game)), by kind or by name.
 | `ItemLooks Looks { get; }` | Game sprites lying there that give an item, and the item they show. |
 | `ModItemRegistry Mods { get; }` | The mods' items: their types, which Link has, which is on Y. |
 | `IReadOnlyList<DungeonPrize> Pendants { get; }` | The three pendants (1 Courage, 2 Power, 3 Wisdom): whether Link has each ([DungeonPrize.Has](DungeonPrize)), their pictures. |
+| `ItemPlaces Places { get; }` | The places where there is something to find, as the mod that moves the items about (the Randomizer) tells them. |
 | `ModImage RupeeIcon { get; }` | The HUD's rupee, as by the rupee counter. 8 x 8. |
 | `IReadOnlyList<Item> YItems { get; }` | The Y items in the item menu's order (the Bottle stands for the four [ItemRegistry.Bottles](ItemRegistry)). |
 
@@ -52,4 +53,4 @@ Link's items and equipment ([Game.Items](Game)), by kind or by name.
 | `void SetGift(SpriteId giver, ReceiptId gift, ReceiptId instead)` | What a person (or any sprite: the old man, the smithy, the shop's potion...) gives Link instead of one of the game's gifts: when the sprite of type `giver` hands `gift` over, Link receives `instead`. Chests are not gifts (their content: the room's [RoomChest](RoomChest)). |
 | `void SetHeldPicture(ReceiptId item, string path)` | The picture Link holds up when he receives one of the game's items, a picture file given by its full path (a mod's: [ModContext.PathOf](ModContext); PNG, any size, drawn 16 pixels high in true colors). For every game file. |
 
-**Types used here:** [Bottle](Bottle), [DungeonPrize](DungeonPrize), [Equipment](Equipment), [HeartColor](HeartColor), [Inventory](Inventory), [Item](Item), [ItemFunctions](ItemFunctions), [ItemId](ItemId), [ItemLooks](ItemLooks), [MenuPicture](MenuPicture), [ModImage](ModImage), [ModItemRegistry](ModItemRegistry), [ReceiptId](ReceiptId), [SpriteId](SpriteId)
+**Types used here:** [Bottle](Bottle), [DungeonPrize](DungeonPrize), [Equipment](Equipment), [HeartColor](HeartColor), [Inventory](Inventory), [Item](Item), [ItemFunctions](ItemFunctions), [ItemId](ItemId), [ItemLooks](ItemLooks), [ItemPlaces](ItemPlaces), [MenuPicture](MenuPicture), [ModImage](ModImage), [ModItemRegistry](ModItemRegistry), [ReceiptId](ReceiptId), [SpriteId](SpriteId)

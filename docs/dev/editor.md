@@ -109,6 +109,11 @@ Each map drawn is kept. Every version the game plays draws (checked: USA, France
   properties). **Alt+click** takes what is under the mouse as the brush (a tile, a drag: a block of tiles; a sprite or a
   secret; a room's piece); the menu has it too (Take what is here). The right button pressed while the left paints or
   draws keeps the stroke (one step in Undo), then is ignored until both are up.
+- The interface's size (`Views/UiSize.cs`, View › Interface size, 100 to 300 %, kept in `LauncherData/editor-settings.json`): every window's
+  content is drawn bigger by a `LayoutTransformControl` put in its template, its measures (written for 100 %) multiplied as it opens, within the
+  screen; the lists, menus and tips follow (`Popup.InheritsTransform`, Theme.axaml). A size of the window (`Bounds` of a `Window`, a place of the
+  mouse in it) is divided by `UiSize.Scale` before it is used inside. The map keeps its own zoom, so its pixels stay even (`MapZoom`). Self test
+  `--uisize` (pictures at each size, the map's tile under the mouse, the tour, a list and the menus).
 - The view: the **wheel** zooms where the mouse is (0.25× to 8×), the **middle button** or **Space + left** moves the
   map, **Fit** (F, Ctrl+0) the whole map in the window, + / - , Ctrl+1..8 a zoom; the map in the middle of the view when
   it is smaller; the grid drawn from 6 pixels a cell.
@@ -546,10 +551,11 @@ out, the game never gets there) to be another (the database file's `"gifts"`: "t
 `Player.ItemGiving`) - and what it says, each message of the game's with Edit (the Texts page at it); the Texts page
 says who says a message (MainWindow.UsedBy). **Speed** (Stats, a character's): how fast it moves, 25-250 % of the
 game's (the database file's `"speed"`: `SpriteType.Speed`, the game's `IEnemyRules.SpriteSpeeds` by type, each move of
-Sprite_MoveX / Sprite_MoveY; not its jumps). **Its parts** (Stats, a boss of several sprites: Arrghus and its puffs,
+Sprite_MoveX / Sprite_MoveY; not its jumps). **Size**: 25-400 % of the game's (`"size"`: `ActorType.Scale`, a variant's
+`SpriteVariant.Scale`): its picture from its feet up and its hit box; the walls stop it as the game's. **Its parts** (Stats, a boss of several sprites: Arrghus and its puffs,
 Kholdstare and its shell and ice, Vitreous and its eyes, Trinexx's heads): each part's hit points. **Duplicate** (any
 enemy, boss, person, trap): a sprite of the game data's own made from it - its type's behavior and pictures, its own
-name, hit points, strength, speed, drops and colours (its weaknesses its type's) - a card of its own (Remove takes it
+name, hit points, strength, speed, size, drops and colours (its weaknesses its type's) - a card of its own (Remove takes it
 away); the Place panel lists it under its kind, the map's sprite its type's in the game's lists with its number on it
 in the editor (RmSprite / OwSprite.Variant, kept by moving, copying, Undo), the database file's `"variants"` (number:
 base and numbers) and `"placed"` (where: "r:room:x:y" a room's tile, "a:area:x:y" an area's tile, written from the
@@ -770,10 +776,14 @@ as the events book; without it the original game is unchanged.
   room's pieces, sprites, pots, chests and properties, the game's tables, each message, against the original game data;
   **Put the game's back** for each (a step of the journal: Ctrl+Z takes it back). What the original has not (made
   places, events with commands, common events, new messages) listed, a click away; the database: its own window.
-- **Export / Import** (Views/MainWindow.Share.cs): the map open (an area's tiles, sprites, secrets; a room's pieces,
-  blocks, torches, sprites, pots, chests, properties) with its events (`.tfmap`), or its events alone (the chosen ones,
-  else all: `.tfevents`), JSON; imported onto the map open (an area of the same size, a room), its events added with
-  new numbers, one step.
+- **Export / Import** (Views/MainWindow.Share.cs): the map open (an area's tiles, upper layer, sprites, secrets; a room's
+  pieces, blocks, torches, sprites, pots, chests, properties; a map of the project's own: its `BookMap`, its tileset with
+  its PNG in base 64 or its surfaces' recipes) with its events (`.tfmap`), or its events alone (the chosen ones, else all:
+  `.tfevents`), JSON. Imported onto the map open (an area of the same size, a room, a map of one's own: `WhyNotHere`), or as
+  a new map of the project's (`ImportTo.New`); asked when there is a choice (`AskWhere`). Its events are added with new
+  numbers; their doors to maps of one's own follow the map itself and the maps of the same names (`Doors`), the others are
+  said. A tile this game data does not have becomes the ground, and is counted. A tileset already there (same picture,
+  same types) is used again. One step.
 - **Save the map as a picture**: the map as the editor draws it, a PNG.
 - **Languages** (GameEngine.Languages / UseLanguage, GameTexts.Language): every language of the game data's dialogue
   (kDialogueMap); the Texts page chooses the one edited (its messages read the first time, the engine's dialogue and
@@ -852,7 +862,7 @@ else its place alone ("North-west room"; a number when two share it). Rooms outs
   maps. A map or a folder is dragged into another folder. "+ New map" and the folder button below.
 - **New map / Map properties** (one window, RPG Maker's): name, folder, kind (Outside; House and Dungeon open the new
   place window), size in tiles (16 × 15 to 256 × 256, presets), the game area its tiles come from (cards of the most
-  used, any area in a list; also "Tiles from" at the top of the palette), its music (the area's, or any track), its
+  used, any area in a list), its music (the area's, or any track), its
   weather (none, rain, snow: WorldBook.AfterFrame plays them when Link comes in). A new size keeps the tiles from the
   top left, the new ones the ground.
 - **The places made** (dungeons, houses, caves: BookPlace.Folder, zelda3_rooms.json) are in the project's folders beside
@@ -1094,8 +1104,39 @@ The overhaul (2026-11-16, I Wanna Maker's way):
    `--projects` checks each refusal and the arguments (45 OK), `--fix11` the real game's project (15 OK); the real game
    run hidden with them: `testhere: ready: at the game's start (map 1, Link on tile 5,6)`.
 
-### Surface blends (local-recipe prototype)
+### Blend surfaces (Azakaela Redfire)
 
-In a project field on the Lower layer, select Blend surfaces beside the Terrain brush. The palette's surface dropdown offers the six original surface textures (dirty grass, dry dirt, rocky ground, gravel, sand and mud), and Restore local ground. Drag to paint walkable ground. Adjacent materials share a quadratic, dithered seam derived from the original terrain tool and the local palette. For a sampled surface, choose a static tile from the palette (the artwork is used, not its collision), or right-drag a two-tile ground/material sample. Existing events, the start tile, occupied upper layers, other scenery, and imported PNG tilesets are protected. One stroke is one undo. The sampled edge brush and surface material brush are deliberately separate styles in this prototype.
+On a map of the project's (lower layer), beside the terrain brush: a list above the palette offers the six surfaces of the
+author's own tools (dirty grass, dry dirt, rocky ground, gravel, sand, mud) and Restore local ground. Adjacent surfaces share a
+quadratic, dithered seam (`RegionMaterial.RegionEdge`). "Sampled ground and surface": a static tile of the palette (its picture,
+not what Link meets), or a two-tile right-drag, ground then surface, with a shaded edge (`SurfaceRecipe`, algorithm 1). Only the
+look's walkable ground is painted (`SurfaceGround`); events, the start tile, cells under the upper layer, the rest of the scenery and
+maps with a PNG tileset are left alone. One stroke is one undo.
 
-Generated tilesets contain versioned source tile numbers, material codes, positions and neighbor masks instead of raster art. Both the editor and game reconstruct them from the player's own compatible local data; the save and Share my game (.tfgame) store recipes and map IDs only. Generated pictures never enter project resources. The existing map-only .tfmap command handles native areas and rooms, not project fields; use .tfgame for this work. This is a local implementation candidate; wider biome, cliff/lake, elevation and generator integration is subsequent work. No existing project or game installation is replaced.
+- **No picture is stored.** The map's tileset holds recipes (`BookTileset.Surfaces`: source tile numbers, surface codes, neighbour
+  masks, places); the editor (`OwnOf`) and the game (`WorldBook.Apply`) both draw them from the player's own data. They go with
+  Share my game (.tfgame). A .tfmap does not hold a map of the project's.
+- **A tileset of recipes belongs to one map**: the copy of a map takes a copy of it (`OwnSurfaces`), a map deleted or given another
+  tileset takes it away (`DropLostSurfaces`), Map properties do not offer another map's. The map's look changed: the recipes' too.
+- **A stroke keeps what the map shows** (`ForgetUnusedSurfaces`): a tile goes through several recipes while the mouse grows the
+  surface. The recipes from before keep their numbers; past half of `SurfaceRecipe.MaxTiles` they are all numbered again.
+- **The undo's part `surfaces:ID`** holds the lists themselves, which no stroke changes: 220 large strokes on a map of 120 x 120
+  take 125 MB (1.5 GB with the whole book in text).
+
+### Tiles that keep another area's look
+
+A tile of a project's map has its number and, when it was taken elsewhere, the area it is shown as (`BookMap.Looks`: 64 letters, one a
+tile, the area + 1 in base 64; none: the map's own). In the editor's work it is `KeptBase + look * 0x10000 + tile` (`BookMap.Keep`, `KeptLook`, `GameTile`).
+- "Tiles from" (Views/MainWindow.TilesFrom.cs) chooses only what the palette shows, for the session, map by map. "Give the whole map this look"
+  is the map's property (`ChangeField`).
+- `Taken(area, tile)` / `GameEngine.TakeFrom`: whatever is taken keeps its area, but the area's plain ground (the tile it has most of) when it
+  looks the same: it becomes the map's own. Nothing kept is given up when the map's look changes.
+- On a game's area only plain tiles are put (it has one look).
+- In the game: `Game.World.Tiles.SetLook` (Services/TileRegistry.Looks.cs), given by `WorldBook.PutLooks`: the picture alone is redrawn, from the
+  tilemap's word there now (a bush cut: what is left of it, in the same area's look), the moving water by the game's own frame.
+
+`--tilesfrom`: 22 checks (the palette, the tiles taken and pasted, undo and redo, the save, the map's own file, the map's look changed twice, the
+paste on a game's area, the water).
+
+`--surfaceblends`: 46 checks (the six surfaces, their joins, undo and redo, the save, the archive opened and imported, the map's own
+file, the copy of a map, its look changed, its deletion). A project painted there was then played in the real game.

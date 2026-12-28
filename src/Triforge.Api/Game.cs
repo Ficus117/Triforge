@@ -37,6 +37,9 @@ public static partial class Game
     /// <summary>The sprites and ancillas there now (the game's and the mods'), as actors.</summary>
     public static ActorQuery Actors { get; } = new(LiveActors);
 
+    /// <summary>The kinds of creatures that hate each other: they hurt one another, and those with a mind of their own go for each other.</summary>
+    public static Feuds Feuds => Feuds.Instance;
+
     /// <summary>The game's rules a mod may turn around: the worlds', without a sword, the bosses', the enemies' numbers.</summary>
     public static GameRules Rules => GameRules.Instance;
 
@@ -54,6 +57,9 @@ public static partial class Game
 
     /// <summary>Replays: the game recorded from now, played back frame for frame.</summary>
     public static GameReplay Replay => GameReplay.Instance;
+
+    /// <summary>Benchmarks: a recorded playthrough the game follows by itself, and how fast this device ran it.</summary>
+    public static GameBenchmarks Benchmarks => GameBenchmarks.Instance;
 
     /// <summary>The players of the game played together: who, their colors, their Links on each other's screens.</summary>
     public static GamePlayers Players => GamePlayers.Instance;
@@ -85,6 +91,9 @@ public static partial class Game
 
     /// <summary>The player's controls: keys and controller buttons for each SNES button.</summary>
     public static GameControls Controls => GameControls.Instance;
+
+    /// <summary>The mouse over the game: where it points in the world, its buttons, its wheel.</summary>
+    public static GameMouse Mouse => GameMouse.Instance;
 
     /// <summary>The main story's rules, starting points and ending.</summary>
     public static GameStory Story => GameStory.Instance;

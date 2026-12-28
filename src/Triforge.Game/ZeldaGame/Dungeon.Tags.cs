@@ -81,7 +81,7 @@ public static partial class Dungeon
     private static ushort DungAttrWord(int p) => (ushort)(g_ram[0x12000 + p] | g_ram[0x12000 + p + 1] << 8);
     private static void SetDungAttrWord(int p, ushort v) { g_ram[0x12000 + p] = (byte)v; g_ram[0x12000 + p + 1] = (byte)(v >> 8); }
     // WORD(overworld_map_state)
-    private static ushort overworld_map_state_word { get => BitConverter.ToUInt16(g_ram, 0x200); set => BitConverter.GetBytes(value).CopyTo(g_ram, 0x200); }
+    private static ushort overworld_map_state_word { get => BitConverter.ToUInt16(g_ram, 0x200); set => BitConverter.TryWriteBytes(g_ram.AsSpan(0x200), value); }
 
     public static void Dung_TagRoutine_0x00(int k)
     {
@@ -214,8 +214,7 @@ public static partial class Dungeon
     // Used for bosses
     public static void RoomTag_PrizeTriggerDoorDoor(int k)
     {
-        int t = PrizeIsCrystal() ? link_has_crystals : link_which_pendants;
-        if (PrizeHere() && (t & PrizeBit()) != 0)
+        if (PrizeHere() && PrizeTaken())
         {
             dung_flag_trapdoors_down = 0;
             dung_cur_door_pos = 0;
@@ -242,7 +241,8 @@ public static partial class Dungeon
                 break;
             }
         }
-        v = (ushort)((dung_flag_somaria_block_switch == 0 && dung_flag_statechange_waterpuzzle == 0 && !RoomTag_CheckForPressedSwitch(out tmp)) ? 1 : 0);
+        v = (ushort)((dung_flag_somaria_block_switch == 0 && dung_flag_statechange_waterpuzzle == 0
+            && !(GameHost.World.StarsHoldDoors ? RoomTag_CheckForPressedSwitch(out tmp) : RoomTag_MaybeCheckShutters(out tmp))) ? 1 : 0);   // port: the host's word
     shortcut:
         if (v != dung_flag_trapdoors_down)
         {
@@ -354,9 +354,13 @@ public static partial class Dungeon
             return GameHost.World.PrizeBit[d];
         return d < ZeldaRtl.kDungeonCrystalPendantBit.Length ? ZeldaRtl.kDungeonCrystalPendantBit[d] : 0;
     }
+    // Port: a prize of a mod's own there, null: a pendant or a crystal.
+    public static IDungeonPrize OwnPrize() => GameHost.World.OwnPrize((cur_palace_index_x2 & 0xff) >> 1);
+    // Port: Link has the prize of the dungeon he is in.
+    private static bool PrizeTaken() => OwnPrize()?.Taken ?? ((PrizeIsCrystal() ? link_has_crystals : link_which_pendants) & PrizeBit()) != 0;
     // Port: the dungeon Link is in has a prize: the game's dungeons, a mod's one only when a mod gave it one.
     private static bool PrizeHere() =>
-        !DungeonStore.IsMod(cur_palace_index_x2) || GameHost.World.PrizeBit is { } b && ((cur_palace_index_x2 & 0xff) >> 1) < b.Length && b[(cur_palace_index_x2 & 0xff) >> 1] != 0;
+        !DungeonStore.IsMod(cur_palace_index_x2) || OwnPrize() != null || GameHost.World.PrizeBit is { } b && ((cur_palace_index_x2 & 0xff) >> 1) < b.Length && b[(cur_palace_index_x2 & 0xff) >> 1] != 0;
     // Port: a crystal rising where no maiden waits (a light world boss's room, mods' prizes): out as after a pendant.
     public static bool PrizeWithoutMaiden() => GameHost.World.PrizeCrystal != null && Array.IndexOf(kBossRooms, dungeon_room_index) < 4;
 
@@ -364,12 +368,11 @@ public static partial class Dungeon
     {
         if ((dung_savegame_state_bits & 0x8000) == 0)
             return;
-        int t = PrizeIsCrystal() ? link_has_crystals : link_which_pendants;
-        if (PrizeHere() && (t & PrizeBit()) == 0)
+        if (PrizeHere() && !PrizeTaken())
         {
             byte_7E04C2 = 128;
             int d = (cur_palace_index_x2 & 0xff) >> 1;
-            if (Sprite.Ancilla_SpawnFallingPrize(GameHost.World.PrizeFalling != null ? GameHost.World.PrizeFalling[d] : kBossFinishedFallingItem[d]) < 0)
+            if (Sprite.Ancilla_SpawnFallingPrize(OwnPrize() != null ? (byte)1 : GameHost.World.PrizeFalling != null ? GameHost.World.PrizeFalling[d] : kBossFinishedFallingItem[d]) < 0)
                 return; // Zelda bugfix. Price won't spawn if we're out of ancillas
         }
         Set_dung_hdr_tag(k, 0);
@@ -1285,7 +1288,7 @@ public static partial class Dungeon
         byte a = Get_dung_bg2_attr_table(pos);
         if (a == 0x62)
         {
-            if (dungeon_room_index == 0x65) dung_savegame_state_bits |= 0x1000;
+            if (RoomStore.Here == 0x65) dung_savegame_state_bits |= 0x1000;
             var pt = new Point16U();
             ThievesAttic_DrawLightenedHole(0, 0, ref pt);
             sound_effect_2 = 0x1b;

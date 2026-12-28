@@ -172,6 +172,9 @@ public sealed partial class ItemRegistry
 
     internal ModImage HudItemIcon(int hudItem) => Picture(Hud.IconTiles(hudItem));
 
+    /// <summary>An item's name in the menu's letters, on their own color.</summary>
+    internal ModImage HudItemName(int hudItem) => Picture(Hud.NameTiles(hudItem), 8, 2);
+
     internal ModImage IconAt(ItemId item, int level) => Picture(Hud.IconTiles((int)item, level));
 
     internal ModImage IconFromData(ItemId item, int level) =>

@@ -30,17 +30,19 @@ public interface IText
 
 /// <summary>
 /// One text of the engine's own screens (the options, the pause menu, the mods' pages, the loading screen...): its
-/// key, the text it was made with, the text shown now (a mod may change it). A text with {0}, {1}... has parts filled
+/// key, the text it was made with, the text shown now: in the player's language, or a mod's (which may change it). A text with {0}, {1}... has parts filled
 /// in when shown (<see cref="Format"/>).
 /// </summary>
 public sealed class EngineText : IText
 {
     private string _set;
+    private readonly string _spoken;   // in the player's language (Triforge.Language)
 
     internal EngineText(string key, string original, string where)
     {
         Key = key;
         Original = original ?? "";
+        _spoken = Language.Of(Original) ?? Original;
         Where = where;
     }
 
@@ -53,13 +55,13 @@ public sealed class EngineText : IText
     /// <summary>Where it shows, in words.</summary>
     public string Where { get; }
 
-    /// <summary>The text it was made with.</summary>
+    /// <summary>The text it was made with, in English.</summary>
     public string Original { get; }
 
-    /// <summary>The text shown now; set it to show another (null: the original back).</summary>
+    /// <summary>The text shown now, in the player's language when it is translated; set it to show another (null: that one back).</summary>
     public string Text
     {
-        get => _set ?? Original;
+        get => _set ?? _spoken;
         set => _set = value;
     }
 
@@ -92,6 +94,7 @@ internal static class EngineTexts
 {
     private static readonly Dictionary<string, EngineText> s_byKey = new(StringComparer.Ordinal);
     private static readonly List<EngineText> s_all = new();
+    private static readonly List<(string Text, string Where)> s_bySystem = new();
 
     static EngineTexts() { }   // every declared text made at the first use of the class
 
@@ -102,6 +105,16 @@ internal static class EngineTexts
         s_all.Add(t);
         return t;
     }
+
+    // a text that is not the same on a phone, on Linux and elsewhere
+    private static EngineText BySystem(string key, string phone, string linux, string elsewhere, string where)
+    {
+        s_bySystem.AddRange(new[] { (phone, where), (linux, where), (elsewhere, where) });
+        return Add(key, OperatingSystem.IsAndroid() ? phone : OperatingSystem.IsLinux() ? linux : elsewhere, where);
+    }
+
+    /// <summary>The texts that change with the system, as every system says them (for the translators' list, made on one of them).</summary>
+    internal static IReadOnlyList<(string Text, string Where)> OnOtherSystems => s_bySystem;
 
     /// <summary>A text by key, or null.</summary>
     public static EngineText Find(string key)
@@ -156,7 +169,7 @@ internal static class EngineTexts
 
     private static void MakeSettings()
     {
-        foreach (var tab in GameSettings.Tabs)
+        foreach (var tab in GameSettings.Tabs.Append("MODS"))
             Tab(tab);
         for (int i = 0; i < GameSettings.Tabs.Length; i++)
             foreach (var s in GameSettings.InTab(i, hidden: true))
@@ -230,7 +243,7 @@ internal static class EngineTexts
     public static readonly EngineText PauseOptions = Add("pause.options", "Options", "the pause menu");
     public static readonly EngineText PauseSave = Add("pause.save", "Save", "the pause menu");
     public static readonly EngineText PauseReset = Add("pause.reset", "Return to title screen", "the pause menu");
-    public static readonly EngineText PauseQuit = Add("pause.quit", OperatingSystem.IsAndroid() ? "Quit to the launcher" : OperatingSystem.IsLinux() ? "Quit the game" : "Quit to desktop", "the pause menu");
+    public static readonly EngineText PauseQuit = BySystem("pause.quit", "Quit to the launcher", "Quit the game", "Quit to desktop", "the pause menu");
     public static readonly EngineText PauseSaved = Add("pause.saved", "Saved", "the pause menu, once saved");
     public static readonly EngineText PauseSaveAndReset = Add("pause.saveandreset", "Save and return to title", "the pause menu's question");
     public static readonly EngineText PauseSaveAndQuit = Add("pause.saveandquit", "Save and quit", "the pause menu's question");
@@ -241,7 +254,7 @@ internal static class EngineTexts
     public static readonly EngineText PauseBack = Add("pause.back", "Back", "the pause menu's question");
     public static readonly EngineText PauseUnsaved = Add("pause.unsaved", "Your progress since the last save is not saved yet.", "the pause menu's question");
     public static readonly EngineText PauseAskReset = Add("pause.askreset", "Return to the title screen?", "the pause menu's question");
-    public static readonly EngineText PauseAskQuit = Add("pause.askquit", OperatingSystem.IsAndroid() ? "Quit to the launcher?" : OperatingSystem.IsLinux() ? "Quit the game?" : "Quit to desktop?", "the pause menu's question");
+    public static readonly EngineText PauseAskQuit = BySystem("pause.askquit", "Quit to the launcher?", "Quit the game?", "Quit to desktop?", "the pause menu's question");
     public static readonly EngineText PauseTitle = Add("pause.title", "Paused", "the pause menu: its title");
     public static readonly EngineText PauseFile = Add("pause.file", "Game file {0}", "the pause menu: the game file played ({0}: 1, 2 or 3)");
     public static readonly EngineText PauseNoFile = Add("pause.nofile", "No game file is played", "the pause menu: on the title and the file select");
@@ -309,6 +322,123 @@ internal static class EngineTexts
     public static readonly EngineText SpeedCopy = Add("speed.copy", "Copy the details", "the speed test's results: a button");
     public static readonly EngineText SpeedCopied = Add("speed.copied", "The details are copied: paste them where you want.", "the speed test's results");
     public static readonly EngineText SpeedDone = Add("speed.done", "Done", "the speed test's results: a button");
+
+    // the benchmarks: their list, one played, its results
+    public static readonly EngineText BenchTitle = Add("bench.title", "Benchmark", "the benchmarks");
+    public static readonly EngineText BenchSubtitle = Add("bench.subtitle", "How fast this device draws a recorded walk", "the benchmarks, under the title");
+    public static readonly EngineText BenchMine = Add("bench.mine", "Your own", "the benchmarks: those the player made or was given");
+    public static readonly EngineText BenchNone = Add("bench.none", "There is no benchmark yet. Mods can bring their own, and you can make one from what you just played.", "the benchmarks, when there are none");
+    public static readonly EngineText BenchNew = Add("bench.new", "Make one", "the benchmarks: the title over what makes one");
+    public static readonly EngineText BenchMakeNow = Add("bench.make.now", "From what you just played", "the benchmarks: a button");
+    public static readonly EngineText BenchMakeNowHelp = Add("bench.make.now.help", "All that you played since you opened the game is there: play the places to measure, then come here. The benchmark editor opens: mark the sections to play, cut out what is not needed, save.", "the benchmarks: a button's help");
+    public static readonly EngineText BenchMake = Add("bench.make", "From a replay file…", "the benchmarks: a button");
+    public static readonly EngineText BenchMakeHelp = Add("bench.make.help", "Opens a replay (.tfreplay) in the benchmark editor, one sent with a bug report for example.", "the benchmarks: a button's help");
+    public static readonly EngineText BenchForMods = Add("bench.formods", "For mod makers", "the benchmarks: a button");
+    public static readonly EngineText BenchForModsHelp = Add("bench.formods.help", "For a mod you are making: choose its settings that benchmarks weigh, and the benchmarks that come with it. No code is needed. Mods installed from a file are their makers' and are not in it.", "the benchmarks: a button's help");
+    public static readonly EngineText BenchEdit = Add("bench.edit", "Edit…", "a benchmark: a button");
+    public static readonly EngineText BenchEditHelp = Add("bench.edit.help", "Opens it in the benchmark editor, to change its sections or to make it again with this version of the game.", "a benchmark: a button's help");
+    public static readonly EngineText BenchPast = Add("bench.past", "Past results", "a benchmark: its results kept");
+    public static readonly EngineText BenchPastNone = Add("bench.past.none", "Not played yet.", "a benchmark: no result kept");
+    public static readonly EngineText BenchPicture = Add("bench.picture", "Picture quality", "a benchmark: how it is played");
+    public static readonly EngineText BenchPictureHelp = Add("bench.picture.help", "Mine plays it with your own settings. The others try a ready picture without touching yours.", "a benchmark: how it is played");
+    public static readonly EngineText BenchPictureMine = Add("bench.picture.mine", "Mine", "a benchmark: the player's own picture settings");
+    public static readonly EngineText BenchRate = Add("bench.rate", "Frame rate", "a benchmark: how it is played");
+    public static readonly EngineText BenchRateFree = Add("bench.rate.free", "Unlimited", "a benchmark: no FPS limit");
+    public static readonly EngineText BenchRateOwn = Add("bench.rate.own", "As I play", "a benchmark: the player's own FPS limit");
+    public static readonly EngineText BenchRateHelp = Add("bench.rate.help", "Unlimited draws as many frames as this device can: the way to compare settings, mods and devices. As I play keeps your FPS limit and VSync: the way to see if your settings are held.", "a benchmark: how it is played");
+    public static readonly EngineText BenchPasses = Add("bench.passes", "Passes", "a benchmark: how many times it is played");
+    public static readonly EngineText BenchPassesHelp = Add("bench.passes.help", "How many times it is played. Several make a surer result.", "a benchmark: how many times it is played");
+    public static readonly EngineText BenchWeigh = Add("bench.weigh", "Weigh each setting", "a benchmark: how it is played");
+    public static readonly EngineText BenchWeighHelp = Add("bench.weigh.help", "After the last pass, a few moments are drawn with each effect on, then off, to tell what it costs by itself. The settings advised are then more exact. The mods' settings too, those they allow. Takes a minute or two more.", "a benchmark: how it is played");
+    public static readonly EngineText BenchWeighing = Add("bench.weighing", "Weighing each setting", "a benchmark played: each effect is turned off in turn (its name follows)");
+    public static readonly EngineText BenchWeightSettings = Add("bench.weight.settings", "Set in: all that one setting costs, drawn with and without it. Work they share is counted in each.", "a benchmark's results: the render weight, under the list");
+    public static readonly EngineText BenchStart = Add("bench.start", "Start", "a benchmark: a button");
+    public static readonly EngineText BenchStartHelp = Add("bench.start.help", "Your own game waits and comes back as it was. Leave the game's window in front, and the device plugged in if you can. Back stops it. Nothing is sent anywhere.", "a benchmark: a button's help");
+    public static readonly EngineText BenchAbout = Add("bench.about", "{0} sections, {1} of play", "a benchmark ({0}: how many, {1}: minutes and seconds)");
+    public static readonly EngineText BenchAboutOne = Add("bench.about.one", "1 section, {0} of play", "a benchmark of a single section ({0}: minutes and seconds)");
+    public static readonly EngineText BenchFrom = Add("bench.from", "Comes with {0}.", "a benchmark ({0}: a mod's name)");
+    public static readonly EngineText BenchCannot = Add("bench.cannot", "This benchmark cannot be played", "a benchmark");
+    public static readonly EngineText BenchReady = Add("bench.ready", "Getting ready...", "a benchmark, while it is loaded");
+    public static readonly EngineText BenchWarming = Add("bench.warming", "Warming up...", "a benchmark played, before anything is measured");
+    public static readonly EngineText BenchStep = Add("bench.step", "{0}/{1}  {2}", "a benchmark played ({0}: which section, {1}: of how many, {2}: its name)");
+    public static readonly EngineText BenchStepPass = Add("bench.step.pass", "Pass {0}/{1}", "a benchmark played ({0}: which time, {1}: of how many)");
+    public static readonly EngineText BenchStopHint = Add("bench.stop", "Stop", "a benchmark played: the keys' help");
+    public static readonly EngineText BenchFailed = Add("bench.failed", "The benchmark could not run", "a benchmark");
+    public static readonly EngineText BenchTabMain = Add("bench.tab.main", "Results", "a benchmark's results: a tab");
+    public static readonly EngineText BenchTabWeight = Add("bench.tab.weight", "Render weight", "a benchmark's results: a tab");
+    public static readonly EngineText BenchTabAdvice = Add("bench.tab.advice", "Settings", "a benchmark's results: a tab");
+    public static readonly EngineText BenchTabMods = Add("bench.tab.mods", "Mods", "a benchmark's results: a tab");
+    public static readonly EngineText BenchTabMore = Add("bench.tab.more", "Details", "a benchmark's results: a tab");
+    public static readonly EngineText BenchAverage = Add("bench.average", "Average FPS", "a benchmark's results");
+    public static readonly EngineText BenchLow1 = Add("bench.low1", "1% low", "a benchmark's results");
+    public static readonly EngineText BenchLow01 = Add("bench.low01", "0.1% low", "a benchmark's results");
+    public static readonly EngineText BenchStutters = Add("bench.stutters", "Stutters", "a benchmark's results");
+    public static readonly EngineText BenchSpeed = Add("bench.speed", "Game speed", "a benchmark's results");
+    public static readonly EngineText BenchBefore = Add("bench.before", "{0} last time", "a benchmark's results ({0}: the figure of the one before)");
+    public static readonly EngineText BenchGraph = Add("bench.graph", "Time of each frame, in milliseconds", "a benchmark's results: the graph");
+    public static readonly EngineText BenchGraphGoal = Add("bench.graph.goal", "{0} FPS", "a benchmark's results: a line of the graph ({0}: pictures a second)");
+    public static readonly EngineText BenchSection = Add("bench.section", "Section", "a benchmark's results: a column");
+    public static readonly EngineText BenchWorst = Add("bench.worst", "Longest frame", "a benchmark's results: a column");
+    public static readonly EngineText BenchLimited = Add("bench.limited", "Held back by", "a benchmark's results: a column");
+    public static readonly EngineText BenchByProcessor = Add("bench.by.processor", "Processor", "a benchmark's results");
+    public static readonly EngineText BenchByCard = Add("bench.by.card", "Graphics card", "a benchmark's results");
+    public static readonly EngineText BenchByLimit = Add("bench.by.limit", "FPS limit", "a benchmark's results");
+    public static readonly EngineText BenchAll = Add("bench.all", "All sections", "a benchmark's results");
+    public static readonly EngineText BenchAstray = Add("bench.astray", "Link left the recorded path for {0}% of the time: another version of the game or of a mod plays it differently. These figures do not compare with others.", "a benchmark's results ({0}: percent)");
+    public static readonly EngineText BenchOtherConditions = Add("bench.other", "Last time was not the same: {0}.", "a benchmark's results ({0}: what changed)");
+    public static readonly EngineText BenchWeight = Add("bench.weight", "Milliseconds a frame, heaviest first", "a benchmark's results: the render weight");
+    public static readonly EngineText BenchWeightMods = Add("bench.weight.mods", "A mod's own time is also in the steps that run it, so the lines add up to more than a frame.", "a benchmark's results: the render weight");
+    public static readonly EngineText BenchNoCard = Add("bench.nocard", "This device does not tell the graphics card's times.", "a benchmark's results: the render weight");
+    public static readonly EngineText BenchAdviceGood = Add("bench.advice.good", "This device holds {0} FPS with these settings: nothing to change.", "a benchmark's results: the settings advised ({0}: pictures a second)");
+    public static readonly EngineText BenchTarget = Add("bench.target", "Target", "a benchmark's results: the keys' help, for the frame rate the settings are advised for");
+    public static readonly EngineText BenchTargetHeld = Add("bench.target.held", "Held", "a benchmark's results: under a frame rate, the device holds it now");
+    public static readonly EngineText BenchTargetWith = Add("bench.target.with", "With changes", "a benchmark's results: under a frame rate, held if some settings are changed");
+    public static readonly EngineText BenchTargetNot = Add("bench.target.not", "Out of reach", "a benchmark's results: under a frame rate the device cannot hold");
+    public static readonly EngineText BenchAdviceHeld = Add("bench.advice.held", "This device holds {0} FPS with these settings.", "a benchmark's results: the settings advised ({0}: pictures a second)");
+    public static readonly EngineText BenchAdviceNone = Add("bench.advice.none", "It does not hold {0} FPS, but no setting would change much. See Render weight and Mods for what takes the time.", "a benchmark's results: the settings advised ({0}: pictures a second)");
+    public static readonly EngineText BenchAdviceSome = Add("bench.advice.some", "To hold {0} FPS in the slowest moments:", "a benchmark's results: the settings advised ({0}: pictures a second)");
+    public static readonly EngineText BenchAdviceLess = Add("bench.advice.less", "{0} FPS is out of reach in the slowest moments, but this would make it smoother:", "a benchmark's results: the settings advised ({0}: pictures a second)");
+    public static readonly EngineText BenchAdviceSaves = Add("bench.advice.saves", "about {0} ms less", "a benchmark's results: a setting advised ({0}: milliseconds)");
+    public static readonly EngineText BenchAdviceGuess = Add("bench.advice.guess", "The 1% low should go from {0} to about {1} FPS. That is an estimate: try them, the benchmark is played again with them and nothing is changed until you keep them.", "a benchmark's results: the settings advised");
+    public static readonly EngineText BenchAdviceTried = Add("bench.advice.tried", "Tried this time: {0}. The 1% low went from {1} to {2} FPS.", "a benchmark's results: the settings tried");
+    public static readonly EngineText BenchAdviceRoom = Add("bench.advice.room", "There is room to spare: a higher picture quality may hold it too.", "a benchmark's results: the settings advised");
+    public static readonly EngineText BenchTry = Add("bench.try", "Try these settings", "a benchmark's results: a button");
+    public static readonly EngineText BenchKeep = Add("bench.keep", "Keep these settings", "a benchmark's results: a button");
+    public static readonly EngineText BenchKept = Add("bench.kept", "These settings are yours now.", "a benchmark's results");
+    public static readonly EngineText BenchAgain = Add("bench.again", "Play again", "a benchmark's results: a button");
+    public static readonly EngineText BenchCopy = Add("bench.copy", "Copy", "a benchmark's results: a button");
+    public static readonly EngineText BenchCopied = Add("bench.copied", "Copied: paste it where you want.", "a benchmark's results");
+    public static readonly EngineText BenchDone = Add("bench.done", "Done", "a benchmark's results: a button");
+    public static readonly EngineText BenchModTime = Add("bench.mod.time", "Each mod's code and drawing, in milliseconds a frame", "a benchmark's results: the mods");
+    public static readonly EngineText BenchModNone = Add("bench.mod.none", "No mod took any time.", "a benchmark's results: the mods");
+    public static readonly EngineText BenchModOwn = Add("bench.mod.own", "Measured by the mods themselves", "a benchmark's results: the mods");
+    public static readonly EngineText BenchModAverage = Add("bench.mod.average", "Average", "a benchmark's results: a column");
+    public static readonly EngineText BenchModMost = Add("bench.mod.most", "Most", "a benchmark's results: a column");
+    // the steps of a picture, in the render weight
+    public static readonly EngineText BenchStepGame = Add("bench.step.game", "The game itself", "a benchmark's results, the render weight: a step of a frame or of its picture");
+    public static readonly EngineText BenchStepMods = Add("bench.step.mods", "The mods, at each frame", "a benchmark's results, the render weight: a step of a frame or of its picture");
+    public static readonly EngineText BenchStepPpu = Add("bench.step.ppu", "The console's picture", "a benchmark's results, the render weight: a step of a frame or of its picture");
+    public static readonly EngineText BenchStepHdscene = Add("bench.step.hdscene", "HD effects: the scene read", "a benchmark's results, the render weight: a step of a frame or of its picture");
+    public static readonly EngineText BenchStepMapWater = Add("bench.step.map.water", "HD water: its shores and depth", "a benchmark's results, the render weight: a step of a frame or of its picture");
+    public static readonly EngineText BenchStepMapLight = Add("bench.step.map.light", "HD light: flames and shadows", "a benchmark's results, the render weight: a step of a frame or of its picture");
+    public static readonly EngineText BenchStepUpload = Add("bench.step.upload", "The picture sent to the card", "a benchmark's results, the render weight: a step of a frame or of its picture");
+    public static readonly EngineText BenchStepOver = Add("bench.step.over", "Over the picture", "a benchmark's results, the render weight: a step of a frame or of its picture");
+    public static readonly EngineText BenchStepLog = Add("bench.step.log", "The bug log", "a benchmark's results, the render weight: a step of a frame or of its picture");
+    public static readonly EngineText BenchStepWater = Add("bench.step.water", "HD water", "a benchmark's results, the render weight: a step of a frame or of its picture");
+    public static readonly EngineText BenchStepLights = Add("bench.step.lights", "Torches and lamps light", "a benchmark's results, the render weight: a step of a frame or of its picture");
+    public static readonly EngineText BenchStepAtmosphere = Add("bench.step.atmosphere", "Atmosphere and shadows", "a benchmark's results, the render weight: a step of a frame or of its picture");
+    public static readonly EngineText BenchStepGrade = Add("bench.step.grade", "Colors of the hour and weather", "a benchmark's results, the render weight: a step of a frame or of its picture");
+    public static readonly EngineText BenchStepUnder = Add("bench.step.under", "Mods, under the HUD", "a benchmark's results, the render weight: a step of a frame or of its picture");
+    public static readonly EngineText BenchStepInWorld = Add("bench.step.inworld", "Mods, pictures in the world", "a benchmark's results, the render weight: a step of a frame or of its picture");
+    public static readonly EngineText BenchStepShader = Add("bench.step.shader", "Shader: {0}", "a benchmark's results, the render weight: a mod's own shader ({0}: its name)");
+    public static readonly EngineText BenchStepFilter = Add("bench.step.filter", "Filter", "a benchmark's results, the render weight: a step of a frame or of its picture");
+    public static readonly EngineText BenchStepEffect = Add("bench.step.effect", "Screen effect", "a benchmark's results, the render weight: a step of a frame or of its picture");
+    public static readonly EngineText BenchStepHud = Add("bench.step.hud", "HUD", "a benchmark's results, the render weight: a step of a frame or of its picture");
+    public static readonly EngineText BenchStepBrightness = Add("bench.step.brightness", "Brightness", "a benchmark's results, the render weight: a step of a frame or of its picture");
+    public static readonly EngineText BenchStepWindow = Add("bench.step.window", "To the window", "a benchmark's results, the render weight: a step of a frame or of its picture");
+    public static readonly EngineText BenchStepAsis = Add("bench.step.asis", "The picture as it is", "a benchmark's results, the render weight: a step of a frame or of its picture");
+    public static readonly EngineText BenchStepMap = Add("bench.step.map", "World map", "a benchmark's results, the render weight: a step of a frame or of its picture");
+
     public static readonly EngineText PauseBand = Add("pause.band", "PAUSE", "the band over the game while a screen pauses it");
 
     // the options
@@ -317,7 +447,7 @@ internal static class EngineTexts
     public static readonly EngineText OptionsOff = Add("options.off", "Off", "the options' switches");
     public static readonly EngineText OptionsRestart = Add("options.restart", "restart", "the options: a setting waiting for the next start");
     public static readonly EngineText OptionsAtOnce = Add("options.atonce", "Applies at once.", "the options' help");
-    public static readonly EngineText OptionsNextStart = Add("options.nextstart", "Applies the next time the game starts.", "the options' help");
+    public static readonly EngineText OptionsNextStart = Add("options.nextstart", "Applies at the next start.", "the options' help");
     public static readonly EngineText OptionsOriginal = Add("options.original", "Original game: {0}", "the options' help ({0}: the choice)");
     public static readonly EngineText OptionsResetLine = Add("options.reset", "Original game settings", "the options: each tab's last line");
     public static readonly EngineText OptionsResetOk = Add("options.reset.ok", "Restore…", "the options: each tab's last line");
@@ -382,6 +512,7 @@ internal static class EngineTexts
     public static readonly EngineText HudLife = Add("hud.life", "Life", "a piece of the HUD, its name (options, Video, Move the HUD)");
     public static readonly EngineText HudFloor = Add("hud.floor", "Floor, big bomb", "a piece of the HUD, its name: a dungeon's floor, the big bomb's countdown (options, Video, Move the HUD)");
     public static readonly EngineText HudNotifications = Add("hud.notifications", "Messages of what is found", "a piece of the HUD, its name: the mods' cards at the right (options, Video, Move the HUD)");
+    public static readonly EngineText HudItemLine = Add("hud.itemline", "Line of items", "a piece of the HUD, its name: the items in a line while L or R is held");
     public static readonly EngineText HudButtonItems = Add("hud.buttonitems", "Items on L, R and X", "a piece of the HUD, its name (options, Video, Move the HUD)");
 
     public static readonly EngineText ButtonsTitle = Add("buttons.title", "Buttons", "the buttons (options, Controls, Change buttons)");
@@ -563,6 +694,7 @@ internal static class EngineTexts
     public static readonly EngineText FilesClosed = Add("files.closed", "This folder cannot be opened.", "the player's files");
     public static readonly EngineText FilesTooBig = Add("files.toobig", "This file is too big.", "the player's files");
     public static readonly EngineText FilesNotKept = Add("files.notkept", "The file could not be written here.", "the player's files");
+    public static readonly EngineText FilesReadOnly = Add("files.readonly", "Triforge can read this folder, not write in it.", "the player's files: a folder where no file can be kept");
     public static readonly EngineText FilesNoTaker = Add("files.notaker", "No mod opens this file", "a file given to the game that no mod takes: the card's title");
     public static readonly EngineText FilesUnread = Add("files.unread", "This file could not be read", "a file given to the game: the card's title");
     public static readonly EngineText HintAbove = Add("hints.above", "Folder above", "the keys' help");

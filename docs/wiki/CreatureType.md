@@ -19,6 +19,8 @@ The type of actors with health (sprites): adds the events of their hurts and dea
 
 | Member | What it does |
 |---|---|
+| `Abilities Abilities { get; set; }` | What it can do. The game's kinds say what their own code does; a mod may say otherwise, for a kind it gave a bow or took one from (null brings the kind's own back when set through [CreatureType.SetAbilities](CreatureType)). |
+| `Box? Body { get; set; }` | The body for touching of every sprite of this type, of any size: a box from the sprite's place, as [Sprite.Body](Sprite) (a sprite's own comes first). Null: the game's hit box, or the one a mod's type gives ([ModSpriteType.Body](ModSpriteType)). |
 | `GameEvent<ActorEventArgs> Damaged { get; }` | One of this type lost health (Amount: how much). |
 | `GameEvent<ActorEventArgs> Died { get; }` | One of this type began to die. |
 
@@ -26,8 +28,9 @@ The type of actors with health (sprites): adds the events of their hurts and dea
 
 | Member | What it does |
 |---|---|
+| `void SetAbilities(Abilities? abilities)` | Sets what it can do, null for its own. |
 | `abstract Sprite Spawn(int x, int y, Action<Sprite> onReady = null)` | Puts one in the world at a place (world pixels), set up as the game sets up its own; null when every sprite slot is taken. `onReady` runs once the game has set it up (its own set-up would undo what is changed before: its speed, its facing...), before its type's Spawned. |
 
 **From [ActorType](ActorType):** `Behavior`, `Instances`, `Kind`, `Look`, `Name`, `Properties`, `Removed`, `Scale`, `Spawned`, `ToString()`
 
-**Types used here:** [ActorEventArgs](ActorEventArgs), [GameEvent&lt;T&gt;](GameEvent-T), [Sprite](Sprite)
+**Types used here:** [Abilities](Abilities), [ActorEventArgs](ActorEventArgs), [Box](Box), [GameEvent&lt;T&gt;](GameEvent-T), [Sprite](Sprite)

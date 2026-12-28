@@ -90,7 +90,7 @@ public sealed class TitleScreen
         p.Fill(v, kBack);
         if (picture != null && File.Exists(picture)) p.Photo(picture, v);
         else p.TextCentered(name, v.Center.X, v.Y + v.Height * 0.34f, kName, UiTextSize.Title, 2.2f);
-        if (IsWaiting) p.TextCentered("Press Start", v.Center.X, v.Y + v.Height * 0.74f, kHint, UiTextSize.Normal);
+        if (IsWaiting) p.TextCentered(Language.Say("Press Start"), v.Center.X, v.Y + v.Height * 0.74f, kHint, UiTextSize.Normal);
     }
 
     /// <summary>Back to the title from anywhere (as the pause menu's Reset: a game playing is left unsaved).</summary>

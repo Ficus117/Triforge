@@ -46,7 +46,7 @@ public sealed class DisplaySettings
     public bool VSync { get; set; }
     /// <summary>Pictures per second, 0 for no limit; the game itself stays at 60 frames per second.</summary>
     public int FpsLimit { get; set; } = 60;
-    /// <summary>"4:3" (the SNES's), "auto" (the screen's shape), "16:9", "16:10", "18:9", "21:9", as the C reads it (", unchanged_sprites"
+    /// <summary>"4:3" (the SNES's), "auto" (the screen's shape), "16:9", "16:10", "18:9", "21:9", "32:9", as the C reads it (", unchanged_sprites"
     /// or ", no_visual_fixes" may follow). Applied at start.</summary>
     public string AspectRatio { get; set; } = "4:3";
     /// <summary>Sixteen more lines at the bottom. Applied at start.</summary>
@@ -55,6 +55,8 @@ public sealed class DisplaySettings
     public bool ConsoleEnemies { get; set; }
     /// <summary>How big the HUD shows, 50-175 % of the game's, as far as the picture has the room; 100: as the game has it.</summary>
     public int HudSize { get; set; } = 100;
+    /// <summary>The HUD's counters with larger numbers, a dark line around them.</summary>
+    public bool LargeNumbers { get; set; }
     /// <summary>The game's HUD at the sides of a wide picture, not where the 4:3 one ends.</summary>
     public bool HudAtEdges { get; set; }
     /// <summary>The HUD's pieces the player moved ("Life:R16,T15;Rupees:C-20,T15": from the left, the right or the centre, from
@@ -249,6 +251,8 @@ public sealed class GameFileOptions
     public bool LRCycleLimit { get; set; }
     /// <summary>The items put on L, R and X shown under the one on Y (with <see cref="ItemsOnLR"/>).</summary>
     public bool ShowLRItems { get; set; }
+    /// <summary>L or R kept down shows the items in a line, to choose from (with <see cref="ItemsOnLR"/>).</summary>
+    public bool ItemLine { get; set; }
     public bool TurnWhileDashing { get; set; }
     public bool MirrorToDarkWorld { get; set; }
     public bool SwordCollectsItems { get; set; }

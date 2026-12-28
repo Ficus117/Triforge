@@ -83,7 +83,7 @@ public class Config
     public byte ShowFps;   // port: 0 off, 1 window title, 2 on screen (top-right corner)
     public byte ShowUps;   // port: same choices for the game frames per second
     public byte ShowPlayTime;   // port: same choices for the time played on the game file
-    public byte ExtendedAspectRatio;
+    public int ExtendedAspectRatio;
     public bool ExtendY;
     // Port: the player's choice, null: none made. A wide picture shows more enemies than the game shares its sprites out for
     // (OamOverflow), so it has no limit then.
@@ -901,13 +901,15 @@ public class Config
                         h = 240; g_config.ExtendY = true;
                     }
                     else if (s == "16:9")
-                        g_config.ExtendedAspectRatio = (byte)((h * 16 / 9 - 256) / 2);
+                        g_config.ExtendedAspectRatio = (h * 16 / 9 - 256) / 2;
                     else if (s == "16:10")
-                        g_config.ExtendedAspectRatio = (byte)((h * 16 / 10 - 256) / 2);
+                        g_config.ExtendedAspectRatio = (h * 16 / 10 - 256) / 2;
                     else if (s == "18:9")
-                        g_config.ExtendedAspectRatio = (byte)((h * 18 / 9 - 256) / 2);
+                        g_config.ExtendedAspectRatio = (h * 18 / 9 - 256) / 2;
                     else if (s == "21:9")
-                        g_config.ExtendedAspectRatio = (byte)((h * 21 / 9 - 256) / 2);
+                        g_config.ExtendedAspectRatio = (h * 21 / 9 - 256) / 2;
+                    else if (s == "32:9")
+                        g_config.ExtendedAspectRatio = (h * 32 / 9 - 256) / 2;
                     else if (s == "4:3")
                         g_config.ExtendedAspectRatio = 0;
                     else if (s == "auto")
@@ -946,6 +948,8 @@ public class Config
                 return ParseBoolBit(value, ref g_config.Features0, Features.kFeatures0_SwitchLR);
             else if (Util.StringEqualsNoCase(key, "ItemSwitchLRLimit"))
                 return ParseBoolBit(value, ref g_config.Features0, Features.kFeatures0_SwitchLRLimit);
+            else if (Util.StringEqualsNoCase(key, "ItemLine"))
+                return ParseBoolBit(value, ref g_config.Features0, Features.kFeatures0_ItemLine);
             else if (Util.StringEqualsNoCase(key, "TurnWhileDashing"))
                 return ParseBoolBit(value, ref g_config.Features0, Features.kFeatures0_TurnWhileDashing);
             else if (Util.StringEqualsNoCase(key, "MirrorToDarkworld"))
@@ -1035,14 +1039,29 @@ public class Config
     }
 
     /// <summary>
+    /// Port: a fresh config, with no key and no button yet. The C reads its config once; the launcher on Android reads
+    /// it again in the same process at each option changed, and the keys added each time ended up out of room.
+    /// </summary>
+    private static void StartAfresh()
+    {
+        Instance = new Config();
+        g_config.MsuVolume = 100;  // default msu volume, 100%
+        Array.Clear(keymap_hash_first);
+        keymap_hash_size = 0;
+        Array.Clear(has_keynameid);
+        Array.Clear(joymap_first);
+        joymap_size = 0;
+        has_joypad_controls = false;
+    }
+
+    /// <summary>
     /// Port: the config from (section, key, value) lines instead of a file, as ParseConfigFile reads them: the
     /// engine's settings translated (Triforge.Engine.Settings.ConfigTranslation). A fresh config, then each line
     /// through the C's own parser, then the default keys.
     /// </summary>
     public static void Load(IEnumerable<(string Section, string Key, string Value)> lines)
     {
-        Instance = new Config();
-        g_config.MsuVolume = 100;  // default msu volume, 100%
+        StartAfresh();
         Apply(lines);
         RegisterDefaultKeys();
     }
@@ -1061,8 +1080,7 @@ public class Config
 
     public static void ParseConfigFile(string filename = null)
     {
-        Instance = new Config();
-        g_config.MsuVolume = 100;  // default msu volume, 100%
+        StartAfresh();
 
         if (filename != null || !ParseOneConfigFile("zelda3.user.ini", 0))
         {

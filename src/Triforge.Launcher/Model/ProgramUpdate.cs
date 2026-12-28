@@ -18,7 +18,8 @@ namespace Triforge.Launcher.Model;
 ///   Windows, installed by the setup: the new setup, silent, in the same folder;
 ///   Windows' zip, Linux' archive, Triforge.app: the program's own files changed one for the other;
 ///   AppImage: its one file.
-/// Not here: a Flatpak (the system's), a folder that cannot be written to, a build of the repository. The page then
+/// The 32-bit version on a 64-bit Windows is brought to the 64-bit one (<see cref="For64Bits"/>).
+/// Not here: a Flatpak (the system's software center brings it, from Triforge's repository: tools/release/flatpak-site.sh), a folder that cannot be written to, a build of the repository. The page then
 /// only leads to the download page. Android's own way: GameSystem.InstallUpdate.
 /// </summary>
 public static class ProgramUpdate
@@ -46,6 +47,13 @@ public static class ProgramUpdate
     /// <summary>The end of the name of the release's file that updates this copy ("win-x64-setup.exe"); null: this copy cannot do it by itself.</summary>
     public static string FileForThisCopy => s_copy.Value.File;
 
+    /// <summary>
+    /// The 32-bit Triforge on a computer that can run the 64-bit one: it was made for the last 32-bit Windows, but one player in
+    /// ten took it, its name read as "a PC like all others". Slower, with 2 GB for everything: its update is the 64-bit version's.
+    /// </summary>
+    public static bool For64Bits => OperatingSystem.IsWindows()
+        && RuntimeInformation.ProcessArchitecture == Architecture.X86 && RuntimeInformation.OSArchitecture == Architecture.X64;
+
     private static (Way, string) ThisCopy()
     {
         string folder = GameInstall.Folder;
@@ -56,6 +64,8 @@ public static class ProgramUpdate
         if (!SamePath(Launcher, Path.Combine(folder, "Launcher")) || !new[] { "coreclr.dll", "libcoreclr.so", "libcoreclr.dylib" }.Any(f => File.Exists(Path.Combine(Launcher, f))))
             return default;
         string arch = RuntimeInformation.ProcessArchitecture switch { Architecture.X64 => "x64", Architecture.X86 => "x86", Architecture.Arm64 => "arm64", _ => null };
+        if (For64Bits)
+            arch = "x64";
         if (OperatingSystem.IsWindows())
             return arch is not ("x64" or "x86") || !MayWrite(folder) ? default
                 : File.Exists(Path.Combine(folder, "unins000.exe")) ? (Way.Setup, $"win-{arch}-setup.exe") : (Way.Files, $"win-{arch}.zip");

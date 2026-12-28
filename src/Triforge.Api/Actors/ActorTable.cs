@@ -96,6 +96,14 @@ internal static class ActorTable
     /// </summary>
     public static Sprite Adopt(int slot, Action<Sprite> onReady)
     {
+        Sync(slot);
+        if (sprite_state[slot] == 8 && !s_pending[slot])
+        {
+            // one of the same type was taken from this slot in the same frame: that one is gone, this is another
+            sprite_state[slot] = 0;
+            Sync(slot);
+            sprite_state[slot] = 8;
+        }
         var a = At(slot);
         if (onReady != null && a != null)
         {

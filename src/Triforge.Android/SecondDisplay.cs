@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using Android.App;
 using Android.Content;
@@ -31,6 +32,8 @@ internal sealed class SecondDisplay : Java.Lang.Object, DisplayManager.IDisplayL
     private ScreenWindow _window;
     private bool _front;
     private int _asked;
+    private SecondScreenMode? _choice;
+    private readonly HashSet<int> _refused = new();   // the screens where the system let no window of the game show
 
     // the window's surface (the system's thread gives and takes it), and what the game's thread made of it
     private Surface _surface;
@@ -42,6 +45,7 @@ internal sealed class SecondDisplay : Java.Lang.Object, DisplayManager.IDisplayL
         _activity = activity;
         _displays = (DisplayManager)activity.GetSystemService(Context.DisplayService);
         SecondScreen.Show = Show;
+        SecondScreen.Screens = Describe;
         _displays!.RegisterDisplayListener(this, _ui);
     }
 
@@ -49,6 +53,7 @@ internal sealed class SecondDisplay : Java.Lang.Object, DisplayManager.IDisplayL
     public void Front(bool front)
     {
         _front = front;
+        _refused.Clear();
         Place();
     }
 
@@ -58,8 +63,19 @@ internal sealed class SecondDisplay : Java.Lang.Object, DisplayManager.IDisplayL
         Front(false);
     }
 
-    public void OnDisplayAdded(int displayId) => PlaceSoon();
-    public void OnDisplayRemoved(int displayId) => PlaceSoon();
+    public void OnDisplayAdded(int displayId)
+    {
+        SecondScreen.Note($"screen {displayId} came");
+        _refused.Clear();
+        PlaceSoon();
+    }
+
+    public void OnDisplayRemoved(int displayId)
+    {
+        SecondScreen.Note($"screen {displayId} left");
+        PlaceSoon();
+    }
+
     public void OnDisplayChanged(int displayId) => PlaceSoon();
 
     private void PlaceSoon()
@@ -77,6 +93,13 @@ internal sealed class SecondDisplay : Java.Lang.Object, DisplayManager.IDisplayL
     /// <summary>The window on the screen it is wanted on now, if any: once more after the player's choice changed.</summary>
     public void Place()
     {
+        var choice = SettingsStore.General.Display.SecondScreen;
+        if (choice != _choice)
+        {
+            SecondScreen.Note($"the option says {choice}");
+            _choice = choice;
+            _refused.Clear();
+        }
         var wanted = _front && !_activity.IsFinishing ? Choose() : null;
         if (_window != null && wanted != null && _window.IsShowing && _window.Display?.DisplayId == wanted.DisplayId)
             return;
@@ -84,6 +107,8 @@ internal sealed class SecondDisplay : Java.Lang.Object, DisplayManager.IDisplayL
         _window = null;
         try { old?.Dismiss(); }
         catch (Java.Lang.Exception ex) { TriforgeApp.Note(ex); }   // (its screen is gone)
+        if (old != null || wanted != null)
+            SecondScreen.Note(wanted == null ? (_front ? "no screen for the panel" : "the game is behind: the panel goes") : $"the panel goes on screen {wanted.DisplayId}");
         if (wanted == null)
             return;
         try
@@ -116,22 +141,50 @@ internal sealed class SecondDisplay : Java.Lang.Object, DisplayManager.IDisplayL
         catch (Java.Lang.Exception ex)   // (the screen went away meanwhile, or the system keeps it for itself)
         {
             TriforgeApp.Note(ex);
+            SecondScreen.Note($"screen {wanted.DisplayId} refused the panel: {ex.Message}");
+            _refused.Add(wanted.DisplayId);
+            PlaceSoon();   // (on the next one, if there is one)
         }
     }
 
-    // The screen to use: one the system lets an app show something on, that is on, and is not the game's own under another name.
+    // The screen to use: the smallest of those that can be, one the system opens to the apps first.
     private Screen Choose()
     {
-        var choice = SettingsStore.General.Display.SecondScreen;
-        if (choice == SecondScreenMode.Never)
-            return null;
         var own = _activity.WindowManager!.DefaultDisplay!;
-        var (ownWide, ownHigh) = SizeOf(own);
-        return _displays.GetDisplays(DisplayManager.DisplayCategoryPresentation)!
-            .Where(d => d.DisplayId != own.DisplayId && d.IsValid && d.State != DisplayState.Off && (d.Flags & DisplayFlags.Private) == 0)
-            .Where(d => d.Name != own.Name || SizeOf(d) != (ownWide, ownHigh))
-            .Where(d => choice == SecondScreenMode.Always || BuiltIn(d))
-            .OrderBy(d => SizeOf(d).Wide * (long)SizeOf(d).High).FirstOrDefault();
+        return _displays.GetDisplays()!.Where(d => WhyNot(d, own) == null)
+            .OrderBy(d => Opened(d) ? 0 : 1).ThenBy(d => SizeOf(d).Wide * (long)SizeOf(d).High).FirstOrDefault();
+    }
+
+    // The system says that an app may show something of its own there. Most often it refuses the others: tried when the
+    // player asks for it, for the devices that say it wrong.
+    private static bool Opened(Screen d) => (d.Flags & DisplayFlags.Presentation) != 0;
+
+    // What keeps the panel from a screen; null: nothing, it is on, and it is not the game's own under another name.
+    private string WhyNot(Screen d, Screen own)
+    {
+        var choice = SettingsStore.General.Display.SecondScreen;
+        return d.DisplayId == own.DisplayId ? "the game's"
+            : !d.IsValid || d.State == DisplayState.Off ? "off"
+            : (d.Flags & DisplayFlags.Private) != 0 ? "private to another app"
+            : d.Name == own.Name && SizeOf(d) == SizeOf(own) ? "the game's own under another name"
+            : choice == SecondScreenMode.Never ? "the option says Never"
+            : _refused.Contains(d.DisplayId) ? "it refused the panel"
+            : choice == SecondScreenMode.Always ? null
+            : !Opened(d) ? "not open to the apps: tried with Always"
+            : !BuiltIn(d) ? "connected, not the device's own: with Always"
+            : null;
+    }
+
+    // For a bug report, and beside the option: each screen of the device, and whether the panel is there.
+    private IReadOnlyList<string> Describe()
+    {
+        var own = _activity.WindowManager!.DefaultDisplay!;
+        return _displays.GetDisplays()!.Select(d =>
+        {
+            var (wide, high) = SizeOf(d);
+            string use = _window?.Display?.DisplayId == d.DisplayId ? "the panel's" : WhyNot(d, own) ?? "free";
+            return $"{d.DisplayId} \"{d.Name}\" {wide}x{high}, {d.RefreshRate:0} Hz, turned {(int)d.Rotation * 90}: {use}";
+        }).ToList();
     }
 
     // Part of the device, not a television on its plug: nothing in Android says it, the consoles' names and the screen's own do.
@@ -158,6 +211,7 @@ internal sealed class SecondDisplay : Java.Lang.Object, DisplayManager.IDisplayL
             Drop();
             _surface = holder.Surface;
             SecondScreen.Size = new Microsoft.Xna.Framework.Point(width, height);
+            SecondScreen.Note($"the panel has {width}x{height}, {SecondScreen.Density:0.##} pixels per point");
         }
     }
 
@@ -170,6 +224,7 @@ internal sealed class SecondDisplay : Java.Lang.Object, DisplayManager.IDisplayL
             Drop();
             _surface = null;
             SecondScreen.Size = Microsoft.Xna.Framework.Point.Zero;
+            SecondScreen.Note("the panel's window is gone");
         }
     }
 
@@ -239,7 +294,7 @@ internal sealed class SecondDisplay : Java.Lang.Object, DisplayManager.IDisplayL
     // The panel is not there then: the game's own screen has the HUD again.
     private bool Failed(string what)
     {
-        Diagnostics.GameLog.LogOnce("second screen", $"the second screen could not be {what} (EGL error 0x{EGL14.EglGetError():x})");
+        SecondScreen.Note($"a picture could not be {what} there (EGL error 0x{EGL14.EglGetError():x})");
         Drop();
         _surface = null;
         SecondScreen.Size = Microsoft.Xna.Framework.Point.Zero;

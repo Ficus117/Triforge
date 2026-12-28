@@ -23,6 +23,7 @@ public static class OamOverflow
         public int TrueXStamp, ColorsStamp;
         public ushort[] Colors;
         public byte Owner;
+        public (short X, short Y) Off;
     }
 
     // (a place of the last region can reach past the 128: those entries are in no picture without the option)
@@ -66,7 +67,7 @@ public static class OamOverflow
     /// <paramref name="start"/>); the region's own entries end before entry <paramref name="order"/>.</summary>
     internal static void Take(int start, int bytes, int order)
     {
-        if (!Config.Instance.NoSpriteLimits)
+        if (!Config.Instance.NoSpriteLimits && ZeldaRtl.Env.ppu?.Grown != true)   // (far more of them show in a grown picture)
             return;
         int from = start >> 2, to = Math.Min(start + bytes + 3 >> 2, kEntries);
         for (int i = 0; i < s_taken.Count; i++)
@@ -90,6 +91,7 @@ public static class OamOverflow
             if (ppu == null)
                 continue;
             (s.TrueX, s.TrueXStamp) = (ppu.oamTrueX[e], ppu.oamTrueXStamp[e]);
+            s.Off = ppu.oamOffStamp[e] == ppu.oamStamp ? ppu.oamOff[e] : default;
             (s.Colors, s.ColorsStamp) = (ppu.oamColors[e], ppu.oamColorsStamp[e]);
         }
     }
@@ -135,6 +137,7 @@ public static class OamOverflow
             h = (ushort)(h & ~(3 << sh) | (int)(s.Entry >> 32) << sh);
             ppu.oamBank[e] = s.Bank;
             (ppu.oamTrueX[e], ppu.oamTrueXStamp[e]) = (s.TrueX, s.TrueXStamp);
+            (ppu.oamOff[e], ppu.oamOffStamp[e]) = (s.Off, ppu.oamStamp);
             (ppu.oamColors[e], ppu.oamColorsStamp[e]) = (s.Colors, s.ColorsStamp);
         }
     }

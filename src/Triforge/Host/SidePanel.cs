@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Triforge.Diagnostics;
@@ -34,11 +35,12 @@ internal sealed class SidePanel
     private static Point Second => SettingsStore.General.Display.SecondScreen == SecondScreenMode.Never || SecondScreen.Show == null ? Point.Zero : SecondScreen.Size;
 
     /// <summary>Link is in the game (not the title, the choice of the game file, the ending), and the game is the player's (not the speed test's).</summary>
-    private static bool Playing => SpeedTest.Running == null && SettingsStore.CurrentFile != 0 && Ram.main_module_index is >= 0x06 and < 0x19 and not 0x14;
+    internal static bool Playing => SpeedTest.Running == null && SettingsStore.CurrentFile != 0 && Ram.main_module_index is >= 0x06 and < 0x19 and not 0x14;
 
     /// <summary>Once an update, after the fingers are read: where the panel is, and what is touched on it.</summary>
     public void Update(Viewport window, int gameWidth, int gameHeight)
     {
+        SecondScreen.TakeNotes();
         var second = Second;
         _under = second == Point.Zero && Upright.Is(window.Width, window.Height)
             ? Upright.Parts(window.Width, window.Height, gameWidth, gameHeight).Panel : Rectangle.Empty;
@@ -153,7 +155,11 @@ internal sealed class SidePanel
         if (Second != Point.Zero)
         {
             if (_fresh)
+            {
+                long from = Stopwatch.GetTimestamp();
                 _fresh = !SecondScreen.Show(gd, batch, _picture);
+                SecondScreen.Took(Stopwatch.GetElapsedTime(from).TotalMilliseconds, !_fresh);
+            }
             return;
         }
         batch.Begin(SpriteSortMode.Deferred, BlendState.Opaque, SamplerState.PointClamp);

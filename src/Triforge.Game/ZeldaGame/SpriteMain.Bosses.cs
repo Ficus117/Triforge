@@ -95,8 +95,8 @@ public static partial class SpriteMain
     // =========================================================================
     public static void Sprite_53_ArmosKnight(int k)
     {
-        byte[] kArmosKnight_Gfx1 = { 5, 4, 3, 2, 1 };
-        sbyte[] kArmosKnight_Xv = { 16, -16 };
+        ReadOnlySpan<byte> kArmosKnight_Gfx1 = [5, 4, 3, 2, 1];
+        ReadOnlySpan<sbyte> kArmosKnight_Xv = [16, -16];
 
         sprite_obj_prio[k] |= 0x30;
         ArmosKnight_Draw(k);
@@ -474,7 +474,7 @@ public static partial class SpriteMain
 
         if (sprite_delay_aux4[k] != 0)
         {
-            byte[] kGanon_GfxB = { 16, 10 };
+            ReadOnlySpan<byte> kGanon_GfxB = [16, 10];
             sprite_graphics[k] = kGanon_GfxB[sprite_D[k]];
         }
 
@@ -498,7 +498,7 @@ public static partial class SpriteMain
         }
 
         PairU8 pair = Sprite.Sprite_IsRightOfLink(k);
-        byte[] kGanon_HeadDir0 = { 2, 0 };
+        ReadOnlySpan<byte> kGanon_HeadDir0 = [2, 0];
         sprite_head_dir[k] = (byte)((byte)(pair.b + 32) < 64 ? 1 : kGanon_HeadDir0[pair.a]);
 
         if (sprite_delay_aux4[k] != 0)
@@ -534,7 +534,7 @@ public static partial class SpriteMain
                 if (sprite_health[k] < 209) sprite_health[k] = 208;
                 if (sprite_delay_main[k] < 64)
                 {
-                    byte[] kGanon_Gfx1 = { 2, 10 };
+                    ReadOnlySpan<byte> kGanon_Gfx1 = [2, 10];
                     if (sprite_delay_main[k] == 0)
                         Ganon_SelectWarpLocation(k, 5);
                     else
@@ -546,10 +546,10 @@ public static partial class SpriteMain
                 }
                 else
                 {
-                    sbyte[] kGanon_X1 = { 24, -16 };
-                    sbyte[] kGanon_Y1 = { 4, 4 };
-                    sbyte[] kGanon_Xvel1 = { 32, 28, 24, 16, 0, -16, -24, -28, -32, -28, -24, -16, 0, 16, 24, 28 };
-                    sbyte[] kGanon_Yvel1 = { 0, 16, 24, 28, 32, 28, 24, 16, 0, -16, -24, -28, -32, -28, -24, -16 };
+                    ReadOnlySpan<sbyte> kGanon_X1 = [24, -16];
+                    ReadOnlySpan<sbyte> kGanon_Y1 = [4, 4];
+                    ReadOnlySpan<sbyte> kGanon_Xvel1 = [32, 28, 24, 16, 0, -16, -24, -28, -32, -28, -24, -16, 0, 16, 24, 28];
+                    ReadOnlySpan<sbyte> kGanon_Yvel1 = [0, 16, 24, 28, 32, 28, 24, 16, 0, -16, -24, -28, -32, -28, -24, -16];
                     sprite_G[k] = 0;
                     j = Sprite.Sprite_SpawnDynamically(k, 0xc9, out SpriteSpawnInfo info);
                     if (j >= 0)
@@ -574,7 +574,7 @@ public static partial class SpriteMain
                 break;
             case 2:
             {
-                byte[] kGanon_Gfx2_0 = { 0, 8 };
+                ReadOnlySpan<byte> kGanon_Gfx2_0 = [0, 8];
                 if (sprite_health[k] < 209) sprite_health[k] = 208;
                 sprite_graphics[k] = kGanon_Gfx2_0[sprite_D[k]];
                 if (sprite_delay_main[k] != 0)
@@ -646,7 +646,7 @@ public static partial class SpriteMain
                         sprite_graphics[k] = 255;
                         return;
                     }
-                    byte[] kGanon_Gfx5 = { 2, 10 };
+                    ReadOnlySpan<byte> kGanon_Gfx5 = [2, 10];
                     sprite_graphics[k] = kGanon_Gfx5[sprite_D[k]];
                     if ((frame_counter & 7) == 0)
                     {
@@ -702,8 +702,8 @@ public static partial class SpriteMain
                 break;
             case 8:
             {
-                sbyte[] kGanon_Tab2 = { 0, 0, 0, 0, -1, -1, -2, -1, 0, 0, 0, 0, 1, 2, 1, 1 };
-                byte[] kGanon_Delay8 = { 0x10, 0x30, 0x50, 0x70, 0x90, 0xb0, 0xd0, 0xbd };
+                ReadOnlySpan<sbyte> kGanon_Tab2 = [0, 0, 0, 0, -1, -1, -2, -1, 0, 0, 0, 0, 1, 2, 1, 1];
+                ReadOnlySpan<byte> kGanon_Delay8 = [0x10, 0x30, 0x50, 0x70, 0x90, 0xb0, 0xd0, 0xbd];
                 if (sprite_health[k] < 161) sprite_health[k] = 160;
                 if (sprite_delay_main[k] == 0)
                 {
@@ -761,7 +761,7 @@ public static partial class SpriteMain
                     }
                 }
                 if (sprite_D[k] != 0) t += 3;
-                byte[] kGanon_Gfx12 = { 5, 6, 7, 13, 14, 10 };
+                ReadOnlySpan<byte> kGanon_Gfx12 = [5, 6, 7, 13, 14, 10];
                 sprite_graphics[k] = kGanon_Gfx12[t];
                 if ((sprite_hit_timer[k] & 127) == 1)
                 {
@@ -790,7 +790,7 @@ public static partial class SpriteMain
                 break;
             case 15:
             {
-                byte[] kGanon_Gfx15 = { 6, 14 };
+                ReadOnlySpan<byte> kGanon_Gfx15 = [6, 14];
                 if (sprite_delay_main[k] != 0)
                 {
                     if (sprite_delay_main[k] == 1)
@@ -837,7 +837,7 @@ public static partial class SpriteMain
                 }
                 else
                 {
-                    byte[] kGanon_Gfx16 = { 2, 10 };
+                    ReadOnlySpan<byte> kGanon_Gfx16 = [2, 10];
                     Sprite.Sprite_MoveZ(k);
                     if (sign8(sprite_z[k]))
                     {
@@ -853,8 +853,8 @@ public static partial class SpriteMain
             }
             case 17:
             {
-                byte[] kGanon_Gfx17b = { 6, 14 };
-                byte[] kGanon_Gfx17 = { 7, 10 };
+                ReadOnlySpan<byte> kGanon_Gfx17b = [6, 14];
+                ReadOnlySpan<byte> kGanon_Gfx17 = [7, 10];
                 sprite_graphics[k] = kGanon_Gfx17b[sprite_D[k]];
                 if (sprite_delay_main[k] == 0)
                 {
@@ -886,7 +886,7 @@ public static partial class SpriteMain
                 }
                 else
                 {
-                    byte[] kGanon_Gfx19 = { 5, 13 };
+                    ReadOnlySpan<byte> kGanon_Gfx19 = [5, 13];
                     sprite_graphics[k] = kGanon_Gfx19[sprite_D[k]];
                 }
                 break;
@@ -1076,12 +1076,12 @@ public static partial class SpriteMain
 
     public static void Ganon_SelectWarpLocation(int k, int a)
     {
-        byte[] kGanon_NextSubtype = {
+        ReadOnlySpan<byte> kGanon_NextSubtype = [
             4, 5, 6, 7, 4, 5, 6, 7, 4, 5, 6, 7, 4, 5, 6, 7,
             0, 1, 2, 3, 0, 1, 2, 3, 0, 1, 2, 3, 0, 1, 2, 3,
-        };
-        byte[] kGanon_NextY = { 0x40, 0x30, 0x30, 0x40, 0xb0, 0xc0, 0xc0, 0xb0 };
-        byte[] kGanon_NextX = { 0x30, 0x50, 0xa0, 0xc0, 0x40, 0x60, 0x90, 0xb0 };
+        ];
+        ReadOnlySpan<byte> kGanon_NextY = [0x40, 0x30, 0x30, 0x40, 0xb0, 0xc0, 0xc0, 0xb0];
+        ReadOnlySpan<byte> kGanon_NextX = [0x30, 0x50, 0xa0, 0xc0, 0x40, 0x60, 0x90, 0xb0];
 
         int j = kGanon_NextSubtype[FightDraws.Draw(FightDraws.Ganon) & 3 | sprite_subtype[k] << 2];
         sprite_subtype[k] = (byte)j;
@@ -1095,7 +1095,7 @@ public static partial class SpriteMain
 
     public static void Ganon_Phase1_AnimateTridentSpin(int k)
     {
-        byte[] kGanon_GfxFunc2 = { 0, 0, 1, 1, 0, 0, 1, 1, 8, 8, 9, 9, 8, 8, 9, 9 };
+        ReadOnlySpan<byte> kGanon_GfxFunc2 = [0, 0, 1, 1, 0, 0, 1, 1, 8, 8, 9, 9, 8, 8, 9, 9];
         int j = (sprite_delay_main[k] >> 2 & 7) + (sprite_D[k] != 0 ? 8 : 0);
         sprite_G[k] = kGanon_G_Func2[j];
         sprite_graphics[k] = kGanon_GfxFunc2[j];
@@ -1104,18 +1104,18 @@ public static partial class SpriteMain
 
     public static void Ganon_HandleAnimation_Idle(int k)
     {
-        byte[] kGanon_G = { 9, 10 };
-        byte[] kGanon_Gfx = { 2, 10 };
+        ReadOnlySpan<byte> kGanon_G = [9, 10];
+        ReadOnlySpan<byte> kGanon_Gfx = [2, 10];
         sprite_G[k] = kGanon_G[sprite_D[k]];
         sprite_graphics[k] = kGanon_Gfx[sprite_D[k]];
     }
 
     public static void Ganon_ShakeHead(int k)
     {
-        byte[] kGanon_HeadDir = {
+        ReadOnlySpan<byte> kGanon_HeadDir = [
             0, 0, 0, 1, 2, 2, 2, 1, 0, 0, 0, 1, 1, 1, 1, 1,
             0, 16,
-        };
+        ];
         sprite_head_dir[k] = kGanon_HeadDir[sprite_delay_main[k] >> 3];
     }
 
@@ -1145,8 +1145,8 @@ public static partial class SpriteMain
 
     public static void Ganon_HandleFireBatCircle(int k)
     {
-        sbyte[] kGanonMath_X = { 0, 16, 24, 28, 32, 28, 24, 16, 0, -16, -24, -28, -32, -28, -24, -16 };
-        sbyte[] kGanonMath_Y = { 32, 28, 24, 16, 0, -16, -24, -28, -32, -28, -24, -16, 0, 16, 24, 28 };
+        ReadOnlySpan<sbyte> kGanonMath_X = [0, 16, 24, 28, 32, 28, 24, 16, 0, -16, -24, -28, -32, -28, -24, -16];
+        ReadOnlySpan<sbyte> kGanonMath_Y = [32, 28, 24, 16, 0, -16, -24, -28, -32, -28, -24, -16, 0, 16, 24, 28];
 
         // WORD(overlord_x_lo[0]): overlord_x_lo[0] and overlord_x_lo[1]
         ushort wOverlord0 = (ushort)(overlord_x_lo[1] << 8 | overlord_x_lo[0]);
@@ -1192,9 +1192,9 @@ public static partial class SpriteMain
 
     public static void Ganon_SpawnFallingTilesOverlord(int k)
     {
-        byte[] kGanon_Ov_Type = { 12, 13, 14, 15 };
-        byte[] kGanon_Ov_X = { 0x18, 0xd8, 0xd8, 0x18 };
-        byte[] kGanon_Ov_Y = { 0x28, 0x28, 0xd8, 0xd8 };
+        ReadOnlySpan<byte> kGanon_Ov_Type = [12, 13, 14, 15];
+        ReadOnlySpan<byte> kGanon_Ov_X = [0x18, 0xd8, 0xd8, 0x18];
+        ReadOnlySpan<byte> kGanon_Ov_Y = [0x28, 0x28, 0xd8, 0xd8];
 
         int j;
         for (j = 7; j >= 0 && overlord_type[j] != 0; j--) ;
@@ -1225,7 +1225,7 @@ public static partial class SpriteMain
         sprite_flags3[j] = 0x40;
         sprite_flags2[j] = 0x21;
         sprite_defl_bits[j] = 0x40;
-        sbyte[] kGanon_Gfx16_Y = { 0, -16 };
+        ReadOnlySpan<sbyte> kGanon_Gfx16_Y = [0, -16];
         Sprite.Sprite_SetY(j, info.r2_y + kGanon_Gfx16_Y[sprite_D[k]]);
         Sprite.Sprite_ApplySpeedTowardsLink(j, 32);
         sprite_delay_main[j] = 16;
@@ -1692,9 +1692,9 @@ public static partial class SpriteMain
                 break;
             case 2: // oscillate
             {
-                sbyte[] kBlind_Oscillate_YVelTarget = { 18, -18 };
-                sbyte[] kBlind_Oscillate_XVelTarget = { 24, -24 };
-                byte[] kBlind_Oscillate_XPosTarget = { 164, 76 };
+                ReadOnlySpan<sbyte> kBlind_Oscillate_YVelTarget = [18, -18];
+                ReadOnlySpan<sbyte> kBlind_Oscillate_XVelTarget = [24, -24];
+                ReadOnlySpan<byte> kBlind_Oscillate_XPosTarget = [164, 76];
                 Blind_CheckBumpDamage(k);
                 Blind_Animate(k);
                 if (((sprite_subtype2[k] & 127) == 0 && Sprite.Sprite_IsBelowLink(k).a + 2 != sprite_D[k] || sprite_delay_main[k] == 0) && sprite_x_lo[k] < 0x78)
@@ -1732,8 +1732,8 @@ public static partial class SpriteMain
                 }
                 else
                 {
-                    sbyte[] kBlind_SwitchWall_YVelTarget = { 64, -64 };
-                    byte[] kBlind_SwitchWall_YPosTarget = { 0x90, 0x50 };
+                    ReadOnlySpan<sbyte> kBlind_SwitchWall_YVelTarget = [64, -64];
+                    ReadOnlySpan<byte> kBlind_SwitchWall_YPosTarget = [0x90, 0x50];
                     j = sprite_D[k] - 2;
                     if (sprite_y_vel[k] != (byte)kBlind_SwitchWall_YVelTarget[j])
                         sprite_y_vel[k] = (byte)(sprite_y_vel[k] + (j != 0 ? -2 : 2));
@@ -1752,7 +1752,7 @@ public static partial class SpriteMain
                 Blind_CheckBumpDamage(k);
                 if ((sprite_subtype2[k] & 7) == 0)
                 {
-                    byte[] kBlind_WhirlAround_Gfx = { 0, 9 };
+                    ReadOnlySpan<byte> kBlind_WhirlAround_Gfx = [0, 9];
                     j = sprite_D[k] - 2;
                     if (sprite_graphics[k] == kBlind_WhirlAround_Gfx[j])
                     {
@@ -1784,7 +1784,7 @@ public static partial class SpriteMain
                 }
                 else if (sprite_delay_aux2[k] >= 224)
                 {
-                    byte[] kBlind_Gfx_BehindCurtain = { 14, 13, 12, 10 };
+                    ReadOnlySpan<byte> kBlind_Gfx_BehindCurtain = [14, 13, 12, 10];
                     sprite_graphics[k] = kBlind_Gfx_BehindCurtain[(sprite_delay_aux2[k] - 224) >> 3];
                 }
                 else
@@ -1806,7 +1806,7 @@ public static partial class SpriteMain
                 }
                 else
                 {
-                    byte[] kBlind_Gfx_Rerobe = { 10, 11, 12, 13, 14 };
+                    ReadOnlySpan<byte> kBlind_Gfx_Rerobe = [10, 11, 12, 13, 14];
                     sprite_graphics[k] = kBlind_Gfx_Rerobe[sprite_delay_aux2[k] >> 3];
                 }
                 break;
@@ -1857,8 +1857,8 @@ public static partial class SpriteMain
                 if ((sprite_delay_main[k] & 3) == 0)
                     Misc.SpriteSfx_QueueSfx2WithPan(k, 0xc);
                 if ((sprite_delay_main[k] & 1) == 0) {
-                    sbyte[] kX0 = { 0, 8, 16, 24, -24, -16, -8, 0 };
-                    sbyte[] kY0 = { 0, 8, 16, 24, -24, -16, -8, 0 };
+                    ReadOnlySpan<sbyte> kX0 = [0, 8, 16, 24, -24, -16, -8, 0];
+                    ReadOnlySpan<sbyte> kY0 = [0, 8, 16, 24, -24, -16, -8, 0];
                     cur_sprite_x = (ushort)(Sprite_GetX(k) + kX0[FightDraws.Draw(FightDraws.Trinexx) & 7]);
                     cur_sprite_y = (ushort)(Sprite_GetY(k) + kY0[FightDraws.Draw(FightDraws.Trinexx) & 7] - 8);
                     Sprite_MakeBossDeathExplosion_NoSound(k);
@@ -1897,8 +1897,8 @@ public static partial class SpriteMain
                     sprite_delay_main[k] = 80;
                     return;
                 }
-                byte[] kTab0 = { 0x60, 0x78, 0x78, 0x90 };
-                byte[] kTab1 = { 0x80, 0x70, 0x60, 0x80 };
+                ReadOnlySpan<byte> kTab0 = [0x60, 0x78, 0x78, 0x90];
+                ReadOnlySpan<byte> kTab1 = [0x80, 0x70, 0x60, 0x80];
                 overlord_x_lo[0] = kTab0[j];
                 overlord_x_lo[1] = kTab1[j];
                 sprite_subtype[k] = (byte)(j + ((FightDraws.Draw(FightDraws.Trinexx) & 3) == 0 ? 0x80 : 0));
@@ -2372,7 +2372,7 @@ public static partial class SpriteMain
     }
 
     static void CutsceneAgahnim_Agahnim(int k) {
-        byte[] kLevGfx = { 2, 0, 3, 0 };
+        ReadOnlySpan<byte> kLevGfx = [2, 0, 3, 0];
         var info = new Sprite.PrepOamCoordsRet();
         if (sprite_C[k] != 0) {
             if (sprite_delay_main[k] == 0) sprite_state[k] = 0;
@@ -2775,7 +2775,7 @@ public static partial class SpriteMain
         case 1:
             sprite_F[k] = 0;
             if (sprite_delay_main[k] == 0) {
-                byte[] kAfromG = { 0x20, 0x20, 0x20, 0x40, 0x60, 0x80, 0xa0, 0xc0, 0xe0, 0 };
+                ReadOnlySpan<byte> kAfromG = [0x20, 0x20, 0x20, 0x40, 0x60, 0x80, 0xa0, 0xc0, 0xe0, 0];
                 sprite_delay_aux4[k] = 16;
                 sprite_ai_state[k] = 0;
                 sprite_A[k] = kAfromG[sprite_G[k]];
@@ -2787,7 +2787,7 @@ public static partial class SpriteMain
             Vitreous_Animate(k, 0x8B);
             if (Sprite_ReturnIfRecoiling(k)) return;
             if (sprite_delay_main[k] != 0) {
-                sbyte[] kXvel = { 8, -8 };
+                ReadOnlySpan<sbyte> kXvel = [8, -8];
                 sprite_x_vel[k] = (byte)kXvel[(sprite_delay_main[k] & 2) >> 1];
                 Sprite_MoveX(k);
             } else {
@@ -2806,7 +2806,7 @@ public static partial class SpriteMain
     }
 
     static void Vitreous_Animate(int k, byte a) {
-        sbyte[] kGfx = { 2, 1 };
+        ReadOnlySpan<sbyte> kGfx = [2, 1];
         if (a == 0x40 || a == 0x41 || a == 0x42)
             Sprite_SpawnLightning(k);
         sprite_graphics[k] = 0;
@@ -2816,7 +2816,7 @@ public static partial class SpriteMain
     }
 
     static void Vitreous_SetMinionsForth(int k) {
-        byte[] kWhich = { 5, 6, 7, 8, 9, 10, 11, 12, 13, 5, 6, 7, 8, 9, 10, 11 };
+        ReadOnlySpan<byte> kWhich = [5, 6, 7, 8, 9, 10, 11, 12, 13, 5, 6, 7, 8, 9, 10, 11];
         if ((++sprite_subtype2[k] & 63) == 0) {
             int j = kWhich[FightDraws.Draw(FightDraws.Vitreous) & 15];
             if (sprite_ai_state[j] == 0) {
@@ -2829,7 +2829,7 @@ public static partial class SpriteMain
     }
 
     static void Sprite_SpawnLightning(int k) {
-        sbyte[] kX = { -8, 8, 8, -8, 8, -8, -8, 8 };
+        ReadOnlySpan<sbyte> kX = [-8, 8, 8, -8, 8, -8, -8, 8];
         int j = Sprite_SpawnDynamically(k, 0xBF, out var info);
         if (j >= 0) {
             sound_effect_2 = 0x26;
@@ -2864,8 +2864,8 @@ public static partial class SpriteMain
     }
 
     static void Sprite_BE_VitreousEye(int k) {
-        sbyte[] kDx = { 1, 0, -1, 0 };
-        sbyte[] kDy = { 0, 1, 0, -1 };
+        ReadOnlySpan<sbyte> kDx = [1, 0, -1, 0];
+        ReadOnlySpan<sbyte> kDy = [0, 1, 0, -1];
         int j = sprite_subtype2[k] >> 4 & 3;
         cur_sprite_x = (ushort)(cur_sprite_x + kDx[j]);
         cur_sprite_y = (ushort)(cur_sprite_y + kDy[j]);
@@ -2922,8 +2922,8 @@ public static partial class SpriteMain
     // -----------------------------------------------------------------------
 
     static void Sprite_BF_Lightning(int k) {
-        byte[] kGfx = { 0, 1, 2, 3, 0, 1, 2, 3 };
-        byte[] kOamFlags = { 0, 0, 0, 0, 0x40, 0x40, 0x40, 0x40 };
+        ReadOnlySpan<byte> kGfx = [0, 1, 2, 3, 0, 1, 2, 3];
+        ReadOnlySpan<byte> kOamFlags = [0, 0, 0, 0, 0x40, 0x40, 0x40, 0x40];
         int j = sprite_A[k];
         sprite_oam_flags[k] = (byte)(sprite_oam_flags[k] & 0xb1 | kOamFlags[j] | frame_counter << 1 & 14);
         sprite_graphics[k] = (byte)(kGfx[j] + (Ram.g_ram[0x48E] == 0x20 ? 4 : 0)); // BYTE(dungeon_room_index2)
@@ -2934,12 +2934,12 @@ public static partial class SpriteMain
         sprite_delay_main[k] = 2;
         Sprite_SetY(k, (ushort)(Sprite_GetY(k) + 16));
         if ((byte)(sprite_y_lo[k] - BG2VOFS_copy2) >= 0xd0) { sprite_state[k] = 0; return; }
-        sbyte[] kXoff = {
+        ReadOnlySpan<sbyte> kXoff = [
             -15, 0, 0, -15, 0, -15, -15, 0, -15, 0, 0, -15, 0, -15, -15, 0,
             0, 15, 15, 0, 15, 0, 0, 15, 0, 15, 15, 0, 15, 0, 0, 15,
             0, 15, 15, 0, 15, 0, 0, 15, 0, 15, 15, 0, 15, 0, 0, 15,
             -15, 0, 0, -15, 0, -15, -15, 0, -15, 0, 0, -15, 0, -15, -15, 0
-        };
+        ];
         int rr = FightDraws.Draw(FightDraws.Helmasaur) & 7;
         Sprite_SetX(k, (ushort)(Sprite_GetX(k) + kXoff[sprite_A[k] * 8 + rr]));
         sprite_A[k] = (byte)rr;
@@ -3924,7 +3924,7 @@ public static partial class SpriteMain
     // -----------------------------------------------------------------------
     static void Sprite_8D_Arrghi(int k)
     {
-        byte[] kArrgi_Gfx = { 0, 1, 2, 2, 2, 2, 2, 1 };
+        ReadOnlySpan<byte> kArrgi_Gfx = [0, 1, 2, 2, 2, 2, 2, 1];
         sprite_obj_prio[k] |= 0x30;
         Sprite.SpriteDraw_SingleLarge(k);
         if (Sprite.Sprite_ReturnIfInactive(k))
@@ -4166,7 +4166,7 @@ public static partial class SpriteMain
                     }
                     else
                     {
-                        sbyte[] kMothula_XYvel = { -16, -12, 0, 12, 16, 12, 0, -12, -16, -12 };
+                        ReadOnlySpan<sbyte> kMothula_XYvel = [-16, -12, 0, 12, 16, 12, 0, -12, -16, -12];
                         j = FightDraws.Draw(FightDraws.Mothula) & 7;
                         sprite_x_vel[k] = (byte)kMothula_XYvel[j + 2];
                         sprite_y_vel[k] = (byte)kMothula_XYvel[j];
@@ -4200,7 +4200,7 @@ public static partial class SpriteMain
 
     static void Mothula_FlapWings(int k)
     {
-        byte[] kMothula_FlapWingsGfx = { 0, 1, 2, 1 };
+        ReadOnlySpan<byte> kMothula_FlapWingsGfx = [0, 1, 2, 1];
         int j = ++sprite_subtype2[k] >> 2 & 3;
         if (j == 0)
             Misc.SpriteSfx_QueueSfx3WithPan(k, 0x2);
@@ -4209,8 +4209,8 @@ public static partial class SpriteMain
 
     static void Mothula_SpawnBeams(int k)
     {
-        sbyte[] kMothula_Beam_Xvel = { -16, 0, 16 };
-        sbyte[] kMothula_Beam_Yvel = { 24, 32, 24 };
+        ReadOnlySpan<sbyte> kMothula_Beam_Xvel = [-16, 0, 16];
+        ReadOnlySpan<sbyte> kMothula_Beam_Yvel = [24, 32, 24];
         Misc.SpriteSfx_QueueSfx3WithPan(k, 0x36);
         for (int i = 2; i >= 0; i--)
         {
@@ -4323,7 +4323,7 @@ public static partial class SpriteMain
     }
 
     // (the same code for both, told apart by the room)
-    private static int Agahnim_Draws() => FightDraws.Draw(dungeon_room_index == 0x20 ? FightDraws.CastleAgahnim : FightDraws.TowerAgahnim);
+    private static int Agahnim_Draws() => FightDraws.Draw(RoomStore.Here == 0x20 ? FightDraws.CastleAgahnim : FightDraws.TowerAgahnim);
 
     static void Sprite_7A_Agahnim(int k)
     {
@@ -4552,8 +4552,8 @@ public static partial class SpriteMain
 
     static void Agahnim_PerformAttack(int k)
     {
-        sbyte[] kAgahnim_X0 = { 0, 10, 8, 0, -10, -10 };
-        sbyte[] kAgahnim_Y0 = { -9, -2, -2, -9, -2, -2 };
+        ReadOnlySpan<sbyte> kAgahnim_X0 = [0, 10, 8, 0, -10, -10];
+        ReadOnlySpan<sbyte> kAgahnim_Y0 = [-9, -2, -2, -9, -2, -2];
         if (k == 0)
         {
             sprite_subtype[k]++;
@@ -4720,7 +4720,7 @@ public static partial class SpriteMain
 
         if (sprite_ai_state[k] != 0)
         {
-            byte[] kEnergyBall_Gfx = { 2, 2, 2, 2, 2, 2, 2, 1, 1, 1, 1, 1, 0, 0, 0, 0 };
+            ReadOnlySpan<byte> kEnergyBall_Gfx = [2, 2, 2, 2, 2, 2, 2, 1, 1, 1, 1, 1, 0, 0, 0, 0];
             if (sprite_graphics[k] != 2)
                 Sprite.SpriteDraw_SingleLarge(k);
             else
@@ -4806,8 +4806,8 @@ public static partial class SpriteMain
 
     static void CreateSixBlueBalls(int k)
     {
-        sbyte[] kSplitXVel = { 0, 24, 24, 0, -24, -24 };
-        sbyte[] kSplitYVel = { -32, -16, 16, 32, 16, -16 };
+        ReadOnlySpan<sbyte> kSplitXVel = [0, 24, 24, 0, -24, -24];
+        ReadOnlySpan<sbyte> kSplitYVel = [-32, -16, 16, 32, 16, -16];
         Misc.SpriteSfx_QueueSfx3WithPan(k, 0x36);
         tmp_counter = 5;
         do

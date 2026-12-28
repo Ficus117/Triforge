@@ -192,9 +192,9 @@ public sealed class SpritePictures
     // the first area (then room) that has it, in the original game data (true) or the one loaded
     private bool PlaceIn(bool original) => PlaceIn(original, (byte)Id) || s_kin.TryGetValue((byte)Id, out byte kin) && PlaceIn(original, kin);
 
-    // the sprites the game never puts anywhere, made by another in its fight (Ganon invincible, the form Ganon takes
-    // between his phases): their pictures where that one lives
-    private static readonly Dictionary<byte, byte> s_kin = new() { [0xD7] = 0xD6 };
+    // the sprites the game never puts anywhere: their pictures where another lives. Ganon invincible, the form Ganon takes
+    // between his phases; the soldier with a cannon, drawn with the same sheets as the one with a ball and chain
+    private static readonly Dictionary<byte, byte> s_kin = new() { [0xD7] = 0xD6, [0x6B] = 0x6A };
 
     private bool PlaceIn(bool original, byte want)
     {

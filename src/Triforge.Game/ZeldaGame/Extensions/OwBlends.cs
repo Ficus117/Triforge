@@ -63,8 +63,12 @@ public static partial class OwBlends
     }
 
     // Whether a tile at a world place can be on the picture, the widest one and the wide camera's shift included.
-    private static bool IsNear(int x, int y) =>
-        x - Ram.BG2HOFS_copy2 is > -320 and < 576 && y - Ram.BG2VOFS_copy2 is > -160 and < 400;
+    private static bool IsNear(int x, int y)
+    {
+        int side = 2 * Math.Max(ZeldaRtl.Env.ppu.extraLeftRight, Ppu.kPpuExtraLeftRight), rows = ZeldaRtl.Env.ppu.extraBottomMax;
+        return x - Ram.BG2HOFS_copy2 > -side && x - Ram.BG2HOFS_copy2 < 256 + side
+            && y - Ram.BG2VOFS_copy2 > -160 - rows && y - Ram.BG2VOFS_copy2 < 400 + rows;
+    }
 
     // The sides of a tree's tile where what is under it shows.
     private const int kLeft = 1, kRight = 2, kTop = 4;

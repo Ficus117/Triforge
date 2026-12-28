@@ -59,12 +59,13 @@ internal static class State
         {
             whilePlaying = s.WhilePlaying, copyBeforeGame = s.CopyBeforeGame, copiesKept = s.CopiesKept, startPage = s.StartPage, reduceMotion = s.ReduceMotion,
             copiesChoices = LauncherSettings.CopiesChoices,
-            version = News.OwnVersion, updated = ProgramUpdate.JustDone, updateTold = LauncherSettings.Current.UpdateTold,
+            version = News.OwnVersion, trial = News.Trial, updated = ProgramUpdate.JustDone, updateTold = LauncherSettings.Current.UpdateTold,
             system = GameSystem.Current.Name,
             gameApi = GameApi.Version?.ToString(2),
             links = new { github = Links.GitHub, wiki = Links.Wiki, catalog = Links.CatalogRepository },
             license = Bridge.LicenseFile("license") != null, notices = Bridge.LicenseFile("notices") != null,
             gameFolder = GameInstall.Folder, profilesFolder = ProfileStore.ProfilesFolder,
+            profilesShared = ProfileStore.IsShared, profilesMissing = ProfileStore.IsMissing, profilesComing = ProfileStore.Coming,
             deletedCount = count, deletedBytes = bytes,
         };
     }
@@ -119,7 +120,7 @@ internal static class State
 
     /// <summary>
     /// The tests' pages: the state as a script (window.TF_MOCK_STATE = ...), pictures inline, and what the program
-    /// would answer about the mods, the catalogue (--CATALOG) and the news (--NEWS): window.TF_MOCK.
+    /// would answer about the mods, the catalogue (--CATALOG), the news (--NEWS) and the language (--LANGUAGE): window.TF_MOCK.
     /// </summary>
     public static void Dump(string path)
     {
@@ -149,7 +150,8 @@ internal static class State
                     pictures[$"{m.Id}|{kind}|0"] = picture;
             }
         }
-        var mock = new { mods = ModsBridge.List(), catalog = ModsBridge.CatalogList(false), details, pictures, news = News.Read() };
+        var mock = new { mods = ModsBridge.List(), catalog = ModsBridge.CatalogList(false), details, pictures, news = News.Read(),
+            language = LaunchArgs.Get("LANGUAGE") is { } po ? Languages.Tell(Language.In(Path.GetDirectoryName(po)).First(l => l.File == po)) : null };
         File.WriteAllText(path, "window.TF_MOCK_STATE = " + JsonSerializer.Serialize(Of(null, true), Json) + ";\nwindow.TF_MOCK_OPTIONS = " + options
             + ";\nwindow.TF_MOCK = " + JsonSerializer.Serialize(mock, Json) + ";\n");
     }

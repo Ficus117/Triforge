@@ -62,10 +62,10 @@ public partial class Ppu
     }
 
     /// <summary>
-    /// What the see-through pictures put over the finished picture, a pixel of the console's each (kPpuXPixels a line): red, green, blue
+    /// What the see-through pictures put over the finished picture, a pixel of the console's each (roomWidth a line): red, green, blue
     /// already multiplied by how much they cover (from the low byte up), then how much of what is under them they hide.
     /// </summary>
-    public readonly uint[] extMix = new uint[kPpuXPixels * 240];
+    public uint[] extMix;
     /// <summary>This picture has some.</summary>
     public bool extMixed;
     /// <summary>Set before the picture: they are left in <see cref="extMix"/>, for the program to lay.</summary>
@@ -75,7 +75,7 @@ public partial class Ppu
     // the light that reaches the eye and how much is hidden behind it.
     private readonly Vector4[][] _mix = new Vector4[8][];
     private int _mixUsed;
-    private int _mixFrom = kPpuXPixels, _mixTo;   // the pixels of the line there are some at
+    private int _mixFrom, _mixTo;   // the pixels of the line there are some at
 
     // The lines each of extObjs is on, close together in memory: looked up at every line of the picture.
     private (int Top, uint Height)[] _extRows = Array.Empty<(int, uint)>();
@@ -106,7 +106,7 @@ public partial class Ppu
         var pixels = o.Image.Pixels;
         var soft = o.Image.Soft;
         var alphas = o.Image.Alpha;
-        int from = Math.Max(s.Left, -(x0 + kPpuExtraLeftRight)), to = Math.Min(s.Right, kPpuXPixels - kPpuExtraLeftRight - x0);
+        int from = Math.Max(s.Left, -(x0 + roomSide)), to = Math.Min(s.Right, roomWidth - roomSide - x0);
         bool tinted = s.Tint != Vector3.One;
         int prio = o.Priority & 3;
         // where the line starts in the picture, and only its part inside it (a pixel more at each end: the test below decides)
@@ -139,7 +139,7 @@ public partial class Ppu
                 px = (ushort)(((px & 0x7bde) >> 1) + 0x3def);
             if (tinted)
                 px = (ushort)((int)((px & 31) * s.Tint.X + 0.5f) | (int)((px >> 5 & 31) * s.Tint.Y + 0.5f) << 5 | (int)((px >> 10 & 31) * s.Tint.Z + 0.5f) << 10);
-            int dst = x0 + c + kPpuExtraLeftRight;
+            int dst = x0 + c + roomSide;
             int there = objBuffer[dst] & 0xff;
             bool behind = there != 0 && (!(o.Front || InRects(o.FrontRects, o.X + c, line)) || there == 0x80);
             px = ObjColor(px);
@@ -153,7 +153,7 @@ public partial class Ppu
                 continue;
             }
             int of = behind ? prio + 4 : prio;
-            var mix = _mix[of] ??= new Vector4[kPpuXPixels];
+            var mix = _mix[of] ??= new Vector4[roomWidth];
             _mixUsed |= 1 << of;
             if (dst < _mixFrom)
                 _mixFrom = dst;
@@ -181,10 +181,10 @@ public partial class Ppu
     private void EndMixLine(int y)
     {
         int used = _mixUsed, first = _mixFrom, end = _mixTo;
-        (_mixUsed, _mixFrom, _mixTo) = (0, kPpuXPixels, 0);
-        if (y >= 1 && y <= 240 && IsScreenEnabled(0, 4))
+        (_mixUsed, _mixFrom, _mixTo) = (0, roomWidth, 0);
+        if (y >= 1 && y <= roomLines && IsScreenEnabled(0, 4))
         {
-            var into = extMix.AsSpan((y - 1) * kPpuXPixels, kPpuXPixels);
+            var into = extMix.AsSpan((y - 1) * roomWidth, roomWidth);
             bool flat = mode != 7;   // (of mode 7's picture nothing is known here: no plane is before a sprite there)
             float light = Math.Min((int)brightness, 15) / 15f * 255f / 31f;
             var scale = new Vector4(light, light, light, 255f);
@@ -205,10 +205,10 @@ public partial class Ppu
                 if ((win.bits & 1 << w) != 0)
                     continue;
                 int cw = 0;
-                int last = Math.Min(win.edges[w + 1], end - kPpuExtraLeftRight);
-                for (int x = Math.Max(win.edges[w], first - kPpuExtraLeftRight); x < last; x++)
+                int last = Math.Min(win.edges[w + 1], end - roomSide);
+                for (int x = Math.Max(win.edges[w], first - roomSide); x < last; x++)
                 {
-                    int i = x + kPpuExtraLeftRight;
+                    int i = x + roomSide;
                     int main = bgBuffers[0][i];
                     Vector4 sum = default;
                     if (one)
@@ -246,9 +246,9 @@ public partial class Ppu
     {
         var to = MemoryMarshal.Cast<byte, uint>(pixels.AsSpan());
         int width = 256 + extraLeftRight * 2, stride = pitch / 4;
-        for (int y = 0; y < 240 && (y + 1) * scale * stride <= to.Length; y++)
+        for (int y = 0; y < roomLines && (y + 1) * scale * stride <= to.Length; y++)
         {
-            var line = extMix.AsSpan(y * kPpuXPixels + kPpuExtraLeftRight - extraLeftRight, width);
+            var line = extMix.AsSpan(y * roomWidth + roomSide - extraLeftRight, width);
             for (int x = line.IndexOfAnyExcept(0u); x >= 0 && x < width; x++)
             {
                 uint m = line[x];

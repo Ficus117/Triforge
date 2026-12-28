@@ -9,8 +9,9 @@ namespace Triforge.Launcher.Shell;
 /// <summary>
 /// The tests' check of what the profiles' buttons do, with no window (--TF_SELFTEST=&lt;log&gt;, on a test copy given by
 /// --GAME): a ROM refused or read (--TF_ROM), new, rename, notes, duplicate, turn a mod off and on, remove it, backups (make, bring back), game files
-/// exported and imported, a profile shared and imported, delete; then the news, the catalogue and the mods' protections
-/// (SelfTestCatalog; --TF_TFMOD2: a newer version of --TF_TFMOD's mod, for the updates). Each step logged OK or FAIL.
+/// exported and imported, a profile shared and imported, delete; the news, the catalogue and the mods' protections
+/// (SelfTestCatalog; --TF_TFMOD2: a newer version of --TF_TFMOD's mod, for the updates); the profiles' folder chosen on a cloud
+/// drive (SelfTestFolder). Each step logged OK or FAIL.
 /// </summary>
 internal static class SelfTest
 {
@@ -104,6 +105,14 @@ internal static class SelfTest
                 Directory.Delete(opener, true);
             }
             Check("a new profile has no ROM: no game started", GameData.DataFor(p) == null && GameInstall.Play(p, out string noRom) == null && noRom.Contains("ROM"));
+            {
+                string asked = LaunchArgs.Get("play");
+                LaunchArgs.Read(new[] { "--play", "Self test", "--NEWS=x" });
+                Check("a profile asked for at the start, by its name or its folder's", DirectStart.Asked == "Self test" && DirectStart.Find(p.Name.ToUpperInvariant()) == p && DirectStart.Find(p.Id) == p && DirectStart.For(p).Arguments == "--play=" + p.Id);
+                Check("one that cannot be played: why, and the window opens", DirectStart.Play(p.Id, out string why) == null && why.Contains("ROM") && DirectStart.Play("no such profile", out string none) == null && none.Contains("no such profile"));
+                LaunchArgs.Set("play", asked);
+                LaunchArgs.Set("NEWS", null);
+            }
             if (GameData.All().FirstOrDefault() is { } rom)
             {
                 p.Rom = rom.Sha1;
@@ -236,6 +245,8 @@ internal static class SelfTest
             ProfileStore.Reload();
             Check("profiles deleted (put away)", ProfileStore.Find(p.Id) == null && ProfileStore.Find(dup.Id) == null && ProfileStore.Find(imported.Id) == null);
             Check("the deleted things kept", Directory.GetDirectories(Path.Combine(ProfileStore.LauncherFolder, "deleted")).Length >= 4);
+            SelfTestFolder.Run(Check);
+            SelfTestLanguage.Run(Check);
         }
         catch (Exception ex)
         {

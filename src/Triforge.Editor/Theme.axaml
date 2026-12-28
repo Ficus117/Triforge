@@ -67,6 +67,11 @@
     <Setter Property="Background" Value="{StaticResource Bg}"/>
   </Style>
 
+  <!-- the lists, menus and tips as big as the window they open from (Views/UiSize.cs) -->
+  <Style Selector="Popup">
+    <Setter Property="InheritsTransform" Value="True"/>
+  </Style>
+
   <!-- islands: the panels, soft and rounded, no frame -->
   <Style Selector="Border.island">
     <Setter Property="Background" Value="{StaticResource S1}"/>

@@ -54,6 +54,7 @@ An overworld area (its top left one when it is large: four screens): its map16 t
 | `void SetSpriteSetAt(int step, int graphics, int palette)` | Sets its sprites' graphics set and palette at a step of the story (0-2; the Dark World's: every step). |
 | `void SetTile(int x, int y, int tile)` | Puts a map16 tile at (x, y) (16-pixel tiles from the area's top left); shown the next time the area loads. |
 | `void SetTile(int x, int y, OverworldTile tile)` | Puts one of the game's named tiles at (x, y). |
+| `void SetTile(int x, int y, int tile, AreaId look)` | Puts a map16 tile at (x, y), shown as another area of the game shows it ([TileRegistry.SetLook](TileRegistry)): Kakariko's weathervane in front of the castle. |
 | `void ShowGameSprite(int x, int y)` | A game sprite hidden by [Area.HideGameSprite](Area) at tile (x, y) comes back. |
 | `(int, int) SpriteSetAt(int step)` | Its sprites' graphics set and palette at a step of the story (0-2, the game's sprite sets). |
 | `int Tile(int x, int y)` | The map16 tile at (x, y), a mod's included. |

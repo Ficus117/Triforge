@@ -9,5 +9,6 @@
     <comment>A Link to the Past seed</comment>
     <comment xml:lang="fr">Seed de A Link to the Past</comment>
     <glob pattern="*.aplttp"/>
+    <glob pattern="*.aplttpbeta"/>
   </mime-type>
 </mime-info>

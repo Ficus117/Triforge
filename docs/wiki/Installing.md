@@ -12,7 +12,7 @@ Download: [the latest release](https://github.com/Lejiww/Triforge/releases/lates
 | System | File | What the system needs |
 |---|---|---|
 | Windows 10 or 11 (64 bits) | `Triforge-<version>-win-x64-setup.exe`, or the portable `Triforge-<version>-win-x64.zip` | WebView2, the system's web view, for the launcher's window. The setup installs it if it is missing. |
-| Windows 10 (32 bits) | `Triforge-<version>-win-x86-setup.exe`, or the portable `Triforge-<version>-win-x86.zip` | The same. |
+| Only for an old PC whose Windows 10 is a 32-bit one | `Triforge-<version>-win-x86-setup.exe`, or the portable `Triforge-<version>-win-x86.zip` | The same. |
 | Linux (x64), any distribution | `Triforge-<version>-linux-x64.flatpak` | Flatpak. The file brings the rest. |
 | Linux (x64), one file to start, nothing to install | `Triforge-<version>-linux-x64.AppImage` | A system of 2022 or later (Ubuntu 22.04, Debian 12, Fedora 36, Arch...). The file brings the rest. |
 | SteamOS (Steam Deck) | `Triforge-<version>-linux-x64.flatpak`, or `Triforge-<version>-linux-x64.AppImage` | Nothing: SteamOS has Flatpak, and starts an AppImage as it is. |
@@ -46,7 +46,8 @@ flatpak install --user ./Triforge-<version>-linux-x64.flatpak
 ```
 
 Flatpak fetches what Triforge runs on, from Flathub, the first time. Then start Triforge from your applications' menu,
-or with `flatpak run io.github.lejiww.triforge`.
+or with `flatpak run io.github.lejiww.triforge`. Of your files, it sees your Downloads folder and what is plugged in (a card, a
+stick), and the files you choose in your desktop's own dialog: a bug report is kept in Downloads.
 
 **With the AppImage.** It is the whole of Triforge in one file. Allow it to run (the file's properties, Permissions,
 or the first line below), then open it:
@@ -68,7 +69,8 @@ tar -xzf Triforge-<version>-linux-x64.tar.gz
 1. In Desktop Mode, download the `.flatpak` file and open it: Discover installs it.
 2. Start Triforge from the applications' menu and give it your ROM. The choice of a file is easier in Desktop Mode, with
    the trackpad.
-3. To play in Gaming Mode, right-click Triforge in the applications' menu and choose "Add to Steam".
+3. To play in Gaming Mode, right-click Triforge in the applications' menu and choose "Add to Steam". To start one of your
+   profiles at once from there, see [Playing it from Steam](Profiles#playing-it-from-steam-or-from-a-shortcut).
 
 While you play, the launcher closes, so that the controller is the game's alone; it opens again when the game ends. In the
 launcher's Settings, "While playing" keeps it open, or closes it for good.
@@ -204,8 +206,12 @@ the right one and that it starts on your computer, puts it in place and opens ag
 had stays as it was. On Android, your phone asks you before it installs; the first time, it may ask you to allow Triforge to
 install apps, and Google Play Protect may offer to scan the app.
 
-**By hand**: from 1.0.0, for the Flatpak, or when the launcher shows no **Update** button (Triforge is in a folder it cannot
-write to):
+**The Flatpak**, since 1.0.7: your software center (Discover, GNOME Software…) brings each new version with those of your other
+programs, or `flatpak update` in a terminal. A Flatpak older than 1.0.7 knows no place to look: install the file of a newer version
+once, over the old one, and the next ones come by themselves. If your software center then says it does not trust where Triforge comes
+from, uninstall Triforge, keep its data, and install the file again.
+
+**By hand**: from 1.0.0, or when the launcher shows no **Update** button (Triforge is in a folder it cannot write to):
 
 | Triforge comes from | To update |
 |---|---|

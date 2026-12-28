@@ -25,6 +25,9 @@ public interface IEnemyRules
     /// <summary>The sprite type whose wounds the sprites of type <paramref name="type"/> take (what each blow does to
     /// them); the type itself: the game's.</summary>
     int HurtLike(int type);
+    /// <summary>The row of the weapons' damages (0 to 7) a weapon of class <paramref name="weapon"/> takes on a sprite of that
+    /// type; <paramref name="game"/>: the game's.</summary>
+    int WeaponRow(int type, int weapon, int game);
     /// <summary>The unused sprite 0xB8 is a green eyegore that copies Link's steps, wherever it is, and the eyegores never
     /// do (the game: every eyegore of four rooms does).</summary>
     bool CopyingEyegores { get; }
@@ -73,6 +76,8 @@ public interface IEnemyRules
     /// <summary>Sprite k's size for its hit box, in thousandths (1000: the game's box, Sprite_SetupHitBox and
     /// Sprite_SetupHitBox00 as the C).</summary>
     int HitBoxScale(int k);
+    /// <summary>Sprite k's body for touching as a mod says it, from its place (its X and Y); null: the game's box.</summary>
+    Sprite.SpriteHitBox.Own? BodyOf(int k);
     /// <summary>A game sprite starts (state 8): before its prep (where it was put, still), then after it.</summary>
     void SpriteStarts(int k, bool prepared);
     /// <summary>A game sprite is about to start (its prep): true when it is taken away.</summary>

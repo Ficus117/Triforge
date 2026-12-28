@@ -138,25 +138,30 @@ public sealed partial class DatabaseWindow
                 DetailCard("Life", null, life),
                 DetailCard("Damage when it touches Link", "the hearts Link loses, by mail", touch),
                 DetailCard("Weak to", s.Variant > 0 ? "as its type's (changed on its type's card)" : "what hurts it, and how much (× n: hit points a hit) · each weapon chooses among the game's effects for it", weak),
-                new TextBlock { Text = "Its hit points, its strength, its speed and what it drops are kept in the game data's database file; what the weapons do in the game data's own table (kEnemyDamageData): played with this game data, the game takes them.", Foreground = Ui.Muted, FontSize = 12, TextWrapping = TextWrapping.Wrap },
+                new TextBlock { Text = "Its hit points, its strength, its speed, its size and what it drops are kept in the game data's database file; what the weapons do in the game data's own table (kEnemyDamageData): played with this game data, the game takes them.", Foreground = Ui.Muted, FontSize = 12, TextWrapping = TextWrapping.Wrap },
             },
         };
         if (s.Kind != Triforge.Api.ActorKind.Pickup && s.Kind != Triforge.Api.ActorKind.Prop)
-            page.Children.Insert(2, DetailCard("Speed", "how fast it moves, all its moves on the ground (not its jumps), as a part of the game's", SpeedCard(s)));
+        {
+            page.Children.Insert(2, DetailCard("Size", "how big it is, from its feet up: its picture and its body for touching (it goes through the places the game's goes through)",
+                PercentCard("Its size", 400, s.Size, v => s.Size = v)));
+            page.Children.Insert(2, DetailCard("Speed", "how fast it moves, all its moves on the ground (not its jumps), as a part of the game's", PercentCard("Its speed", 250, s.Speed, v => s.Speed = v)));
+        }
         var family = s.Variant > 0 ? null : kBosses.FirstOrDefault(b => b.Family.Contains(s.Id)).Family;
         if (family is { Length: > 1 })
             page.Children.Insert(2, DetailCard("Its parts", "a boss of several sprites: each part's hit points (the fight goes on to the next when one is defeated)", PartsCard(family)));
         return page;
     }
 
-    private Control SpeedCard(SpriteEntry s)
+    // a part of the game's, in percent: from a quarter to the most
+    private Control PercentCard(string tip, int most, int now, Action<int> set)
     {
-        var slider = new Slider { Minimum = 25, Maximum = 250, Value = s.Speed, TickFrequency = 5, IsSnapToTickEnabled = true, VerticalAlignment = VerticalAlignment.Center };
+        var slider = new Slider { Minimum = 25, Maximum = most, Value = now, TickFrequency = 5, IsSnapToTickEnabled = true, VerticalAlignment = VerticalAlignment.Center };
         var word = new TextBlock { Width = 160, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(10, 0, 0, 0) };
-        void Word() => word.Text = s.Speed == 100 ? "the game's" : $"{s.Speed} % of the game's";
+        void Word() => word.Text = now == 100 ? "the game's" : $"{now} % of the game's";
         Word();
-        ToolTip.SetTip(slider, "Its speed");
-        slider.ValueChanged += (_, _) => { s.Speed = (int)slider.Value; Word(); SprMark(); MarkCards(); };
+        ToolTip.SetTip(slider, tip);
+        slider.ValueChanged += (_, _) => { set(now = (int)slider.Value); Word(); SprMark(); MarkCards(); };
         var back = new Button { Content = "The game's", Classes = { "pill" }, FontSize = 12, Margin = new Thickness(8, 0, 0, 0) };
         back.Click += (_, _) => { slider.Value = 100; Checkpoint(); };
         return new DockPanel { Children = { Docked(back, Dock.Right), Docked(word, Dock.Right), slider } };

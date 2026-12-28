@@ -251,7 +251,7 @@ public static partial class Misc
         bg1_x_offset = 0;
         bg1_y_offset = 0;
         dung_savegame_state_bits = 0;
-        BitConverter.GetBytes((ushort)0).CopyTo(g_ram, 0x30); // WORD(link_y_vel) = 0
+        BitConverter.TryWriteBytes(g_ram.AsSpan(0x30), (ushort)0); // WORD(link_y_vel) = 0
         Set_main_palette_buffer(0, 0x7fff);
         Set_main_palette_buffer(32, 0x7fff);
         Ancilla.Ancilla_TerminateSelectInteractives(0);
@@ -282,7 +282,7 @@ public static partial class Misc
     {
         ZeldaRtl.HdmaSetup(0, 0xf2fb, 0x41, 0, unchecked((byte)SnesRegs.WH0), 0);
         for (int i = 0; i < 240; i++)
-            BitConverter.GetBytes((ushort)0xff00).CopyTo(g_ram, hdma_table_dynamic_offset + i * 2);
+            BitConverter.TryWriteBytes(g_ram.AsSpan(hdma_table_dynamic_offset + i * 2), (ushort)0xff00);
         palette_filter_countdown = 0;
         darkening_or_lightening_screen = 0;
         dialogue_message_index = 0x35;
@@ -547,7 +547,7 @@ public static partial class Misc
 
     public static byte CalculateSfxPan(ushort x)
     {
-        byte[] kPanTable = { 0, 0x80, 0x40 };
+        ReadOnlySpan<byte> kPanTable = [0, 0x80, 0x40];
         int o = 0;
         int diff = (ushort)(x - BG2HOFS_copy2 - 80);
         if (diff >= 80) o = 1 + ((short)(x - BG2HOFS_copy2 - 80) >= 0 ? 1 : 0);
@@ -556,7 +556,7 @@ public static partial class Misc
 
     public static byte CalculateSfxPan_Arbitrary(byte a)
     {
-        byte[] kTorchPans = { 0x80, 0x80, 0x80, 0, 0, 0x40, 0x40, 0x40 };
+        ReadOnlySpan<byte> kTorchPans = [0x80, 0x80, 0x80, 0, 0, 0x40, 0x40, 0x40];
         return kTorchPans[((a - (byte)BG2HOFS_copy2) >> 5) & 7];
     }
 
@@ -620,10 +620,10 @@ public static partial class Misc
         ushort tilemapPos = BitConverter.ToUInt16(g_ram, dung_object_tilemap_pos_offset + i * 2);
         if ((tilemapPos & 0x8000) != 0) return;
         tilemapPos |= 0x8000;
-        BitConverter.GetBytes(tilemapPos).CopyTo(g_ram, dung_object_tilemap_pos_offset + i * 2);
+        BitConverter.TryWriteBytes(g_ram.AsSpan(dung_object_tilemap_pos_offset + i * 2), tilemapPos);
         ushort opos = BitConverter.ToUInt16(g_ram, dung_object_pos_in_objdata_offset + i * 2);
         if (r8val == 0)
-            BitConverter.GetBytes(tilemapPos).CopyTo(g_ram, dung_torch_data_offset + opos * 2);
+            BitConverter.TryWriteBytes(g_ram.AsSpan(dung_torch_data_offset + opos * 2), tilemapPos);
         ushort x = (ushort)(tilemapPos & 0x3fff);
         RoomDraw_AdjustTorchLightingChange(x, 0xeca, x);
         sound_effect_1 = (byte)(42 | CalculateSfxPan_Arbitrary((byte)((x & 0x7f) * 2)));
@@ -650,10 +650,10 @@ public static partial class Misc
         int srcOff = Assets.kPredefinedTileData_Offset + (y >> 1) * 2;
         int xh = x >> 1;
         int owBase = overworld_tileattr_offset;
-        BitConverter.GetBytes(BitConverter.ToUInt16(ptr, srcOff + 0)).CopyTo(g_ram, owBase + xh * 2);
-        BitConverter.GetBytes(BitConverter.ToUInt16(ptr, srcOff + 2)).CopyTo(g_ram, owBase + (xh + 64) * 2);
-        BitConverter.GetBytes(BitConverter.ToUInt16(ptr, srcOff + 4)).CopyTo(g_ram, owBase + (xh + 1) * 2);
-        BitConverter.GetBytes(BitConverter.ToUInt16(ptr, srcOff + 6)).CopyTo(g_ram, owBase + (xh + 65) * 2);
+        BitConverter.TryWriteBytes(g_ram.AsSpan(owBase + xh * 2), BitConverter.ToUInt16(ptr, srcOff + 0));
+        BitConverter.TryWriteBytes(g_ram.AsSpan(owBase + (xh + 64) * 2), BitConverter.ToUInt16(ptr, srcOff + 2));
+        BitConverter.TryWriteBytes(g_ram.AsSpan(owBase + (xh + 1) * 2), BitConverter.ToUInt16(ptr, srcOff + 4));
+        BitConverter.TryWriteBytes(g_ram.AsSpan(owBase + (xh + 65) * 2), BitConverter.ToUInt16(ptr, srcOff + 6));
         Dungeon_PrepOverlayDma_nextPrep(0, r8);
     }
 
@@ -671,26 +671,26 @@ public static partial class Misc
         {
             int xIdx = r8 >> 1;
             ushort vAddr = (ushort)(((r8 & 0x40) << 4) | ((r8 & 0x303f) >> 1) | ((r8 & 0xf80) >> 2));
-            BitConverter.GetBytes(vAddr).CopyTo(g_ram, vtb + dst * 2);
-            BitConverter.GetBytes(r6).CopyTo(g_ram, vtb + (dst + 1) * 2);
-            BitConverter.GetBytes(BitConverter.ToUInt16(g_ram, owBase + xIdx * 2)).CopyTo(g_ram, vtb + (dst + 2) * 2);
+            BitConverter.TryWriteBytes(g_ram.AsSpan(vtb + dst * 2), vAddr);
+            BitConverter.TryWriteBytes(g_ram.AsSpan(vtb + (dst + 1) * 2), r6);
+            BitConverter.TryWriteBytes(g_ram.AsSpan(vtb + (dst + 2) * 2), BitConverter.ToUInt16(g_ram, owBase + xIdx * 2));
             if ((r6 & 1) == 0)
             {
-                BitConverter.GetBytes(BitConverter.ToUInt16(g_ram, owBase + (xIdx + 1) * 2)).CopyTo(g_ram, vtb + (dst + 3) * 2);
-                BitConverter.GetBytes(BitConverter.ToUInt16(g_ram, owBase + (xIdx + 2) * 2)).CopyTo(g_ram, vtb + (dst + 4) * 2);
-                BitConverter.GetBytes(BitConverter.ToUInt16(g_ram, owBase + (xIdx + 3) * 2)).CopyTo(g_ram, vtb + (dst + 5) * 2);
+                BitConverter.TryWriteBytes(g_ram.AsSpan(vtb + (dst + 3) * 2), BitConverter.ToUInt16(g_ram, owBase + (xIdx + 1) * 2));
+                BitConverter.TryWriteBytes(g_ram.AsSpan(vtb + (dst + 4) * 2), BitConverter.ToUInt16(g_ram, owBase + (xIdx + 2) * 2));
+                BitConverter.TryWriteBytes(g_ram.AsSpan(vtb + (dst + 5) * 2), BitConverter.ToUInt16(g_ram, owBase + (xIdx + 3) * 2));
                 r8 += 128;
             }
             else
             {
-                BitConverter.GetBytes(BitConverter.ToUInt16(g_ram, owBase + (xIdx + 64) * 2)).CopyTo(g_ram, vtb + (dst + 3) * 2);
-                BitConverter.GetBytes(BitConverter.ToUInt16(g_ram, owBase + (xIdx + 128) * 2)).CopyTo(g_ram, vtb + (dst + 4) * 2);
-                BitConverter.GetBytes(BitConverter.ToUInt16(g_ram, owBase + (xIdx + 192) * 2)).CopyTo(g_ram, vtb + (dst + 5) * 2);
+                BitConverter.TryWriteBytes(g_ram.AsSpan(vtb + (dst + 3) * 2), BitConverter.ToUInt16(g_ram, owBase + (xIdx + 64) * 2));
+                BitConverter.TryWriteBytes(g_ram.AsSpan(vtb + (dst + 4) * 2), BitConverter.ToUInt16(g_ram, owBase + (xIdx + 128) * 2));
+                BitConverter.TryWriteBytes(g_ram.AsSpan(vtb + (dst + 5) * 2), BitConverter.ToUInt16(g_ram, owBase + (xIdx + 192) * 2));
                 r8 += 2;
             }
             dst += 6;
         }
-        BitConverter.GetBytes((ushort)0xffff).CopyTo(g_ram, vtb + dst * 2);
+        BitConverter.TryWriteBytes(g_ram.AsSpan(vtb + dst * 2), (ushort)0xffff);
         return dst;
     }
 
@@ -793,7 +793,7 @@ public static partial class Misc
         {
             ushort wv = BitConverter.ToUInt16(g_ram, memLoc);
             wv |= (ushort)(0x8000 >> (g_ram[0x40C] >> 1));
-            BitConverter.GetBytes(wv).CopyTo(g_ram, memLoc);
+            BitConverter.TryWriteBytes(g_ram.AsSpan(memLoc), wv);
         }
         else if (j == 0x3e) { if ((link_state_bits & 0x80) != 0) link_picking_throw_state = 2; }
         else if (j == 0x20)
@@ -842,7 +842,8 @@ public static partial class Misc
         else { ancilla_arr3[ancilla] = 9; }
         ancilla_arr4[ancilla] = 5;
         ancilla_step[ancilla] = item_receipt_method;
-        ancilla_aux_timer[ancilla] = (j == 0x20 || j == 0x37 || j == 0x38 || j == 0x39) ? (byte)0x68 : j == 0x26 ? (byte)0x2 : (byte)(item_receipt_method != 0 ? 0x38 : 0x60);
+        bool prize = j == 0x20 || j == 0x37 || j == 0x38 || j == 0x39 || HeldItem.DungeonPrize && j != 0x26;   // port: a mod's own prize too
+        ancilla_aux_timer[ancilla] = prize ? (byte)0x68 : j == 0x26 ? (byte)0x2 : (byte)(item_receipt_method != 0 ? 0x38 : 0x60);
 
         int rx, ry;
         if (item_receipt_method == 1)
@@ -854,7 +855,7 @@ public static partial class Misc
         else
         {
             if (ancilla_step[ancilla] == 0 && j == 1) sound_effect_1 = (byte)(Link_CalculateSfxPan() | 0x2c);
-            else if (j == 0x20 || j == 0x37 || j == 0x38 || j == 0x39) music_control = (byte)(Link_CalculateSfxPan() | 0x13);
+            else if (prize) music_control = (byte)(Link_CalculateSfxPan() | 0x13);
             else if (j != 0x3e && j != 0x17) sound_effect_2 = (byte)(Link_CalculateSfxPan() | 0xf);
             int method = item_receipt_method == 3 ? 0 : item_receipt_method;
             rx = (method != 0) ? kReceiveItem_Tab3[j] : (kReceiveItem_Tab1[j] == 0) ? 10 : (j == 0x20) ? 0 : 6;
@@ -867,8 +868,8 @@ public static partial class Misc
 
     public static void ItemReceipt_GiveBottledItem(byte item)
     {
-        byte[] kBottleList = { 0x16, 0x2b, 0x2c, 0x2d, 0x3d, 0x3c, 0x48 };
-        byte[] kPotionList = { 0x2e, 0x2f, 0x30, 0xff, 0xe };
+        ReadOnlySpan<byte> kBottleList = [0x16, 0x2b, 0x2c, 0x2d, 0x3d, 0x3c, 0x48];
+        ReadOnlySpan<byte> kPotionList = [0x2e, 0x2f, 0x30, 0xff, 0xe];
         int j = Util.FindInByteArray(kBottleList, item, 7);
         if (j >= 0) { for (int i = 0; i < 4; i++) if (g_ram[link_bottle_info_offset + i] < 2) { g_ram[link_bottle_info_offset + i] = (byte)(j + 2); return; } }
         j = Util.FindInByteArray(kPotionList, item, 5);

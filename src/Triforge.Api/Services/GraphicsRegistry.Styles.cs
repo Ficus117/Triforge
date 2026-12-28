@@ -68,8 +68,10 @@ public sealed partial class GraphicsRegistry
         int left = (int)wholeX, top = (int)wholeY;
         // (off the picture, the wide one and what motion smoothing moves counted: not kept)
         const int kPast = 32;
-        if (left + how.Right < -Ppu.kPpuExtraLeftRight - kPast || left + how.Left > 256 + Ppu.kPpuExtraLeftRight + kPast
-            || top + how.Bottom < -kPast - 16 || top + how.Top > 240 + kPast + 16)
+        var ppu = Triforge.ZeldaGame.ZeldaRtl.Env.ppu;
+        int side = ppu.roomSide + (ppu.Grown ? ppu.extraLeftRight : 0);   // (its wide camera's shift with it)
+        if (left + how.Right < -side - kPast || left + how.Left > 256 + side + kPast
+            || top + how.Bottom < -ppu.moreRows - kPast - 16 || top + how.Top > ppu.roomLines + kPast + 16)
             return;
         image.FrameOrigin(frame, out int sx, out int sy);
         // its foot among the others': where the picture's bottom is once resized

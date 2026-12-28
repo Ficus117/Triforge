@@ -24,6 +24,8 @@ namespace Triforge.Editor;
 /// </summary>
 internal static partial class SelfTest
 {
+    private const string kOneField = "{ \"Version\": 1, \"Kind\": \"KIND\", \"Name\": \"My game\", \"Maps\": [ { \"Id\": 1, \"Name\": \"Field\", \"Folder\": 0, \"Width\": 30, \"Height\": 30, \"Look\": 44 } ], \"Start\": { \"Map\": 1, \"X\": 15, \"Y\": 15 }, \"NextMapId\": 2, \"NextFolderId\": 1 }";
+
     public static int Run(string folder, string assets, string maps, bool paint, bool events = false, bool editEvents = false, bool props = false, bool lists = false, bool rooms = false, bool eventWindows = false, bool texts = false)
     {
         Directory.CreateDirectory(folder);
@@ -39,7 +41,7 @@ internal static partial class SelfTest
             if (assets == null || !File.Exists(assets))
                 assets = OwnData();
             if (assets == null) { Log("ERROR no game data (--assets)"); return 1; }
-            if (Environment.GetCommandLineArgs().Contains("--surfaceblends") || Environment.GetCommandLineArgs().Contains("--terrainbrushdemo") || Environment.GetCommandLineArgs().Contains("--terrainbrush") || paint || editEvents || props || rooms || eventWindows || texts || Environment.GetCommandLineArgs().Contains("--scripts") || Environment.GetCommandLineArgs().Contains("--demo") || Environment.GetCommandLineArgs().Contains("--database") || Environment.GetCommandLineArgs().Contains("--ui") || Environment.GetCommandLineArgs().Contains("--safety") || Environment.GetCommandLineArgs().Contains("--journal") || Environment.GetCommandLineArgs().Contains("--mouse") || Environment.GetCommandLineArgs().Contains("--eventbugs") || Environment.GetCommandLineArgs().Contains("--mockrooms") || Environment.GetCommandLineArgs().Contains("--rooms3") || Environment.GetCommandLineArgs().Contains("--rooms3b") || Environment.GetCommandLineArgs().Contains("--rooms3c") || Environment.GetCommandLineArgs().Contains("--rooms3d") || Environment.GetCommandLineArgs().Contains("--dungeon3d") || Environment.GetCommandLineArgs().Contains("--mockdoors") || Environment.GetCommandLineArgs().Contains("--links5") || Environment.GetCommandLineArgs().Contains("--mockow") || Environment.GetCommandLineArgs().Contains("--ow4") || Environment.GetCommandLineArgs().Contains("--ow4play") || Environment.GetCommandLineArgs().Contains("--events6") || Environment.GetCommandLineArgs().Contains("--db7b") || Environment.GetCommandLineArgs().Contains("--db7c") || Environment.GetCommandLineArgs().Contains("--db7d") || Environment.GetCommandLineArgs().Contains("--db7e") || Environment.GetCommandLineArgs().Contains("--db7f") || Environment.GetCommandLineArgs().Contains("--tools9") || Environment.GetCommandLineArgs().Contains("--finish10") || Environment.GetCommandLineArgs().Contains("--fix11") || Environment.GetCommandLineArgs().Contains("--bosses") || Environment.GetCommandLineArgs().Contains("--projects") || Environment.GetCommandLineArgs().Contains("--story") || Environment.GetCommandLineArgs().Contains("--scenes") || Environment.GetCommandLineArgs().Contains("--commands5") || Environment.GetCommandLineArgs().Contains("--phase6") || Environment.GetCommandLineArgs().Contains("--phase7") || Environment.GetCommandLineArgs().Contains("--example8") || Environment.GetCommandLineArgs().Contains("--rm") || Environment.GetCommandLineArgs().Contains("--layers") || Environment.GetCommandLineArgs().Contains("--layersgame"))
+            if (Environment.GetCommandLineArgs().Contains("--surfaceblends") || Environment.GetCommandLineArgs().Contains("--tilesfrom") || Environment.GetCommandLineArgs().Contains("--terrainbrushdemo") || Environment.GetCommandLineArgs().Contains("--terrainbrush") || paint || editEvents || props || rooms || eventWindows || texts || Environment.GetCommandLineArgs().Contains("--scripts") || Environment.GetCommandLineArgs().Contains("--demo") || Environment.GetCommandLineArgs().Contains("--database") || Environment.GetCommandLineArgs().Contains("--ui") || Environment.GetCommandLineArgs().Contains("--safety") || Environment.GetCommandLineArgs().Contains("--journal") || Environment.GetCommandLineArgs().Contains("--mouse") || Environment.GetCommandLineArgs().Contains("--eventbugs") || Environment.GetCommandLineArgs().Contains("--mockrooms") || Environment.GetCommandLineArgs().Contains("--rooms3") || Environment.GetCommandLineArgs().Contains("--rooms3b") || Environment.GetCommandLineArgs().Contains("--rooms3c") || Environment.GetCommandLineArgs().Contains("--rooms3d") || Environment.GetCommandLineArgs().Contains("--dungeon3d") || Environment.GetCommandLineArgs().Contains("--mockdoors") || Environment.GetCommandLineArgs().Contains("--links5") || Environment.GetCommandLineArgs().Contains("--mockow") || Environment.GetCommandLineArgs().Contains("--ow4") || Environment.GetCommandLineArgs().Contains("--ow4play") || Environment.GetCommandLineArgs().Contains("--events6") || Environment.GetCommandLineArgs().Contains("--db7b") || Environment.GetCommandLineArgs().Contains("--db7c") || Environment.GetCommandLineArgs().Contains("--db7d") || Environment.GetCommandLineArgs().Contains("--db7e") || Environment.GetCommandLineArgs().Contains("--db7f") || Environment.GetCommandLineArgs().Contains("--tools9") || Environment.GetCommandLineArgs().Contains("--finish10") || Environment.GetCommandLineArgs().Contains("--fix11") || Environment.GetCommandLineArgs().Contains("--bosses") || Environment.GetCommandLineArgs().Contains("--projects") || Environment.GetCommandLineArgs().Contains("--story") || Environment.GetCommandLineArgs().Contains("--scenes") || Environment.GetCommandLineArgs().Contains("--commands5") || Environment.GetCommandLineArgs().Contains("--phase6") || Environment.GetCommandLineArgs().Contains("--phase7") || Environment.GetCommandLineArgs().Contains("--example8") || Environment.GetCommandLineArgs().Contains("--rm") || Environment.GetCommandLineArgs().Contains("--layers") || Environment.GetCommandLineArgs().Contains("--layersgame"))
             {
                 // a copy of the game data, as the launcher keeps one (its folder, its rom.json)
                 string dir = Path.Combine(folder, "roms", "TEST");
@@ -63,7 +65,9 @@ internal static partial class SelfTest
                     File.WriteAllText(Path.Combine(dir, "rom.json"), "{ \"sha1\": \"TEST\", \"name\": \"My game\", \"label\": \"USA\", \"language\": \"us\", \"builder\": 20, \"edited\": true, \"base\": \"ROOT\" }");
                 }
                 if (Environment.GetCommandLineArgs().Contains("--surfaceblends") || Environment.GetCommandLineArgs().Contains("--projects") || Environment.GetCommandLineArgs().Contains("--phase6") || Environment.GetCommandLineArgs().Contains("--phase7") || Environment.GetCommandLineArgs().Contains("--example8"))
-                    File.WriteAllText(Path.Combine(dir, Modding.WorldBook.FileName), "{ \"Version\": 1, \"Kind\": \"Empty\", \"Name\": \"My game\", \"Maps\": [ { \"Id\": 1, \"Name\": \"Field\", \"Folder\": 0, \"Width\": 30, \"Height\": 30, \"Look\": 44 } ], \"Start\": { \"Map\": 1, \"X\": 15, \"Y\": 15 }, \"NextMapId\": 2, \"NextFolderId\": 1 }");
+                    File.WriteAllText(Path.Combine(dir, Modding.WorldBook.FileName), kOneField.Replace("KIND", "Empty"));
+                if (Environment.GetCommandLineArgs().Contains("--tilesfrom"))   // (beside the game's maps)
+                    File.WriteAllText(Path.Combine(dir, Modding.WorldBook.FileName), kOneField.Replace("KIND", "Game"));
             }
             if (Environment.GetCommandLineArgs().Contains("--layers"))
                 File.WriteAllText(Path.Combine(Path.GetDirectoryName(assets), Modding.WorldBook.FileName), LayersWorld(Path.GetDirectoryName(assets)));
@@ -196,9 +200,10 @@ internal static partial class SelfTest
             if (Environment.GetCommandLineArgs().Contains("--safety")) Safety(w, folder, Log);
             if (Environment.GetCommandLineArgs().Contains("--journal")) JournalTest(w, folder, Log);
             if (Environment.GetCommandLineArgs().Contains("--mouse")) MouseTest(w, folder, Log);
-            if (Environment.GetCommandLineArgs().Contains("--terrainbrush")) TerrainBrushTest(w, assets, Log);
             if (Environment.GetCommandLineArgs().Contains("--surfaceblends")) SurfaceBlendTest(w, folder, assets, Log);
-            if (Environment.GetCommandLineArgs().Contains("--terrainbrushdemo")) TerrainBrushDemo(w,folder,Log);
+            if (Environment.GetCommandLineArgs().Contains("--tilesfrom")) TilesFromTest(w, folder, assets, Log);
+            if (Environment.GetCommandLineArgs().Contains("--terrainbrush")) TerrainBrushTest(w, folder, assets, Log);
+            if (Environment.GetCommandLineArgs().Contains("--terrainbrushdemo")) TerrainBrushDemo(w, folder, Log);
             if (Environment.GetCommandLineArgs().Contains("--eventbugs")) EventBugs(w, folder, Log);
             if (Environment.GetCommandLineArgs().Contains("--events6")) Events6(w, folder, Log);
             if (Environment.GetCommandLineArgs().Contains("--mockrooms")) MockRooms(w, folder, Log);
@@ -224,6 +229,7 @@ internal static partial class SelfTest
             if (Environment.GetCommandLineArgs().Contains("--db7f")) Db7F(w, folder, assets, Log);
             if (Environment.GetCommandLineArgs().Contains("--tools9")) Tools9(w, folder, Log);
             if (Environment.GetCommandLineArgs().Contains("--finish10")) Finish10(w, folder, Log);
+            if (Environment.GetCommandLineArgs().Contains("--uisize")) UiSizes(w, folder, Log);
             if (Environment.GetCommandLineArgs().Contains("--fix11")) Fix11(w, folder, Log);
             if (Environment.GetCommandLineArgs().Contains("--bosses")) Bosses(w, folder, Log);
             if (Environment.GetCommandLineArgs().Contains("--projects")) Projects(w, folder, assets, Log);

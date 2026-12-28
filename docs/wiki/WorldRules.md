@@ -35,8 +35,10 @@ Rules of the two worlds a mod may turn around. Off by default.
 | `bool PowderAnyTime { get; set; }` | The potion shop's powder is there without Link leaving the area first. |
 | `Func<bool?> SmithsGive { get; set; }` | The smiths keep no sword: asked when Link says yes, true and they give at once what he pays them for, false and they have nothing left to give; null (or no function): the game's. |
 | `Func<int, int> SpikeFloorDamage { get; set; }` | What a spiked floor takes from Link: the game's given (8, a heart), in eighths of a heart; null: the game's. |
+| `bool StarTilesHoldDoors { get; set; }` | In a room that asks for a weight on a switch ([RoomTag.SwitchHoldToOpen](RoomTag)), a star tile is a switch too, as in the game; false: it only turns the holes, as elsewhere. |
 | `bool TowerSealBroken { get; }` | The tower's seal is broken (event 0x43's overlay). |
 | `Medallion TurtleRockMedallion { get; set; }` | The medallion that opens Turtle Rock (the game's: Quake). |
+| `IReadOnlyList<int> TurtleRockPegs { get; set; }` | The order in which the three pegs on Death Mountain open the way to Turtle Rock: 0 the one on the right, 1 the one at the top, 2 the one on the left. The game's: 0, 1, 2 (set to null: it is back). |
 | `bool UncleHasShield { get; set; }` | Link's uncle is drawn with his shield. |
 | `bool UncleHasSword { get; set; }` | Link's uncle is drawn with his sword. |
 

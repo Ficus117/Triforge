@@ -894,7 +894,12 @@ namespace Triforge.ZeldaGame
                     {
                         if ((Port1Active & CurrentBit) != 0)
                         {
-                            if (cmd == 0 || Channel67Volume == 0)
+                            // Port addition: an ambience that starts while the one before still fades out leaves Channel67Volume as the fade
+                            // had it, for good (in the console's program too), and a sound's two volumes are then taken for one: the second is
+                            // played as a note (the wind of the Dark World's forest, the walls that move, the crystal that falls: bursts of
+                            // noise). Only a fade that still runs holds the volumes back, and both of them.
+                            bool fades = GameHost.PortAdditions ? Port1Counter != 0 : cmd != 0 && Channel67Volume != 0;
+                            if (!fades)
                             {
                                 byte volume = cmd;
                                 Dsp_Write((byte)(DspRegisterIndex + V0VOLL), cmd);
@@ -912,6 +917,8 @@ namespace Triforge.ZeldaGame
                             else
                             {
                                 cmd = Ram[++SfxSoundPtrCur];
+                                if (GameHost.PortAdditions && (cmd & 0x80) == 0)
+                                    cmd = Ram[++SfxSoundPtrCur];
                             }
                         }
                         else

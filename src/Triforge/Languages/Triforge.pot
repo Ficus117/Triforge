@@ -1,0 +1,7580 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: Triforge\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Language: \n"
+"X-Name: \n"
+
+#. the launcher
+msgid "{0} mod"
+msgstr ""
+
+#. the launcher
+msgid "{0} mods"
+msgstr ""
+
+#. the launcher
+msgid "{0} file"
+msgstr ""
+
+#. the launcher
+msgid "{0} files"
+msgstr ""
+
+#. the launcher
+msgid "{0} game file"
+msgstr ""
+
+#. the launcher
+msgid "{0} game files"
+msgstr ""
+
+#. the launcher
+msgid "{0} copy"
+msgstr ""
+
+#. the launcher
+msgid "{0} copies"
+msgstr ""
+
+#. the launcher
+msgid "{0} update"
+msgstr ""
+
+#. the launcher
+msgid "{0} updates"
+msgstr ""
+
+#. the launcher
+msgid "{0} download"
+msgstr ""
+
+#. the launcher
+msgid "{0} downloads"
+msgstr ""
+
+#. the launcher
+msgid "{0} profile"
+msgstr ""
+
+#. the launcher
+msgid "{0} profiles"
+msgstr ""
+
+#. the launcher
+msgid "{0} item"
+msgstr ""
+
+#. the launcher
+msgid "{0} items"
+msgstr ""
+
+#. the launcher
+msgid "Something went wrong."
+msgstr ""
+
+#. the launcher
+msgid "This mod is no longer there."
+msgstr ""
+
+#. the launcher
+msgid "{0} KB"
+msgstr ""
+
+#. the launcher
+msgid "{0} MB"
+msgstr ""
+
+#. the launcher
+msgid "Jan"
+msgstr ""
+
+#. the launcher
+msgid "Feb"
+msgstr ""
+
+#. the launcher
+msgid "Mar"
+msgstr ""
+
+#. the launcher
+msgid "Apr"
+msgstr ""
+
+#. the launcher
+msgid "May"
+msgstr ""
+
+#. the launcher
+msgid "Jun"
+msgstr ""
+
+#. the launcher
+msgid "Jul"
+msgstr ""
+
+#. the launcher
+msgid "Aug"
+msgstr ""
+
+#. the launcher
+msgid "Sep"
+msgstr ""
+
+#. the launcher
+msgid "Oct"
+msgstr ""
+
+#. the launcher
+msgid "Nov"
+msgstr ""
+
+#. the launcher
+msgid "Dec"
+msgstr ""
+
+#. the launcher
+msgid "today {0}"
+msgstr ""
+
+#. the launcher
+msgid "yesterday {0}"
+msgstr ""
+
+#. the launcher
+msgid "File {0}"
+msgstr ""
+
+#. the launcher
+msgid "Not for this version of Triforge"
+msgstr ""
+
+#. the launcher
+msgid "From the catalogue"
+msgstr ""
+
+#. the launcher
+msgid "Comes with Triforge"
+msgstr ""
+
+#. the launcher
+msgid "Added by you"
+msgstr ""
+
+#. the launcher
+msgid "The title screen"
+msgstr ""
+
+#. the launcher; the options: the header of a group
+msgid "Water"
+msgstr ""
+
+#. the launcher
+msgid "A lit room"
+msgstr ""
+
+#. the launcher
+msgid "Outdoors"
+msgstr ""
+
+#. the launcher
+msgid "The Dark World"
+msgstr ""
+
+#. the launcher; the options: the header of a group
+msgid "The map"
+msgstr ""
+
+#. the launcher; the color picker's buttons; the options: the reset line's question; the HUD's pieces moved: the keys' help, a piece picked up
+msgid "Cancel"
+msgstr ""
+
+#. the launcher
+msgid "That did not work"
+msgstr ""
+
+#. the launcher
+msgid "Your ROM, a file on this phone"
+msgstr ""
+
+#. the launcher
+msgid "Drop your ROM here"
+msgstr ""
+
+#. the launcher
+msgid ".sfc or .smc"
+msgstr ""
+
+#. the launcher
+msgid "Choose the file…"
+msgstr ""
+
+#. the launcher
+msgid "Reading your ROM…"
+msgstr ""
+
+#. the launcher
+msgid "Your copy of the game"
+msgstr ""
+
+#. the launcher
+msgid "Add game data"
+msgstr ""
+
+#. the launcher
+msgid "Triforge plays"
+msgstr ""
+
+#. the launcher; the achievements: the original game's set
+msgid "A Link to the Past"
+msgstr ""
+
+#. the launcher
+msgid "from your own copy of it. Choose the game data of “{0}”."
+msgstr ""
+
+#. the launcher
+msgid "Triforge makes the game data from your own ROM of"
+msgstr ""
+
+#. the launcher
+msgid "or another ROM"
+msgstr ""
+
+#. the launcher
+msgid "Already there: {0}"
+msgstr ""
+
+#. the launcher
+msgid "✓ Added: {0}"
+msgstr ""
+
+#. the launcher
+msgid "This file is not a ROM of A Link to the Past."
+msgstr ""
+
+#. the launcher
+msgid "Which game?"
+msgstr ""
+
+#. the launcher; the game
+msgid "Play"
+msgstr ""
+
+#. the launcher; the inspector
+msgid "Empty"
+msgstr ""
+
+#. the launcher
+msgid "Project"
+msgstr ""
+
+#. the launcher
+msgid "empty game"
+msgstr ""
+
+#. the launcher
+msgid "Game"
+msgstr ""
+
+#. the launcher
+msgid "the real game ({0})"
+msgstr ""
+
+#. the launcher
+msgid "Changed"
+msgstr ""
+
+#. the launcher
+msgid "from {0}"
+msgstr ""
+
+#. the launcher
+msgid "GD Editor"
+msgstr ""
+
+#. the launcher
+msgid "The Game Data Editor: every map of the game: the worlds, the dungeons, the houses, drawn as the game draws them."
+msgstr ""
+
+#. the launcher; the game; the keys' help; a mod's page: a settings button; the options, tab VIDEO, "Move the HUD"; the options, tab CONTROLS, "Change buttons"
+msgid "Open"
+msgstr ""
+
+#. the launcher
+msgid "Tools"
+msgstr ""
+
+#. the launcher
+msgid "Make a game of your own from A Link to the Past, without writing code."
+msgstr ""
+
+#. the launcher
+msgid "The GD Editor (Game Data Editor) changes the game itself: draw its maps, place its people, chests and enemies, write what they say and what happens."
+msgstr ""
+
+#. the launcher
+msgid "Start from an empty field, from the real game, or from a small example."
+msgstr ""
+
+#. the launcher
+msgid "Your game is a project of its own: your copy of the game stays as it is."
+msgstr ""
+
+#. the launcher
+msgid "Play it in any profile, and share it with other players."
+msgstr ""
+
+#. the launcher
+msgid "Open the GD Editor"
+msgstr ""
+
+#. the launcher
+msgid "Your projects"
+msgstr ""
+
+#. the launcher
+msgid "No project yet."
+msgstr ""
+
+#. the launcher
+msgid "Open the GD Editor and choose “New project” to start one. It will be listed here."
+msgstr ""
+
+#. the launcher
+msgid "Played by {0}"
+msgstr ""
+
+#. the launcher
+msgid "In no profile"
+msgstr ""
+
+#. the launcher
+msgid "Find a game data"
+msgstr ""
+
+#. the launcher
+msgid "Find a game data…"
+msgstr ""
+
+#. the launcher
+msgid "Original game data"
+msgstr ""
+
+#. the launcher
+msgid "Nothing by that name."
+msgstr ""
+
+#. the launcher; the game
+msgid "Name"
+msgstr ""
+
+#. the launcher
+msgid "Empty game"
+msgstr ""
+
+#. the launcher
+msgid "One field of grass, {0} × {1}. Link stands in the middle with nothing. No story, no one around. All the game's tiles, sprites, music and sounds are yours."
+msgstr ""
+
+#. the launcher
+msgid "The real game"
+msgstr ""
+
+#. the launcher
+msgid "A Link to the Past whole: its maps, its people, its dungeons, ready to change like an RPG Maker project. It plays the same."
+msgstr ""
+
+#. the launcher
+msgid "An example"
+msgstr ""
+
+#. the launcher
+msgid "“The Lost Gem”: a small game made with the GD Editor from an empty one: two maps of its own tiles, an elder, a cave, a chest, an item of its own. Open it to see how it is done."
+msgstr ""
+
+#. the launcher
+msgid "The project is a copy: your game data stays as it is."
+msgstr ""
+
+#. the launcher
+msgid "My game"
+msgstr ""
+
+#. the launcher
+msgid "First map: width in tiles"
+msgstr ""
+
+#. the launcher
+msgid "First map: height in tiles"
+msgstr ""
+
+#. the launcher
+msgid "First map"
+msgstr ""
+
+#. the launcher
+msgid "tiles (one tile = 16 pixels)"
+msgstr ""
+
+#. the launcher
+msgid "From your copy of the game"
+msgstr ""
+
+#. the launcher
+msgid "New project"
+msgstr ""
+
+#. the launcher
+msgid "Open a project or game data"
+msgstr ""
+
+#. the launcher
+msgid "An original game data: your changes go into it. Make a new project to keep it as it is."
+msgstr ""
+
+#. the launcher
+msgid "Create and open"
+msgstr ""
+
+#. the launcher
+msgid "A project is a game of your own"
+msgstr ""
+
+#. the launcher
+msgid ", made from your copy of A Link to the Past, as in RPG Maker. The tool changes only the project you open; to play it, choose it as the game data when you press Play."
+msgstr ""
+
+#. the launcher
+msgid "✓ Made: {0}"
+msgstr ""
+
+#. the launcher
+msgid "The Lost Gem"
+msgstr ""
+
+#. the launcher
+msgid "English"
+msgstr ""
+
+#. the launcher
+msgid "English (Europe)"
+msgstr ""
+
+#. the launcher
+msgid "Japanese"
+msgstr ""
+
+#. the launcher
+msgid "French"
+msgstr ""
+
+#. the launcher
+msgid "French (Canada)"
+msgstr ""
+
+#. the launcher
+msgid "German"
+msgstr ""
+
+#. the launcher
+msgid "Spanish"
+msgstr ""
+
+#. the launcher
+msgid "Italian"
+msgstr ""
+
+#. the launcher
+msgid "Dutch"
+msgstr ""
+
+#. the launcher
+msgid "Swedish"
+msgstr ""
+
+#. the launcher
+msgid "Portuguese"
+msgstr ""
+
+#. the launcher
+msgid "Polish"
+msgstr ""
+
+#. the launcher
+msgid "Rename"
+msgstr ""
+
+#. the launcher; the game; the inspector
+msgid "Remove"
+msgstr ""
+
+#. the launcher
+msgid "Version"
+msgstr ""
+
+#. the launcher
+msgid "Language"
+msgstr ""
+
+#. the launcher
+msgid "Profiles"
+msgstr ""
+
+#. the launcher
+msgid "Added"
+msgstr ""
+
+#. the launcher
+msgid "Size"
+msgstr ""
+
+#. the launcher
+msgid "Actions"
+msgstr ""
+
+#. the launcher
+msgid "No game data yet."
+msgstr ""
+
+#. the launcher
+msgid "Add your ROM of A Link to the Past with the button above: Triforge needs it to play."
+msgstr ""
+
+#. the launcher
+msgid "A game someone made with the GD Editor (.tfgame), played with your own ROM"
+msgstr ""
+
+#. the launcher
+msgid "Game data"
+msgstr ""
+
+#. the launcher
+msgid "Game data is the game itself as Triforge plays it, made from your own ROM of A Link to the Past. Each profile plays one."
+msgstr ""
+
+#. the launcher
+msgid "Add a shared game…"
+msgstr ""
+
+#. the launcher
+msgid "+ Add game data"
+msgstr ""
+
+#. the launcher
+msgid "Reading the ROM"
+msgstr ""
+
+#. the launcher
+msgid "The world, the dungeons and the music"
+msgstr ""
+
+#. the launcher
+msgid "The pictures and the text"
+msgstr ""
+
+#. the launcher
+msgid "Loading data"
+msgstr ""
+
+#. the launcher
+msgid "Welcome"
+msgstr ""
+
+#. the launcher
+msgid "To play, choose your copy of"
+msgstr ""
+
+#. the launcher
+msgid "Choose another copy of"
+msgstr ""
+
+#. the launcher
+msgid "Making the game data"
+msgstr ""
+
+#. the launcher
+msgid "Recognised"
+msgstr ""
+
+#. the launcher
+msgid "Ready to play"
+msgstr ""
+
+#. the launcher
+msgid "Let's go"
+msgstr ""
+
+#. the launcher
+msgid "“{0}” has been added."
+msgstr ""
+
+#. the launcher
+msgid "Other versions of the game can be added at any time from"
+msgstr ""
+
+#. the launcher
+msgid "in the menu."
+msgstr ""
+
+#. the launcher
+msgid "Each profile chooses which game data it plays, next to its"
+msgstr ""
+
+#. the launcher
+msgid "button."
+msgstr ""
+
+#. the launcher; the player's files: their own folder
+msgid "Home"
+msgstr ""
+
+#. the launcher
+msgid "My mods"
+msgstr ""
+
+#. the launcher
+msgid "Browse"
+msgstr ""
+
+#. the launcher
+msgid "Minimize"
+msgstr ""
+
+#. the launcher
+msgid "Maximize"
+msgstr ""
+
+#. the launcher; the game; the inspector
+msgid "Close"
+msgstr ""
+
+#. the launcher
+msgid "Pages"
+msgstr ""
+
+#. the launcher; a benchmark's results: a tab
+msgid "Settings"
+msgstr ""
+
+#. the launcher
+msgid "Playing…"
+msgstr ""
+
+#. the launcher
+msgid "Triforge is not complete: install it again."
+msgstr ""
+
+#. the launcher
+msgid "Add your ROM to play."
+msgstr ""
+
+#. the launcher
+msgid "No game file yet: a new adventure starts."
+msgstr ""
+
+#. the launcher
+msgid "Last game: file {0} “"
+msgstr ""
+
+#. the launcher
+msgid "See what is new"
+msgstr ""
+
+#. the launcher
+msgid "A Triforge made for this computer is available."
+msgstr ""
+
+#. the launcher
+msgid "Triforge {0} is available."
+msgstr ""
+
+#. the launcher
+msgid "Your software center (Discover, GNOME Software…) installs it: look for updates there."
+msgstr ""
+
+#. the launcher
+msgid "Update"
+msgstr ""
+
+#. the launcher
+msgid "Close the game first"
+msgstr ""
+
+#. the launcher
+msgid "Triforge cannot be updated while a game runs."
+msgstr ""
+
+#. the launcher
+msgid "Updating to Triforge {0}"
+msgstr ""
+
+#. the launcher
+msgid "Downloading…"
+msgstr ""
+
+#. the launcher
+msgid "Triforge was not updated"
+msgstr ""
+
+#. the launcher
+msgid "Open the download page"
+msgstr ""
+
+#. the launcher
+msgid "✓ Triforge {0} is installed"
+msgstr ""
+
+#. the launcher
+msgid "There is a better Triforge for this computer"
+msgstr ""
+
+#. the launcher
+msgid "Triforge {0} is available"
+msgstr ""
+
+#. the launcher
+msgid "Later"
+msgstr ""
+
+#. the launcher
+msgid "Get it"
+msgstr ""
+
+#. the launcher
+msgid "Update now"
+msgstr ""
+
+#. the launcher
+msgid "You have the Triforge made for old 32-bit computers. Yours can run the 64-bit one: faster, and with room for more mods."
+msgstr ""
+
+#. the launcher
+msgid "Your profiles, game files and mods stay as they are."
+msgstr ""
+
+#. the launcher
+msgid "Your profiles' folder cannot be found."
+msgstr ""
+
+#. the launcher
+msgid "Is the drive plugged in, or your cloud drive started? Nothing is lost: your profiles are still in that folder."
+msgstr ""
+
+#. the launcher
+msgid "Try again"
+msgstr ""
+
+#. the launcher
+msgid "Choose another folder…"
+msgstr ""
+
+#. the launcher
+msgid "Use this computer's folder"
+msgstr ""
+
+#. the launcher
+msgid "No profile yet"
+msgstr ""
+
+#. the launcher
+msgid "A profile holds its own mods, game files and options. Make one to play."
+msgstr ""
+
+#. the launcher
+msgid "+ New profile"
+msgstr ""
+
+#. the launcher
+msgid "Profile"
+msgstr ""
+
+#. the launcher
+msgid "▶ Selected"
+msgstr ""
+
+#. the launcher
+msgid "News"
+msgstr ""
+
+#. the launcher
+msgid "Reading the news…"
+msgstr ""
+
+#. the launcher
+msgid "Older news"
+msgstr ""
+
+#. the launcher
+msgid "No news for now."
+msgstr ""
+
+#. the launcher
+msgid "See the project's page"
+msgstr ""
+
+#. the launcher
+msgid "New profile"
+msgstr ""
+
+#. the launcher
+msgid "Ready for another adventure?"
+msgstr ""
+
+#. the launcher
+msgid "Your profiles"
+msgstr ""
+
+#. the launcher
+msgid "New"
+msgstr ""
+
+#. the launcher
+msgid "Better"
+msgstr ""
+
+#. the launcher
+msgid "Fixed"
+msgstr ""
+
+#. the launcher
+msgid "Read more"
+msgstr ""
+
+#. the launcher
+msgid "Trial version"
+msgstr ""
+
+#. the launcher
+msgid "Good night"
+msgstr ""
+
+#. the launcher
+msgid "Good morning"
+msgstr ""
+
+#. the launcher
+msgid "Good afternoon"
+msgstr ""
+
+#. the launcher
+msgid "Good evening"
+msgstr ""
+
+#. the launcher
+msgid "Delete this profile"
+msgstr ""
+
+#. the launcher
+msgid "Play this profile"
+msgstr ""
+
+#. the launcher
+msgid "No notes yet."
+msgstr ""
+
+#. the launcher
+msgid "No profile yet. A profile holds its own mods, game files and options: make one to play."
+msgstr ""
+
+#. the launcher
+msgid "Import a profile"
+msgstr ""
+
+#. the launcher
+msgid "{0} still coming from your other computer."
+msgstr ""
+
+#. the launcher
+msgid "One more profile is"
+msgstr ""
+
+#. the launcher
+msgid "+ Add game data…"
+msgstr ""
+
+#. the launcher
+msgid "The game this profile plays, made from your ROM"
+msgstr ""
+
+#. the launcher
+msgid "Choose…"
+msgstr ""
+
+#. the launcher
+msgid "Last played"
+msgstr ""
+
+#. the launcher
+msgid "No mod: the original game, as it was."
+msgstr ""
+
+#. the launcher
+msgid "Browse mods"
+msgstr ""
+
+#. the launcher
+msgid "Will not load"
+msgstr ""
+
+#. the launcher
+msgid "+ {0} more"
+msgstr ""
+
+#. the launcher
+msgid "Play this profile to get pictures of it."
+msgstr ""
+
+#. the launcher
+msgid "My notes"
+msgstr ""
+
+#. the launcher
+msgid "Anything you want to remember: where you are, what's next, a seed to try..."
+msgstr ""
+
+#. the launcher
+msgid "Game files"
+msgstr ""
+
+#. the launcher
+msgid "✓ Saved"
+msgstr ""
+
+#. the launcher; the pause menu; the achievements' title; the card when a game file opens with achievements already done; the options, tab GAME FILE, "Achievements"
+msgid "Achievements"
+msgstr ""
+
+#. the launcher
+msgid "See all"
+msgstr ""
+
+#. the launcher; the game; a benchmark's results: a tab; a mod's page: the title; the loading screen
+msgid "Mods"
+msgstr ""
+
+#. the launcher
+msgid "Manage"
+msgstr ""
+
+#. the launcher
+msgid "Picture"
+msgstr ""
+
+#. the launcher
+msgid "Backups"
+msgstr ""
+
+#. the launcher
+msgid "None yet: play this profile."
+msgstr ""
+
+#. the launcher
+msgid "Last copy {0}"
+msgstr ""
+
+#. the launcher
+msgid "{0} kept"
+msgstr ""
+
+#. the launcher
+msgid "No copy yet."
+msgstr ""
+
+#. the launcher
+msgid "Bring one back"
+msgstr ""
+
+#. the launcher
+msgid "Its page"
+msgstr ""
+
+#. the launcher
+msgid "Remove from this profile"
+msgstr ""
+
+#. the launcher
+msgid "by {0}"
+msgstr ""
+
+#. the launcher
+msgid "No update is offered for it. Install its last version from its page to follow updates again."
+msgstr ""
+
+#. the launcher
+msgid "Kept at {0}"
+msgstr ""
+
+#. the launcher
+msgid "Update available: {0}"
+msgstr ""
+
+#. the launcher
+msgid "What is new"
+msgstr ""
+
+#. the launcher; the options: turning the debug mode on
+msgid "Turn on"
+msgstr ""
+
+#. the launcher
+msgid "Turn off (it stays in the profile)"
+msgstr ""
+
+#. the launcher
+msgid "None by that name."
+msgstr ""
+
+#. the launcher
+msgid "No mod in this profile."
+msgstr ""
+
+#. the launcher
+msgid "It plays the original game, as it was. Find mods in Browse, or install one you already have from My mods."
+msgstr ""
+
+#. the launcher
+msgid "{0} Look for an update, or turn {1} off."
+msgstr ""
+
+#. the launcher
+msgid "{0} was made for another version of Triforge and will not load."
+msgstr ""
+
+#. the launcher
+msgid "{0} mods were made for another version of Triforge and will not load."
+msgstr ""
+
+#. the launcher
+msgid "Search this profile's mods"
+msgstr ""
+
+#. the launcher
+msgid "Search this profile's mods…"
+msgstr ""
+
+#. the launcher
+msgid "+ Add mods"
+msgstr ""
+
+#. the launcher
+msgid "Update all ({0})"
+msgstr ""
+
+#. the launcher
+msgid "Open the folder"
+msgstr ""
+
+#. the launcher
+msgid "Show in Finder"
+msgstr ""
+
+#. the launcher
+msgid "Show in Files"
+msgstr ""
+
+#. the launcher
+msgid "⏱ {0} played"
+msgstr ""
+
+#. the launcher
+msgid "Last played {0}"
+msgstr ""
+
+#. the launcher
+msgid "Never played"
+msgstr ""
+
+#. the launcher
+msgid "{0} / {1} achievements"
+msgstr ""
+
+#. the launcher
+msgid "Duplicate"
+msgstr ""
+
+#. the launcher
+msgid "Share…"
+msgstr ""
+
+#. the launcher
+msgid "Export the game files…"
+msgstr ""
+
+#. the launcher
+msgid "Import game files…"
+msgstr ""
+
+#. the launcher
+msgid "Play it from Steam…"
+msgstr ""
+
+#. the launcher
+msgid "Delete this profile…"
+msgstr ""
+
+#. the launcher; the game
+msgid "This profile"
+msgstr ""
+
+#. the launcher
+msgid "Back up"
+msgstr ""
+
+#. the launcher
+msgid "More"
+msgstr ""
+
+#. the launcher
+msgid "Overview"
+msgstr ""
+
+#. the launcher
+msgid "Game options"
+msgstr ""
+
+#. the launcher
+msgid "Reading the achievements…"
+msgstr ""
+
+#. the launcher
+msgid "No achievement yet."
+msgstr ""
+
+#. the launcher
+msgid "The game lists them the first time this profile is played: press Play, then come back."
+msgstr ""
+
+#. the launcher; the achievements: one not unlocked yet; the achievements' filter
+msgid "Locked"
+msgstr ""
+
+#. the launcher
+msgid "A secret, until it is earned."
+msgstr ""
+
+#. the launcher; the achievements: a filter with nothing in it
+msgid "None here."
+msgstr ""
+
+#. the launcher; the achievements' filter
+msgid "All"
+msgstr ""
+
+#. the launcher; the achievements' filter; the achievements: one unlocked
+msgid "Earned"
+msgstr ""
+
+#. the launcher
+msgid "To earn"
+msgstr ""
+
+#. the launcher
+msgid "{0} of {1}"
+msgstr ""
+
+#. the launcher
+msgid "★ earned without save states or turbo"
+msgstr ""
+
+#. the launcher
+msgid "The original game"
+msgstr ""
+
+#. the launcher
+msgid "Search my mods"
+msgstr ""
+
+#. the launcher
+msgid "Search…"
+msgstr ""
+
+#. the launcher
+msgid "+ Add a .tfmod"
+msgstr ""
+
+#. the launcher
+msgid "Reading the mods…"
+msgstr ""
+
+#. the launcher
+msgid "Updates"
+msgstr ""
+
+#. the launcher
+msgid "Built here"
+msgstr ""
+
+#. the launcher
+msgid "Install…"
+msgstr ""
+
+#. the launcher
+msgid "No mod yet."
+msgstr ""
+
+#. the launcher
+msgid "Find mods in Browse. If you already have a .tfmod file, add it with “Add a .tfmod” or drop it on this window."
+msgstr ""
+
+#. the launcher
+msgid "Reading the mod…"
+msgstr ""
+
+#. the launcher
+msgid "This mod"
+msgstr ""
+
+#. the launcher
+msgid "Back to {0}"
+msgstr ""
+
+#. the launcher
+msgid "(installed with it)"
+msgstr ""
+
+#. the launcher
+msgid "(not in the catalogue)"
+msgstr ""
+
+#. the launcher; a mod's page
+msgid "No other mod"
+msgstr ""
+
+#. the launcher
+msgid "About"
+msgstr ""
+
+#. the launcher; a mod's page: the mods it needs
+msgid "Needs"
+msgstr ""
+
+#. the launcher
+msgid "Author"
+msgstr ""
+
+#. the launcher; a mod's page
+msgid "License"
+msgstr ""
+
+#. the launcher; the player's files: a folder
+msgid "Downloads"
+msgstr ""
+
+#. the launcher
+msgid "Website"
+msgstr ""
+
+#. the launcher
+msgid "Source"
+msgstr ""
+
+#. the launcher
+msgid "Comes from"
+msgstr ""
+
+#. the launcher
+msgid "The catalogue"
+msgstr ""
+
+#. the launcher
+msgid "A mod is a program. The catalogue lists what authors publish; it does not check their code. Install mods from people you trust."
+msgstr ""
+
+#. the launcher
+msgid "Remove from the library…"
+msgstr ""
+
+#. the launcher
+msgid "In your library"
+msgstr ""
+
+#. the launcher
+msgid "Not in the catalogue"
+msgstr ""
+
+#. the launcher
+msgid "Install {0}…"
+msgstr ""
+
+#. the launcher
+msgid "What is new in {0}"
+msgstr ""
+
+#. the launcher
+msgid "This mod was built on this computer: it has no package, so there is nothing more to show."
+msgstr ""
+
+#. the launcher
+msgid "Installing an older version keeps a profile at that version: useful to join a multiplayer game that plays it."
+msgstr ""
+
+#. the launcher
+msgid "No notes about its versions."
+msgstr ""
+
+#. the launcher
+msgid "{0} {1} was made for another version of Triforge and will not load.{2}"
+msgstr ""
+
+#. the launcher
+msgid "Look for another version in the Versions tab."
+msgstr ""
+
+#. the launcher
+msgid "Picture {0}, bigger"
+msgstr ""
+
+#. the launcher
+msgid "No pictures."
+msgstr ""
+
+#. the launcher
+msgid "Versions{0}"
+msgstr ""
+
+#. the launcher
+msgid "Ways to play"
+msgstr ""
+
+#. the launcher
+msgid "World and dungeons"
+msgstr ""
+
+#. the launcher
+msgid "Items and menus"
+msgstr ""
+
+#. the launcher; the inspector
+msgid "Graphics"
+msgstr ""
+
+#. the launcher
+msgid "Music and sound"
+msgstr ""
+
+#. the launcher; the options: the header of a group
+msgid "Comfort"
+msgstr ""
+
+#. the launcher
+msgid "Languages"
+msgstr ""
+
+#. the launcher
+msgid "Latest"
+msgstr ""
+
+#. the launcher
+msgid "Most downloaded"
+msgstr ""
+
+#. the launcher
+msgid "A to Z"
+msgstr ""
+
+#. the launcher
+msgid "Installed"
+msgstr ""
+
+#. the launcher
+msgid "Update available"
+msgstr ""
+
+#. the launcher
+msgid "Mods published by their authors. A mod is a program: install mods from people you trust."
+msgstr ""
+
+#. the launcher
+msgid "Reading the catalogue…"
+msgstr ""
+
+#. the launcher
+msgid "Reading…"
+msgstr ""
+
+#. the launcher
+msgid "The catalogue cannot be read."
+msgstr ""
+
+#. the launcher
+msgid "The catalogue could not be reached."
+msgstr ""
+
+#. the launcher
+msgid "Check your internet connection, then try again. The mods you already have still work, and a .tfmod file can be added from My mods."
+msgstr ""
+
+#. the launcher
+msgid "Search the catalogue"
+msgstr ""
+
+#. the launcher
+msgid "Refresh"
+msgstr ""
+
+#. the launcher
+msgid "The catalogue could not be reached: this is the list as it was last read."
+msgstr ""
+
+#. the launcher
+msgid "No mod in the catalogue yet."
+msgstr ""
+
+#. the launcher
+msgid "Mods appear here when their authors publish them. If you have a .tfmod file, add it from My mods."
+msgstr ""
+
+#. the launcher
+msgid "Publish a mod"
+msgstr ""
+
+#. the launcher
+msgid "Order"
+msgstr ""
+
+#. the launcher
+msgid "Kinds of mods"
+msgstr ""
+
+#. the launcher
+msgid "None by that name. Try another word, or choose “All”."
+msgstr ""
+
+#. the launcher
+msgid "Your profiles are there already"
+msgstr ""
+
+#. the launcher
+msgid "Keep your profiles in this folder?"
+msgstr ""
+
+#. the launcher
+msgid "Use this folder"
+msgstr ""
+
+#. the launcher
+msgid "{0}{1}On your other computers, choose this same folder."
+msgstr ""
+
+#. the launcher
+msgid "Profiles of your other computer are still coming in it."
+msgstr ""
+
+#. the launcher
+msgid "Your {0} {1} there."
+msgstr ""
+
+#. the launcher
+msgid "A profile is"
+msgstr ""
+
+#. the launcher
+msgid "And add mine to it"
+msgstr ""
+
+#. the launcher
+msgid "You find them here from now on. The profiles of the folder you leave stay in it, unless you add them to this one."
+msgstr ""
+
+#. the launcher
+msgid "You find them here from now on."
+msgstr ""
+
+#. the launcher
+msgid "Copying your profiles"
+msgstr ""
+
+#. the launcher
+msgid "Your profiles are in this folder"
+msgstr ""
+
+#. the launcher
+msgid "Your profiles are on this computer"
+msgstr ""
+
+#. the launcher
+msgid "Still open on another computer?"
+msgstr ""
+
+#. the launcher; a game file saved with other mods
+msgid "Play anyway"
+msgstr ""
+
+#. the launcher
+msgid "Look again"
+msgstr ""
+
+#. the launcher
+msgid "This profile was opened on your other computer {0}, and its game is not closed yet."
+msgstr ""
+
+#. the launcher
+msgid "Close it there first. If you play here too, only one of the two games is kept."
+msgstr ""
+
+#. the launcher
+msgid "Your last game is still coming"
+msgstr ""
+
+#. the launcher
+msgid "You played on your other computer until {0}. {1} of that game {2} not here yet."
+msgstr ""
+
+#. the launcher
+msgid "Wait for your cloud drive to finish. If you play now, you may lose that game."
+msgstr ""
+
+#. the launcher
+msgid "A file"
+msgstr ""
+
+#. the launcher; the game; the options' switches; the options, tab GAME FILE, "Items on L and R"; the options, tab GAME FILE, "Hold L or R to choose"
+msgid "On"
+msgstr ""
+
+#. the launcher; the game; the options' switches; the options, tab GAME FILE, "Items on L and R"; the options, tab GAME FILE, "Hold L or R to choose"
+msgid "Off"
+msgstr ""
+
+#. the launcher; the options: the header of a group
+msgid "Playing"
+msgstr ""
+
+#. the launcher
+msgid "The launcher"
+msgstr ""
+
+#. the launcher
+msgid "The launcher, and the menus Triforge adds to the game."
+msgstr ""
+
+#. the launcher
+msgid "Yours is not there? Any player can add it."
+msgstr ""
+
+#. the launcher
+msgid "Your profiles' folder"
+msgstr ""
+
+#. the launcher
+msgid "Another folder"
+msgstr ""
+
+#. the launcher
+msgid "The same one of your cloud drive on each of your computers, and your profiles follow you."
+msgstr ""
+
+#. the launcher
+msgid "Removed profiles and mods"
+msgstr ""
+
+#. the launcher
+msgid "Delete for good…"
+msgstr ""
+
+#. the launcher
+msgid "Triforge {0}{1}"
+msgstr ""
+
+#. the launcher
+msgid "Guides"
+msgstr ""
+
+#. the launcher
+msgid "Project page"
+msgstr ""
+
+#. the launcher
+msgid "The guides and the project page open in your browser."
+msgstr ""
+
+#. the launcher
+msgid "While playing"
+msgstr ""
+
+#. the launcher
+msgid "Hide the launcher"
+msgstr ""
+
+#. the launcher
+msgid "Keep it open"
+msgstr ""
+
+#. the launcher
+msgid "Close it"
+msgstr ""
+
+#. the launcher
+msgid "Back up before each game"
+msgstr ""
+
+#. the launcher
+msgid "Backups kept per profile"
+msgstr ""
+
+#. the launcher
+msgid "Opens on"
+msgstr ""
+
+#. the launcher
+msgid "Last profile"
+msgstr ""
+
+#. the launcher
+msgid "Reduce motion"
+msgstr ""
+
+#. the launcher
+msgid "No animation in the launcher."
+msgstr ""
+
+#. the launcher
+msgid "From the file you added."
+msgstr ""
+
+#. the launcher
+msgid "A folder you chose"
+msgstr ""
+
+#. the launcher
+msgid "On this computer"
+msgstr ""
+
+#. the launcher
+msgid "Back on this computer only"
+msgstr ""
+
+#. the launcher
+msgid "Bring them back…"
+msgstr ""
+
+#. the launcher
+msgid "None"
+msgstr ""
+
+#. the launcher
+msgid "No newer version announced."
+msgstr ""
+
+#. the launcher
+msgid "Other licenses"
+msgstr ""
+
+#. the launcher
+msgid "Touch screen"
+msgstr ""
+
+#. the launcher
+msgid "Video"
+msgstr ""
+
+#. the launcher; the options' tabs
+msgid "HD EFFECTS"
+msgstr ""
+
+#. the launcher
+msgid "HD effects"
+msgstr ""
+
+#. the launcher
+msgid "Audio"
+msgstr ""
+
+#. the launcher
+msgid "Controls"
+msgstr ""
+
+#. the launcher; the game
+msgid "System"
+msgstr ""
+
+#. the launcher; the options' tabs
+msgid "GAME FILE"
+msgstr ""
+
+#. the launcher
+msgid "New games"
+msgstr ""
+
+#. the launcher
+msgid "Reading the game's options…"
+msgstr ""
+
+#. the launcher
+msgid "{0}: previous choice"
+msgstr ""
+
+#. the launcher
+msgid "{0}: next choice"
+msgstr ""
+
+#. the launcher
+msgid "Not the original game's"
+msgstr ""
+
+#. the launcher
+msgid "next start"
+msgstr ""
+
+#. the launcher
+msgid "Takes effect when the game restarts."
+msgstr ""
+
+#. the launcher; the options' help ({0}: the choice)
+msgid "Original game: {0}"
+msgstr ""
+
+#. the launcher
+msgid "For new game files."
+msgstr ""
+
+#. the launcher
+msgid "Back to the original game's"
+msgstr ""
+
+#. the launcher
+msgid "Updating the mods"
+msgstr ""
+
+#. the launcher
+msgid "Updated, with problems"
+msgstr ""
+
+#. the launcher
+msgid "The mods could not be updated"
+msgstr ""
+
+#. the launcher
+msgid "✓ Updated: {0}"
+msgstr ""
+
+#. the launcher
+msgid "Opening the GD Editor…"
+msgstr ""
+
+#. the launcher
+msgid "Not shown"
+msgstr ""
+
+#. the launcher
+msgid "Its author wrote nothing about it."
+msgstr ""
+
+#. the launcher
+msgid "Update to {0}"
+msgstr ""
+
+#. the launcher
+msgid "No game data yet"
+msgstr ""
+
+#. the launcher
+msgid "Add your ROM of A Link to the Past first (Game data)."
+msgstr ""
+
+#. the launcher
+msgid "Tool"
+msgstr ""
+
+#. the launcher
+msgid "Add your ROM first"
+msgstr ""
+
+#. the launcher
+msgid "A shared game holds only what its author made: it is played with your own ROM of A Link to the Past. Add it first (Game data)."
+msgstr ""
+
+#. the launcher
+msgid "Not added"
+msgstr ""
+
+#. the launcher
+msgid "“{0}” is added"
+msgstr ""
+
+#. the launcher
+msgid "Play it in this profile? (It can be chosen in any profile, as its game data.)"
+msgstr ""
+
+#. the launcher
+msgid "Not now"
+msgstr ""
+
+#. the launcher
+msgid "Play it here"
+msgstr ""
+
+#. the launcher
+msgid "Rename this game data"
+msgstr ""
+
+#. the launcher
+msgid "{0} will ask for game data before playing."
+msgstr ""
+
+#. the launcher
+msgid "Remove “{0}”?"
+msgstr ""
+
+#. the launcher
+msgid "It can be added again from its ROM.{0}"
+msgstr ""
+
+#. the launcher
+msgid "{0} {1} will not load"
+msgstr ""
+
+#. the launcher
+msgid "Install anyway"
+msgstr ""
+
+#. the launcher
+msgid "{0} {1} was made for another version of Triforge and will not load."
+msgstr ""
+
+#. the launcher; the pause menu
+msgid "Continue"
+msgstr ""
+
+#. the launcher
+msgid "{0} Without them {1} may not work. If you have their .tfmod files, add them from My mods."
+msgstr ""
+
+#. the launcher
+msgid "Install all"
+msgstr ""
+
+#. the launcher
+msgid "They are downloaded and installed with it."
+msgstr ""
+
+#. the launcher
+msgid "Downloading {0}"
+msgstr ""
+
+#. the launcher
+msgid "Not installed"
+msgstr ""
+
+#. the launcher
+msgid "Already in it"
+msgstr ""
+
+#. the launcher
+msgid "Update {0} → {1}"
+msgstr ""
+
+#. the launcher
+msgid "Replaces {0}"
+msgstr ""
+
+#. the launcher
+msgid "Off: turned on"
+msgstr ""
+
+#. the launcher
+msgid "Install {0} {1}"
+msgstr ""
+
+#. the launcher
+msgid "In which profiles? They will stay at {0} until you install another version."
+msgstr ""
+
+#. the launcher
+msgid "In which profiles?"
+msgstr ""
+
+#. the launcher
+msgid "Install"
+msgstr ""
+
+#. the launcher
+msgid "A new profile"
+msgstr ""
+
+#. the launcher
+msgid "Install in {0}"
+msgstr ""
+
+#. the launcher
+msgid "Choose a profile"
+msgstr ""
+
+#. the launcher
+msgid "Installing {0}…"
+msgstr ""
+
+#. the launcher
+msgid "✓ {0} installed in {1}"
+msgstr ""
+
+#. the launcher
+msgid "Remove {0} from the library?"
+msgstr ""
+
+#. the launcher
+msgid "The profiles that have it keep it."
+msgstr ""
+
+#. the launcher
+msgid "Updating the mod"
+msgstr ""
+
+#. the launcher
+msgid "Updated"
+msgstr ""
+
+#. the launcher
+msgid "{0}: back to the original game's?"
+msgstr ""
+
+#. the launcher
+msgid "Every option of this page goes back to the original game's."
+msgstr ""
+
+#. the launcher; the touch screen's buttons moved (options, Touch)
+msgid "Reset"
+msgstr ""
+
+#. the launcher
+msgid "A mod will not load"
+msgstr ""
+
+#. the launcher
+msgid "Some mods will not load"
+msgstr ""
+
+#. the launcher
+msgid "Look for an update among the profile's mods."
+msgstr ""
+
+#. the launcher
+msgid "Create"
+msgstr ""
+
+#. the launcher
+msgid "Not from the catalogue"
+msgstr ""
+
+#. the launcher
+msgid "Import “{0}”?"
+msgstr ""
+
+#. the launcher
+msgid "Import"
+msgstr ""
+
+#. the launcher
+msgid "This profile brings {0}."
+msgstr ""
+
+#. the launcher
+msgid "{0} not come from the catalogue. A mod is a program: only import profiles from people you trust."
+msgstr ""
+
+#. the launcher
+msgid "One of them does"
+msgstr ""
+
+#. the launcher
+msgid "Profile imported"
+msgstr ""
+
+#. the launcher
+msgid "Rename the profile"
+msgstr ""
+
+#. the launcher
+msgid "Profile copied"
+msgstr ""
+
+#. the launcher
+msgid "Shared as {0}"
+msgstr ""
+
+#. the launcher; a benchmark's results: a button
+msgid "Copy"
+msgstr ""
+
+#. the launcher
+msgid "Play it from Steam"
+msgstr ""
+
+#. the launcher
+msgid "The game starts on “{0}” at once, without this window. When you close it, you are back in Steam."
+msgstr ""
+
+#. the launcher
+msgid "1. In Steam, press “Add a game”, “Add a non-Steam game”, “Browse”, and choose this file:"
+msgstr ""
+
+#. the launcher
+msgid "✓ File copied"
+msgstr ""
+
+#. the launcher
+msgid "1. In your applications' menu, right-click Triforge and choose “Add to Steam”."
+msgstr ""
+
+#. the launcher
+msgid "2. In Steam, right-click it, choose “Properties”, and paste this in its launch options:"
+msgstr ""
+
+#. the launcher
+msgid "2. In Steam, right-click it, choose “Properties”, and paste this at the end of its launch options:"
+msgstr ""
+
+#. the launcher
+msgid "✓ Launch options copied"
+msgstr ""
+
+#. the launcher
+msgid "It could not be copied."
+msgstr ""
+
+#. the launcher
+msgid "Delete \"{0}\"?"
+msgstr ""
+
+#. the launcher
+msgid "Its mods, game files, settings and notes go with it."
+msgstr ""
+
+#. the launcher
+msgid "It goes away on your other computers too."
+msgstr ""
+
+#. the launcher
+msgid "Profile deleted"
+msgstr ""
+
+#. the launcher
+msgid "Choose"
+msgstr ""
+
+#. the launcher
+msgid "Not there yet"
+msgstr ""
+
+#. the launcher
+msgid "Use this computer's folder?"
+msgstr ""
+
+#. the launcher
+msgid "Use it"
+msgstr ""
+
+#. the launcher
+msgid "Your profiles stay in the folder you had chosen: choose it again to find them."
+msgstr ""
+
+#. the launcher
+msgid "Back on this computer only?"
+msgstr ""
+
+#. the launcher
+msgid "Without them"
+msgstr ""
+
+#. the launcher
+msgid "Copy {0} here"
+msgstr ""
+
+#. the launcher
+msgid "Your {0} can be copied back to this computer. What is in the folder you had chosen stays there, for your other computers."
+msgstr ""
+
+#. the launcher
+msgid "Delete them for good?"
+msgstr ""
+
+#. the launcher
+msgid "Delete for good"
+msgstr ""
+
+#. the launcher
+msgid "{0} ({1}). This cannot be undone."
+msgstr ""
+
+#. the launcher
+msgid "Deleted"
+msgstr ""
+
+#. the launcher
+msgid "Remove {0}?"
+msgstr ""
+
+#. the launcher
+msgid "It leaves this profile."
+msgstr ""
+
+#. the launcher
+msgid "Copy made"
+msgstr ""
+
+#. the launcher
+msgid "Bring a copy back"
+msgstr ""
+
+#. the launcher
+msgid "It takes the place of the current game files."
+msgstr ""
+
+#. the launcher
+msgid "Bring it back"
+msgstr ""
+
+#. the launcher
+msgid "Copy brought back"
+msgstr ""
+
+#. the launcher
+msgid "Exported as {0}"
+msgstr ""
+
+#. the launcher
+msgid "Import game files?"
+msgstr ""
+
+#. the launcher
+msgid "They take the place of the current game files."
+msgstr ""
+
+#. the launcher
+msgid "Choose the file"
+msgstr ""
+
+#. the launcher
+msgid "Game files imported"
+msgstr ""
+
+#. the launcher
+msgid "Add {0} {1}?"
+msgstr ""
+
+#. the launcher
+msgid "Add it"
+msgstr ""
+
+#. the launcher
+msgid "This mod does not come from the catalogue. A mod is a program: only add mods from people you trust."
+msgstr ""
+
+#. the launcher
+msgid "✓ Added:"
+msgstr ""
+
+#. the launcher
+msgid "Some files could not be added"
+msgstr ""
+
+#. the launcher
+msgid "Files"
+msgstr ""
+
+#. the launcher
+msgid "{0}: this file is too big to be a mod."
+msgstr ""
+
+#. the launcher
+msgid "{0} is too big."
+msgstr ""
+
+#. the launcher
+msgid "Adding {0}… {1}%"
+msgstr ""
+
+#. the launcher
+msgid "No profile opens {0}"
+msgstr ""
+
+#. the launcher
+msgid "None of your profiles has a mod for this kind of file. Add the mod it was made for to a profile, then open the file again."
+msgstr ""
+
+#. the launcher
+msgid "Given to the game: {0}"
+msgstr ""
+
+#. the launcher
+msgid "The profile being played does not open {0}"
+msgstr ""
+
+#. the launcher
+msgid "Close the game, then open the file again with {0}."
+msgstr ""
+
+#. the launcher
+msgid "The game starts{0} and shows {1}."
+msgstr ""
+
+#. the launcher
+msgid "Open {0}?"
+msgstr ""
+
+#. the launcher
+msgid "{0} With which profile?"
+msgstr ""
+
+#. the launcher
+msgid "The game did not start"
+msgstr ""
+
+#. the launcher
+msgid "The game stopped on an error"
+msgstr ""
+
+#. the launcher
+msgid "Copy the report"
+msgstr ""
+
+#. the launcher
+msgid "Sorry about that. A report was written in the folder of the profile “{0}” ({1}): what happened, your system and the mods that were on. Sent with a few words on what you were doing, on Triforge's Discord or its GitHub page, it helps to correct the error."
+msgstr ""
+
+#. the launcher
+msgid "The report"
+msgstr ""
+
+#. the launcher
+msgid "✓ Report copied"
+msgstr ""
+
+#. the launcher
+msgid "It could not be copied: the file is in the folder of the profile."
+msgstr ""
+
+#. the launcher
+msgid "Putting it in place… Triforge opens again by itself."
+msgstr ""
+
+#. the launcher
+msgid "Reading your profiles…"
+msgstr ""
+
+#. the launcher
+msgid "Getting the pictures ready…"
+msgstr ""
+
+#. the launcher; the keys' help; the pause menu's question; a game file saved with other mods
+msgid "Back"
+msgstr ""
+
+#. the launcher
+msgid "{0} played"
+msgstr ""
+
+#. the launcher
+msgid "{0} of {1} achievements"
+msgstr ""
+
+#. the launcher
+msgid "Play {0}"
+msgstr ""
+
+#. the launcher
+msgid "All the profiles ({0})"
+msgstr ""
+
+#. the launcher
+msgid "last played {0}"
+msgstr ""
+
+#. the launcher
+msgid "never played"
+msgstr ""
+
+#. the launcher
+msgid "More for this profile"
+msgstr ""
+
+#. the launcher; the options: the header of a group
+msgid "The game"
+msgstr ""
+
+#. the launcher
+msgid "Choose the game it plays"
+msgstr ""
+
+#. the launcher
+msgid "{0} on"
+msgstr ""
+
+#. the launcher
+msgid "{0} off"
+msgstr ""
+
+#. the launcher
+msgid "None: the original game"
+msgstr ""
+
+#. the launcher
+msgid "One will not load"
+msgstr ""
+
+#. the launcher
+msgid "Touch screen, picture, sound, controls"
+msgstr ""
+
+#. the launcher
+msgid "Your adventure"
+msgstr ""
+
+#. the launcher
+msgid "None yet"
+msgstr ""
+
+#. the launcher
+msgid "Last one {0}"
+msgstr ""
+
+#. the launcher
+msgid "Where you are, what is next…"
+msgstr ""
+
+#. the launcher
+msgid "Choose one"
+msgstr ""
+
+#. the launcher
+msgid "On this phone"
+msgstr ""
+
+#. the launcher
+msgid "Keep them elsewhere, or play them on a computer"
+msgstr ""
+
+#. the launcher
+msgid "They take the place of these"
+msgstr ""
+
+#. the launcher
+msgid "Back up now"
+msgstr ""
+
+#. the launcher
+msgid "The game files are also copied before each game."
+msgstr ""
+
+#. the launcher
+msgid "The game files are copied only when you ask (Settings can do it before each game)."
+msgstr ""
+
+#. the launcher
+msgid "Moments of your own game, pictured while you play."
+msgstr ""
+
+#. the launcher
+msgid "Update: {0}"
+msgstr ""
+
+#. the launcher
+msgid "Kept at this version"
+msgstr ""
+
+#. the launcher
+msgid "Add mods"
+msgstr ""
+
+#. the launcher
+msgid "Update {0}"
+msgstr ""
+
+#. the launcher
+msgid "No mod in this profile"
+msgstr ""
+
+#. the launcher
+msgid "It plays the original game, as it was."
+msgstr ""
+
+#. the launcher
+msgid "No achievement yet"
+msgstr ""
+
+#. the launcher
+msgid "The game and its mods"
+msgstr ""
+
+#. the launcher
+msgid "Where they come from"
+msgstr ""
+
+#. the launcher
+msgid "Which ones"
+msgstr ""
+
+#. the launcher
+msgid "The buttons on the screen, vibration"
+msgstr ""
+
+#. the launcher
+msgid "The picture, its shape, its speed"
+msgstr ""
+
+#. the launcher
+msgid "Water, lights, shadows, the map"
+msgstr ""
+
+#. the launcher
+msgid "Volume, music, sound effects"
+msgstr ""
+
+#. the launcher
+msgid "A controller, the stick"
+msgstr ""
+
+#. the launcher
+msgid "Saving, speed, comfort"
+msgstr ""
+
+#. the launcher
+msgid "How a new game file begins"
+msgstr ""
+
+#. the launcher
+msgid "At the next start"
+msgstr ""
+
+#. the launcher
+msgid "{0}: what it does"
+msgstr ""
+
+#. the launcher
+msgid "Original game: {0}."
+msgstr ""
+
+#. the launcher
+msgid "Original game"
+msgstr ""
+
+#. the launcher
+msgid "Add a .tfmod file"
+msgstr ""
+
+#. the launcher
+msgid "No mod yet"
+msgstr ""
+
+#. the launcher
+msgid "Find mods in Browse, or add a .tfmod file you already have."
+msgstr ""
+
+#. the launcher
+msgid "Update{0}"
+msgstr ""
+
+#. the launcher
+msgid "In {0}"
+msgstr ""
+
+#. the launcher
+msgid "Search my mods…"
+msgstr ""
+
+#. the launcher
+msgid "Show all the mods"
+msgstr ""
+
+#. the launcher
+msgid "Read the catalogue again"
+msgstr ""
+
+#. the launcher
+msgid "The catalogue cannot be read"
+msgstr ""
+
+#. the launcher
+msgid "The catalogue could not be reached"
+msgstr ""
+
+#. the launcher
+msgid "Check your internet connection, then try again. The mods you already have still work."
+msgstr ""
+
+#. the launcher
+msgid "No mod in the catalogue yet"
+msgstr ""
+
+#. the launcher
+msgid "Mods appear here when their authors publish them."
+msgstr ""
+
+#. the launcher
+msgid "Order: {0}"
+msgstr ""
+
+#. the launcher
+msgid "Mods are published by their authors. A mod is a program: install mods from people you trust."
+msgstr ""
+
+#. the launcher
+msgid "Kind of mod: {0}"
+msgstr ""
+
+#. the launcher
+msgid "Mod"
+msgstr ""
+
+#. the launcher
+msgid "This mod was made for another version of Triforge and will not load.{0}"
+msgstr ""
+
+#. the launcher
+msgid "Another version may be in its versions, below."
+msgstr ""
+
+#. the launcher
+msgid "Versions"
+msgstr ""
+
+#. the launcher
+msgid "What is new in it"
+msgstr ""
+
+#. the launcher
+msgid "{0}, with what is new in each"
+msgstr ""
+
+#. the launcher
+msgid "Its source code"
+msgstr ""
+
+#. the launcher
+msgid "Remove from this phone…"
+msgstr ""
+
+#. the launcher
+msgid "The game itself, made from your own ROM of A Link to the Past. Each profile plays one."
+msgstr ""
+
+#. the launcher
+msgid "A shared game (.tfgame) is made by someone with the GD Editor: it is played with your own ROM."
+msgstr ""
+
+#. the launcher
+msgid "The last profile"
+msgstr ""
+
+#. the launcher
+msgid "Kept for each profile"
+msgstr ""
+
+#. the launcher
+msgid "No animation in the launcher"
+msgstr ""
+
+#. the launcher
+msgid "No newer version announced"
+msgstr ""
+
+#. the launcher
+msgid "Browse the catalogue"
+msgstr ""
+
+#. the launcher
+msgid "Mods published by their authors"
+msgstr ""
+
+#. the launcher
+msgid "The ones already on this phone"
+msgstr ""
+
+#. the launcher
+msgid "A .tfmod file…"
+msgstr ""
+
+#. the launcher
+msgid "The game this profile plays."
+msgstr ""
+
+#. the launcher
+msgid "Add game data…"
+msgstr ""
+
+#. the launcher
+msgid "Remove…"
+msgstr ""
+
+#. the launcher
+msgid "Remove from this profile…"
+msgstr ""
+
+#. the launcher
+msgid "Which achievements?"
+msgstr ""
+
+#. the launcher
+msgid "Kind of mod"
+msgstr ""
+
+#. the launcher
+msgid "Bring back the copy of {0}?"
+msgstr ""
+
+#. the launcher
+msgid "Backups kept for each profile"
+msgstr ""
+
+#. the launcher
+msgid "The launcher opens on"
+msgstr ""
+
+#. the launcher
+msgid "Erase"
+msgstr ""
+
+#. the launcher; a bug reported from the pause menu: a button; the speed test's results: a button; a benchmark's results: a button
+msgid "Done"
+msgstr ""
+
+#. the launcher
+msgid "Capitals"
+msgstr ""
+
+#. the launcher; what the player says of a bug
+msgid "Space"
+msgstr ""
+
+#. the launcher
+msgid "New line"
+msgstr ""
+
+#. the launcher; the keys' help
+msgid "Page"
+msgstr ""
+
+#. the launcher
+msgid "these are not Triforge game files (no sram.dat in it)"
+msgstr ""
+
+#. the launcher
+msgid "The catalogue could not be read."
+msgstr ""
+
+#. the launcher
+msgid "The catalogue is made for a newer Triforge: update Triforge to browse it."
+msgstr ""
+
+#. the launcher
+msgid "{0} {1} could not be downloaded. {2}"
+msgstr ""
+
+#. the launcher
+msgid "{0} {1} was refused: the file is bigger than the catalogue says."
+msgstr ""
+
+#. the launcher
+msgid "{0} {1} was refused: the file downloaded is not the one the catalogue lists."
+msgstr ""
+
+#. the launcher
+msgid "{0} {1} was refused: {2}."
+msgstr ""
+
+#. the launcher
+msgid "{0} {1} was refused: the file says it is {2} {3}."
+msgstr ""
+
+#. the launcher
+msgid "There is no profile called “{0}”."
+msgstr ""
+
+#. the launcher
+msgid "This profile is still open on another computer. Close the game there first."
+msgstr ""
+
+#. the launcher
+msgid "Your last game on another computer has not come here yet. Wait for your cloud drive to finish."
+msgstr ""
+
+#. the launcher
+msgid "This game data is no longer there."
+msgstr ""
+
+#. the launcher
+msgid "This game data could not be read."
+msgstr ""
+
+#. the launcher
+msgid "The game data of your ROM could not be made."
+msgstr ""
+
+#. the launcher
+msgid "This file is empty: it holds no game."
+msgstr ""
+
+#. the launcher
+msgid "This ROM is not one Triforge knows. It needs an unmodified A Link to the Past: {0}."
+msgstr ""
+
+#. the launcher
+msgid "This is A Link to the Past ({0}). Triforge cannot play this version yet: choose {1}."
+msgstr ""
+
+#. the launcher
+msgid "The game's data could not be made from this ROM:"
+msgstr ""
+
+#. the launcher
+msgid "The game's files are missing. Install Triforge again."
+msgstr ""
+
+#. the launcher
+msgid "The GD Editor is missing. Install Triforge again."
+msgstr ""
+
+#. the launcher
+msgid "Choose this profile's ROM first."
+msgstr ""
+
+#. the launcher
+msgid "The game did not answer about its options."
+msgstr ""
+
+#. the launcher
+msgid "The game could not read its options:"
+msgstr ""
+
+#. the launcher
+msgid "The game could not start."
+msgstr ""
+
+#. the launcher
+msgid "There is no translation in this file."
+msgstr ""
+
+#. the launcher
+msgid "This mod is not in the library."
+msgstr ""
+
+#. the launcher
+msgid "{0} {1} could not be installed: the game stopped before it was done. The profile keeps what it had."
+msgstr ""
+
+#. the launcher
+msgid "The mods could not be installed: the game stopped before it was done."
+msgstr ""
+
+#. the launcher
+msgid "The game did not finish installing the mods."
+msgstr ""
+
+#. the launcher
+msgid "this is not a Triforge mod (no mod.json in it)"
+msgstr ""
+
+#. the launcher
+msgid "its mod.json is empty"
+msgstr ""
+
+#. the launcher
+msgid "its mod.json cannot be read"
+msgstr ""
+
+#. the launcher
+msgid "its mod.json gives no id or no version"
+msgstr ""
+
+#. the launcher
+msgid "{0} is too big"
+msgstr ""
+
+#. the launcher
+msgid "This address cannot be read (only https addresses are)."
+msgstr ""
+
+#. the launcher
+msgid "This address sends elsewhere than an https address."
+msgstr ""
+
+#. the launcher
+msgid "The server answered {0}."
+msgstr ""
+
+#. the launcher; the player's files
+msgid "This file is too big."
+msgstr ""
+
+#. the launcher
+msgid "The server did not answer in time."
+msgstr ""
+
+#. the launcher
+msgid "The download stopped: the server no longer answered."
+msgstr ""
+
+#. the launcher
+msgid "This file is no longer there."
+msgstr ""
+
+#. the launcher
+msgid "{0} is there already"
+msgstr ""
+
+#. the launcher
+msgid "Choose a folder outside Triforge's own."
+msgstr ""
+
+#. the launcher
+msgid "Choose a folder that is not inside a profile."
+msgstr ""
+
+#. the launcher
+msgid "Triforge cannot write in this folder. Choose another one."
+msgstr ""
+
+#. the launcher
+msgid "Your profiles' folder cannot be found: {0}"
+msgstr ""
+
+#. the launcher
+msgid "this file is not a Triforge profile (no profile.json in it)"
+msgstr ""
+
+#. the launcher
+msgid "this file is not a Triforge profile (its profile.json cannot be read)"
+msgstr ""
+
+#. the launcher
+msgid "this profile is too big to be imported"
+msgstr ""
+
+#. the launcher
+msgid "a file outside the profile: {0}"
+msgstr ""
+
+#. the launcher
+msgid "This copy of Triforge cannot update itself."
+msgstr ""
+
+#. the launcher
+msgid "Close the game and the GD Editor first, then update."
+msgstr ""
+
+#. the launcher
+msgid "There is not enough room on the disk: about 1 GB is needed."
+msgstr ""
+
+#. the launcher
+msgid "This version has no file for your system yet."
+msgstr ""
+
+#. the launcher
+msgid "The new version could not be downloaded: try again in a moment."
+msgstr ""
+
+#. the launcher
+msgid "The file received is not the right one: try again in a moment."
+msgstr ""
+
+#. the launcher
+msgid "The new version could not be started: try again in a moment."
+msgstr ""
+
+#. the launcher
+msgid "The new version could not be put in place."
+msgstr ""
+
+#. the launcher
+msgid "The new version is installed, but it did not open by itself: close Triforge, then open it again."
+msgstr ""
+
+#. the launcher
+msgid "The new version does not start on this computer."
+msgstr ""
+
+#. the launcher
+msgid "The new version is not one this launcher can put in place."
+msgstr ""
+
+#. the launcher
+msgid "The new version could not be put in place: another program may be using Triforge's files."
+msgstr ""
+
+#. the launcher
+msgid "Your A Link to the Past ROM"
+msgstr ""
+
+#. the launcher
+msgid "SNES ROM"
+msgstr ""
+
+#. the launcher
+msgid "A game shared with the GD Editor"
+msgstr ""
+
+#. the launcher
+msgid "Triforge game"
+msgstr ""
+
+#. the launcher
+msgid "Choose a folder for your profiles"
+msgstr ""
+
+#. the launcher
+msgid "Share the profile (its mods and settings, no game file)"
+msgstr ""
+
+#. the launcher
+msgid "Triforge profile"
+msgstr ""
+
+#. the launcher
+msgid "Add mods to the library"
+msgstr ""
+
+#. the launcher
+msgid "Triforge mod"
+msgstr ""
+
+#. the launcher
+msgid "Export the game files"
+msgstr ""
+
+#. the launcher
+msgid "Import game files"
+msgstr ""
+
+#. the launcher
+msgid "Something went wrong. Nothing was changed."
+msgstr ""
+
+#. the launcher
+msgid "This file is not one that can be added here."
+msgstr ""
+
+#. the launcher
+msgid "This profile is no longer there."
+msgstr ""
+
+#. the launcher
+msgid "Close the game before changing its files."
+msgstr ""
+
+#. the launcher
+msgid "Close the game before taking its data away."
+msgstr ""
+
+#. the launcher
+msgid "This ROM is no longer there."
+msgstr ""
+
+#. the launcher
+msgid "Triforge is up to date."
+msgstr ""
+
+#. the launcher
+msgid "No such picture."
+msgstr ""
+
+#. the launcher
+msgid "This game data is already open in the GD Editor."
+msgstr ""
+
+#. the launcher
+msgid "Unknown setting: {0}"
+msgstr ""
+
+#. the launcher
+msgid "Close the game first."
+msgstr ""
+
+#. the launcher
+msgid "Choose the folder again."
+msgstr ""
+
+#. the launcher
+msgid "No such folder."
+msgstr ""
+
+#. the launcher
+msgid "This clip is no longer there."
+msgstr ""
+
+#. the launcher
+msgid "This profile is no longer waiting to be imported."
+msgstr ""
+
+#. the launcher
+msgid "This profile is being played: change its options in the game (Select in the item menu)."
+msgstr ""
+
+#. the launcher
+msgid "{0} has no mod that opens {1}."
+msgstr ""
+
+#. the launcher
+msgid "This file is not there."
+msgstr ""
+
+#. the launcher
+msgid "This profile has no game file yet."
+msgstr ""
+
+#. the launcher
+msgid "This copy is no longer there."
+msgstr ""
+
+#. the launcher
+msgid "Unknown request: {0}"
+msgstr ""
+
+#. the launcher
+msgid "Close the game before changing its ROM."
+msgstr ""
+
+#. the launcher
+msgid "This file could not be read."
+msgstr ""
+
+#. the launcher
+msgid "The game is running already."
+msgstr ""
+
+#. the launcher
+msgid "This mod is not in the catalogue."
+msgstr ""
+
+#. the launcher
+msgid "The catalogue does not list this version."
+msgstr ""
+
+#. the launcher
+msgid "this file is too big to be a mod"
+msgstr ""
+
+#. the launcher
+msgid "This file is no longer waiting."
+msgstr ""
+
+#. the launcher
+msgid "this file changed since it was chosen"
+msgstr ""
+
+#. the launcher
+msgid "{0} is not a .tfmod."
+msgstr ""
+
+#. the launcher
+msgid "{0} could not be read."
+msgstr ""
+
+#. the launcher
+msgid "Too many files at once: add them a few at a time."
+msgstr ""
+
+#. the launcher
+msgid "This mod is not in the library: add its .tfmod first."
+msgstr ""
+
+#. the launcher
+msgid "There is no newer version of this mod."
+msgstr ""
+
+#. the launcher
+msgid "The newer version could not be found."
+msgstr ""
+
+#. the launcher
+msgid "Not a web address."
+msgstr ""
+
+#. the launcher
+msgid "A file put in this folder would be lost: choose the Downloads folder."
+msgstr ""
+
+#. the launcher
+msgid "Open the Files app: Triforge is in its menu."
+msgstr ""
+
+#. the launcher
+msgid "This folder is inside the app: the Files app cannot show it."
+msgstr ""
+
+#. the launcher
+msgid "There is no app to choose files on this device."
+msgstr ""
+
+#. the launcher
+msgid "This file could not be written."
+msgstr ""
+
+#. the game
+msgid "Play near water (a lake, a river, the sea) and its picture appears here."
+msgstr ""
+
+#. the game
+msgid "Go into a room lit by torches and its picture appears here."
+msgstr ""
+
+#. the game
+msgid "Play outdoors in the Light World and its picture appears here."
+msgstr ""
+
+#. the game
+msgid "Play outdoors in the Dark World and its picture appears here."
+msgstr ""
+
+#. the game
+msgid "Open the world map (X) and its picture appears here."
+msgstr ""
+
+#. the game
+msgid "Another version of the game"
+msgstr ""
+
+#. the game
+msgid "Where to?"
+msgstr ""
+
+#. the game
+msgid "Several places share this door"
+msgstr ""
+
+#. the game
+msgid "One input."
+msgstr ""
+
+#. the game
+msgid "Two to four inputs, held together."
+msgstr ""
+
+#. the game
+msgid "One input, or up to four held together."
+msgstr ""
+
+#. the game
+msgid "All on the keyboard, or all on a controller."
+msgstr ""
+
+#. the game
+msgid "The hero as in the original game."
+msgstr ""
+
+#. the game
+msgid "Press Start"
+msgstr ""
+
+#. the game
+msgid "Choose a replay or a benchmark"
+msgstr ""
+
+#. the game
+msgid "Nothing was played yet"
+msgstr ""
+
+#. the game
+msgid "Open your game, play the places you want to measure, then come back here. All that you play is recorded."
+msgstr ""
+
+#. the game
+msgid "The game records what you play only while the option Bug log is on (SYSTEM). Turn it on, play the places you want to measure, then come back here."
+msgstr ""
+
+#. the game
+msgid "What you just played"
+msgstr ""
+
+#. the game
+msgid "Mark the sections to play on the bar, cut out what is not needed, then save. Link's way is kept as this game plays it."
+msgstr ""
+
+#. the game
+msgid "Not the same here as when it was recorded, so Link may go another way; look at each section before you save:"
+msgstr ""
+
+#. the game
+msgid "Your own game ends here: go back and save it first if you want to keep it."
+msgstr ""
+
+#. the game
+msgid "Close the benchmark editor?"
+msgstr ""
+
+#. the game
+msgid "What was changed is not saved."
+msgstr ""
+
+#. the game
+msgid "Another section is there: choose that one, or go nearer."
+msgstr ""
+
+#. the game
+msgid "This section is shorter than a second: move one of its ends."
+msgstr ""
+
+#. the game
+msgid "Go inside a section to split it, a second from its ends at least."
+msgstr ""
+
+#. the game
+msgid "There is no room for a section here: go to a part of the bar that has none."
+msgstr ""
+
+#. the game
+msgid "Name this section"
+msgstr ""
+
+#. the game
+msgid "What the results call it"
+msgstr ""
+
+#. the game
+msgid "It needs a name"
+msgstr ""
+
+#. the game
+msgid "No section: go where one begins, then New section"
+msgstr ""
+
+#. the game
+msgid "Making the benchmark:"
+msgstr ""
+
+#. the game
+msgid "Save the benchmark"
+msgstr ""
+
+#. the game
+msgid "Its name"
+msgstr ""
+
+#. the game
+msgid "What it is for, if you want to say it"
+msgstr ""
+
+#. the game; the pause menu
+msgid "Save"
+msgstr ""
+
+#. the game
+msgid "Saved in {0}:"
+msgstr ""
+
+#. the game
+msgid "Saved in this profile's benchmarks folder:"
+msgstr ""
+
+#. the game
+msgid "The benchmark was not saved"
+msgstr ""
+
+#. the game
+msgid "No section is long enough: a second at least."
+msgstr ""
+
+#. the game
+msgid "Not made."
+msgstr ""
+
+#. the game
+msgid "with {0}"
+msgstr ""
+
+#. the game
+msgid "without {0}"
+msgstr ""
+
+#. the game
+msgid "with your settings"
+msgstr ""
+
+#. the game
+msgid "Frames drawn"
+msgstr ""
+
+#. the game
+msgid "Median"
+msgstr ""
+
+#. the game
+msgid "95th percentile"
+msgstr ""
+
+#. the game
+msgid "99th percentile"
+msgstr ""
+
+#. the game
+msgid "Longest"
+msgstr ""
+
+#. the game
+msgid "Time under 60 FPS"
+msgstr ""
+
+#. the game
+msgid "Game logic"
+msgstr ""
+
+#. the game
+msgid "Drawing, processor"
+msgstr ""
+
+#. the game
+msgid "Drawing, graphics card"
+msgstr ""
+
+#. the game
+msgid "not told"
+msgstr ""
+
+#. the game
+msgid "Draw calls a frame"
+msgstr ""
+
+#. the game
+msgid "FPS of each pass"
+msgstr ""
+
+#. the game
+msgid "Processor used"
+msgstr ""
+
+#. the game
+msgid "Memory"
+msgstr ""
+
+#. the game
+msgid "Allocated"
+msgstr ""
+
+#. the game
+msgid "Memory cleaned up"
+msgstr ""
+
+#. the game
+msgid "On the recorded path"
+msgstr ""
+
+#. the game
+msgid "exactly the same"
+msgstr ""
+
+#. the game
+msgid "Game resolution"
+msgstr ""
+
+#. the game; a benchmark's results
+msgid "Processor"
+msgstr ""
+
+#. the game; a benchmark's results
+msgid "Graphics card"
+msgstr ""
+
+#. the game
+msgid "none"
+msgstr ""
+
+#. the game
+msgid "A test is running already."
+msgstr ""
+
+#. the game
+msgid "Leave the game played together first."
+msgstr ""
+
+#. the game
+msgid "A mod is recording or playing a replay: end it first."
+msgstr ""
+
+#. the game; the inspector
+msgid "Pause"
+msgstr ""
+
+#. the game; the buttons (options, Controls, Change buttons); the options: the header of a group
+msgid "Buttons"
+msgstr ""
+
+#. the game
+msgid "Play from here"
+msgstr ""
+
+#. the game
+msgid "Start here"
+msgstr ""
+
+#. the game
+msgid "End here"
+msgstr ""
+
+#. the game
+msgid "Split here"
+msgstr ""
+
+#. the game
+msgid "New section"
+msgstr ""
+
+#. the game
+msgid "Try it"
+msgstr ""
+
+#. the game
+msgid "Save benchmark"
+msgstr ""
+
+#. the game
+msgid "Undo"
+msgstr ""
+
+#. the game
+msgid "10 seconds"
+msgstr ""
+
+#. the game
+msgid "1 frame"
+msgstr ""
+
+#. the game
+msgid "Start, end"
+msgstr ""
+
+#. the game
+msgid "Split"
+msgstr ""
+
+#. the game
+msgid "Hide"
+msgstr ""
+
+#. the game; the options: the header of a group
+msgid "Speed"
+msgstr ""
+
+#. the game
+msgid "Differs from the recording"
+msgstr ""
+
+#. the game
+msgid "Going there..."
+msgstr ""
+
+#. the game
+msgid "This replay cannot be played"
+msgstr ""
+
+#. the game
+msgid "Going to that moment..."
+msgstr ""
+
+#. the game
+msgid "The game is yours. L3 or Tab: back to the replay"
+msgstr ""
+
+#. the game
+msgid "L3 or Tab: controls"
+msgstr ""
+
+#. the game
+msgid "Zoom in"
+msgstr ""
+
+#. the game
+msgid "Zoom out"
+msgstr ""
+
+#. the game; the HUD's pieces moved: the keys' help, a piece picked up; the buttons (options, Controls, Change buttons)
+msgid "Move"
+msgstr ""
+
+#. the game
+msgid "Whole map"
+msgstr ""
+
+#. the keys' help
+msgid "Navigate"
+msgstr ""
+
+#. the keys' help
+msgid "Adjust"
+msgstr ""
+
+#. the keys' help; the buttons (options, Controls, Change buttons)
+msgid "Confirm"
+msgstr ""
+
+#. the keys' help
+msgid "Tab"
+msgstr ""
+
+#. the keys' help
+msgid "Enter / A"
+msgstr ""
+
+#. the keys' help
+msgid "Esc / B"
+msgstr ""
+
+#. the keys' help
+msgid "Del / Y"
+msgstr ""
+
+#. the keys' help
+msgid "Clear"
+msgstr ""
+
+#. the keys' help; a benchmark's results, the render weight: a step of a frame or of its picture; the options, tab VIDEO, "Filter"
+msgid "Filter"
+msgstr ""
+
+#. the keys' help
+msgid "Page / X Y"
+msgstr ""
+
+#. the keys' help
+msgid "Scroll"
+msgstr ""
+
+#. the card of an achievement unlocked
+msgid "Achievement unlocked"
+msgstr ""
+
+#. the card when a game file opens ({0}: how many)
+msgid "{0} already earned in this game file"
+msgstr ""
+
+#. the achievements: a hidden one's text
+msgid "A hidden achievement. Keep playing to find it."
+msgstr ""
+
+#. the achievements: no game file played
+msgid "Start or load a game file to earn achievements."
+msgstr ""
+
+#. the achievements: turned off
+msgid "Achievements are off for this game file (Options, Game file)."
+msgstr ""
+
+#. the achievements: what the small Triforce means
+msgid "Earned clean: no state loaded, no faster game, no debug mode"
+msgstr ""
+
+#. the achievements: one unlocked ({0}: the day)
+msgid "Earned {0}"
+msgstr ""
+
+#. the color picker's keys
+msgid "Shade"
+msgstr ""
+
+#. the color picker's keys
+msgid "Hue"
+msgstr ""
+
+#. the color picker's keys
+msgid "Ready colors"
+msgstr ""
+
+#. the color picker's buttons; the options: the debug mode refused on a small screen; a mod's menu: an action line
+msgid "OK"
+msgstr ""
+
+#. the color picker's buttons; the options, tab VIDEO, "Hair color"; the options, tab HD EFFECTS, "World map"; the options, tab AUDIO, "Effects to the sides"
+msgid "Original"
+msgstr ""
+
+#. the hair color picker's title
+msgid "Link's hair"
+msgstr ""
+
+#. the hair color picker
+msgid "Only the colors the Super Nintendo can show."
+msgstr ""
+
+#. the hair color picker
+msgid "Link's graphics in use have their own colors: his hair keeps them."
+msgstr ""
+
+#. the pause menu; the options' title; the buttons (options, Controls, Change buttons)
+msgid "Options"
+msgstr ""
+
+#. the pause menu
+msgid "Return to title screen"
+msgstr ""
+
+#. the pause menu
+msgid "Quit to desktop"
+msgstr ""
+
+#. the pause menu, once saved
+msgid "Saved"
+msgstr ""
+
+#. the pause menu's question
+msgid "Save and return to title"
+msgstr ""
+
+#. the pause menu's question; the buttons (options, Controls, Change buttons)
+msgid "Save and quit"
+msgstr ""
+
+#. the pause menu's question
+msgid "Return without saving"
+msgstr ""
+
+#. the pause menu's question
+msgid "Quit without saving"
+msgstr ""
+
+#. the pause menu's question
+msgid "Yes, return to title"
+msgstr ""
+
+#. the pause menu's question
+msgid "Yes, quit"
+msgstr ""
+
+#. the pause menu's question
+msgid "Your progress since the last save is not saved yet."
+msgstr ""
+
+#. the pause menu's question
+msgid "Return to the title screen?"
+msgstr ""
+
+#. the pause menu's question
+msgid "Quit to desktop?"
+msgstr ""
+
+#. the pause menu: its title
+msgid "Paused"
+msgstr ""
+
+#. the pause menu: the game file played ({0}: 1, 2 or 3)
+msgid "Game file {0}"
+msgstr ""
+
+#. the pause menu: on the title and the file select
+msgid "No game file is played"
+msgstr ""
+
+#. the pause menu: the game file changed since it was saved
+msgid "Progress not saved yet"
+msgstr ""
+
+#. the pause menu
+msgid "Mark this moment for bug report"
+msgstr ""
+
+#. a bug reported from the pause menu
+msgid "Your bug report is saved"
+msgstr ""
+
+#. a bug reported from the pause menu
+msgid "Post it on Discord with your report."
+msgstr ""
+
+#. the marked moments reported, closing the game ({0}: how many)
+msgid "Your {0} bug reports are saved"
+msgstr ""
+
+#. the marked moments reported, closing the game
+msgid "Post them on Discord."
+msgstr ""
+
+#. a moment marked while playing
+msgid "Marked for a bug report"
+msgstr ""
+
+#. a moment marked from the pause menu
+msgid "Keep playing and report it when you close the game, or report it now."
+msgstr ""
+
+#. a moment marked from the pause menu: a button
+msgid "Report now"
+msgstr ""
+
+#. a moment marked from the pause menu: a button
+msgid "Keep playing"
+msgstr ""
+
+#. closing the game with a moment marked
+msgid "You marked 1 moment as a bug. Report it?"
+msgstr ""
+
+#. closing the game with moments marked ({0}: how many)
+msgid "You marked {0} moments as bugs. Report them?"
+msgstr ""
+
+#. closing the game with a moment marked ({0}: the button)
+msgid "A replay of your session will load. Please move to the exact moment the bug happened, and click '{0}'."
+msgstr ""
+
+#. closing the game with a moment marked: a button
+msgid "Show me"
+msgstr ""
+
+#. closing the game with a moment marked: a button
+msgid "Abandon bug report and quit game"
+msgstr ""
+
+#. a marked moment shown before it is reported: a button
+msgid "Create the bug log"
+msgstr ""
+
+#. a marked moment shown before it is reported: a button
+msgid "Next mark"
+msgstr ""
+
+#. a marked moment shown before it is reported ({0}: the button)
+msgid "Move to the exact moment the bug happened, then choose '{0}'"
+msgstr ""
+
+#. a marked moment shown before it is reported ({0}: which one, {1}: how many)
+msgid "Report {0}/{1}"
+msgstr ""
+
+#. the next marked moment, shown once a report is saved ({0}: the button)
+msgid "Report saved. Next mark: move to the exact moment, then choose '{0}'"
+msgstr ""
+
+#. told once, the first time a game is played
+msgid "Found a bug?"
+msgstr ""
+
+#. told once, the first time a game is played
+msgid "Mark the moment you see it, then keep playing. You can report it when you close the game. Nothing is sent automatically."
+msgstr ""
+
+#. told once, the first time a game is played
+msgid "To mark a moment for a bug report:"
+msgstr ""
+
+#. told once, the first time a game is played ({0}, {1}: the buttons, {2}: what opens the pause menu, {3}: its line)
+msgid "Press {0} on keyboard or {1} on controller to mark the moment while playing, or in the {2} pause menu, choose '{3}'."
+msgstr ""
+
+#. told once, the first time a game is played ({0}: the button, {1}: the pause menu's line)
+msgid "Press {0} to mark the moment while playing, or in the pause menu, choose '{1}'."
+msgstr ""
+
+#. told once, the first time a game is played ({0}: the pause menu's line)
+msgid "In the pause menu, choose '{0}'."
+msgstr ""
+
+#. told once, the first time a game is played, on a touch screen ({0}: the pause menu's line)
+msgid "Touch the menu at the top right of the screen, then choose '{0}'."
+msgstr ""
+
+#. what the player says of a bug
+msgid "Describe the bug"
+msgstr ""
+
+#. what the player says of a bug
+msgid "Name of the report (optional)"
+msgstr ""
+
+#. what the player says of a bug
+msgid "What happened?"
+msgstr ""
+
+#. what the player says of a bug
+msgid "What happened? Write a short description first"
+msgstr ""
+
+#. what the player says of a bug
+msgid "Shift"
+msgstr ""
+
+#. what the player says of a bug
+msgid "Delete"
+msgstr ""
+
+#. a bug reported from the pause menu, once Discord was opened
+msgid "The invite opens in your browser. If it does not, paste it there: the link is copied."
+msgstr ""
+
+#. a bug reported from the pause menu ({0}: the invite's link)
+msgid "Join the Discord: {0}"
+msgstr ""
+
+#. a bug reported from the pause menu ({0}: the Discord channel)
+msgid "In {0}, make a new thread with a short description of the bug as the title."
+msgstr ""
+
+#. a bug reported from the pause menu ({0}: the files)
+msgid "Attach the files to that thread: {0}"
+msgstr ""
+
+#. a bug reported from the pause menu: a button
+msgid "Open Discord"
+msgstr ""
+
+#. the marked moments reported, closing the game ({0}: the Discord channel)
+msgid "In {0}, make a new thread for each report, with what you wrote: it is at the top of its .txt file."
+msgstr ""
+
+#. the marked moments reported, closing the game ({0}: the folder)
+msgid "Attach the two files of each report (.txt and .tfreplay) to its own thread. They are in: {0}"
+msgstr ""
+
+#. a bug reported from the pause menu
+msgid "No bug report to save"
+msgstr ""
+
+#. a bug reported from the pause menu
+msgid "A replay is being played: this is not your session."
+msgstr ""
+
+#. a bug reported from the pause menu
+msgid "The bug log is off. Turn it on in the options (SYSTEM), then report the bug when you see it again."
+msgstr ""
+
+#. a bug reported from the pause menu
+msgid "The bug log could not be written. Look in zelda_debug.log for the reason."
+msgstr ""
+
+#. the speed test; the options, tab SYSTEM, "Speed test"
+msgid "Speed test"
+msgstr ""
+
+#. the speed test, before it starts
+msgid "The game plays by itself in full screen for about two minutes, to see how well this device runs it. Your own game waits and comes back as it was. Leave it in front, and the device plugged in if you can. Nothing is sent anywhere."
+msgstr ""
+
+#. the speed test: a button; a benchmark: a button
+msgid "Start"
+msgstr ""
+
+#. the speed test, while a place is loaded; a benchmark, while it is loaded
+msgid "Getting ready..."
+msgstr ""
+
+#. the speed test ({0}: which part, {1}: of how many, {2}: the options tried)
+msgid "Speed test {0}/{1}: {2}"
+msgstr ""
+
+#. the speed test
+msgid "The speed test could not run"
+msgstr ""
+
+#. the speed test
+msgid "Your game is as it was. The reason is in zelda_debug.log."
+msgstr ""
+
+#. the speed test: the picture quality tried; the options, tab VIDEO, "Picture quality"
+msgid "Fast"
+msgstr ""
+
+#. the speed test: the picture quality tried; the options, tab VIDEO, "Picture quality"
+msgid "Balanced"
+msgstr ""
+
+#. the speed test: the picture quality tried; the options, tab VIDEO, "Picture quality"
+msgid "Beautiful"
+msgstr ""
+
+#. the speed test: the picture quality tried
+msgid "Beautiful, 21:9"
+msgstr ""
+
+#. the speed test: a result
+msgid "Full speed"
+msgstr ""
+
+#. the speed test: a result
+msgid "Playable, with slowdowns"
+msgstr ""
+
+#. the speed test: a result
+msgid "Too slow"
+msgstr ""
+
+#. the speed test: a result ({0}: in a word, {1}: pictures a second, {2}: how many long pauses)
+msgid "{0}: {1} of 60 pictures a second at worst, {2} long pauses"
+msgstr ""
+
+#. the speed test's results: a button
+msgid "Copy the details"
+msgstr ""
+
+#. the speed test's results
+msgid "The details are copied: paste them where you want."
+msgstr ""
+
+#. the benchmarks; the options, tab SYSTEM, "Benchmark"
+msgid "Benchmark"
+msgstr ""
+
+#. the benchmarks, under the title
+msgid "How fast this device draws a recorded walk"
+msgstr ""
+
+#. the benchmarks: those the player made or was given
+msgid "Your own"
+msgstr ""
+
+#. the benchmarks, when there are none
+msgid "There is no benchmark yet. Mods can bring their own, and you can make one from what you just played."
+msgstr ""
+
+#. the benchmarks: the title over what makes one
+msgid "Make one"
+msgstr ""
+
+#. the benchmarks: a button
+msgid "From what you just played"
+msgstr ""
+
+#. the benchmarks: a button's help
+msgid "All that you played since you opened the game is there: play the places to measure, then come here. The benchmark editor opens: mark the sections to play, cut out what is not needed, save."
+msgstr ""
+
+#. the benchmarks: a button
+msgid "From a replay file…"
+msgstr ""
+
+#. the benchmarks: a button's help
+msgid "Opens a replay (.tfreplay) in the benchmark editor, one sent with a bug report for example."
+msgstr ""
+
+#. the benchmarks: a button
+msgid "For mod makers"
+msgstr ""
+
+#. the benchmarks: a button's help
+msgid "For a mod you are making: choose its settings that benchmarks weigh, and the benchmarks that come with it. No code is needed. Mods installed from a file are their makers' and are not in it."
+msgstr ""
+
+#. a benchmark: a button
+msgid "Edit…"
+msgstr ""
+
+#. a benchmark: a button's help
+msgid "Opens it in the benchmark editor, to change its sections or to make it again with this version of the game."
+msgstr ""
+
+#. a benchmark: its results kept
+msgid "Past results"
+msgstr ""
+
+#. a benchmark: no result kept
+msgid "Not played yet."
+msgstr ""
+
+#. a benchmark: how it is played; the options, tab VIDEO, "Picture quality"
+msgid "Picture quality"
+msgstr ""
+
+#. a benchmark: how it is played
+msgid "Mine plays it with your own settings. The others try a ready picture without touching yours."
+msgstr ""
+
+#. a benchmark: the player's own picture settings
+msgid "Mine"
+msgstr ""
+
+#. a benchmark: how it is played
+msgid "Frame rate"
+msgstr ""
+
+#. a benchmark: no FPS limit
+msgid "Unlimited"
+msgstr ""
+
+#. a benchmark: the player's own FPS limit
+msgid "As I play"
+msgstr ""
+
+#. a benchmark: how it is played
+msgid "Unlimited draws as many frames as this device can: the way to compare settings, mods and devices. As I play keeps your FPS limit and VSync: the way to see if your settings are held."
+msgstr ""
+
+#. a benchmark: how many times it is played
+msgid "Passes"
+msgstr ""
+
+#. a benchmark: how many times it is played
+msgid "How many times it is played. Several make a surer result."
+msgstr ""
+
+#. a benchmark: how it is played
+msgid "Weigh each setting"
+msgstr ""
+
+#. a benchmark: how it is played
+msgid "After the last pass, a few moments are drawn with each effect on, then off, to tell what it costs by itself. The settings advised are then more exact. The mods' settings too, those they allow. Takes a minute or two more."
+msgstr ""
+
+#. a benchmark played: each effect is turned off in turn (its name follows)
+msgid "Weighing each setting"
+msgstr ""
+
+#. a benchmark's results: the render weight, under the list
+msgid "Set in: all that one setting costs, drawn with and without it. Work they share is counted in each."
+msgstr ""
+
+#. a benchmark: a button's help
+msgid "Your own game waits and comes back as it was. Leave the game's window in front, and the device plugged in if you can. Back stops it. Nothing is sent anywhere."
+msgstr ""
+
+#. a benchmark ({0}: how many, {1}: minutes and seconds)
+msgid "{0} sections, {1} of play"
+msgstr ""
+
+#. a benchmark of a single section ({0}: minutes and seconds)
+msgid "1 section, {0} of play"
+msgstr ""
+
+#. a benchmark ({0}: a mod's name)
+msgid "Comes with {0}."
+msgstr ""
+
+#. a benchmark
+msgid "This benchmark cannot be played"
+msgstr ""
+
+#. a benchmark played, before anything is measured
+msgid "Warming up..."
+msgstr ""
+
+#. a benchmark played ({0}: which time, {1}: of how many)
+msgid "Pass {0}/{1}"
+msgstr ""
+
+#. a benchmark played: the keys' help
+msgid "Stop"
+msgstr ""
+
+#. a benchmark
+msgid "The benchmark could not run"
+msgstr ""
+
+#. a benchmark's results: a tab
+msgid "Results"
+msgstr ""
+
+#. a benchmark's results: a tab
+msgid "Render weight"
+msgstr ""
+
+#. a benchmark's results: a tab
+msgid "Details"
+msgstr ""
+
+#. a benchmark's results
+msgid "Average FPS"
+msgstr ""
+
+#. a benchmark's results
+msgid "1% low"
+msgstr ""
+
+#. a benchmark's results
+msgid "0.1% low"
+msgstr ""
+
+#. a benchmark's results
+msgid "Stutters"
+msgstr ""
+
+#. a benchmark's results; the options, tab CONTROLS, "Game speed"
+msgid "Game speed"
+msgstr ""
+
+#. a benchmark's results ({0}: the figure of the one before)
+msgid "{0} last time"
+msgstr ""
+
+#. a benchmark's results: the graph
+msgid "Time of each frame, in milliseconds"
+msgstr ""
+
+#. a benchmark's results: a line of the graph ({0}: pictures a second)
+msgid "{0} FPS"
+msgstr ""
+
+#. a benchmark's results: a column
+msgid "Section"
+msgstr ""
+
+#. a benchmark's results: a column
+msgid "Longest frame"
+msgstr ""
+
+#. a benchmark's results: a column
+msgid "Held back by"
+msgstr ""
+
+#. a benchmark's results; the options, tab VIDEO, "FPS limit"
+msgid "FPS limit"
+msgstr ""
+
+#. a benchmark's results
+msgid "All sections"
+msgstr ""
+
+#. a benchmark's results ({0}: percent)
+msgid "Link left the recorded path for {0}% of the time: another version of the game or of a mod plays it differently. These figures do not compare with others."
+msgstr ""
+
+#. a benchmark's results ({0}: what changed)
+msgid "Last time was not the same: {0}."
+msgstr ""
+
+#. a benchmark's results: the render weight
+msgid "Milliseconds a frame, heaviest first"
+msgstr ""
+
+#. a benchmark's results: the render weight
+msgid "A mod's own time is also in the steps that run it, so the lines add up to more than a frame."
+msgstr ""
+
+#. a benchmark's results: the render weight
+msgid "This device does not tell the graphics card's times."
+msgstr ""
+
+#. a benchmark's results: the settings advised ({0}: pictures a second)
+msgid "This device holds {0} FPS with these settings: nothing to change."
+msgstr ""
+
+#. a benchmark's results: the keys' help, for the frame rate the settings are advised for
+msgid "Target"
+msgstr ""
+
+#. a benchmark's results: under a frame rate, the device holds it now
+msgid "Held"
+msgstr ""
+
+#. a benchmark's results: under a frame rate, held if some settings are changed
+msgid "With changes"
+msgstr ""
+
+#. a benchmark's results: under a frame rate the device cannot hold
+msgid "Out of reach"
+msgstr ""
+
+#. a benchmark's results: the settings advised ({0}: pictures a second)
+msgid "This device holds {0} FPS with these settings."
+msgstr ""
+
+#. a benchmark's results: the settings advised ({0}: pictures a second)
+msgid "It does not hold {0} FPS, but no setting would change much. See Render weight and Mods for what takes the time."
+msgstr ""
+
+#. a benchmark's results: the settings advised ({0}: pictures a second)
+msgid "To hold {0} FPS in the slowest moments:"
+msgstr ""
+
+#. a benchmark's results: the settings advised ({0}: pictures a second)
+msgid "{0} FPS is out of reach in the slowest moments, but this would make it smoother:"
+msgstr ""
+
+#. a benchmark's results: a setting advised ({0}: milliseconds)
+msgid "about {0} ms less"
+msgstr ""
+
+#. a benchmark's results: the settings advised
+msgid "The 1% low should go from {0} to about {1} FPS. That is an estimate: try them, the benchmark is played again with them and nothing is changed until you keep them."
+msgstr ""
+
+#. a benchmark's results: the settings tried
+msgid "Tried this time: {0}. The 1% low went from {1} to {2} FPS."
+msgstr ""
+
+#. a benchmark's results: the settings advised
+msgid "There is room to spare: a higher picture quality may hold it too."
+msgstr ""
+
+#. a benchmark's results: a button
+msgid "Try these settings"
+msgstr ""
+
+#. a benchmark's results: a button
+msgid "Keep these settings"
+msgstr ""
+
+#. a benchmark's results
+msgid "These settings are yours now."
+msgstr ""
+
+#. a benchmark's results: a button
+msgid "Play again"
+msgstr ""
+
+#. a benchmark's results
+msgid "Copied: paste it where you want."
+msgstr ""
+
+#. a benchmark's results: the mods
+msgid "Each mod's code and drawing, in milliseconds a frame"
+msgstr ""
+
+#. a benchmark's results: the mods
+msgid "No mod took any time."
+msgstr ""
+
+#. a benchmark's results: the mods
+msgid "Measured by the mods themselves"
+msgstr ""
+
+#. a benchmark's results: a column
+msgid "Average"
+msgstr ""
+
+#. a benchmark's results: a column
+msgid "Most"
+msgstr ""
+
+#. a benchmark's results, the render weight: a step of a frame or of its picture
+msgid "The game itself"
+msgstr ""
+
+#. a benchmark's results, the render weight: a step of a frame or of its picture
+msgid "The mods, at each frame"
+msgstr ""
+
+#. a benchmark's results, the render weight: a step of a frame or of its picture
+msgid "The console's picture"
+msgstr ""
+
+#. a benchmark's results, the render weight: a step of a frame or of its picture
+msgid "HD effects: the scene read"
+msgstr ""
+
+#. a benchmark's results, the render weight: a step of a frame or of its picture
+msgid "HD water: its shores and depth"
+msgstr ""
+
+#. a benchmark's results, the render weight: a step of a frame or of its picture
+msgid "HD light: flames and shadows"
+msgstr ""
+
+#. a benchmark's results, the render weight: a step of a frame or of its picture
+msgid "The picture sent to the card"
+msgstr ""
+
+#. a benchmark's results, the render weight: a step of a frame or of its picture
+msgid "Over the picture"
+msgstr ""
+
+#. a benchmark's results, the render weight: a step of a frame or of its picture
+msgid "The bug log"
+msgstr ""
+
+#. a benchmark's results, the render weight: a step of a frame or of its picture; the options, tab HD EFFECTS, "HD water"
+msgid "HD water"
+msgstr ""
+
+#. a benchmark's results, the render weight: a step of a frame or of its picture; the options, tab HD EFFECTS, "Torches and lamps light"
+msgid "Torches and lamps light"
+msgstr ""
+
+#. a benchmark's results, the render weight: a step of a frame or of its picture
+msgid "Atmosphere and shadows"
+msgstr ""
+
+#. a benchmark's results, the render weight: a step of a frame or of its picture
+msgid "Colors of the hour and weather"
+msgstr ""
+
+#. a benchmark's results, the render weight: a step of a frame or of its picture
+msgid "Mods, under the HUD"
+msgstr ""
+
+#. a benchmark's results, the render weight: a step of a frame or of its picture
+msgid "Mods, pictures in the world"
+msgstr ""
+
+#. a benchmark's results, the render weight: a mod's own shader ({0}: its name)
+msgid "Shader: {0}"
+msgstr ""
+
+#. a benchmark's results, the render weight: a step of a frame or of its picture; the options, tab VIDEO, "Screen effect"
+msgid "Screen effect"
+msgstr ""
+
+#. a benchmark's results, the render weight: a step of a frame or of its picture
+msgid "HUD"
+msgstr ""
+
+#. a benchmark's results, the render weight: a step of a frame or of its picture; the options, tab VIDEO, "Brightness"
+msgid "Brightness"
+msgstr ""
+
+#. a benchmark's results, the render weight: a step of a frame or of its picture
+msgid "To the window"
+msgstr ""
+
+#. a benchmark's results, the render weight: a step of a frame or of its picture
+msgid "The picture as it is"
+msgstr ""
+
+#. a benchmark's results, the render weight: a step of a frame or of its picture; the options, tab HD EFFECTS, "World map"
+msgid "World map"
+msgstr ""
+
+#. the band over the game while a screen pauses it
+msgid "PAUSE"
+msgstr ""
+
+#. the options: a setting waiting for the next start
+msgid "restart"
+msgstr ""
+
+#. the options' help
+msgid "Applies at once."
+msgstr ""
+
+#. the options' help
+msgid "Applies at the next start."
+msgstr ""
+
+#. the options: each tab's last line
+msgid "Original game settings"
+msgstr ""
+
+#. the options: each tab's last line
+msgid "Restore…"
+msgstr ""
+
+#. the options: each tab's last line
+msgid "Puts every setting of this tab back as in the original Super Nintendo game."
+msgstr ""
+
+#. the options: the VIDEO tab's last line
+msgid "Puts every setting of this tab back as in the original Super Nintendo game. No filter no effect and a four by three picture. The window and screen settings are kept."
+msgstr ""
+
+#. the options: each tab's last line ({0}: how many settings differ)
+msgid "Restore {0}…"
+msgstr ""
+
+#. the options: each tab's last line, nothing to restore
+msgid "As the original"
+msgstr ""
+
+#. the options: the reset line's question
+msgid "Restore the original game?"
+msgstr ""
+
+#. the options: the reset line's question
+msgid "This setting of the tab goes back as in the original Super Nintendo game:"
+msgstr ""
+
+#. the options: the reset line's question ({0}: how many)
+msgid "These {0} settings of the tab go back as in the original Super Nintendo game:"
+msgstr ""
+
+#. the options: the reset line's question; the buttons (options, Controls, Change buttons)
+msgid "Restore"
+msgstr ""
+
+#. the options' help: a line that works with another ({0}: its name)
+msgid "Works only with {0} on."
+msgstr ""
+
+#. the options' help: Motion smoothing
+msgid "Works only with an FPS limit above 60."
+msgstr ""
+
+#. the options' help: Place names
+msgid "Works only with the Real world or the Parchment map."
+msgstr ""
+
+#. the options' help: Wide camera
+msgid "Works only with a wide or taller screen."
+msgstr ""
+
+#. the options' help: Spread the HUD
+msgid "Works only with a wide screen: see Aspect ratio."
+msgstr ""
+
+#. the options' help: a setting not as in the original game ({0}: its choice)
+msgid "Changed: the original game has {0}"
+msgstr ""
+
+#. the options: settings taken at the next start
+msgid "1 change waits for the next start"
+msgstr ""
+
+#. the options: settings taken at the next start ({0}: how many)
+msgid "{0} changes wait for the next start"
+msgstr ""
+
+#. the options: after a change of the window or the screen
+msgid "Keep this display?"
+msgstr ""
+
+#. the options: after a change of the window or the screen ({0}: seconds left)
+msgid "The previous display comes back by itself in {0} s."
+msgstr ""
+
+#. the options: after a change of the window or the screen
+msgid "Keep"
+msgstr ""
+
+#. the options: after a change of the window or the screen; the buttons (options, Controls, Change buttons)
+msgid "Go back"
+msgstr ""
+
+#. the options: GAME FILE's help ({0}: the file)
+msgid "These options belong to game file {0}."
+msgstr ""
+
+#. the options: a mod's line in MODS, its help
+msgid "To add, update, turn off or remove mods: the launcher (My mods, and each profile's page)."
+msgstr ""
+
+#. the options: GAME FILE's help
+msgid "No game file is played: these are the options a new game file starts with."
+msgstr ""
+
+#. the touch screen's buttons moved (options, Touch); the options, tab TOUCH, "Move the buttons"
+msgid "Move the buttons"
+msgstr ""
+
+#. the touch screen's buttons moved (options, Touch)
+msgid "Drag each group where your thumbs want it."
+msgstr ""
+
+#. the options, Video: the picture's presets
+msgid "As on the console"
+msgstr ""
+
+#. the options, Video: the picture's presets
+msgid "Light HD effects"
+msgstr ""
+
+#. the options, Video: the picture's presets
+msgid "Every HD effect"
+msgstr ""
+
+#. the options, Video: the picture's presets
+msgid "Your own choices"
+msgstr ""
+
+#. the lower screen (or the part under the game on a phone held upright): its page of items
+msgid "Items"
+msgstr ""
+
+#. the lower screen: its page of the map; the buttons (options, Controls, Change buttons); the inspector
+msgid "Map"
+msgstr ""
+
+#. the lower screen: its page of the mods' menus, while none is chosen
+msgid "Menus"
+msgstr ""
+
+#. the lower screen: the list of the mods' menus
+msgid "Which menu to show here?"
+msgstr ""
+
+#. the HUD's pieces moved (options, Video); the options, tab VIDEO, "Move the HUD"
+msgid "Move the HUD"
+msgstr ""
+
+#. the HUD's pieces moved (options, Video)
+msgid "Hearts, items, counters, what your mods add: put each one where you want it."
+msgstr ""
+
+#. the HUD's pieces moved with the fingers (options, Video)
+msgid "Drag each piece where you want it."
+msgstr ""
+
+#. the HUD's pieces moved: the keys' help
+msgid "Pick up"
+msgstr ""
+
+#. the HUD's pieces moved: the keys' help, a piece picked up
+msgid "Put down"
+msgstr ""
+
+#. the HUD's pieces moved: the keys' help, one piece to its usual place
+msgid "Put back"
+msgstr ""
+
+#. the HUD's pieces moved: every piece to its usual place
+msgid "Put all back"
+msgstr ""
+
+#. a piece of the HUD, its name (options, Video, Move the HUD)
+msgid "Magic"
+msgstr ""
+
+#. a piece of the HUD, its name (options, Video, Move the HUD)
+msgid "Item"
+msgstr ""
+
+#. a piece of the HUD, its name (options, Video, Move the HUD)
+msgid "Rupees"
+msgstr ""
+
+#. a piece of the HUD, its name (options, Video, Move the HUD)
+msgid "Bombs"
+msgstr ""
+
+#. a piece of the HUD, its name (options, Video, Move the HUD)
+msgid "Arrows"
+msgstr ""
+
+#. a piece of the HUD, its name (options, Video, Move the HUD)
+msgid "Keys"
+msgstr ""
+
+#. a piece of the HUD, its name (options, Video, Move the HUD)
+msgid "Life"
+msgstr ""
+
+#. a piece of the HUD, its name: a dungeon's floor, the big bomb's countdown (options, Video, Move the HUD)
+msgid "Floor, big bomb"
+msgstr ""
+
+#. a piece of the HUD, its name: the mods' cards at the right (options, Video, Move the HUD)
+msgid "Messages of what is found"
+msgstr ""
+
+#. a piece of the HUD, its name: the items in a line while L or R is held
+msgid "Line of items"
+msgstr ""
+
+#. a piece of the HUD, its name (options, Video, Move the HUD)
+msgid "Items on L, R and X"
+msgstr ""
+
+#. the buttons (options, Controls, Change buttons)
+msgid "No controller connected"
+msgstr ""
+
+#. the buttons (options, Controls, Change buttons)
+msgid "Connected: {0}"
+msgstr ""
+
+#. the buttons (options, Controls, Change buttons)
+msgid "Keyboard"
+msgstr ""
+
+#. the buttons (options, Controls, Change buttons); the options: the header of a group
+msgid "Controller"
+msgstr ""
+
+#. the buttons (options, Controls, Change buttons)
+msgid "Restore every button…"
+msgstr ""
+
+#. the buttons (options, Controls, Change buttons)
+msgid "Restore every button?"
+msgstr ""
+
+#. the buttons (options, Controls, Change buttons)
+msgid "Every line of this page gets back the keys and controller buttons the game came with."
+msgstr ""
+
+#. the buttons (options, Controls, Change buttons)
+msgid "Every button has its first key and controller button back."
+msgstr ""
+
+#. the buttons (options, Controls, Change buttons)
+msgid "Puts back the keys and controller buttons the game came with, for every line."
+msgstr ""
+
+#. the buttons (options, Controls, Change buttons)
+msgid "Press the new key. Escape cancels."
+msgstr ""
+
+#. the buttons (options, Controls, Change buttons)
+msgid "Press the new controller button. Escape cancels."
+msgstr ""
+
+#. the buttons (options, Controls, Change buttons)
+msgid "Press a key…  {0}"
+msgstr ""
+
+#. the buttons (options, Controls, Change buttons)
+msgid "Press a button…  {0}"
+msgstr ""
+
+#. the buttons (options, Controls, Change buttons)
+msgid "{0}: nothing bound now."
+msgstr ""
+
+#. the buttons (options, Controls, Change buttons)
+msgid "Nothing changed."
+msgstr ""
+
+#. the buttons (options, Controls, Change buttons)
+msgid "{0} is the Super Nintendo {1}: choose another input."
+msgstr ""
+
+#. the buttons (options, Controls, Change buttons)
+msgid "{0} is kept for {1}: choose another input."
+msgstr ""
+
+#. the buttons (options, Controls, Change buttons)
+msgid "{0}: {1}. {2} gets {3} instead."
+msgstr ""
+
+#. the buttons (options, Controls, Change buttons)
+msgid "Up"
+msgstr ""
+
+#. the buttons (options, Controls, Change buttons)
+msgid "Down"
+msgstr ""
+
+#. the buttons (options, Controls, Change buttons)
+msgid "Left"
+msgstr ""
+
+#. the buttons (options, Controls, Change buttons)
+msgid "Right"
+msgstr ""
+
+#. the buttons (options, Controls, Change buttons)
+msgid "Pause menu"
+msgstr ""
+
+#. the buttons (options, Controls, Change buttons); the options, tab CONTROLS, "Turbo"
+msgid "Turbo"
+msgstr ""
+
+#. the buttons (options, Controls, Change buttons)
+msgid "Save state"
+msgstr ""
+
+#. the buttons (options, Controls, Change buttons)
+msgid "Load state"
+msgstr ""
+
+#. the buttons (options, Controls, Change buttons)
+msgid "Screenshot"
+msgstr ""
+
+#. the buttons (options, Controls, Change buttons)
+msgid "Faster while held"
+msgstr ""
+
+#. the buttons (options, Controls, Change buttons)
+msgid "Keeps this exact moment"
+msgstr ""
+
+#. the buttons (options, Controls, Change buttons)
+msgid "Goes back to it"
+msgstr ""
+
+#. the buttons (options, Controls, Change buttons)
+msgid "A picture of the screen"
+msgstr ""
+
+#. the buttons (options, Controls, Change buttons)
+msgid "The game runs faster while it is held: one, or several together. How fast: Turbo speed, in Controls."
+msgstr ""
+
+#. the buttons (options, Controls, Change buttons)
+msgid "Keeps the exact moment you are at, in a place of its own: the states of F1 to F10 stay as they are."
+msgstr ""
+
+#. the buttons (options, Controls, Change buttons)
+msgid "Goes back to the moment kept with Save state. The achievements earned after it are not marked clean."
+msgstr ""
+
+#. the buttons (options, Controls, Change buttons)
+msgid "Saves what you see on the screen as a picture."
+msgstr ""
+
+#. the buttons (options, Controls, Change buttons)
+msgid "Left of 1"
+msgstr ""
+
+#. a shortcut's line at the bottom of the picture
+msgid "State saved"
+msgstr ""
+
+#. a shortcut's line at the bottom of the picture
+msgid "State loaded"
+msgstr ""
+
+#. a shortcut's line at the bottom of the picture
+msgid "No state saved yet"
+msgstr ""
+
+#. a shortcut's line at the bottom of the picture
+msgid "Picture saved: {0}"
+msgstr ""
+
+#. a shortcut's line at the bottom of the picture
+msgid "your profile's Screenshots folder"
+msgstr ""
+
+#. a shortcut's line at the bottom of the picture
+msgid "Pictures, Triforge folder"
+msgstr ""
+
+#. a shortcut's line at the bottom of the picture
+msgid "The picture could not be saved"
+msgstr ""
+
+#. the buttons (options, Controls, Change buttons)
+msgid "Lift, talk, read, dash"
+msgstr ""
+
+#. the buttons (options, Controls, Change buttons)
+msgid "Sword"
+msgstr ""
+
+#. the buttons (options, Controls, Change buttons)
+msgid "Use the item"
+msgstr ""
+
+#. the buttons (options, Controls, Change buttons)
+msgid "Switch items (Game file option)"
+msgstr ""
+
+#. the buttons (options, Controls, Change buttons)
+msgid "Item menu"
+msgstr ""
+
+#. the buttons (options, Controls, Change buttons)
+msgid "Mark a bug"
+msgstr ""
+
+#. the buttons (options, Controls, Change buttons)
+msgid "Marks this moment for a bug report while you play: one button, or several held together."
+msgstr ""
+
+#. the buttons (options, Controls, Change buttons)
+msgid "A control of the mod {0}: one button, or several held together."
+msgstr ""
+
+#. the buttons (options, Controls, Change buttons)
+msgid "One, or more together"
+msgstr ""
+
+#. the buttons (options, Controls, Change buttons)
+msgid "Held together"
+msgstr ""
+
+#. the buttons (options, Controls, Change buttons)
+msgid "In the menus only"
+msgstr ""
+
+#. the buttons (options, Controls, Change buttons)
+msgid "Confirm, then press the new input. An input another button had moves to it."
+msgstr ""
+
+#. the buttons (options, Controls, Change buttons)
+msgid "What opens the pause menu: one button, or several held together. Escape always opens it too."
+msgstr ""
+
+#. the buttons (options, Controls, Change buttons)
+msgid "Held while playing: saves the game, then back to the game files."
+msgstr ""
+
+#. the buttons (options, Controls, Change buttons)
+msgid "What confirms in the menus. The game itself keeps its own buttons. Enter always confirms too."
+msgstr ""
+
+#. the buttons (options, Controls, Change buttons)
+msgid "What goes back in the menus. The game itself keeps its own buttons. Escape always goes back too."
+msgstr ""
+
+#. the buttons (options, Controls, Change buttons)
+msgid "Press one, or hold several together, then let go. Escape cancels."
+msgstr ""
+
+#. the buttons (options, Controls, Change buttons)
+msgid "Hold two to four together, then let go. Escape cancels."
+msgstr ""
+
+#. the buttons (options, Controls, Change buttons)
+msgid "Hold them…  {0}"
+msgstr ""
+
+#. the buttons (options, Controls, Change buttons)
+msgid "{0} alone is not enough: hold another one with it."
+msgstr ""
+
+#. the buttons (options, Controls, Change buttons)
+msgid "{0} alone is the Super Nintendo {1}: hold another one with it."
+msgstr ""
+
+#. the buttons (options, Controls, Change buttons)
+msgid "{0} already has its own work in the menus: choose another key."
+msgstr ""
+
+#. the buttons (options, Controls, Change buttons)
+msgid "In the menus, Confirm and Go back are the game's own buttons again."
+msgstr ""
+
+#. the buttons (options, Controls, Change buttons)
+msgid "Keyboard / controller"
+msgstr ""
+
+#. the buttons (options, Controls, Change buttons)
+msgid "Change"
+msgstr ""
+
+#. the options: turning the debug mode on; the options, tab SYSTEM, "Debug mode"
+msgid "Debug mode"
+msgstr ""
+
+#. the options: turning the debug mode on
+msgid "The debug mode is for those who make mods: it turns on their tools. The inspector opens beside the game, paused or running: the actors (chosen with the mouse, right in the game), Link, the place, every text, the graphics, the mods' data files and the network, with actions on them. The debug overlay writes over the game what it is doing, as Minecraft's F3. It changes nothing in the game itself. Made for a window of at least 1280 x 720 (720p). Turn it on?"
+msgstr ""
+
+#. the options: the debug mode's keys
+msgid "Ctrl + I"
+msgstr ""
+
+#. the options: the debug mode's keys
+msgid "opens and closes the inspector (mouse and keyboard)"
+msgstr ""
+
+#. the options: the debug mode's keys
+msgid "the debug overlay on or off; F3+B: the hitboxes"
+msgstr ""
+
+#. the options: turning the debug mode on in a small window ({0} x {1}: its size)
+msgid "The window is {0} x {1}: the debug mode's tools need at least 1280 x 720 (720p). The window is made 1280 x 720 to turn it on."
+msgstr ""
+
+#. the options: turning the debug mode on in a small window
+msgid "Enlarge and turn on"
+msgstr ""
+
+#. the options: the debug mode refused on a small screen ({0} x {1}: its size)
+msgid "This screen is {0} x {1}: the debug mode's tools need at least 1280 x 720 (720p), so it cannot be turned on here."
+msgstr ""
+
+#. the inspector
+msgid "Inspector"
+msgstr ""
+
+#. the inspector
+msgid "Actors"
+msgstr ""
+
+#. the inspector
+msgid "Link"
+msgstr ""
+
+#. the inspector
+msgid "Place"
+msgstr ""
+
+#. the inspector
+msgid "Texts"
+msgstr ""
+
+#. the inspector
+msgid "Data"
+msgstr ""
+
+#. the inspector
+msgid "Network"
+msgstr ""
+
+#. the inspector
+msgid "Run"
+msgstr ""
+
+#. the inspector
+msgid "Step"
+msgstr ""
+
+#. the inspector
+msgid "Hitboxes"
+msgstr ""
+
+#. the inspector
+msgid "the game runs"
+msgstr ""
+
+#. the inspector
+msgid "the game is paused"
+msgstr ""
+
+#. the inspector
+msgid "Type to search"
+msgstr ""
+
+#. the inspector
+msgid "Nothing here."
+msgstr ""
+
+#. the inspector
+msgid "Choose a line (or an actor in the game) to see it here."
+msgstr ""
+
+#. the inspector
+msgid "Tab: tab | Up, Down: line | Enter: action | F5: run, pause | F10: one frame | Ctrl+H: hitboxes | Esc: close"
+msgstr ""
+
+#. the inspector
+msgid "Heal"
+msgstr ""
+
+#. the inspector
+msgid "Hurt"
+msgstr ""
+
+#. the inspector
+msgid "Kill"
+msgstr ""
+
+#. the inspector
+msgid "Link goes there"
+msgstr ""
+
+#. the inspector
+msgid "Bring it to Link"
+msgstr ""
+
+#. the inspector
+msgid "Refill"
+msgstr ""
+
+#. the inspector
+msgid "+1 heart"
+msgstr ""
+
+#. the inspector
+msgid "-1 heart"
+msgstr ""
+
+#. the inspector
+msgid "Zero"
+msgstr ""
+
+#. the inspector
+msgid "Level +1"
+msgstr ""
+
+#. the inspector
+msgid "Level -1"
+msgstr ""
+
+#. the inspector
+msgid "Take"
+msgstr ""
+
+#. the inspector
+msgid "+1 key"
+msgstr ""
+
+#. the inspector
+msgid "-1 key"
+msgstr ""
+
+#. the inspector
+msgid "Big key"
+msgstr ""
+
+#. the inspector
+msgid "Compass"
+msgstr ""
+
+#. the inspector
+msgid "Show in the game"
+msgstr ""
+
+#. the inspector
+msgid "Previous palette"
+msgstr ""
+
+#. the inspector
+msgid "Next palette"
+msgstr ""
+
+#. the inspector
+msgid "Sprite sheets"
+msgstr ""
+
+#. the inspector
+msgid "Scenery sheets"
+msgstr ""
+
+#. the inspector
+msgid "Apply every data file again"
+msgstr ""
+
+#. the options' help: the badge on an effect's picture
+msgid "PREVIEW"
+msgstr ""
+
+#. the options' help: the badge on an effect's scene drawn live with the settings
+msgid "LIVE"
+msgstr ""
+
+#. the options' help: an effect's scene being made
+msgid "Getting the preview ready..."
+msgstr ""
+
+#. a mod's page, no room for its id ({0} version, {1} author)
+msgid "Version {0}   •   by {1}"
+msgstr ""
+
+#. a mod's page ({0} version, {1} author, {2} id)
+msgid "Version {0}   •   by {1}   •   id {2}"
+msgstr ""
+
+#. a mod's page
+msgid "Running"
+msgstr ""
+
+#. a mod's page
+msgid "Cannot run"
+msgstr ""
+
+#. a mod's page
+msgid "This mod has no screen of its own."
+msgstr ""
+
+#. a mod's page
+msgid "Screens"
+msgstr ""
+
+#. a mod's page: the title of its settings
+msgid "SETTINGS"
+msgstr ""
+
+#. a mod's page
+msgid "No settings: this mod works as it is, there is nothing to set."
+msgstr ""
+
+#. a mod's page: a mod that cannot run
+msgid "Its settings show once it can run."
+msgstr ""
+
+#. a mod's page: what its package says
+msgid "ABOUT"
+msgstr ""
+
+#. a mod's page
+msgid "Tags"
+msgstr ""
+
+#. a mod's page
+msgid "Modding API"
+msgstr ""
+
+#. a mod's page
+msgid "What changed"
+msgstr ""
+
+#. a mod's menu
+msgid "This menu is empty."
+msgstr ""
+
+#. the player's files: a folder
+msgid "Desktop"
+msgstr ""
+
+#. the player's files: a folder
+msgid "Documents"
+msgstr ""
+
+#. the player's files: the list of folders to start from; the keys' help
+msgid "Places"
+msgstr ""
+
+#. the player's files: a row
+msgid "The folder above"
+msgstr ""
+
+#. the player's files: the row that keeps the file in this folder
+msgid "Save here"
+msgstr ""
+
+#. the player's files ({0}: the kinds asked for)
+msgid "No {0} file here."
+msgstr ""
+
+#. the player's files
+msgid "This folder cannot be opened."
+msgstr ""
+
+#. the player's files
+msgid "The file could not be written here."
+msgstr ""
+
+#. the player's files: a folder where no file can be kept
+msgid "Triforge can read this folder, not write in it."
+msgstr ""
+
+#. a file given to the game that no mod takes: the card's title
+msgid "No mod opens this file"
+msgstr ""
+
+#. a file given to the game: the card's title
+msgid "This file could not be read"
+msgstr ""
+
+#. the keys' help
+msgid "Folder above"
+msgstr ""
+
+#. a game file saved with other mods ({0}: the file)
+msgid "Game file {0}: other mods"
+msgstr ""
+
+#. a game file saved with other mods
+msgid "This game file was saved with other mods than the ones installed now."
+msgstr ""
+
+#. a game file saved with other mods ({0}: how many)
+msgid "Missing mods ({0})"
+msgstr ""
+
+#. a game file saved with other mods
+msgid "What they keep for this file is not lost: it stays saved and comes back as soon as they are installed again. Until then what they add is not in the game: their items are not in the inventory, their places and characters are not there, their rules do not apply. If Link was in one of their worlds, he starts from the game's own places."
+msgstr ""
+
+#. a game file saved with other mods
+msgid "Saving the file without them keeps their data as it is, and writes this list again without them."
+msgstr ""
+
+#. a game file saved with other mods ({0}: how many)
+msgid "Other versions ({0})"
+msgstr ""
+
+#. a game file saved with other mods
+msgid "Each mod reads its data of this file again with its new version; most work on as before, a mod much changed may have reset some of what it kept."
+msgstr ""
+
+#. a game file saved with other mods ({0}: how many)
+msgid "Installed since ({0})"
+msgstr ""
+
+#. a game file saved with other mods
+msgid "They start with this file as with a new one."
+msgstr ""
+
+#. a game file saved with other mods: a mod ({0} name, {1} id, {2} version)
+msgid "•  {0}  ({1}, version {2})"
+msgstr ""
+
+#. a game file saved with other mods: a mod in another version ({0} name, {1} id, {2} saved, {3} installed)
+msgid "•  {0}  ({1}): saved with {2}, installed {3}"
+msgstr ""
+
+#. a mod's dungeon map ({0}: how many)
+msgid "KEYS {0}"
+msgstr ""
+
+#. a mod's dungeon map
+msgid "BIG KEY"
+msgstr ""
+
+#. a mod's dungeon map
+msgid "MAP"
+msgstr ""
+
+#. a mod's dungeon map
+msgid "COMPASS"
+msgstr ""
+
+#. the four-place start menu (Story.SpawnMenuNames left null)
+msgid "Link's house"
+msgstr ""
+
+#. the four-place start menu (Story.SpawnMenuNames left null); a place's name
+msgid "Sanctuary"
+msgstr ""
+
+#. the four-place start menu (Story.SpawnMenuNames left null)
+msgid "Mountain cave"
+msgstr ""
+
+#. the loading screen
+msgid "by Lejiww"
+msgstr ""
+
+#. the loading screen
+msgid "LEJIWW  •  TRIFORGE"
+msgstr ""
+
+#. the loading screen
+msgid "No mods: the original game"
+msgstr ""
+
+#. the loading screen ({0} ready, {1} in all, {2} how far)
+msgid "{0} / {1} mods {2}"
+msgstr ""
+
+#. the loading screen: how far the mods are
+msgid "initialized"
+msgstr ""
+
+#. the loading screen: how far the mods are
+msgid "with their content"
+msgstr ""
+
+#. the loading screen: how far the mods are
+msgid "finished"
+msgstr ""
+
+#. the loading screen: how far the mods are
+msgid "ready"
+msgstr ""
+
+#. the loading screen ({0}: how many)
+msgid "  •  {0} could not load"
+msgstr ""
+
+#. the loading screen ({0}: 1)
+msgid "  •  {0} error"
+msgstr ""
+
+#. the loading screen ({0}: how many)
+msgid "  •  {0} errors"
+msgstr ""
+
+#. the loading screen ({0}: 1)
+msgid "  •  {0} warning"
+msgstr ""
+
+#. the loading screen ({0}: how many)
+msgid "  •  {0} warnings"
+msgstr ""
+
+#. the loading screen, a mod's line ({0}: 1)
+msgid "  ({0} error)"
+msgstr ""
+
+#. the loading screen, a mod's line ({0}: how many)
+msgid "  ({0} errors)"
+msgstr ""
+
+#. the loading screen, a mod's line ({0}: 1)
+msgid "  ({0} warning)"
+msgstr ""
+
+#. the loading screen, a mod's line ({0}: how many)
+msgid "  ({0} warnings)"
+msgstr ""
+
+#. the loading screen ({0}: seconds)
+msgid "  •  starting in {0:0.0} s"
+msgstr ""
+
+#. the loading screen ({0}: the version)
+msgid "Modding API {0}"
+msgstr ""
+
+#. the loading screen
+msgid "Some mods had problems"
+msgstr ""
+
+#. the loading screen ({0}: how many, {1}: the log's file)
+msgid "+ {0} more in the log ({1})"
+msgstr ""
+
+#. the loading screen
+msgid "Enter / A: continue without them      L / Y: open the log      Esc: quit"
+msgstr ""
+
+#. the loading screen, on a phone
+msgid "A: continue without them      Select: quit"
+msgstr ""
+
+#. the loading screen: the step
+msgid "Done, with errors"
+msgstr ""
+
+#. the loading screen: the step ({0}: 1)
+msgid "Done: {0} mod could not load"
+msgstr ""
+
+#. the loading screen: the step ({0}: how many)
+msgid "Done: {0} mods could not load"
+msgstr ""
+
+#. the loading screen: the step
+msgid "Starting"
+msgstr ""
+
+#. the loading screen: the step (mods being made, built first)
+msgid "Building the mods"
+msgstr ""
+
+#. the loading screen: the step
+msgid "Looking for mods"
+msgstr ""
+
+#. the loading screen: the step
+msgid "Checking mods"
+msgstr ""
+
+#. the loading screen: the step
+msgid "Initializing mods"
+msgstr ""
+
+#. the loading screen: the step
+msgid "Loading mods' content"
+msgstr ""
+
+#. the loading screen: the step, and a mod's
+msgid "Finishing"
+msgstr ""
+
+#. the loading screen: a mod's step
+msgid "Waiting"
+msgstr ""
+
+#. the loading screen: a mod's step
+msgid "Initializing"
+msgstr ""
+
+#. the loading screen: a mod's step
+msgid "Initialized"
+msgstr ""
+
+#. the loading screen: a mod's step
+msgid "Loading content"
+msgstr ""
+
+#. the loading screen: a mod's step
+msgid "Content loaded"
+msgstr ""
+
+#. the loading screen: a mod's step
+msgid "Finished"
+msgstr ""
+
+#. the loading screen: a mod's step
+msgid "Ready"
+msgstr ""
+
+#. the options' tabs
+msgid "VIDEO"
+msgstr ""
+
+#. the options' tabs
+msgid "AUDIO"
+msgstr ""
+
+#. the options' tabs
+msgid "CONTROLS"
+msgstr ""
+
+#. the options' tabs
+msgid "SYSTEM"
+msgstr ""
+
+#. the options' tabs
+msgid "MODS"
+msgstr ""
+
+#. the options, tab GAME FILE, "Play time"
+msgid "Play time"
+msgstr ""
+
+#. the options, tab GAME FILE, "Play time"
+msgid "The time played on this game file. It stops while the game is paused: the pause menu, the item menu and the maps. A game file begun before its time was counted shows the time since, with a plus. Shown while a game file is played."
+msgstr ""
+
+#. the options, tab GAME FILE, "Items on L and R"
+msgid "Items on L and R"
+msgstr ""
+
+#. the options, tab GAME FILE, "Items on L and R"
+msgid "L and R switch the equipped item. In the item menu, hold X, L or R to put the selected item on that button. B with it takes the item off again and gives the button its own work back. Y plus a direction reorders the items."
+msgstr ""
+
+#. the options, tab GAME FILE, "Hold L or R to choose"
+msgid "Hold L or R to choose"
+msgstr ""
+
+#. the options, tab GAME FILE, "Hold L or R to choose"
+msgid "With Items on L and R turned on, keep L or R down and your items show in a line, while the game waits. Left and right choose the one on Y. Hold Y with them to sort the line. Let go of L or R to play on."
+msgstr ""
+
+#. the options, tab GAME FILE, "L and R: first four only"
+msgid "L and R: first four only"
+msgstr ""
+
+#. the options, tab GAME FILE, "L and R: first four only"
+msgid "With Items on L and R turned on, the L and R buttons only cycle through the first four items of the menu instead of all of them."
+msgstr ""
+
+#. the options, tab GAME FILE, "Show the items on L and R"
+msgid "Show the items on L and R"
+msgstr ""
+
+#. the options, tab GAME FILE, "Show the items on L and R"
+msgid "With Items on L and R turned on, the items you put on L, R and X are shown at the top of the screen, under the one on Y."
+msgstr ""
+
+#. the options, tab GAME FILE, "Turn while dashing"
+msgid "Turn while dashing"
+msgstr ""
+
+#. the options, tab GAME FILE, "Turn while dashing"
+msgid "Lets Link change direction while dashing with the Pegasus Boots. In the original game, a dash always goes straight until it hits something or is stopped."
+msgstr ""
+
+#. the options, tab GAME FILE, "Mirror to the Dark World"
+msgid "Mirror to the Dark World"
+msgstr ""
+
+#. the options, tab GAME FILE, "Mirror to the Dark World"
+msgid "The Magic Mirror can also warp Link from the Light World to the Dark World. In the original game, it only works from the Dark World back to the Light World."
+msgstr ""
+
+#. the options, tab GAME FILE, "Sword picks up items"
+msgid "Sword picks up items"
+msgstr ""
+
+#. the options, tab GAME FILE, "Sword picks up items"
+msgid "A sword swing picks up hearts, rupees and other items lying on the ground, so you no longer have to walk over them."
+msgstr ""
+
+#. the options, tab GAME FILE, "Sword breaks pots"
+msgid "Sword breaks pots"
+msgstr ""
+
+#. the options, tab GAME FILE, "Sword breaks pots"
+msgid "With the Master Sword or a better sword, a swing breaks pots instead of only lifting them. The weakest sword keeps the original behavior."
+msgstr ""
+
+#. the options, tab GAME FILE, "The first sword too"
+msgid "The first sword too"
+msgstr ""
+
+#. the options, tab GAME FILE, "The first sword too"
+msgid "With Sword breaks pots turned on, the first sword of the game breaks the pots too."
+msgstr ""
+
+#. the options, tab GAME FILE, "No low health beep"
+msgid "No low health beep"
+msgstr ""
+
+#. the options, tab GAME FILE, "No low health beep"
+msgid "Turns off the repeated warning beep that plays while Link has very little health left."
+msgstr ""
+
+#. the options, tab GAME FILE, "Full counters in yellow"
+msgid "Full counters in yellow"
+msgstr ""
+
+#. the options, tab GAME FILE, "Full counters in yellow"
+msgid "The rupee, bomb and arrow counters turn yellow when they reach their maximum, so you know you cannot carry more."
+msgstr ""
+
+#. the options, tab GAME FILE, "Four bombs at once"
+msgid "Four bombs at once"
+msgstr ""
+
+#. the options, tab GAME FILE, "Four bombs at once"
+msgid "Up to four bombs can be on screen at the same time. The original game only allows two."
+msgstr ""
+
+#. the options, tab GAME FILE, "Big wallet"
+msgid "Big wallet"
+msgstr ""
+
+#. the options, tab GAME FILE, "Big wallet"
+msgid "The wallet holds ten times more rupees than in the original game. The rupee counter grows to show the extra digit."
+msgstr ""
+
+#. the options, tab GAME FILE, "Carried items in front"
+msgid "Carried items in front"
+msgstr ""
+
+#. the options, tab GAME FILE, "Carried items in front"
+msgid "An item that Link carries over his head, such as a pot or a rock, stays visible in front of cell bars and wall tops. In the original game, part of it hides behind them."
+msgstr ""
+
+#. the options, tab GAME FILE, "Mushroom taken once"
+msgid "Mushroom taken once"
+msgstr ""
+
+#. the options, tab GAME FILE, "Mushroom taken once"
+msgid "The mushroom of the Lost Woods does not come back once Link took it. In the original game, it is there again until the witch's powder is ready."
+msgstr ""
+
+#. the options, tab GAME FILE, "Big gifts to the pond"
+msgid "Big gifts to the pond"
+msgstr ""
+
+#. the options, tab GAME FILE, "Big gifts to the pond"
+msgid "The fairy of the Pond of Happiness takes 100 rupees at once for one upgrade. Or enough for all the bomb or arrow upgrades you still miss: she gives them together and each one costs 100 rupees as before. In the original game, it is 5 to 50 rupees at a time."
+msgstr ""
+
+#. the options, tab GAME FILE, "Open world"
+msgid "Open world"
+msgstr ""
+
+#. the options, tab GAME FILE, "Open world"
+msgid "No screen change between the areas of the Light and the Dark World: the view follows Link from one to the next. Where the two areas do not look alike, the view fades out and in. Enemies move only while Link can see them."
+msgstr ""
+
+#. the options, tab GAME FILE, "Map fog"
+msgid "Map fog"
+msgstr ""
+
+#. the options, tab GAME FILE, "Map fog"
+msgid "The world map shows only the places Link has been to. The rest stays under the clouds on the Real world map, and is not drawn yet on the Parchment. The places count from the start of the game file."
+msgstr ""
+
+#. the options, tab GAME FILE, "Cancel the bird's flight"
+msgid "Cancel the bird's flight"
+msgstr ""
+
+#. the options, tab GAME FILE, "Cancel the bird's flight"
+msgid "While choosing where the bird flies Link with the flute, pressing X cancels the trip and leaves Link where he was."
+msgstr ""
+
+#. the options, tab GAME FILE, "Achievements"
+msgid "Achievements are unlocked as this game file is played: the game's own and those of the mods. Each game file has its own. Off, nothing is unlocked and nothing pops up. They are listed in the pause menu."
+msgstr ""
+
+#. the options, tab GAME FILE, "Bug fixes"; the options: the header of a group
+msgid "Bug fixes"
+msgstr ""
+
+#. the options, tab GAME FILE, "Bug fixes"
+msgid "Fixes various bugs and glitches of the original game. These fixes do not change how the game plays."
+msgstr ""
+
+#. the options, tab GAME FILE, "Bug fixes that change play"
+msgid "Bug fixes that change play"
+msgstr ""
+
+#. the options, tab GAME FILE, "Bug fixes that change play"
+msgid "Fixes deeper bugs of the original game. Some well-known tricks and glitches that speedrunners use will no longer work."
+msgstr ""
+
+#. the options, tab VIDEO, "Picture quality"; the options, tab VIDEO, "Hair color"
+msgid "Custom"
+msgstr ""
+
+#. the options, tab VIDEO, "Picture quality"
+msgid "The game as the Super Nintendo shows it, with nothing added. For a small phone, an old computer or a long battery life."
+msgstr ""
+
+#. the options, tab VIDEO, "Picture quality"
+msgid "The HD effects that ask little: the water and its reflections, the light of the torches, the shadows of the clouds, the mist and the rain. For most devices."
+msgstr ""
+
+#. the options, tab VIDEO, "Picture quality"
+msgid "Every HD effect, as sharp as your screen allows: the sky and the sun in the water, the light on its bottom, rooms lit by their torches alone, the haze of the Dark World. For a good graphics card."
+msgstr ""
+
+#. the options, tab VIDEO, "Picture quality"
+msgid "Your own choices, made in this tab and in HD effects. They are kept when you try another one: come back here to find them again."
+msgstr ""
+
+#. the options, tab VIDEO, "Resolution"
+msgid "Resolution"
+msgstr ""
+
+#. the options, tab VIDEO, "Resolution"
+msgid "The size of the game's window. Auto makes it as large as your screen comfortably allows. In fullscreen Auto keeps your screen as it is and a resolution switches the screen to it."
+msgstr ""
+
+#. the options, tab VIDEO, "Resolution"; the options, tab VIDEO, "Aspect ratio"; the options, tab TOUCH, "Buttons on the screen"
+msgid "Auto"
+msgstr ""
+
+#. the options, tab VIDEO, "Render resolution"
+msgid "Render resolution"
+msgstr ""
+
+#. the options, tab VIDEO, "Render resolution"
+msgid "How finely the filters, the HD effects and the drawn world maps are made before the picture is enlarged to your screen. Full is the sharpest. Lower is faster. Without them it changes nothing. The menus stay sharp."
+msgstr ""
+
+#. the options, tab VIDEO, "Render resolution"
+msgid "Full"
+msgstr ""
+
+#. the options, tab VIDEO, "Fill screen"
+msgid "Fill screen"
+msgstr ""
+
+#. the options, tab VIDEO, "Fill screen"
+msgid "Scales the picture to fill the window or the screen. Off keeps every pixel exactly the same size which can leave black borders around the picture."
+msgstr ""
+
+#. the options, tab VIDEO, "Fullscreen"
+msgid "Fullscreen"
+msgstr ""
+
+#. the options, tab VIDEO, "Fullscreen"
+msgid "Shows the game on the whole screen instead of in a window."
+msgstr ""
+
+#. the options, tab VIDEO, "Filter"
+msgid "Sharp"
+msgstr ""
+
+#. the options, tab VIDEO, "Filter"
+msgid "Smooth"
+msgstr ""
+
+#. the options, tab VIDEO, "Filter"
+msgid "Eagle"
+msgstr ""
+
+#. the options, tab VIDEO, "Filter"
+msgid "Scale2x"
+msgstr ""
+
+#. the options, tab VIDEO, "Filter"
+msgid "2xSaI"
+msgstr ""
+
+#. the options, tab VIDEO, "Filter"
+msgid "Super 2xSaI"
+msgstr ""
+
+#. the options, tab VIDEO, "Filter"
+msgid "Super Eagle"
+msgstr ""
+
+#. the options, tab VIDEO, "Filter"
+msgid "HQ2x"
+msgstr ""
+
+#. the options, tab VIDEO, "Filter"
+msgid "xBRZ"
+msgstr ""
+
+#. the options, tab VIDEO, "Filter"
+msgid "Scale3x"
+msgstr ""
+
+#. the options, tab VIDEO, "Filter"
+msgid "Bicubic"
+msgstr ""
+
+#. the options, tab VIDEO, "Filter"
+msgid "Catmull-Rom"
+msgstr ""
+
+#. the options, tab VIDEO, "Filter"
+msgid "Mitchell"
+msgstr ""
+
+#. the options, tab VIDEO, "Filter"
+msgid "B-Spline"
+msgstr ""
+
+#. the options, tab VIDEO, "Filter"
+msgid "Lanczos"
+msgstr ""
+
+#. the options, tab VIDEO, "Filter"
+msgid "Sharpened smooth"
+msgstr ""
+
+#. the options, tab VIDEO, "Filter"
+msgid "ScaleFX"
+msgstr ""
+
+#. the options, tab VIDEO, "Filter"
+msgid "Super-xBR"
+msgstr ""
+
+#. the options, tab VIDEO, "Filter"
+msgid "HQ3x"
+msgstr ""
+
+#. the options, tab VIDEO, "Filter"
+msgid "HQ4x"
+msgstr ""
+
+#. the options, tab VIDEO, "Filter"
+msgid "ScaleHQ"
+msgstr ""
+
+#. the options, tab VIDEO, "Filter"
+msgid "No filter. Every pixel is drawn exactly as the Super Nintendo made it."
+msgstr ""
+
+#. the options, tab VIDEO, "Filter"
+msgid "Pixels stay crisp squares at any size. Only the seam between two pixels is softened so none looks bigger than the others."
+msgstr ""
+
+#. the options, tab VIDEO, "Filter"
+msgid "Smooths the whole picture like the interpolation of the ZSNES emulator. Softer but a bit blurry."
+msgstr ""
+
+#. the options, tab VIDEO, "Filter"
+msgid "Eagle from the ZSNES emulator. Doubles the picture and fills the corners of diagonal lines."
+msgstr ""
+
+#. the options, tab VIDEO, "Filter"
+msgid "Scale two times from the ZSNES emulator. Doubles the picture and rounds the stairs of diagonal lines."
+msgstr ""
+
+#. the options, tab VIDEO, "Filter"
+msgid "Two times SaI from the ZSNES emulator. Doubles the picture and smooths the edges of the drawings."
+msgstr ""
+
+#. the options, tab VIDEO, "Filter"
+msgid "Super two times SaI from the ZSNES emulator. Smoother edges than two times SaI."
+msgstr ""
+
+#. the options, tab VIDEO, "Filter"
+msgid "Super Eagle from the ZSNES emulator. Smooth edges with a softer blend of the colors."
+msgstr ""
+
+#. the options, tab VIDEO, "Filter"
+msgid "The true HQ two times of Maxim Stepin as in the ZSNES emulator. Smooth edges that stay sharp."
+msgstr ""
+
+#. the options, tab VIDEO, "Filter"
+msgid "The xBRZ smoothing of the emulators. Rounds the edges of every drawing and keeps the colors crisp. Worked out at the real size of your screen so it fits any scale up to six times and past."
+msgstr ""
+
+#. the options, tab VIDEO, "Filter"
+msgid "Scale three times from the AdvanceMAME emulator. Triples the picture and rounds the stairs of diagonal lines."
+msgstr ""
+
+#. the options, tab VIDEO, "Filter"
+msgid "Bicubic interpolation. Smooth like Smooth but with sharper edges."
+msgstr ""
+
+#. the options, tab VIDEO, "Filter"
+msgid "Catmull-Rom interpolation. A sharp bicubic that keeps the details."
+msgstr ""
+
+#. the options, tab VIDEO, "Filter"
+msgid "Mitchell interpolation. A balanced bicubic between sharp and soft."
+msgstr ""
+
+#. the options, tab VIDEO, "Filter"
+msgid "B-Spline interpolation. The softest bicubic with no ringing at all."
+msgstr ""
+
+#. the options, tab VIDEO, "Filter"
+msgid "Lanczos interpolation. The sharpest smooth scaling with a light ringing on the edges."
+msgstr ""
+
+#. the options, tab VIDEO, "Filter"
+msgid "Smooth scaling then a contrast adaptive sharpening like the one of FSR. Smooth but crisp."
+msgstr ""
+
+#. the options, tab VIDEO, "Filter"
+msgid "ScaleFX. Triples the picture and follows the slopes of the edges far. Keeps only the colors of the game."
+msgstr ""
+
+#. the options, tab VIDEO, "Filter"
+msgid "Super-xBR by Hyllian. Doubles the picture with smooth and clean edges then scales it to the screen."
+msgstr ""
+
+#. the options, tab VIDEO, "Filter"
+msgid "The true HQ three times of Maxim Stepin. Triples the picture with smooth edges that stay sharp."
+msgstr ""
+
+#. the options, tab VIDEO, "Filter"
+msgid "The true HQ four times of Maxim Stepin. The finest of the HQ filters."
+msgstr ""
+
+#. the options, tab VIDEO, "Filter"
+msgid "ScaleHQ. An edge smoothing close to the HQ filters but softer."
+msgstr ""
+
+#. the options, tab VIDEO, "Screen effect"
+msgid "Scanlines"
+msgstr ""
+
+#. the options, tab VIDEO, "Screen effect"
+msgid "CRT"
+msgstr ""
+
+#. the options, tab VIDEO, "Screen effect"
+msgid "LCD"
+msgstr ""
+
+#. the options, tab VIDEO, "Screen effect"
+msgid "NTSC"
+msgstr ""
+
+#. the options, tab VIDEO, "Screen effect"
+msgid "NTSC CRT"
+msgstr ""
+
+#. the options, tab VIDEO, "Screen effect"
+msgid "CRT Lottes"
+msgstr ""
+
+#. the options, tab VIDEO, "Screen effect"
+msgid "Aperture grille"
+msgstr ""
+
+#. the options, tab VIDEO, "Screen effect"
+msgid "Shadow mask"
+msgstr ""
+
+#. the options, tab VIDEO, "Screen effect"
+msgid "Slot mask"
+msgstr ""
+
+#. the options, tab VIDEO, "Screen effect"
+msgid "NTSC CRT Lottes"
+msgstr ""
+
+#. the options, tab VIDEO, "Screen effect"
+msgid "Game Boy"
+msgstr ""
+
+#. the options, tab VIDEO, "Screen effect"
+msgid "VHS"
+msgstr ""
+
+#. the options, tab VIDEO, "Screen effect"
+msgid "Bloom"
+msgstr ""
+
+#. the options, tab VIDEO, "Screen effect"
+msgid "Black and white"
+msgstr ""
+
+#. the options, tab VIDEO, "Screen effect"
+msgid "Sepia"
+msgstr ""
+
+#. the options, tab VIDEO, "Screen effect"
+msgid "No screen effect. Works with any filter."
+msgstr ""
+
+#. the options, tab VIDEO, "Screen effect"
+msgid "Adds dark lines between the rows of pixels like an old television."
+msgstr ""
+
+#. the options, tab VIDEO, "Screen effect"
+msgid "Looks like an old curved television with scanlines and colored stripes and a soft glow."
+msgstr ""
+
+#. the options, tab VIDEO, "Screen effect"
+msgid "Shows a fine grid between the pixels like the screen of a handheld console."
+msgstr ""
+
+#. the options, tab VIDEO, "Screen effect"
+msgid "Looks like a Super Nintendo plugged in a television through the composite cable. Colors bleed a little sideways."
+msgstr ""
+
+#. the options, tab VIDEO, "Screen effect"
+msgid "The composite cable look shown on an old curved television. The most like the real thing."
+msgstr ""
+
+#. the options, tab VIDEO, "Screen effect"
+msgid "A curved television in the manner of the CRT shader of Timothy Lottes. Soft beams and sharp scanlines and a shadow mask."
+msgstr ""
+
+#. the options, tab VIDEO, "Screen effect"
+msgid "The flat screen of a Trinitron television. Thin red green and blue stripes with scanlines."
+msgstr ""
+
+#. the options, tab VIDEO, "Screen effect"
+msgid "The dots of a classic television. Red green and blue dots in triangles with scanlines."
+msgstr ""
+
+#. the options, tab VIDEO, "Screen effect"
+msgid "The slots of an arcade monitor. Stripes broken into small bricks with scanlines."
+msgstr ""
+
+#. the options, tab VIDEO, "Screen effect"
+msgid "The composite cable look on the Lottes television."
+msgstr ""
+
+#. the options, tab VIDEO, "Screen effect"
+msgid "The four green shades of the first Game Boy with its pixel grid."
+msgstr ""
+
+#. the options, tab VIDEO, "Screen effect"
+msgid "An old video tape. Colors bleed and a band of noise rolls down the picture."
+msgstr ""
+
+#. the options, tab VIDEO, "Screen effect"
+msgid "The bright parts of the picture glow softly over their surroundings."
+msgstr ""
+
+#. the options, tab VIDEO, "Screen effect"
+msgid "The picture in black and white."
+msgstr ""
+
+#. the options, tab VIDEO, "Screen effect"
+msgid "The picture in the brown tones of an old photograph."
+msgstr ""
+
+#. the options, tab VIDEO, "Brightness"
+msgid "How bright the game's picture is. Above 100%, the dark places get lighter the most: black stays black and white is not washed out. Below 100%, the whole picture is dimmer. The menus drawn over the game do not change."
+msgstr ""
+
+#. the options, tab VIDEO, "FPS limit"
+msgid "Most pictures shown per second. The game always runs at its normal speed of sixty frames per second, whatever you pick. A limit above what your screen can show follows the screen. Max draws as fast as it can: with VSync it follows the screen too."
+msgstr ""
+
+#. the options, tab VIDEO, "FPS limit"
+msgid "Max"
+msgstr ""
+
+#. the options, tab VIDEO, "VSync"
+msgid "VSync"
+msgstr ""
+
+#. the options, tab VIDEO, "VSync"
+msgid "Waits for the screen to refresh before showing a picture, so no tearing line appears (with Max too). With an FPS limit at or above your screen's refresh rate, the pictures always follow the screen."
+msgstr ""
+
+#. the options, tab VIDEO, "Motion smoothing"
+msgid "Motion smoothing"
+msgstr ""
+
+#. the options, tab VIDEO, "Motion smoothing"
+msgid "With an FPS limit above 60, the pictures between two of the game's frames show the scrolling and the characters part of the way, so the motion looks as smooth as the screen allows. The game itself still runs at 60 frames per second; the picture shows about half a frame later."
+msgstr ""
+
+#. the options, tab VIDEO, "Aspect ratio"
+msgid "Aspect ratio"
+msgstr ""
+
+#. the options, tab VIDEO, "Aspect ratio"
+msgid "Shows more of the world on the sides. Auto matches the shape of your screen or of the chosen resolution. Rooms stay dark past their walls."
+msgstr ""
+
+#. the options, tab VIDEO, "Taller screen"
+msgid "Taller screen"
+msgstr ""
+
+#. the options, tab VIDEO, "Taller screen"
+msgid "Shows sixteen more lines at the bottom of the picture."
+msgstr ""
+
+#. the options, tab VIDEO, "Wide camera"
+msgid "Wide camera"
+msgstr ""
+
+#. the options, tab VIDEO, "Wide camera"
+msgid "With a wide or taller screen, the view stays inside the current area at its edges, so no black band shows. Link is then off center near the edges."
+msgstr ""
+
+#. the options, tab VIDEO, "Enemies as on the console"
+msgid "Enemies as on the console"
+msgstr ""
+
+#. the options, tab VIDEO, "Enemies as on the console"
+msgid "With a wide or taller screen, the enemies wake up and move only once they are where the original 4:3 picture would show them, for those who know the game's timing by heart. Some then appear inside the picture instead of walking in from its edge."
+msgstr ""
+
+#. the options, tab VIDEO, "HUD size"
+msgid "HUD size"
+msgstr ""
+
+#. the options, tab VIDEO, "HUD size"
+msgid "How big the hearts, the magic, the item, the counters and what your mods add to them are. Above 100% they grow as far as they fit side by side in the picture: a little in the original 4:3 picture, much more in a wide one."
+msgstr ""
+
+#. the options, tab VIDEO, "Large counter numbers"
+msgid "Large counter numbers"
+msgstr ""
+
+#. the options, tab VIDEO, "Large counter numbers"
+msgid "The numbers of rupees, bombs, arrows and keys are taller, with a dark line around them, so they read well over any ground. The rest of the display keeps its size: HUD size makes all of it bigger."
+msgstr ""
+
+#. the options, tab VIDEO, "Spread the HUD"
+msgid "Spread the HUD"
+msgstr ""
+
+#. the options, tab VIDEO, "Spread the HUD"
+msgid "With a wide screen, the magic and the item go to the left of the picture, the counters to its middle and the hearts to its right, with the same space between them, instead of staying where the 4:3 picture ends."
+msgstr ""
+
+#. the options, tab VIDEO, "Move the HUD"
+msgid "Put each part of the game's display where you want it: the hearts, the magic, the item, the counters, the keys, and what your mods add. With the controller, the keyboard, the mouse or a finger."
+msgstr ""
+
+#. the options, tab VIDEO, "Hair color"
+msgid "Hair color"
+msgstr ""
+
+#. the options, tab VIDEO, "Hair color"
+msgid "The color of Link's hair, picked among the colors the Super Nintendo can show. Original is the game's own pink. Link drawn from other graphics keeps his own colors."
+msgstr ""
+
+#. the options, tab VIDEO, "Show FPS"
+msgid "Show FPS"
+msgstr ""
+
+#. the options, tab VIDEO, "Show FPS"
+msgid "Frames per second of the display. How many pictures your screen shows each second. Title puts it in the window title and Screen in the top right corner."
+msgstr ""
+
+#. the options, tab VIDEO, "Show FPS"; the options, tab VIDEO, "Show play time"; the options, tab VIDEO, "Show UPS"
+msgid "Title"
+msgstr ""
+
+#. the options, tab VIDEO, "Show FPS"; the options, tab VIDEO, "Show play time"; the options, tab VIDEO, "Show UPS"
+msgid "Screen"
+msgstr ""
+
+#. the options, tab VIDEO, "Show play time"
+msgid "Show play time"
+msgstr ""
+
+#. the options, tab VIDEO, "Show play time"
+msgid "The time played on the game file, as the FPS are shown. It stops while the game is paused. A plus after it: the game file was begun before its time was counted. Title puts it in the window title and Screen in the top right corner."
+msgstr ""
+
+#. the options, tab VIDEO, "Menu text size"
+msgid "Menu text size"
+msgstr ""
+
+#. the options, tab VIDEO, "Menu text size"
+msgid "The size of the text in the engine's menus: the pause menu, the options, the achievements and the mods' pages. Larger reads better from a sofa or on a small screen. The game's own text keeps its size, and its display has an option of its own: HUD size."
+msgstr ""
+
+#. the options, tab VIDEO, "Menu text size"; the options, tab CONTROLS, "Game speed"
+msgid "Normal"
+msgstr ""
+
+#. the options, tab VIDEO, "Menu text size"
+msgid "Large"
+msgstr ""
+
+#. the options, tab VIDEO, "Menu text size"
+msgid "Larger"
+msgstr ""
+
+#. the options, tab VIDEO, "Show UPS"
+msgid "Show UPS"
+msgstr ""
+
+#. the options, tab VIDEO, "Show UPS"
+msgid "Updates per second of the game. How many game frames run each second. Sixty is the normal Super Nintendo speed. Title puts it in the window title and Screen in the top right corner."
+msgstr ""
+
+#. the options, tab HD EFFECTS, "World map"
+msgid "Original HD"
+msgstr ""
+
+#. the options, tab HD EFFECTS, "World map"
+msgid "Real world"
+msgstr ""
+
+#. the options, tab HD EFFECTS, "World map"
+msgid "Parchment"
+msgstr ""
+
+#. the options, tab HD EFFECTS, "World map"
+msgid "The map of the Light and the Dark World (the X button, the flute) as the Super Nintendo shows it."
+msgstr ""
+
+#. the options, tab HD EFFECTS, "World map"
+msgid "The game's own map drawn at a much higher resolution than the Super Nintendo could: the same picture, sharp."
+msgstr ""
+
+#. the options, tab HD EFFECTS, "World map"
+msgid "Enhancement. The map shows the real world, drawn with the game's own tiles and colors, every screen as Link sees it, as sharp as the screen allows, seen slightly tilted, its edges a shore that goes round every tree and hill, clouds drifting over it and casting their shadows; Link, the dungeons and every mark stay where they are. The game itself is not changed."
+msgstr ""
+
+#. the options, tab HD EFFECTS, "World map"
+msgid "Enhancement. The real world, drawn with the game's own tiles and colors, inked on an old parchment lying on a wooden table: its edges worn and browned, an ink frame around the world, a compass rose in its corner; Link, the dungeons and every mark stay where they are. The game itself is not changed."
+msgstr ""
+
+#. the options, tab HD EFFECTS, "Place names"
+msgid "Place names"
+msgstr ""
+
+#. the options, tab HD EFFECTS, "Place names"
+msgid "The names of the places (Kakariko Village, Hyrule Castle, Lake Hylia...) written on the world map: in ink on the Parchment map, and if you want also as small labels on the Real world map. With the map fog, only the places Link has seen."
+msgstr ""
+
+#. the options, tab HD EFFECTS, "Place names"
+msgid "On parchment"
+msgstr ""
+
+#. the options, tab HD EFFECTS, "Place names"; the options, tab TOUCH, "Buttons on the screen"; the options, tab VIDEO, "Lower screen"
+msgid "Always"
+msgstr ""
+
+#. the options, tab HD EFFECTS, "HD zoom effects"
+msgid "HD zoom effects"
+msgstr ""
+
+#. the options, tab HD EFFECTS, "HD zoom effects"
+msgid "Draws the game's other zoom and rotation effects (the title's Triforce, the ending...) at a much higher resolution than the Super Nintendo could. The world map has its own choice."
+msgstr ""
+
+#. the options, tab HD EFFECTS, "HD water"
+msgid "Enhancement. Lakes, rivers and moats get smooth waves drawn at the full size of your screen. The water bends what lies under it, and rain makes rings on it. The game itself is not changed."
+msgstr ""
+
+#. the options, tab HD EFFECTS, "Water surface"
+msgid "Water surface"
+msgstr ""
+
+#. the options, tab HD EFFECTS, "Water surface"
+msgid "Enhancement. With HD water, the water is drawn anew at the full size of your screen in the color of each place, deeper and darker away from the shore, with fine moving waves. Off, the effects are laid over the game's own water."
+msgstr ""
+
+#. the options, tab HD EFFECTS, "Water style"
+msgid "Water style"
+msgstr ""
+
+#. the options, tab HD EFFECTS, "Water style"
+msgid "Enhancement. The look of the HD water surface. Realistic has the waves of real water and keeps the shallow water you can walk in clearly apart from the deep water."
+msgstr ""
+
+#. the options, tab HD EFFECTS, "Water style"
+msgid "Painted"
+msgstr ""
+
+#. the options, tab HD EFFECTS, "Water style"
+msgid "Realistic"
+msgstr ""
+
+#. the options, tab HD EFFECTS, "Foam on the shores"
+msgid "Foam on the shores"
+msgstr ""
+
+#. the options, tab HD EFFECTS, "Foam on the shores"
+msgid "Enhancement. With the HD water surface, soft foam laps along the shores."
+msgstr ""
+
+#. the options, tab HD EFFECTS, "Mist over lakes"
+msgid "Mist over lakes"
+msgstr ""
+
+#. the options, tab HD EFFECTS, "Mist over lakes"
+msgid "Enhancement. With HD water, now and then a thin veil of mist drifts low over lakes and rivers. Never in the rain."
+msgstr ""
+
+#. the options, tab HD EFFECTS, "Reflections"
+msgid "Reflections"
+msgstr ""
+
+#. the options, tab HD EFFECTS, "Reflections"
+msgid "Enhancement. With HD water, Link, the enemies and the people standing by the water are mirrored in it, and the reflection ripples with the waves."
+msgstr ""
+
+#. the options, tab HD EFFECTS, "Sky in the water"
+msgid "Sky in the water"
+msgstr ""
+
+#. the options, tab HD EFFECTS, "Sky in the water"
+msgid "Enhancement. With HD water, the sky and the clouds passing over are mirrored in the water. The same clouds as their shadows. Grey in the rain. Indoors, the dim light of the room."
+msgstr ""
+
+#. the options, tab HD EFFECTS, "Sun glints"
+msgid "Sun glints"
+msgstr ""
+
+#. the options, tab HD EFFECTS, "Sun glints"
+msgid "Enhancement. With HD water, the sun shines softly on the waves. No glints under the shadow of a cloud. Indoors, the light of the room glints faintly."
+msgstr ""
+
+#. the options, tab HD EFFECTS, "Caustics"
+msgid "Caustics"
+msgstr ""
+
+#. the options, tab HD EFFECTS, "Caustics"
+msgid "Enhancement. With HD water, faint moving patterns of light play on the bottom of shallow water."
+msgstr ""
+
+#. the options, tab HD EFFECTS, "Torches and lamps light"
+msgid "Enhancement. Torches, flames and fire glow softly. In dark rooms, the lantern casts a smooth flickering light around Link, toward where he looks, instead of the hard cone."
+msgstr ""
+
+#. the options, tab HD EFFECTS, "Light strength"
+msgid "Light strength"
+msgstr ""
+
+#. the options, tab HD EFFECTS, "Light strength"
+msgid "With HD lights, how strong the glow of the flames is and how much they color what is around them. Less keeps the room closer to its own colors."
+msgstr ""
+
+#. the options, tab HD EFFECTS, "Room ambience"
+msgid "Room ambience"
+msgstr ""
+
+#. the options, tab HD EFFECTS, "Room ambience"
+msgid "Enhancement. With HD lights, the lit rooms are in a dim light: their torches glow, Link's lamp lights around him, and the more torches burn, the brighter the room. The dark rooms stay as the game has them."
+msgstr ""
+
+#. the options, tab HD EFFECTS, "Cloud shadows"
+msgid "Cloud shadows"
+msgstr ""
+
+#. the options, tab HD EFFECTS, "Cloud shadows"
+msgid "Enhancement. The shadows of big soft clouds drift with the wind over the overworld, but not under the trees of the Lost Woods. More clouds in the rain and in the Dark World."
+msgstr ""
+
+#. the options, tab HD EFFECTS, "Dark World miasma"
+msgid "Dark World miasma"
+msgstr ""
+
+#. the options, tab HD EFFECTS, "Dark World miasma"
+msgid "Enhancement. In the Dark World, a purple haze creeps over the ground, and dim sparks of dark magic drift up into the air."
+msgstr ""
+
+#. the options, tab HD EFFECTS, "Atmosphere"
+msgid "Atmosphere"
+msgstr ""
+
+#. the options, tab HD EFFECTS, "Atmosphere"
+msgid "Enhancement. Mist floats in the Lost Woods. Fine rain falls during the storm, and the Dark World looks colder."
+msgstr ""
+
+#. the options, tab HD EFFECTS, "Soft shadows"
+msgid "Soft shadows"
+msgstr ""
+
+#. the options, tab HD EFFECTS, "Soft shadows"
+msgid "Enhancement. Enemies and people that have no shadow of their own get a soft shadow on the ground under their feet."
+msgstr ""
+
+#. the options, tab HD EFFECTS, "No sprite limit"
+msgid "No sprite limit"
+msgstr ""
+
+#. the options, tab HD EFFECTS, "No sprite limit"
+msgid "Removes the console's limits of sprites. Objects no longer flicker or vanish when many are on screen at the same time. On by itself with a wide picture, which shows more enemies than the original."
+msgstr ""
+
+#. the options, tab AUDIO, "Music"
+msgid "Music"
+msgstr ""
+
+#. the options, tab AUDIO, "Music"
+msgid "Plays the background music. Turn it off to keep only the sound effects while you play. The game itself is not changed, so music cues still happen silently."
+msgstr ""
+
+#. the options, tab AUDIO, "Sound effects"
+msgid "Sound effects"
+msgstr ""
+
+#. the options, tab AUDIO, "Sound effects"
+msgid "Plays the sound effects, such as sword swings, menu sounds and enemy noises. Turn it off to keep only the music."
+msgstr ""
+
+#. the options, tab AUDIO, "Effects to the sides"
+msgid "Effects to the sides"
+msgstr ""
+
+#. the options, tab AUDIO, "Effects to the sides"
+msgid "The game plays a sound at the side of the screen almost only in the speaker of that side. On headphones, a sword swing or an enemy there can seem faint. Softer keeps the side, but plays more in the other speaker. Off plays every effect in both speakers alike."
+msgstr ""
+
+#. the options, tab AUDIO, "Effects to the sides"
+msgid "Softer"
+msgstr ""
+
+#. the options, tab AUDIO, "Volume"
+msgid "Volume"
+msgstr ""
+
+#. the options, tab AUDIO, "Volume"
+msgid "How loud the whole sound plays, music and sound effects together."
+msgstr ""
+
+#. the options, tab AUDIO, "Music pack volume"
+msgid "Music pack volume"
+msgstr ""
+
+#. the options, tab AUDIO, "Music pack volume"
+msgid "How loud a music pack plays beside the game's own sound. Turn it down if the pack covers the sword and the enemies. The music and sounds of other mods follow it too."
+msgstr ""
+
+#. the options, tab AUDIO, "Sound quality"
+msgid "Sound quality"
+msgstr ""
+
+#. the options, tab AUDIO, "Sound quality"
+msgid "How many sound samples are played per second. 32000 Hz is the Super Nintendo's own; 44100 Hz and 48000 Hz suit most sound cards. Taken at the next start."
+msgstr ""
+
+#. the options, tab AUDIO, "Sound quality"
+msgid "32000 Hz"
+msgstr ""
+
+#. the options, tab AUDIO, "Sound quality"
+msgid "44100 Hz"
+msgstr ""
+
+#. the options, tab AUDIO, "Sound quality"
+msgid "48000 Hz"
+msgstr ""
+
+#. the options, tab CONTROLS, "Change buttons"
+msgid "Change buttons"
+msgstr ""
+
+#. the options, tab CONTROLS, "Change buttons"
+msgid "The keyboard key and the controller button of each Super Nintendo button. Also what opens the pause menu and what saves and quits at once (several held together), and what confirms and goes back in the menus only. Every connected controller uses the same buttons. In the menus the arrows, Enter, Escape, Q and E always work too."
+msgstr ""
+
+#. the options, tab CONTROLS, "Game speed"
+msgid "Normal runs the game at the Super Nintendo speed. Two runs the whole game twice as fast all the time, with faster sound too. The turbo key still goes faster. Playing faster than the console means the achievements earned after it are not marked clean until the game file is opened again."
+msgstr ""
+
+#. the options, tab CONTROLS, "Turbo"
+msgid "While the turbo key or button is held, the game runs faster, as set by Turbo speed. The key is the one left of the one key until you choose another under Change buttons, where a controller button can do it too. On a French keyboard, it is the square key under Escape. Holding it while a game file is played means the achievements earned after it are not marked clean until the game file is opened again."
+msgstr ""
+
+#. the options, tab CONTROLS, "Turbo speed"
+msgid "Turbo speed"
+msgstr ""
+
+#. the options, tab CONTROLS, "Turbo speed"
+msgid "How much faster the game runs while the turbo key is held. Two four or eight times the normal speed. The sound plays faster too like a fast forward."
+msgstr ""
+
+#. the options, tab CONTROLS, "Swap A/B and X/Y"
+msgid "Swap A/B and X/Y"
+msgstr ""
+
+#. the options, tab CONTROLS, "Swap A/B and X/Y"
+msgid "On your controller, A and B change places, and so do X and Y. Turn it on if they are the wrong way round, as they can be on a Nintendo or a Super Nintendo style controller."
+msgstr ""
+
+#. the options, tab CONTROLS, "Stick moves Link"
+msgid "Stick moves Link"
+msgstr ""
+
+#. the options, tab CONTROLS, "Stick moves Link"
+msgid "A controller's left stick moves Link as the cross does. Off: only the cross moves him."
+msgstr ""
+
+#. the options, tab CONTROLS, "Stick dead zone"
+msgid "Stick dead zone"
+msgstr ""
+
+#. the options, tab CONTROLS, "Stick dead zone"
+msgid "How far a stick must be pushed before it counts. More if Link moves on his own with a worn stick; less for a light touch."
+msgstr ""
+
+#. the options, tab CONTROLS, "Controller in the background"
+msgid "Controller in the background"
+msgstr ""
+
+#. the options, tab CONTROLS, "Controller in the background"
+msgid "The controller still plays while another window is in front: a chat, a guide or the program that streams your game. The keyboard and the mouse only play while the game's own window is in front."
+msgstr ""
+
+#. the options, tab CONTROLS, "Vibration"; the options, tab TOUCH, "Vibration"
+msgid "Vibration"
+msgstr ""
+
+#. the options, tab CONTROLS, "Vibration"
+msgid "The controller shakes when a mod asks for it, such as a fish biting. The game itself has no vibration."
+msgstr ""
+
+#. the options, tab SYSTEM, "Autosave"
+msgid "Autosave"
+msgstr ""
+
+#. the options, tab SYSTEM, "Autosave"
+msgid "When you quit, the exact moment you are at is kept apart from your game files (a save state), and the next start resumes right there. Your game files themselves are only written when you save in the game. Resuming this way counts as a loaded state: the achievements earned after it are not marked clean until the game file is opened again from the file select."
+msgstr ""
+
+#. the options, tab SYSTEM, "Skip the intro"
+msgid "Skip the intro"
+msgstr ""
+
+#. the options, tab SYSTEM, "Skip the intro"
+msgid "Pressing a button during the opening story and the title sequence jumps straight to the file select screen instead of waiting."
+msgstr ""
+
+#. the options, tab SYSTEM, "Dim flashes"
+msgid "Dim flashes"
+msgstr ""
+
+#. the options, tab SYSTEM, "Dim flashes"
+msgid "Softens the bright full-screen flashes, such as lightning, as in the Virtual Console releases. Easier on the eyes."
+msgstr ""
+
+#. the options, tab SYSTEM, "Bug log"
+msgid "Bug log"
+msgstr ""
+
+#. the options, tab SYSTEM, "Bug log"
+msgid "Keeps what happens as you play, in this profile's folder, so that a moment you mark as a bug can be reported with all it takes to find it. Nothing is sent by itself. Turn it off if the game is slow on this device."
+msgstr ""
+
+#. the options, tab SYSTEM, "Debug menu"
+msgid "Debug menu"
+msgstr ""
+
+#. the options, tab SYSTEM, "Debug menu"
+msgid "Shows the Debug options under this page: the mod makers' tools, and the replays of bug reports, to watch or play again. Turning it off turns the debug mode off too. You do not need it to report a bug: use Mark this moment for bug report in the pause menu."
+msgstr ""
+
+#. the options, tab SYSTEM, "Speed test"
+msgid "Plays three busy places of the game by itself for about two minutes, with each picture quality (Fast, Balanced, Beautiful), then with Beautiful in a wide picture, and tells how well this device runs each: which one to choose. Your game waits and comes back as it was. Nothing is sent anywhere."
+msgstr ""
+
+#. the options, tab SYSTEM, "Benchmark"
+msgid "Link follows a recorded walk by himself while this device draws as many pictures as it can. Tells the average and the lowest FPS, what each step of the picture and each mod takes, and which settings to change. Mods can bring their own. Your game waits and comes back as it was. Nothing is sent anywhere."
+msgstr ""
+
+#. the options, tab SYSTEM, "Debug mode"
+msgid "The tools of the mod makers: the inspector over the game, live. Always on when the game is started from a mod's project in Visual Studio. While it is on, the achievements earned are not marked clean."
+msgstr ""
+
+#. the options, tab SYSTEM, "Replay"
+msgid "Replay"
+msgstr ""
+
+#. the options, tab SYSTEM, "Replay"
+msgid "Opens a replay (.tfreplay), from a bug report or from this profile's own bug log: go to any moment of it, at any speed, and play on from there. Your saves are not touched."
+msgstr ""
+
+#. the pause menu
+msgid "Quit to the launcher"
+msgstr ""
+
+#. the pause menu
+msgid "Quit the game"
+msgstr ""
+
+#. the pause menu's question
+msgid "Quit to the launcher?"
+msgstr ""
+
+#. the pause menu's question
+msgid "Quit the game?"
+msgstr ""
+
+#. the options: the header of a group
+msgid "This game file"
+msgstr ""
+
+#. the options: the header of a group
+msgid "Items and buttons"
+msgstr ""
+
+#. the options: the header of a group
+msgid "The world"
+msgstr ""
+
+#. the options: the header of a group
+msgid "On the screen"
+msgstr ""
+
+#. the options: the header of a group
+msgid "The screen"
+msgstr ""
+
+#. the options: the header of a group
+msgid "How much you see"
+msgstr ""
+
+#. the options: the header of a group
+msgid "The picture"
+msgstr ""
+
+#. the options: the header of a group
+msgid "The HUD and the menus"
+msgstr ""
+
+#. the options: the header of a group
+msgid "Counters"
+msgstr ""
+
+#. the options: the header of a group
+msgid "Light and sky"
+msgstr ""
+
+#. the options: the header of a group
+msgid "Sprites"
+msgstr ""
+
+#. the options: the header of a group
+msgid "Sound"
+msgstr ""
+
+#. the options: the header of a group
+msgid "Quality"
+msgstr ""
+
+#. the options: the header of a group
+msgid "This device"
+msgstr ""
+
+#. the options: the header of a group
+msgid "Debug"
+msgstr ""
+
+#. an achievement
+msgid "Armed and Ready"
+msgstr ""
+
+#. the achievement "Armed and Ready"
+msgid "Get a sword."
+msgstr ""
+
+#. an achievement
+msgid "Out of the Dungeon"
+msgstr ""
+
+#. the achievement "Out of the Dungeon"
+msgid "Bring Princess Zelda safely to the Sanctuary."
+msgstr ""
+
+#. an achievement
+msgid "The Blade of Evil's Bane"
+msgstr ""
+
+#. the achievement "The Blade of Evil's Bane"
+msgid "Draw the Master Sword from its pedestal."
+msgstr ""
+
+#. an achievement
+msgid "The Wizard Falls"
+msgstr ""
+
+#. the achievement "The Wizard Falls"
+msgid "Defeat Agahnim at the top of Hyrule Castle."
+msgstr ""
+
+#. an achievement
+msgid "The Other Side"
+msgstr ""
+
+#. the achievement "The Other Side"
+msgid "Set foot in the Dark World."
+msgstr ""
+
+#. an achievement
+msgid "Forged Anew"
+msgstr ""
+
+#. the achievement "Forged Anew"
+msgid "Have the smiths temper your sword."
+msgstr ""
+
+#. an achievement
+msgid "Gleaming Gold"
+msgstr ""
+
+#. the achievement "Gleaming Gold"
+msgid "Get the Golden Sword."
+msgstr ""
+
+#. an achievement
+msgid "The Final Battle"
+msgstr ""
+
+#. the achievement "The Final Battle"
+msgid "Face Ganon at the bottom of the Pyramid."
+msgstr ""
+
+#. an achievement
+msgid "The Triforce"
+msgstr ""
+
+#. the achievement "The Triforce"
+msgid "Defeat Ganon and touch the Triforce."
+msgstr ""
+
+#. an achievement
+msgid "Pendant of Courage"
+msgstr ""
+
+#. the achievement "Pendant of Courage"
+msgid "Win the pendant of the Eastern Palace."
+msgstr ""
+
+#. an achievement
+msgid "Pendant of Power"
+msgstr ""
+
+#. the achievement "Pendant of Power"
+msgid "Win the pendant of the Desert Palace."
+msgstr ""
+
+#. an achievement
+msgid "Pendant of Wisdom"
+msgstr ""
+
+#. the achievement "Pendant of Wisdom"
+msgid "Win the pendant of the Tower of Hera."
+msgstr ""
+
+#. an achievement
+msgid "Crystal of Darkness"
+msgstr ""
+
+#. the achievement "Crystal of Darkness"
+msgid "Win the crystal of the Palace of Darkness."
+msgstr ""
+
+#. an achievement
+msgid "Crystal of the Swamp"
+msgstr ""
+
+#. the achievement "Crystal of the Swamp"
+msgid "Win the crystal of the Swamp Palace."
+msgstr ""
+
+#. an achievement
+msgid "Crystal of the Woods"
+msgstr ""
+
+#. the achievement "Crystal of the Woods"
+msgid "Win the crystal of the Skull Woods."
+msgstr ""
+
+#. an achievement
+msgid "Crystal of the Thieves"
+msgstr ""
+
+#. the achievement "Crystal of the Thieves"
+msgid "Win the crystal of Thieves' Town."
+msgstr ""
+
+#. an achievement
+msgid "Crystal of Ice"
+msgstr ""
+
+#. the achievement "Crystal of Ice"
+msgid "Win the crystal of the Ice Palace."
+msgstr ""
+
+#. an achievement
+msgid "Crystal of the Mire"
+msgstr ""
+
+#. the achievement "Crystal of the Mire"
+msgid "Win the crystal of Misery Mire."
+msgstr ""
+
+#. an achievement
+msgid "Crystal of the Turtle"
+msgstr ""
+
+#. the achievement "Crystal of the Turtle"
+msgid "Win the crystal of Turtle Rock."
+msgstr ""
+
+#. an achievement
+msgid "Three Virtues"
+msgstr ""
+
+#. the achievement "Three Virtues"
+msgid "Win all three pendants."
+msgstr ""
+
+#. an achievement
+msgid "Seven Maidens"
+msgstr ""
+
+#. the achievement "Seven Maidens"
+msgid "Free all seven maidens from their crystals."
+msgstr ""
+
+#. an achievement
+msgid "Untouched: The Armos Knights"
+msgstr ""
+
+#. the achievement "Untouched: The Armos Knights"
+msgid "Beat the Armos Knights in the Eastern Palace without being hurt."
+msgstr ""
+
+#. an achievement
+msgid "Untouched: The Lanmolas"
+msgstr ""
+
+#. the achievement "Untouched: The Lanmolas"
+msgid "Beat the Lanmolas in the Desert Palace without being hurt."
+msgstr ""
+
+#. an achievement
+msgid "Untouched: Moldorm"
+msgstr ""
+
+#. the achievement "Untouched: Moldorm"
+msgid "Beat Moldorm in the Tower of Hera without being hurt."
+msgstr ""
+
+#. an achievement
+msgid "Untouched: The Helmasaur King"
+msgstr ""
+
+#. the achievement "Untouched: The Helmasaur King"
+msgid "Beat the Helmasaur King in the Palace of Darkness without being hurt."
+msgstr ""
+
+#. an achievement
+msgid "Untouched: Arrghus"
+msgstr ""
+
+#. the achievement "Untouched: Arrghus"
+msgid "Beat Arrghus in the Swamp Palace without being hurt."
+msgstr ""
+
+#. an achievement
+msgid "Untouched: Mothula"
+msgstr ""
+
+#. the achievement "Untouched: Mothula"
+msgid "Beat Mothula in the Skull Woods without being hurt."
+msgstr ""
+
+#. an achievement
+msgid "Untouched: Blind"
+msgstr ""
+
+#. the achievement "Untouched: Blind"
+msgid "Beat Blind in Thieves' Town without being hurt."
+msgstr ""
+
+#. an achievement
+msgid "Untouched: Kholdstare"
+msgstr ""
+
+#. the achievement "Untouched: Kholdstare"
+msgid "Beat Kholdstare in the Ice Palace without being hurt."
+msgstr ""
+
+#. an achievement
+msgid "Untouched: Vitreous"
+msgstr ""
+
+#. the achievement "Untouched: Vitreous"
+msgid "Beat Vitreous in Misery Mire without being hurt."
+msgstr ""
+
+#. an achievement
+msgid "Untouched: Trinexx"
+msgstr ""
+
+#. the achievement "Untouched: Trinexx"
+msgid "Beat Trinexx in Turtle Rock without being hurt."
+msgstr ""
+
+#. an achievement
+msgid "Untouched: Agahnim"
+msgstr ""
+
+#. the achievement "Untouched: Agahnim"
+msgid "Defeat Agahnim in Hyrule Castle without being hurt."
+msgstr ""
+
+#. an achievement
+msgid "Untouched: Ganon"
+msgstr ""
+
+#. the achievement "Untouched: Ganon"
+msgid "Defeat Ganon without being hurt."
+msgstr ""
+
+#. an achievement
+msgid "Bow and Arrow"
+msgstr ""
+
+#. the achievement "Bow and Arrow"
+msgid "Get the bow."
+msgstr ""
+
+#. an achievement
+msgid "Silver Lining"
+msgstr ""
+
+#. the achievement "Silver Lining"
+msgid "Get the silver arrows."
+msgstr ""
+
+#. an achievement
+msgid "It Comes Back"
+msgstr ""
+
+#. the achievement "It Comes Back"
+msgid "Get the boomerang."
+msgstr ""
+
+#. an achievement
+msgid "Faster Than Before"
+msgstr ""
+
+#. the achievement "Faster Than Before"
+msgid "Get the magical boomerang."
+msgstr ""
+
+#. an achievement
+msgid "Hooked"
+msgstr ""
+
+#. the achievement "Hooked"
+msgid "Get the hookshot."
+msgstr ""
+
+#. an achievement
+msgid "Fungus Among Us"
+msgstr ""
+
+#. the achievement "Fungus Among Us"
+msgid "Find the mushroom."
+msgstr ""
+
+#. an achievement
+msgid "A Pinch of Magic"
+msgstr ""
+
+#. the achievement "A Pinch of Magic"
+msgid "Get the magic powder."
+msgstr ""
+
+#. an achievement
+msgid "Playing with Fire"
+msgstr ""
+
+#. the achievement "Playing with Fire"
+msgid "Get the fire rod."
+msgstr ""
+
+#. an achievement
+msgid "Cold Hands"
+msgstr ""
+
+#. the achievement "Cold Hands"
+msgid "Get the ice rod."
+msgstr ""
+
+#. an achievement
+msgid "Ring of Flames"
+msgstr ""
+
+#. the achievement "Ring of Flames"
+msgid "Get the Bombos medallion."
+msgstr ""
+
+#. an achievement
+msgid "Storm Caller"
+msgstr ""
+
+#. the achievement "Storm Caller"
+msgid "Get the Ether medallion."
+msgstr ""
+
+#. an achievement
+msgid "Earth Shaker"
+msgstr ""
+
+#. the achievement "Earth Shaker"
+msgid "Get the Quake medallion."
+msgstr ""
+
+#. an achievement
+msgid "Let There Be Light"
+msgstr ""
+
+#. the achievement "Let There Be Light"
+msgid "Get the lamp."
+msgstr ""
+
+#. an achievement
+msgid "Heavy Hitter"
+msgstr ""
+
+#. the achievement "Heavy Hitter"
+msgid "Get the magic hammer."
+msgstr ""
+
+#. an achievement
+msgid "Dig It"
+msgstr ""
+
+#. the achievement "Dig It"
+msgid "Get the shovel."
+msgstr ""
+
+#. an achievement
+msgid "A Song for the Bird"
+msgstr ""
+
+#. the achievement "A Song for the Bird"
+msgid "Get the flute."
+msgstr ""
+
+#. an achievement
+msgid "Taking Flight"
+msgstr ""
+
+#. the achievement "Taking Flight"
+msgid "Wake the bird so the flute can call it."
+msgstr ""
+
+#. an achievement
+msgid "Bug Catcher"
+msgstr ""
+
+#. the achievement "Bug Catcher"
+msgid "Get the bug net."
+msgstr ""
+
+#. an achievement
+msgid "Lost in Translation"
+msgstr ""
+
+#. the achievement "Lost in Translation"
+msgid "Get the Book of Mudora."
+msgstr ""
+
+#. an achievement
+msgid "Block Builder"
+msgstr ""
+
+#. the achievement "Block Builder"
+msgid "Get the Cane of Somaria."
+msgstr ""
+
+#. an achievement
+msgid "Shielded by Magic"
+msgstr ""
+
+#. the achievement "Shielded by Magic"
+msgid "Get the Cane of Byrna."
+msgstr ""
+
+#. an achievement
+msgid "Now You See Me"
+msgstr ""
+
+#. the achievement "Now You See Me"
+msgid "Get the magic cape."
+msgstr ""
+
+#. an achievement
+msgid "Mirror, Mirror"
+msgstr ""
+
+#. the achievement "Mirror, Mirror"
+msgid "Get the magic mirror."
+msgstr ""
+
+#. an achievement
+msgid "Strong Grip"
+msgstr ""
+
+#. the achievement "Strong Grip"
+msgid "Get the power glove."
+msgstr ""
+
+#. an achievement
+msgid "Titan's Strength"
+msgstr ""
+
+#. the achievement "Titan's Strength"
+msgid "Get the titan's mitt."
+msgstr ""
+
+#. an achievement
+msgid "Gotta Go Fast"
+msgstr ""
+
+#. the achievement "Gotta Go Fast"
+msgid "Get the Pegasus boots."
+msgstr ""
+
+#. an achievement
+msgid "Just Keep Swimming"
+msgstr ""
+
+#. the achievement "Just Keep Swimming"
+msgid "Get the Zora's flippers."
+msgstr ""
+
+#. an achievement
+msgid "True Self"
+msgstr ""
+
+#. the achievement "True Self"
+msgid "Get the Moon Pearl."
+msgstr ""
+
+#. an achievement
+msgid "Fireproof"
+msgstr ""
+
+#. the achievement "Fireproof"
+msgid "Get the red shield."
+msgstr ""
+
+#. an achievement
+msgid "Reflective"
+msgstr ""
+
+#. the achievement "Reflective"
+msgid "Get the mirror shield."
+msgstr ""
+
+#. an achievement
+msgid "Dressed in Blue"
+msgstr ""
+
+#. the achievement "Dressed in Blue"
+msgid "Get the blue mail."
+msgstr ""
+
+#. an achievement
+msgid "Seeing Red"
+msgstr ""
+
+#. the achievement "Seeing Red"
+msgid "Get the red mail."
+msgstr ""
+
+#. an achievement
+msgid "Bottled Up"
+msgstr ""
+
+#. the achievement "Bottled Up"
+msgid "Find a bottle."
+msgstr ""
+
+#. an achievement
+msgid "Bottle Collector"
+msgstr ""
+
+#. the achievement "Bottle Collector"
+msgid "Own all four bottles."
+msgstr ""
+
+#. an achievement
+msgid "Fairy in a Jar"
+msgstr ""
+
+#. the achievement "Fairy in a Jar"
+msgid "Catch a fairy in a bottle."
+msgstr ""
+
+#. an achievement
+msgid "The Good Bee"
+msgstr ""
+
+#. the achievement "The Good Bee"
+msgid "Catch the golden bee in a bottle."
+msgstr ""
+
+#. an achievement
+msgid "Alchemist"
+msgstr ""
+
+#. the achievement "Alchemist"
+msgid "Carry a red, a green and a blue potion at the same time."
+msgstr ""
+
+#. an achievement
+msgid "Big-Hearted"
+msgstr ""
+
+#. the achievement "Big-Hearted"
+msgid "Reach ten hearts."
+msgstr ""
+
+#. an achievement
+msgid "Heart of a Hero"
+msgstr ""
+
+#. the achievement "Heart of a Hero"
+msgid "Reach twenty hearts."
+msgstr ""
+
+#. an achievement
+msgid "Half the Cost"
+msgstr ""
+
+#. the achievement "Half the Cost"
+msgid "Halve the magic your items use."
+msgstr ""
+
+#. an achievement
+msgid "Wishes Granted"
+msgstr ""
+
+#. the achievement "Wishes Granted"
+msgid "Throw enough rupees to a great fairy to carry more bombs or arrows."
+msgstr ""
+
+#. an achievement
+msgid "Demolition Expert"
+msgstr ""
+
+#. the achievement "Demolition Expert"
+msgid "Carry as many bombs as the fairies allow."
+msgstr ""
+
+#. an achievement
+msgid "Full Quiver"
+msgstr ""
+
+#. the achievement "Full Quiver"
+msgid "Carry as many arrows as the fairies allow."
+msgstr ""
+
+#. an achievement
+msgid "Filthy Rich"
+msgstr ""
+
+#. the achievement "Filthy Rich"
+msgid "Hold 999 rupees."
+msgstr ""
+
+#. an achievement
+msgid "Fully Equipped"
+msgstr ""
+
+#. the achievement "Fully Equipped"
+msgid "Fill every place of the item menu with its best item."
+msgstr ""
+
+#. an achievement
+msgid "Lost in the Woods"
+msgstr ""
+
+#. the achievement "Lost in the Woods"
+msgid "Walk into the Lost Woods."
+msgstr ""
+
+#. an achievement
+msgid "The Mountain Path"
+msgstr ""
+
+#. the achievement "The Mountain Path"
+msgid "Climb Death Mountain."
+msgstr ""
+
+#. an achievement
+msgid "Desert Wanderer"
+msgstr ""
+
+#. the achievement "Desert Wanderer"
+msgid "Cross the Desert of Mystery."
+msgstr ""
+
+#. an achievement
+msgid "By the Lake"
+msgstr ""
+
+#. the achievement "By the Lake"
+msgid "Reach Lake Hylia."
+msgstr ""
+
+#. an achievement
+msgid "Zora's Domain"
+msgstr ""
+
+#. the achievement "Zora's Domain"
+msgid "Find the waterfall where the Zora king lives."
+msgstr ""
+
+#. an achievement
+msgid "The Pyramid of Power"
+msgstr ""
+
+#. the achievement "The Pyramid of Power"
+msgid "Stand on the Pyramid of the Dark World."
+msgstr ""
+
+#. an achievement
+msgid "All Ears"
+msgstr ""
+
+#. the achievement "All Ears"
+msgid "Turn into a bunny in the Dark World."
+msgstr ""
+
+#. an achievement
+msgid "Not Quite Dead"
+msgstr ""
+
+#. the achievement "Not Quite Dead"
+msgid "See the Game Over screen."
+msgstr ""
+
+#. an achievement
+msgid "Net Gain"
+msgstr ""
+
+#. the achievement "Net Gain"
+msgid "Defeat Agahnim in Hyrule Castle without swinging your sword: send his magic back with the bug net."
+msgstr ""
+
+#. an achievement
+msgid "Fowl Play"
+msgstr ""
+
+#. the achievement "Fowl Play"
+msgid "Anger the chickens and survive their revenge for 30 seconds."
+msgstr ""
+
+#. an achievement
+msgid "Make a Wish"
+msgstr ""
+
+#. the achievement "Make a Wish"
+msgid "Throw 100 rupees into the Pond of Happiness."
+msgstr ""
+
+#. an achievement
+msgid "Spotless Courage"
+msgstr ""
+
+#. the achievement "Spotless Courage"
+msgid "Clear the Eastern Palace without taking a single hit."
+msgstr ""
+
+#. an achievement
+msgid "Spotless Crystal"
+msgstr ""
+
+#. the achievement "Spotless Crystal"
+msgid "Clear a dungeon of the Dark World without taking a single hit."
+msgstr ""
+
+#. an achievement
+msgid "Quick Rescue"
+msgstr ""
+
+#. the achievement "Quick Rescue"
+msgid "Bring Princess Zelda to the Sanctuary in under 20 minutes of play."
+msgstr ""
+
+#. an achievement
+msgid "In a Flash"
+msgstr ""
+
+#. the achievement "In a Flash"
+msgid "Draw the Master Sword in under an hour of play."
+msgstr ""
+
+#. an achievement
+msgid "Speed Hero"
+msgstr ""
+
+#. the achievement "Speed Hero"
+msgid "Defeat Ganon in under three hours of play."
+msgstr ""
+
+#. an achievement
+msgid "Never Say Die"
+msgstr ""
+
+#. the achievement "Never Say Die"
+msgid "Defeat Ganon without a single Game Over in this game file."
+msgstr ""
+
+#. an achievement
+msgid "Three-Heart Hero"
+msgstr ""
+
+#. the achievement "Three-Heart Hero"
+msgid "Defeat Ganon with no more than three hearts."
+msgstr ""
+
+#. an achievement
+msgid "Purist"
+msgstr ""
+
+#. the achievement "Purist"
+msgid "Defeat Ganon with the Master Sword, never tempered."
+msgstr ""
+
+#. an achievement
+msgid "Green Tunic"
+msgstr ""
+
+#. the achievement "Green Tunic"
+msgid "Defeat Ganon in the green mail."
+msgstr ""
+
+#. an achievement
+msgid "The Purple Chest"
+msgstr ""
+
+#. the achievement "The Purple Chest"
+msgid "Have the locksmith open the purple chest."
+msgstr ""
+
+#. a place's name
+msgid "Hyrule Castle"
+msgstr ""
+
+#. a place's name
+msgid "Eastern Palace"
+msgstr ""
+
+#. a place's name
+msgid "Desert Palace"
+msgstr ""
+
+#. a place's name
+msgid "Agahnim's Tower"
+msgstr ""
+
+#. a place's name
+msgid "Swamp Palace"
+msgstr ""
+
+#. a place's name
+msgid "Palace of Darkness"
+msgstr ""
+
+#. a place's name
+msgid "Misery Mire"
+msgstr ""
+
+#. a place's name
+msgid "Skull Woods"
+msgstr ""
+
+#. a place's name
+msgid "Ice Palace"
+msgstr ""
+
+#. a place's name
+msgid "Tower of Hera"
+msgstr ""
+
+#. a place's name
+msgid "Thieves' Town"
+msgstr ""
+
+#. a place's name
+msgid "Turtle Rock"
+msgstr ""
+
+#. a place's name
+msgid "Ganon's Tower"
+msgstr ""
+
+#. a place's name
+msgid "Lost Woods"
+msgstr ""
+
+#. a place's name
+msgid "Death Mountain"
+msgstr ""
+
+#. a place's name
+msgid "Kakariko Village"
+msgstr ""
+
+#. a place's name
+msgid "Zora's River"
+msgstr ""
+
+#. a place's name
+msgid "Link's House"
+msgstr ""
+
+#. a place's name
+msgid "Desert of Mystery"
+msgstr ""
+
+#. a place's name
+msgid "Great Swamp"
+msgstr ""
+
+#. a place's name
+msgid "Lake Hylia"
+msgstr ""
+
+#. a place's name
+msgid "Haunted Grove"
+msgstr ""
+
+#. a place's name
+msgid "Dark Death Mountain"
+msgstr ""
+
+#. a place's name
+msgid "Village of Outcasts"
+msgstr ""
+
+#. a place's name
+msgid "Dark Chapel"
+msgstr ""
+
+#. a place's name
+msgid "Pyramid of Power"
+msgstr ""
+
+#. a place's name
+msgid "Bomb Shop"
+msgstr ""
+
+#. a place's name
+msgid "Dark Woods"
+msgstr ""
+
+#. a place's name
+msgid "Graveyard"
+msgstr ""
+
+#. a place's name
+msgid "Witch's Hut"
+msgstr ""
+
+#. a place's name
+msgid "Lake of Ill Omen"
+msgstr ""
+
+#. a version of the game
+msgid "USA"
+msgstr ""
+
+#. a version of the game
+msgid "Japan 1.0"
+msgstr ""
+
+#. a version of the game
+msgid "Japan 1.1"
+msgstr ""
+
+#. a version of the game
+msgid "Japan 1.2"
+msgstr ""
+
+#. a version of the game
+msgid "Europe"
+msgstr ""
+
+#. a version of the game
+msgid "France"
+msgstr ""
+
+#. a version of the game
+msgid "Germany"
+msgstr ""
+
+#. a version of the game
+msgid "Canada"
+msgstr ""
+
+#. the buttons (options, Controls, Change buttons)
+msgid "Choose a line, then press the new key or button. An input another button had moves to it."
+msgstr ""
+
+#. the options' tabs
+msgid "TOUCH"
+msgstr ""
+
+#. the options, tab TOUCH, "Buttons on the screen"
+msgid "Buttons on the screen"
+msgstr ""
+
+#. the options, tab TOUCH, "Buttons on the screen"
+msgid "The Super Nintendo's buttons drawn over the game. Auto hides them while a controller is connected. With Never, the system's Back opens the pause menu."
+msgstr ""
+
+#. the options, tab TOUCH, "Buttons on the screen"; the options, tab VIDEO, "Lower screen"
+msgid "Never"
+msgstr ""
+
+#. the options, tab TOUCH, "Opacity"
+msgid "Opacity"
+msgstr ""
+
+#. the options, tab TOUCH, "Opacity"
+msgid "How much the buttons hide the game under them: 10% lets almost everything through, 100% is solid."
+msgstr ""
+
+#. the options, tab TOUCH, "Button size"
+msgid "Button size"
+msgstr ""
+
+#. the options, tab TOUCH, "Button size"
+msgid "How big the buttons are."
+msgstr ""
+
+#. the options, tab TOUCH, "Move the buttons"
+msgid "Drag the cross and each group of buttons where your thumbs want them."
+msgstr ""
+
+#. the options, tab TOUCH, "Cross under the thumb"
+msgid "Cross under the thumb"
+msgstr ""
+
+#. the options, tab TOUCH, "Cross under the thumb"
+msgid "The cross comes under your thumb wherever it lands on the left of the screen, and follows it. Off, the cross stays in its place."
+msgstr ""
+
+#. the options, tab TOUCH, "Vibration"
+msgid "A light tap under the finger for each button pressed. The phone's own vibration settings still apply."
+msgstr ""
+
+#. the options, tab TOUCH, "Fast-forward button"
+msgid "Fast-forward button"
+msgstr ""
+
+#. the options, tab TOUCH, "Fast-forward button"
+msgid "One more button: touch it and the game runs faster, touch it again and it is back to normal. Turbo speed (Controls) sets how fast. The achievements earned after using it are not marked clean until the game file is opened again."
+msgstr ""
+
+#. the options, tab VIDEO, "Screen orientation"
+msgid "Screen orientation"
+msgstr ""
+
+#. the options, tab VIDEO, "Screen orientation"
+msgid "Which way you hold the screen. Auto turns with it. Held upright, the game is at the top, the buttons at the bottom, and between them the hearts, the counters, the items (touch one to put it on Y) and the map."
+msgstr ""
+
+#. the options, tab VIDEO, "Screen orientation"
+msgid "Landscape"
+msgstr ""
+
+#. the options, tab VIDEO, "Screen orientation"
+msgid "Portrait"
+msgstr ""
+
+#. the options, tab VIDEO, "Lower screen"; the options, tab VIDEO, "Show the HUD on"
+msgid "Lower screen"
+msgstr ""
+
+#. the options, tab VIDEO, "Lower screen"
+msgid "Shows the hearts, the counters, the items (touch one to put it on Y) and the map on the lower screen, while the game has the upper one. Auto does it on the consoles with two screens. Always does it on any screen connected, a television too: it then shows this instead of a copy of the game."
+msgstr ""
+
+#. the options, tab VIDEO, "Show the HUD on"
+msgid "Show the HUD on"
+msgstr ""
+
+#. the options, tab VIDEO, "Show the HUD on"
+msgid "Where the hearts, the magic and the counters are: over the game on the upper screen, or on the lower screen. Never on both. With one screen held upright, the lower screen is the part under the game."
+msgstr ""
+
+#. the options, tab VIDEO, "Show the HUD on"
+msgid "Upper screen"
+msgstr ""
+
+#. the options, tab VIDEO, "Render resolution"
+msgid "How finely the filters, the HD effects and the drawn world maps are made before the picture is enlarged to your screen. Full is the sharpest. Lower is faster and saves the battery. Without them it changes nothing. The menus stay sharp."
+msgstr ""
+
+#. the options, tab VIDEO, "Fill screen"
+msgid "Scales the picture to fill the screen. Off keeps every pixel exactly the same size which can leave black borders around the picture."
+msgstr ""
+
+#. the options, tab VIDEO, "Show FPS"
+msgid "Frames per second of the display. How many pictures your screen shows each second. It is in the top right corner."
+msgstr ""
+
+#. the options, tab VIDEO, "Show play time"
+msgid "The time played on the game file, as the FPS are shown. It stops while the game is paused. A plus after it: the game file was begun before its time was counted. It is in the top right corner."
+msgstr ""
+
+#. the options, tab VIDEO, "Show UPS"
+msgid "Updates per second of the game. How many game frames run each second. Sixty is the normal Super Nintendo speed. It is in the top right corner."
+msgstr ""
+
+#. the options, tab CONTROLS, "Change buttons"
+msgid "The buttons of a controller or a keyboard connected to this device: which one does each Super Nintendo button, which open the pause menu, which save and quit at once, and which confirm in the menus. The buttons on the screen have their own tab, Touch."
+msgstr ""
+
+#. the options, tab CONTROLS, "Game speed"
+msgid "Normal runs the game at the Super Nintendo speed. Two runs the whole game twice as fast all the time, with faster sound too. The fast-forward button still goes faster. Playing faster than the console means the achievements earned after it are not marked clean until the game file is opened again."
+msgstr ""
+
+#. the options, tab CONTROLS, "Turbo speed"
+msgid "How much faster the game runs with the fast-forward button. Two four or eight times the normal speed. The sound plays faster too like a fast forward."
+msgstr ""
+
+#. the options, tab CONTROLS, "Vibration"
+msgid "The controller or the phone shakes when a mod asks for it, such as a fish biting. The game itself has no vibration."
+msgstr ""

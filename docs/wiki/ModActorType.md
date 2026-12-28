@@ -25,7 +25,7 @@ A mod's sprite type ([ModSpriteType](ModSpriteType)) as an actor type: its sprit
 |---|---|
 | `override Sprite Spawn(int x, int y, Action<Sprite> onReady = null)` | Puts one in the world at a place (world pixels); null when it could not be put. A mod's sprite is set up at once: `onReady` has run when Spawn returns. |
 
-**From [CreatureType](CreatureType):** `Damaged`, `Died`, `Spawn()`
+**From [CreatureType](CreatureType):** `Abilities`, `Body`, `Damaged`, `Died`, `SetAbilities()`, `Spawn()`
 
 **From [ActorType](ActorType):** `Behavior`, `Instances`, `Kind`, `Look`, `Name`, `Properties`, `Removed`, `Scale`, `Spawned`, `ToString()`
 

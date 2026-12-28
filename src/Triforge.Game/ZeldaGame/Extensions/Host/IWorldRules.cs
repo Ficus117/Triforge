@@ -58,6 +58,13 @@ public interface IWorldRules
     bool[] PrizeCrystal { get; }
     byte[] PrizeBit { get; }
     byte[] PrizeFalling { get; }
+    /// <summary>The prize of a mod's own that dungeon <paramref name="dungeon"/> gives (0-13, a mod's from 0x20) in place of
+    /// its pendant or crystal, null: none.</summary>
+    IDungeonPrize OwnPrize(int dungeon);
+    /// <summary>The three pegs of Death Mountain in the order that opens Turtle Rock (HandlePegPuzzles' places), null: the game's.</summary>
+    ushort[] TurtleRockPegs { get; }
+    /// <summary>A star of the floor holds the doors open as a switch does where the room asks for a weight (the game: true).</summary>
+    bool StarsHoldDoors { get; }
 
     /// <summary>The inverted world (z3randomizer's InvertedMode): Link's home is the dark world, the light one makes
     /// him a bunny, the mirror and the flute work the other way round...</summary>

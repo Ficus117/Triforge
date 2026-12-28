@@ -626,7 +626,7 @@ public static partial class Attract
         ushort bak0 = attract_var12;
         ushort bak1 = BitConverter.ToUInt16(Ram.g_ram, 0x22); // WORD(attract_state)
         Dungeon_LoadAndDrawEntranceRoom(0x74);
-        BitConverter.GetBytes(bak1).CopyTo(Ram.g_ram, 0x22); // WORD(attract_state) = bak1
+        BitConverter.TryWriteBytes(Ram.g_ram.AsSpan(0x22), bak1); // WORD(attract_state) = bak1
         attract_var12 = bak0;
         palette_main_indoors = 0;
         palette_sp0l = 0;
@@ -663,7 +663,7 @@ public static partial class Attract
         ushort bak0 = attract_var12;
         ushort bak1 = BitConverter.ToUInt16(Ram.g_ram, 0x22); // WORD(attract_state)
         Dungeon_LoadAndDrawEntranceRoom(0x73);
-        BitConverter.GetBytes(bak1).CopyTo(Ram.g_ram, 0x22); // WORD(attract_state) = bak1
+        BitConverter.TryWriteBytes(Ram.g_ram.AsSpan(0x22), bak1); // WORD(attract_state) = bak1
         attract_var12 = bak0;
 
         palette_main_indoors = 2;
@@ -693,7 +693,7 @@ public static partial class Attract
         ushort bak0 = attract_var12;
         ushort bak1 = BitConverter.ToUInt16(Ram.g_ram, 0x22); // WORD(attract_state)
         Dungeon_LoadAndDrawEntranceRoom(0x75);
-        BitConverter.GetBytes(bak1).CopyTo(Ram.g_ram, 0x22); // WORD(attract_state) = bak1
+        BitConverter.TryWriteBytes(Ram.g_ram.AsSpan(0x22), bak1); // WORD(attract_state) = bak1
         attract_var12 = bak0;
 
         palette_main_indoors = 0;
@@ -1009,7 +1009,7 @@ public static partial class Attract
             attract_y_base = (byte)attract_vram_dst;
             Attract_DrawSpriteSet2(kZeldaPrison_MaidenWarp0, Ram.g_ram[0x30] == 0x70 ? 0 : 2, 2);
 
-            byte[] kAttract_MaidenWarp_Xbase = { 4, 4, 3, 3, 2, 2, 1, 0 };
+            ReadOnlySpan<byte> kAttract_MaidenWarp_Xbase = [4, 4, 3, 3, 2, 2, 1, 0];
             AttractOamInfo[] kZeldaPrison_MaidenWarp1 = {
                 new(0,  0, 0x6c, 0x38, 2), new(0,  0, 0x6c, 0x38, 2),
                 new(0,  0, 0x6c, 0x38, 2), new(0,  0, 0x6c, 0x38, 2),
@@ -1144,7 +1144,7 @@ public static partial class Attract
                 int j = k & 3;
                 do
                 {
-                    BitConverter.GetBytes(kAttract_CopyToVram_Tab0[pIdx + j]).CopyTo(Ram.g_ram, 0x1006 + k * 2);
+                    BitConverter.TryWriteBytes(Ram.g_ram.AsSpan(0x1006 + k * 2), kAttract_CopyToVram_Tab0[pIdx + j]);
                     k++;
                     j++;
                 } while ((j & 3) != 0);
@@ -1160,7 +1160,7 @@ public static partial class Attract
                 int pBase = (k & 0x20) >> 4;
                 do
                 {
-                    BitConverter.GetBytes(kAttract_CopyToVram_Tab1[pBase + j]).CopyTo(Ram.g_ram, 0x1006 + k * 2);
+                    BitConverter.TryWriteBytes(Ram.g_ram.AsSpan(0x1006 + k * 2), kAttract_CopyToVram_Tab1[pBase + j]);
                     k++;
                     j++;
                 } while ((j & 1) != 0);

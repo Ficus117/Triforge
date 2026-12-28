@@ -94,7 +94,7 @@ public sealed partial class MainWindow
         int key = OpenKey, look = LookArea;
         var u = UpperOf(key);
         if (_upperLook != look) { _upperPx = new(); _upperLook = look; }
-        var missing = _openPicture.TilePictures.Keys.Concat(u.Cast<int>()).Where(t => t >= 0 && t < BookMap.OwnBase && !_upperPx.ContainsKey(t)).Distinct().ToList();
+        var missing = _openPicture.TilePictures.Keys.Concat(u.Cast<int>()).Where(t => t is >= 0 and (< BookMap.OwnBase or >= BookMap.KeptBase) && !_upperPx.ContainsKey(t)).Distinct().ToList();
         if (missing.Count > 0)
         {
             _roomDrawing++;

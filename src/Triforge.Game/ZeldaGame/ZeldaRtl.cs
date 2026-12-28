@@ -150,34 +150,31 @@ public static partial class ZeldaRtl
         }
 
         // C reference: if (g_zenv.ppu->extraLeftRight != 0 || render_flags & kPpuRenderFlags_Height240)
-        if (Env.ppu.extraLeftRight != 0 || (renderFlags & Ppu.kPpuRenderFlags_Height240) != 0)
+        if (Env.ppu.extraLeftRight != 0 || (renderFlags & Ppu.kPpuRenderFlags_Height240) != 0 || Env.ppu.Grown)
             ConfigurePpuSideSpace();
         PaletteFade.BeforeDraw(Env.ppu);   // port: the colors the game does not hold faded as its own
         OwExtTilemap.BeginFrame(Env.ppu);
         DungBigRoom.BeginDrawing(Env.ppu);   // port: a mod's big room: its other parts from their copies
         DungeonWideView.BeginDrawing(Env.ppu);   // port: the wide camera's room transitions: the old and next rooms
 
-        int height = (renderFlags & Ppu.kPpuRenderFlags_Height240) != 0 ? 240 : 224;
+        int height = 224 + Env.ppu.extraBottomMax;
 
-        // Port enhancement (HD atmosphere): the fog overlays (0x97, 0x9D: the Lost Woods...) are kept still on the
-        // screen by the game (only a slow drift, Overworld_OperateCameraScroll), so they seem to follow Link; drawn
-        // here pinned to the ground instead. The picture only: the scroll registers are put back after the frame,
-        // the game's RAM never changes.
+        // The fog of the HD atmosphere (FogIsOnGround): moved with the ground, as far as the ground is drawn (between two
+        // frames too, motion smoothing). The picture only: the scroll registers are put back after the frame, the game's
+        // RAM never changes.
         ushort fogH = 0, fogV = 0;
-        bool overworld = OwExtTilemap.IsOverworld(Ram.main_module_index) ||
-                         Ram.main_module_index is 0x0f or 0x10 && Ram.player_is_indoors == 0;   // (the spotlight at a door there)
-        bool fog = GameHost.PortAdditions && Config.Instance.EnhAtmosphere && overworld &&
-                   ((byte)Ram.overlay_index == 0x97 || (byte)Ram.overlay_index == 0x9d);
+        bool fog = FogIsOnGround;
         if (fog)
         {
             fogH = Env.ppu.bgLayer[0].hScroll;
             fogV = Env.ppu.bgLayer[0].vScroll;
-            Env.ppu.bgLayer[0].hScroll = (ushort)(fogH + Ram.BG2HOFS_copy2);
-            Env.ppu.bgLayer[0].vScroll = (ushort)(fogV + Ram.BG2VOFS_copy2);
+            Env.ppu.bgLayer[0].hScroll = (ushort)(fogH + Ram.BG2HOFS_copy2 + (Env.ppu.interpOn ? Env.ppu.interpH[1] : 0));
+            Env.ppu.bgLayer[0].vScroll = (ushort)(fogV + Ram.BG2VOFS_copy2 + (Env.ppu.interpOn ? Env.ppu.interpV[1] : 0));
         }
 
         GameHost.World.TilesDrawing(Env.ppu);   // port: the tiles a mod gives other colors
         HudView.BeginDrawing(Env.ppu);   // port: the HUD's pieces the player (or a wide picture) has elsewhere
+        bool doorCircle = (hdmaChans[0].table == kSpotlightIndirectHdma || hdmaChans[1].table == kSpotlightIndirectHdma) && DoorCircle.Begin(Env.ppu);
         for (int i = 0; i <= height; i++)
         {
             if (i == (GameCode.Has(CodeDifference.RasterInterruptAt56) ? 56 : 128) && Ram.irq_flag != 0)
@@ -195,7 +192,10 @@ public static partial class ZeldaRtl
             Env.ppu.RunLine(i);
             WindowLine(hdmaChans[0], i);
             WindowLine(hdmaChans[1], i);
+            if (doorCircle)
+                Env.ppu.wholeWindow = DoorCircle.EdgesAt(i - Env.ppu.viewShiftY);
         }
+        Env.ppu.wholeWindow = null;
         HudView.EndDrawing(Env.ppu);
         Env.ppu.EndDrawing();   // port: the mods' see-through pictures
         if (fog)
@@ -243,11 +243,26 @@ public static partial class ZeldaRtl
         PpuWrite(addr + 1, (byte)(val >> 8));
     }
 
+    // Port enhancement (HD atmosphere): the fog overlays (0x97, 0x9D: the Lost Woods...) are kept still on the screen by the
+    // game (only a slow drift, Overworld_OperateCameraScroll), so they seem to follow Link; drawn pinned to the ground
+    // instead, wherever the woods are shown: under the item menu and the messages, at a door, as Link falls, as the game is left.
+    private static bool FogIsOnGround
+    {
+        get
+        {
+            if (!GameHost.PortAdditions || !Config.Instance.EnhAtmosphere || (byte)Ram.overlay_index is not (0x97 or 0x9d))
+                return false;
+            int module = Ram.main_module_index == 14 ? Ram.saved_module_for_menu : Ram.main_module_index;
+            return OwExtTilemap.IsOverworld(module) || module is 0x0f or 0x10 or 0x12 or 0x17 && Ram.player_is_indoors == 0;
+        }
+    }
+
     // Port (wide camera): how much of the camera's moves BG1 follows, in quarters. Indoors as Dungeon_HandleCamera moves it:
     // half of them where it is a layer far below (bg2_properties 1 and 5: the Tower of Hera's floors seen through the
     // holes), all of them elsewhere (the lamp's light and the moving floors too, placed from BG2). Outdoors as the
     // overworld's scrolling moves its overlay (the parallax of the camera's steps: a quarter for 0x95 / 0x9E, the Lost
-    // Woods' canopy; none for the drifting fog 0x97 / 0x9D; all for 0x9C; a half for the others).
+    // Woods' canopy; none for the drifting fog 0x97 / 0x9D, but all where it is pinned to the ground; all for 0x9C; a half
+    // for the others).
     private static int Bg1ShiftQuarters()
     {
         if (Ram.player_is_indoors != 0)
@@ -262,7 +277,7 @@ public static partial class ZeldaRtl
                 && !(Ram.hdr_dungeon_dark_with_lantern != 0 && Ram.TS_copy != 0) ? 2 : 4;
         }
         byte oi = (byte)Ram.overlay_index;
-        return oi == 0x9c ? 4 : oi is 0x97 or 0x9d ? 0 : oi is 0x95 or 0x9e ? 1 : 2;
+        return oi == 0x9c || FogIsOnGround ? 4 : oi is 0x97 or 0x9d ? 0 : oi is 0x95 or 0x9e ? 1 : 2;
     }
 
     // BG1's part of the shift, and what is added to it so that the layer stays where it is when that part changes (a room
@@ -298,27 +313,80 @@ public static partial class ZeldaRtl
     /// and wide-camera shift are the frame's, not advanced again).</summary>
     public static bool RepeatPicture;
 
+    /// <summary>
+    /// Port: the wide picture's sides and shift go on to the frame just played, once: before its first picture, else before the
+    /// next frame. Whether a picture is drawn of a frame or not (a replay, the turbo), and wherever a smoothed picture stands
+    /// between two frames, what the game asks of the view (<see cref="ViewReach"/>: the sprites kept or removed at its edges) is
+    /// then the same each time it is played.
+    /// </summary>
+    public static void MoveView()
+    {
+        if (WideView.Moved || Env.ppu == null)
+            return;
+        WideView.Moved = true;
+        ComputeSideSpace(true, out _, out _, out _, out _, out _);
+        if (Env.ppu.Grown)
+            ComputeOwnShift(true, out _, out _);
+    }
+
+    // Where the player's own picture would be in a larger one (a mod's camera farther away).
+    private static void ComputeOwnShift(bool commit, out int x, out int y)
+    {
+        s_asOwn = true;
+        try { ComputeSideSpace(commit, out _, out _, out _, out x, out y); }
+        finally { s_asOwn = false; }
+    }
+
     private static void ConfigurePpuSideSpace()
     {
-        ComputeSideSpace(!RepeatPicture, out int extraLeft, out int extraRight, out int extraBottom, out int shiftX, out int shiftY);
+        MoveView();
+        ComputeSideSpace(false, out int extraLeft, out int extraRight, out int extraBottom, out int shiftX, out int shiftY);
         // port (motion smoothing): the wide camera's shift between the last frame's and this one's too (it moves with
         // the camera near an area's edge: smoothed scrolling on a shift jumping a frame at a time waved)
         if (!RepeatPicture) GameHost.Services.NoteViewShift(shiftX, shiftY);
+        if (s_noted != (Env.ppu.extraLeftRight, Env.ppu.moreRows))
+        {
+            s_noted = (Env.ppu.extraLeftRight, Env.ppu.moreRows);
+            GameHost.Services.NoteViewShift(shiftX, shiftY);   // (a picture of another size: not on its way from the last one's)
+        }
         var (smoothX, smoothY) = GameHost.Services.ViewShiftOffset();
         Env.ppu.SetViewShift(shiftX + smoothX, shiftY + smoothY);
-        ShiftBg1(!RepeatPicture, shiftX, shiftY);
+        int blank = Math.Max(s_rowsAbove, 0);
+        int ownX = shiftX, ownY = shiftY;
+        if (Env.ppu.Grown)
+            ComputeOwnShift(false, out ownX, out ownY);
+        Env.ppu.blankTop = Env.ppu.Grown ? blank : 0;
+        if (!RepeatPicture)
+            (Env.ppu.ownShiftWasX, Env.ppu.ownShiftWasY, Env.ppu.ownShiftX, Env.ppu.ownShiftY) = (Env.ppu.ownShiftX, Env.ppu.ownShiftY, ownX, ownY);
+        ShiftBg1(!RepeatPicture, ownX, ownY);
+        if (Env.ppu.Grown)
+            Env.ppu.SetBg1Shift(Env.ppu.bg1ShiftX + shiftX - ownX, Env.ppu.bg1ShiftY + shiftY - ownY);
         Env.ppu.SetExtraSideSpace(extraLeft, extraRight, extraBottom);
         Env.ppu.spriteWrapCentered = GameHost.PortAdditions;
     }
 
+    private static (int, int) s_noted;
+
+    // The picture is the player's own, though a larger one is drawn (a mod's camera farther away, ExtZoom): how it would be placed.
+    private static bool s_asOwn;
+    private static bool Larger => Env.ppu.Grown && !s_asOwn;
+    // The wide camera's ways; a larger picture always has them: it stays inside the area or the room.
+    private static bool FollowsWide => Config.Instance.WideCamera || Larger;
+    private static int SideSpace => s_asOwn ? Env.ppu.ownLeftRight : Env.ppu.extraLeftRight;
+    private static int BottomSpace => s_asOwn ? Env.ppu.ownBottomMax : Env.ppu.extraBottomMax;
+    // How many of a larger picture's rows are above the player's own, where there is as much of the place above as below.
+    private static int RowsAbove => Larger ? Env.ppu.moreRows / 2 : 0;
+    private static int s_rowsAbove;   // rows above all there is, in the picture last worked out
+
     /// <summary>
-    /// The side space and wide-camera shift of the current game state. <paramref name="commit"/> = called for the
-    /// frame being drawn (advances the transition state); false = a query from the game logic (view reach).
+    /// The side space and wide-camera shift of the current game state. <paramref name="commit"/> = the frame just played
+    /// (advances the transition state, <see cref="MoveView"/>); false = a query (a picture, the game logic's view reach).
     /// </summary>
     public static void ComputeSideSpace(bool commit, out int extraLeft, out int extraRight, out int extraBottom,
                                         out int shiftX, out int shiftY)
     {
         extraRight = 0; extraLeft = 0; extraBottom = 0;
+        s_rowsAbove = 0;
         // Port customisation (wide screen): the dungeon map (menu 0x0E, its submodule 3), drawn for 256 pixels, shows
         // as it is, centred, no side space nor the room's wide-camera shift (they moved its panels apart and sent its
         // floors and Link's head to the screen's edge); from its first black frame to its last (states 1-5), the
@@ -328,16 +396,16 @@ public static partial class ZeldaRtl
             shiftX = 0; shiftY = 0;
             return;
         }
-        int roomShiftX = 0, roomShiftY = 0;
+        int roomShiftX = 0, roomShiftY = 0, extraTop = 0;
         bool roomView = false;
         int mod = Ram.main_module_index;
         if (mod == 14)
             mod = Ram.saved_module_for_menu;
         // Port customisation (wide camera): while the spotlight closes (0x0F) the picture keeps the shape and shift it had
         // (the room or the area left is still the one shown): it changes only once the screen is black.
-        if (GameHost.PortAdditions && Config.Instance.WideCamera && Ram.main_module_index == 0x0f && s_kept.Valid)
+        if (GameHost.PortAdditions && FollowsWide && Ram.main_module_index == 0x0f && Place.Kept.Valid)
         {
-            (extraLeft, extraRight, extraBottom, shiftX, shiftY) = (s_kept.L, s_kept.R, s_kept.B, s_kept.X, s_kept.Y);
+            (_, extraLeft, extraRight, extraBottom, shiftX, shiftY, s_rowsAbove) = Place.Kept;
             return;
         }
         // Port customisation (wide camera): the outdoor picture shown while it loads and under the spotlight (coming
@@ -348,10 +416,10 @@ public static partial class ZeldaRtl
         // A hole fallen down (0x11), a dungeon entered (0x06) and the spotlight closing or opening (0x0F, 0x10) keep the
         // picture's shape and shift of where Link is - the overworld until the room is loaded, then the room's - so the
         // view changes only while the screen is black.
-        if (GameHost.PortAdditions && Config.Instance.WideCamera && Ram.player_is_indoors == 0 &&
+        if (GameHost.PortAdditions && FollowsWide && Ram.player_is_indoors == 0 &&
             (mod is 0x0b or 0x0f or 0x10 or 0x11 || mod is 0x08 or 0x0a && Ram.submodule_index >= 2))
             mod = 9;
-        else if (GameHost.PortAdditions && Config.Instance.WideCamera && Ram.player_is_indoors != 0 && mod is 0x06 or 0x0f or 0x10 or 0x11)
+        else if (GameHost.PortAdditions && FollowsWide && Ram.player_is_indoors != 0 && mod is 0x06 or 0x0f or 0x10 or 0x11)
             mod = 7;
         if (mod == 9)
         {
@@ -359,27 +427,30 @@ public static partial class ZeldaRtl
                 GameHost.PortAdditions && FluteMapShown)
             {
                 // World map
-                extraLeft = Ppu.kPpuExtraLeftRight;
-                extraRight = Ppu.kPpuExtraLeftRight;
+                extraLeft = Ppu.kPpuMostLeftRight;   // (all there is: SetExtraSideSpace)
+                extraRight = Ppu.kPpuMostLeftRight;
                 extraBottom = 16;
             }
             else
             {
                 // outdoors (ow_scroll_vars0 at g_ram+0x600: ystart, yend, xstart, xend)
-                extraLeft = Ram.BG2HOFS_copy2 - BitConverter.ToUInt16(g_ram, 0x604);
-                extraRight = BitConverter.ToUInt16(g_ram, 0x606) - Ram.BG2HOFS_copy2;
-                extraBottom = BitConverter.ToUInt16(g_ram, 0x602) - Ram.BG2VOFS_copy2;
+                var (left, right, top, bottom) = Larger ? OpenWorld.CameraRange
+                    : (BitConverter.ToUInt16(g_ram, 0x604), BitConverter.ToUInt16(g_ram, 0x606), BitConverter.ToUInt16(g_ram, 0x600), BitConverter.ToUInt16(g_ram, 0x602));
+                extraLeft = Ram.BG2HOFS_copy2 - left;
+                extraRight = right - Ram.BG2HOFS_copy2;
+                extraBottom = bottom - Ram.BG2VOFS_copy2;
+                extraTop = Ram.BG2VOFS_copy2 - top;
             }
         }
-        else if (mod == 7 && GameHost.PortAdditions && Config.Instance.WideCamera)
+        else if (mod == 7 && GameHost.PortAdditions && FollowsWide)
         {
             // Port customisation (wide camera): indoors the picture stays inside the room and slides through the
             // room transitions (Extensions/DungeonWideView.cs).
             // A dark room lit by the lamp too: its light cone (BG1, on the subscreen, 512 pixels wide: as wide as
             // the widest picture) moves with the world layers and darkens the side columns as the rest, so lighting
             // a torch neither moves the camera nor shows the sides at once - they brighten with the whole room.
-            DungeonWideView.Compute(commit, Env.ppu.extraLeftRight, Env.ppu.extraBottomMax, out extraLeft, out extraRight,
-                                    out extraBottom, out roomShiftX, out roomShiftY);
+            DungeonWideView.Compute(commit, s_asOwn, SideSpace, BottomSpace, RowsAbove, out extraLeft, out extraRight,
+                                    out extraBottom, out roomShiftX, out roomShiftY, out s_rowsAbove);
             roomView = true;
         }
         else if (mod == 7)
@@ -398,20 +469,20 @@ public static partial class ZeldaRtl
         }
         else if (mod == 20 || mod == 0 || mod == 1)
         {
-            extraLeft = Ppu.kPpuExtraLeftRight;
-            extraRight = Ppu.kPpuExtraLeftRight;
+            // (these screens' maps are 512 wide: past that they would begin again)
+            extraLeft = extraRight = Env.ppu.mode == 7 ? Ppu.kPpuMostLeftRight : 256;
             extraBottom = 16;
         }
         // Port customisation (wide camera): outdoors, when one side of the area has less room than the extra
         // columns, shift the world layers so the picture stays inside the area instead of showing black.
         shiftX = roomShiftX; shiftY = roomShiftY;
-        if (!roomView)
+        if (!roomView && !s_asOwn)
             DungeonWideView.Reset(commit);
         bool scrollTransition = false;
-        if (GameHost.PortAdditions && Config.Instance.WideCamera && mod == 9 &&
+        if (GameHost.PortAdditions && FollowsWide && mod == 9 &&
             !(Ram.main_module_index == 14 && Ram.submodule_index == 7) && !FluteMapShown)
         {
-            int e = Env.ppu.extraLeftRight, bottomSpace = Env.ppu.extraBottomMax;
+            int e = SideSpace, bottomSpace = BottomSpace;
             scrollTransition = Ram.main_module_index == 9 && (Ram.submodule_index == 5 || Ram.submodule_index == 6) &&
                                Ram.overworld_screen_transition < 4;
             if (scrollTransition)
@@ -421,32 +492,40 @@ public static partial class ZeldaRtl
                 // area's, in step with the scroll, so the wide picture moves smoothly instead of jumping at the end.
                 int dir = Ram.overworld_screen_transition;
                 int pos = dir < 2 ? Ram.BG2VOFS_copy2 : Ram.BG2HOFS_copy2;
-                if (!s_transActive && !commit)
+                if (!WideView.TransActive && !commit)
                 {
-                    shiftX = s_lastShiftX;   // transition not drawn yet: its first frame starts from the last shift
-                    shiftY = s_lastShiftY;
+                    shiftX = Place.LastX;   // transition not drawn yet: its first frame starts from the last shift
+                    shiftY = Place.LastY;
                 }
-                else if (!s_transActive)
+                else if (!WideView.TransActive)
                 {
-                    s_transActive = true;
-                    s_transStart = pos;
-                    s_transEnd = BitConverter.ToUInt16(g_ram, 0x610 + dir * 2);   // (&up_down_scroll_target)[dir]
-                    s_transShiftX0 = s_lastShiftX;
-                    s_transShiftY0 = s_lastShiftY;
+                    WideView.TransActive = true;
+                    WideView.TransStart = pos;
+                    WideView.TransEnd = BitConverter.ToUInt16(g_ram, 0x610 + dir * 2);   // (&up_down_scroll_target)[dir]
+                    (Place.FromX, Place.FromY) = (Place.LastX, Place.LastY);
                     int area = (Ram.current_area_of_player >> 1) + Overworld.kOverworld_Func6B_AreaDelta[dir];
                     int big = Ram.overworld_area_is_big != 0 ? 1 : 0;
                     int xs = Overworld.OffsetBaseX(area), ys = Overworld.OffsetBaseY(area);
-                    int hofsEnd = dir >= 2 ? s_transEnd : Ram.BG2HOFS_copy2, vofsEnd = dir < 2 ? s_transEnd : Ram.BG2VOFS_copy2;
+                    int hofsEnd = dir >= 2 ? WideView.TransEnd : Ram.BG2HOFS_copy2, vofsEnd = dir < 2 ? WideView.TransEnd : Ram.BG2VOFS_copy2;
                     int el = hofsEnd - xs, er = xs + Overworld.AreaSize2(big, area) - hofsEnd;
                     int eb = ys + Overworld.AreaSize1(big, area) - vofsEnd;
-                    WideCameraShift(e, bottomSpace, ref el, ref er, ref eb, out s_transShiftX1, out s_transShiftY1);
+                    WideView.Ends = (el, er, vofsEnd - ys, eb);
+                    WideCameraShift(e, bottomSpace, RowsAbove, vofsEnd - ys, ref el, ref er, ref eb, out Place.ToX, out Place.ToY);
                 }
-                if (s_transActive)
+                else if (s_asOwn && commit && !WideView.OwnTransActive)
                 {
-                    int span = s_transEnd - s_transStart;
-                    double p = span == 0 ? 1 : Math.Clamp((double)(pos - s_transStart) / span, 0, 1);
-                    shiftX = (int)Math.Round(s_transShiftX0 + (s_transShiftX1 - s_transShiftX0) * p);
-                    shiftY = (int)Math.Round(s_transShiftY0 + (s_transShiftY1 - s_transShiftY0) * p);
+                    // (the player's own picture's, once the larger one's transition has begun)
+                    WideView.OwnTransActive = true;
+                    (Place.FromX, Place.FromY) = (Place.LastX, Place.LastY);
+                    var (el, er, et, eb) = WideView.Ends;
+                    WideCameraShift(e, bottomSpace, 0, et, ref el, ref er, ref eb, out Place.ToX, out Place.ToY);
+                }
+                if (WideView.TransActive)
+                {
+                    int span = WideView.TransEnd - WideView.TransStart;
+                    double p = span == 0 ? 1 : Math.Clamp((double)(pos - WideView.TransStart) / span, 0, 1);
+                    shiftX = (int)Math.Round(Place.FromX + (Place.ToX - Place.FromX) * p);
+                    shiftY = (int)Math.Round(Place.FromY + (Place.ToY - Place.FromY) * p);
                 }
                 // Both areas are on screen: show the whole width, the extended tilemap draws each side.
                 extraLeft = e;
@@ -455,15 +534,18 @@ public static partial class ZeldaRtl
             }
             else
             {
-                WideCameraShift(e, bottomSpace, ref extraLeft, ref extraRight, ref extraBottom, out shiftX, out shiftY);
+                WideCameraShift(e, bottomSpace, RowsAbove, extraTop, ref extraLeft, ref extraRight, ref extraBottom, out shiftX, out shiftY);
             }
         }
         if (commit)
         {
-            s_transActive = scrollTransition;
-            s_lastShiftX = shiftX;
-            s_lastShiftY = shiftY;
-            s_kept = (true, extraLeft, extraRight, extraBottom, shiftX, shiftY);
+            if (!s_asOwn)
+                WideView.TransActive = scrollTransition;
+            if (s_asOwn || !Larger)
+                WideView.OwnTransActive = scrollTransition;
+            Place.LastX = shiftX;
+            Place.LastY = shiftY;
+            Place.Kept = (true, extraLeft, extraRight, extraBottom, shiftX, shiftY, s_rowsAbove);
         }
     }
 
@@ -482,15 +564,11 @@ public static partial class ZeldaRtl
     public static bool DungeonMapShown =>
         Ram.main_module_index == 14 && Ram.submodule_index == 3 && Ram.overworld_map_state is >= 1 and <= 5;
 
-    // The last picture's side space and shift (kept while the spotlight closes).
-    private static (bool Valid, int L, int R, int B, int X, int Y) s_kept;
-
-    private static bool s_transActive;
-    private static int s_transStart, s_transEnd, s_transShiftX0, s_transShiftY0, s_transShiftX1, s_transShiftY1;
-    private static int s_lastShiftX, s_lastShiftY;
+    private static WideView.Placing Place => Larger ? WideView.Farther : WideView.Own;
 
     // Wide camera: shift the view toward the inside of the area when one side has less room than the extra space.
-    private static void WideCameraShift(int e, int bottomSpace, ref int extraLeft, ref int extraRight, ref int extraBottom,
+    // (rowsAbove: how many rows a larger picture shows above, of the top there are)
+    private static void WideCameraShift(int e, int bottomSpace, int rowsAbove, int top, ref int extraLeft, ref int extraRight, ref int extraBottom,
                                         out int shiftX, out int shiftY)
     {
         shiftX = shiftY = 0;
@@ -504,11 +582,26 @@ public static partial class ZeldaRtl
         extraLeft = l + shiftX;
         extraRight = r - shiftX;
         int b = Math.Max(extraBottom, 0);
-        if (b < bottomSpace)
+        if (rowsAbove > 0)
+            shiftY = LargerShiftY(bottomSpace, rowsAbove, Math.Max(top, 0), b, out extraBottom, out s_rowsAbove);
+        else if (b < bottomSpace)
         {
             shiftY = bottomSpace - b;   // show rows from above instead of black ones at the bottom
             extraBottom = bottomSpace;
         }
+    }
+
+    /// <summary>
+    /// The rows a larger picture shows above the console's: <paramref name="wanted"/> of them, inside the place (it has
+    /// <paramref name="top"/> above and <paramref name="bottom"/> below), or the place in its middle when it is taller than that.
+    /// </summary>
+    public static int LargerShiftY(int space, int wanted, int top, int bottom, out int shownBelow, out int blankAbove)
+    {
+        int lacking = space - top - bottom;
+        int shift = lacking > 0 ? top + lacking / 2 : Math.Clamp(wanted, Math.Max(space - bottom, 0), Math.Max(Math.Min(top, space), Math.Max(space - bottom, 0)));
+        blankAbove = Math.Max(shift - top, 0);
+        shownBelow = Math.Min(space, bottom + shift);
+        return shift;
     }
 
     // C reference: zelda_rtl.c ZeldaSetLanguage
@@ -1069,7 +1162,7 @@ public static partial class ZeldaRtl
         }
         byte[] hdrBytes = new byte[32];
         for (int i = 0; i < 8; i++)
-            BitConverter.GetBytes(hdr[i]).CopyTo(hdrBytes, i * 4);
+            BitConverter.TryWriteBytes(hdrBytes.AsSpan(i * 4), hdr[i]);
         f.Write(hdrBytes, 0, 32);
         // C fwrite() of 0 bytes is a no-op even with a NULL buffer; Stream.Write throws on null.
         if (hdr[2] != 0) f.Write(sr.log.data, 0, (int)hdr[2]);
@@ -1206,6 +1299,8 @@ public static partial class ZeldaRtl
 
     public static bool RunFrame(int inputs)
     {
+        MoveView();   // port: the last frame's, when no picture was drawn of it
+        WideView.Moved = false;
         if (Env.ppu != null) Env.ppu.oamStamp++;   // port: OAM entries recorded from here on belong to this frame
         // Avoid up/down and left/right from being pressed at the same time
         if ((inputs & 0x30) == 0x30) inputs ^= 0x30;

@@ -10,12 +10,16 @@ using Triforge.Host;
 // --debug-profile, or --mods: the debug profile (Profiles\Debug; a mod maker's run, from Visual Studio). With neither,
 // it does not play: it says to start it from the launcher (LauncherGate).
 // --launcher-after: the launcher, closed for the game, opened again once it is over (LauncherGate).
+// --language <file>: the menus in that language (Languages\es.po...: Language). --texts-export FILE: their texts, for the translators.
+// --shared-profile <computer>: the profile is in a folder shared between computers, that one plays it (SharedProfile).
 // --settings-export / --settings-set: no game; the profile's options read or stored (the launcher's Settings page).
 // --pack BUILD: no game; makes a mod's .tfmod from its build (the mod template's Publish; ModPackages.PackCommand).
 Triforge.Presentation.Input.SdlLibrary.KnownTo(typeof(TriforgeEngine).Assembly);
 // A run nobody sees (a preview's scene, the launcher's title clip): on Windows made again on a hidden desktop.
 if (Triforge.Host.HiddenRun.Relay(args) is int hiddenExit)
     System.Environment.Exit(hiddenExit);
+if (Triforge.Host.HiddenRun.Active)
+    Triforge.Diagnostics.GameLog.FileName = "zelda_debug_hidden.log";   // (the game's own log stays the game's: the launcher reads it after a crash)
 bool debugProfile = ProgramRun.Read(args);
 if (ProgramRun.Work(args) is int workExit)
     System.Environment.Exit(workExit);
@@ -50,4 +54,6 @@ Triforge.Host.DevTools.DevPanelLink.Start(args);
 
 using (var engine = new TriforgeEngine())
     engine.Run();
+if (SharedProfile.Player is { } computer)
+    SharedProfile.Ends(Triforge.ZeldaGame.GameFolders.Profile, computer);
 LauncherGate.After();

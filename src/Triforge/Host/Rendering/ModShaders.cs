@@ -250,6 +250,7 @@ public sealed class ModShaders
             p["WorldOrigin"]?.SetValue(Origin);
             p["Indoors"]?.SetValue(HdScene.Indoors ? 1f : 0f);
             p["LinkPlace"]?.SetValue(LinkPlace(ppu));
+            p["ZoomView"]?.SetValue(Presentation.Hd.Lens.View ?? new Vector4(0, 0, 1, 1));
             _hd.SetSkyParameters(fx, frame);
             _hd.SetMapParameters(fx, None());
             if (s.Fx.Step == FxStep.Map && s.Fx.Map == null)

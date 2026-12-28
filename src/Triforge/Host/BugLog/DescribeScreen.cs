@@ -22,7 +22,16 @@ internal sealed class DescribeScreen : UiScreen
     private static readonly string[][] s_keys = new[] { "1234567890", "qwertyuiop", "asdfghjkl'", "zxcvbnm,.?" }
         .Select(r => r.Select(c => c.ToString()).ToArray()).Append(new[] { kShift, kSpace, kDelete }).ToArray();
 
-    private static readonly string[] s_text = { "", "" };   // typed and not reported yet
+    /// <summary>What it asks.</summary>
+    /// <param name="What">the second field's label, null: there is only the name</param>
+    /// <param name="Needs">the field that cannot stay empty, and what is said then</param>
+    /// <param name="Text">what is typed already; kept as it is typed</param>
+    internal sealed record Words(string Title, string Name, string What, (int Field, string Missing) Needs, string Yes, string[] Text);
+
+    private static readonly string[] s_report = { "", "" };   // typed and not reported yet
+
+    private readonly Words _words;
+    private readonly string[] _text;
 
     private readonly Action<string, string> _done;
     private readonly List<(Rectangle At, int Row, int Column)> _hit = new();
@@ -32,7 +41,12 @@ internal sealed class DescribeScreen : UiScreen
     private double _nextDelete;
 
     /// <param name="done">the name ("" when none was given) and what happened</param>
-    public DescribeScreen(Action<string, string> done) => _done = done;
+    public DescribeScreen(Action<string, string> done)
+        : this(new(EngineTexts.DescribeTitle, EngineTexts.DescribeName, EngineTexts.DescribeWhat, (kWhat, EngineTexts.DescribeMissing), EngineTexts.ReportThis, s_report), done) { }
+
+    public DescribeScreen(Words words, Action<string, string> done) => (_words, _text, _done) = (words, words.Text, done);
+
+    private bool Asks(int row) => row != kWhat || _words.What != null;
 
     public override bool TakesKeyboard => true;
     public override bool DimsGame => false;   // (the moment stays in sight while it is described)
@@ -110,6 +124,8 @@ internal sealed class DescribeScreen : UiScreen
     private void Move(int way)
     {
         int row = (_row + way + Buttons + 1) % (Buttons + 1);
+        if (!Asks(row))
+            row = (row + way + Buttons + 1) % (Buttons + 1);
         // (from a row of keys to a shorter or longer one: the key under it)
         Go(row, _row >= kKeys && row >= kKeys && row < Buttons ? _column * Columns(row) / Columns(_row) : 0);
     }
@@ -160,26 +176,26 @@ internal sealed class DescribeScreen : UiScreen
             return;
         if (_row == Buttons)
             Go(_field, 0);
-        string text = s_text[_field] + new string(typed.Select(c => char.IsControl(c) ? ' ' : c).ToArray());
+        string text = _text[_field] + new string(typed.Select(c => char.IsControl(c) ? ' ' : c).ToArray());
         int most = _field == kName ? kMostName : kMostWhat;
-        s_text[_field] = text.Length > most ? text[..most] : text;
+        _text[_field] = text.Length > most ? text[..most] : text;
         _missing = false;
     }
 
     private void Delete()
     {
-        string t = s_text[_field];
+        string t = _text[_field];
         if (t.Length != 0)
-            s_text[_field] = t[..^(t.Length > 1 && char.IsLowSurrogate(t[^1]) ? 2 : 1)];
+            _text[_field] = t[..^(t.Length > 1 && char.IsLowSurrogate(t[^1]) ? 2 : 1)];
     }
 
     private void Done()
     {
-        string name = s_text[kName].Trim(), what = s_text[kWhat].Trim();
-        if (what.Length == 0)
+        string name = _text[kName].Trim(), what = _text[kWhat].Trim();
+        if (_text[_words.Needs.Field].Trim().Length == 0)
         {
             _missing = true;
-            Go(kWhat, 0);
+            Go(_words.Needs.Field, 0);
             return;
         }
         Close();
@@ -187,7 +203,7 @@ internal sealed class DescribeScreen : UiScreen
     }
 
     /// <summary>The report was kept: the next one begins empty.</summary>
-    public static void Forget() => (s_text[kName], s_text[kWhat]) = ("", "");
+    public static void Forget() => (s_report[kName], s_report[kWhat]) = ("", "");
 
     // ---------------------------------------------------------------- drawn
 
@@ -202,19 +218,21 @@ internal sealed class DescribeScreen : UiScreen
         float S = p.S, pad = 24 * S, gap = 6 * S, w = Math.Min(p.Width - 24 * S, 760 * S), inner = w - 2 * pad;
         float lh = p.LineHeight(UiTextSize.Normal), small = p.LineHeight(UiTextSize.Small), title = p.LineHeight(UiTextSize.Large);
         float bh = Math.Max(lh + 14 * S, p.FingerHeight), hints = p.Touching ? 0 : small + 14 * S;
-        int lines = p.Height < 600 * S ? 2 : kLines;
-        float rest = 2 * pad + title + 10 * S + 2 * (small + 4 * S) + lh + 12 * S + lines * lh + 12 * S + 2 * 10 * S + 12 * S + bh + hints;
+        int lines = _words.What == null ? 0 : p.Height < 600 * S ? 2 : kLines;
+        float rest = 2 * pad + title + 10 * S + (small + 4 * S + lh + 22 * S) + (lines == 0 ? 0 : small + 4 * S + lines * lh + 22 * S) + 12 * S + bh + hints;
         float kh = drawn ? Math.Min(Math.Max(lh + 10 * S, p.FingerHeight), (p.Height - 16 * S - rest) / s_keys.Length - gap) : 0;
         float h = rest + (drawn ? s_keys.Length * (kh + gap) : 0);
         var box = new Rectangle((int)((p.Width - w) / 2), (int)Math.Max(4 * S, (p.Height - h) / 2), (int)w, (int)h);
         p.Panel(box);
         _hit.Clear();
         float x = box.X + pad, y = box.Y + pad;
-        p.Text(EngineTexts.DescribeTitle, x, y, UiTheme.Section, UiTextSize.Large);
-        p.TextRight(ReportBug.Count, x + inner, y, UiTheme.Dim, UiTextSize.Large);
+        p.Text(_words.Title, x, y, UiTheme.Section, UiTextSize.Large);
+        if (_words.Text == s_report)
+            p.TextRight(ReportBug.Count, x + inner, y, UiTheme.Dim, UiTextSize.Large);
         y += title + 10 * S;
-        y = Field(p, kName, EngineTexts.DescribeName, x, y, inner, 1) + 10 * S;
-        y = Field(p, kWhat, _missing ? EngineTexts.DescribeMissing : EngineTexts.DescribeWhat, x, y, inner, lines) + 10 * S;
+        y = Field(p, kName, _words.Name, x, y, inner, 1) + 10 * S;
+        if (lines != 0)
+            y = Field(p, kWhat, _words.What, x, y, inner, lines) + 10 * S;
         for (int r = 0; drawn && r < s_keys.Length; r++, y += kh + gap)
         {
             float kw = (inner - gap * (s_keys[r].Length - 1)) / s_keys[r].Length;
@@ -227,7 +245,7 @@ internal sealed class DescribeScreen : UiScreen
         }
         y += 12 * S;
         float bw = (inner - 16 * S) / 2;
-        Button(p, new Rectangle((int)x, (int)y, (int)bw, (int)bh), EngineTexts.ReportThis, Buttons, 0, false);
+        Button(p, new Rectangle((int)x, (int)y, (int)bw, (int)bh), _words.Yes, Buttons, 0, false);
         Button(p, new Rectangle((int)(x + bw + 16 * S), (int)y, (int)bw, (int)bh), EngineTexts.PauseBack, Buttons, 1, false);
         y += bh + 10 * S;
         if (drawn)
@@ -239,7 +257,8 @@ internal sealed class DescribeScreen : UiScreen
     private float Field(UiPainter p, int field, string label, float x, float y, float width, int lines)
     {
         float S = p.S, lh = p.LineHeight(UiTextSize.Normal);
-        p.Text(label, x, y, field == kWhat && _missing ? UiTheme.Bad : UiTheme.Dim, UiTextSize.Small);
+        bool missing = _missing && field == _words.Needs.Field;
+        p.Text(missing ? _words.Needs.Missing : label, x, y, missing ? UiTheme.Bad : UiTheme.Dim, UiTextSize.Small);
         y += p.LineHeight(UiTextSize.Small) + 4 * S;
         var r = new Rectangle((int)x, (int)y, (int)width, (int)(lines * lh + 12 * S));
         _hit.Add((r, field, 0));
@@ -247,7 +266,7 @@ internal sealed class DescribeScreen : UiScreen
         p.Frame(r, _field == field ? UiTheme.Gold : UiTheme.KeyCapLine, Math.Max(1, (int)(1.5f * S)));
         if (_row == field)
             p.Ringed(r);
-        string text = s_text[field] + (_field == field && (long)(p.Time * 2) % 2 == 0 ? "|" : " ");
+        string text = _text[field] + (_field == field && (long)(p.Time * 2) % 2 == 0 ? "|" : " ");
         // (its end, where it is typed)
         var shown = p.Wrap(text, width - 20 * S, UiTextSize.Normal).TakeLast(lines);
         float ty = y + 6 * S;

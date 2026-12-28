@@ -20,7 +20,7 @@ public static class OwWalls
     private const int kCells = 8, kCell = 512, kViewHeight = 0xe2;
     private const int kLinkWidth = 16, kLinkHeight = 24;
     // The game's camera shows Link's middle this far below the picture's top edge (and in the middle across).
-    private const int kAbove = 106, kBelow = kViewHeight - kAbove;
+    private const int kAbove = 106;
     // Link this far out of the picture was put elsewhere: the view goes there at once. As far as that in one frame, so was
     // the game's camera.
     private const int kElsewhere = 48, kJump = 8;
@@ -44,7 +44,7 @@ public static class OwWalls
     private static int s_linkX, s_linkY, s_gameX, s_gameY;   // the frame before
     private static float s_walkX, s_walkY;
     private static int s_movedX, s_movedY, s_leftX, s_leftY; // what the picture was moved by, and the camera after it
-    private static int s_half;                               // half the picture's width
+    private static int s_half, s_below;                      // half the picture's width; how far it goes below its middle (the 240-line one: 16 rows more)
 
     /// <summary>The world's map was built again.</summary>
     public static void Forget()
@@ -89,6 +89,13 @@ public static class OwWalls
         (s_leftX, s_leftY) = (BG2HOFS_copy2, BG2VOFS_copy2);
     }
 
+    /// <summary>The place Link comes out at was just loaded, the screen still dark: the picture is where it belongs from the first frame seen.</summary>
+    public static void ApplyAtLoad()
+    {
+        s_isPlaced = false;
+        Apply();
+    }
+
     /// <summary>
     /// After the game moved its camera inside the bounds of <see cref="OpenWorld.SetCameraBounds"/>: the picture it would show
     /// brought to Link's side of the walls. The bounds are then the picture's own, so the wide picture has all it needs.
@@ -108,8 +115,9 @@ public static class OwWalls
         bool isAtCastle = area == OwBorders.kCastle;
         if (s_world != world || s_isOnPyramid != isOnPyramid || s_isAtCastle != isAtCastle)
             FindWalls(world, isOnPyramid, isAtCastle);
-        int e = Config.Instance.WideCamera && ZeldaRtl.Env.ppu != null ? ZeldaRtl.Env.ppu.extraLeftRight : 0;
-        int width = 0x100 + 2 * e;
+        var ppu = Config.Instance.WideCamera ? ZeldaRtl.Env.ppu : null;
+        int e = ppu?.ownLeftRight ?? 0, more = ppu?.ownBottomMax ?? 0;
+        int width = 0x100 + 2 * e, height = kViewHeight + more;
         int left = U16(0x604), right = U16(0x606) + 0x100, top = U16(0x600), bottom = U16(0x602) + kViewHeight;
         // Wider than an area: no view would do.
         if (width > kCell || right - left < width)
@@ -117,10 +125,12 @@ public static class OwWalls
             s_isPlaced = false;
             return;
         }
-        if (s_half != width / 2)
-            (s_half, s_isPlaced) = (width / 2, false);
-        int x = Math.Clamp(BG2HOFS_copy2 - e, left, right - width), y = BG2VOFS_copy2;
-        int linkX = link_x_coord + kLinkWidth / 2, linkY = link_y_coord + kLinkHeight / 2;
+        if (s_half != width / 2 || s_below != height - kAbove)
+            (s_half, s_below, s_isPlaced) = (width / 2, height - kAbove, false);
+        // (as ZeldaRtl.ComputeSideSpace shows it: the columns and the rows a side lacks come from the other)
+        int x = Math.Clamp(BG2HOFS_copy2 - e, left, right - width), y = Math.Min(BG2VOFS_copy2, bottom - height);
+        // (a camera a mod leads: the point it looks at in his place)
+        int linkX = (ExtCamera.Active ? ExtCamera.X : link_x_coord) + kLinkWidth / 2, linkY = (ExtCamera.Active ? ExtCamera.Y : link_y_coord) + kLinkHeight / 2;
         // The game's camera put elsewhere, by a bound that came or went: the picture stays and follows.
         if (s_isPlaced && Math.Abs(x - s_gameX) + Math.Abs(y - s_gameY) > kJump)
             (s_x, s_y) = (s_x + s_gameX - x, s_y + s_gameY - y);
@@ -140,10 +150,10 @@ public static class OwWalls
         int viewX = x + (int)MathF.Round(s_x), viewY = y + (int)MathF.Round(s_y);
         if (viewX == x && viewY == y)
             return;
-        int toX = Math.Clamp(BG2HOFS_copy2, viewX, viewX + 2 * e);
-        Shift(toX - BG2HOFS_copy2, viewY - BG2VOFS_copy2);
+        int toX = Math.Clamp(BG2HOFS_copy2, viewX, viewX + 2 * e), toY = Math.Clamp(BG2VOFS_copy2, viewY, viewY + more);
+        Shift(toX - BG2HOFS_copy2, toY - BG2VOFS_copy2);
         SetU16(0x600, viewY);
-        SetU16(0x602, viewY);
+        SetU16(0x602, viewY + more);
         SetU16(0x604, viewX);
         SetU16(0x606, viewX + width - 0x100);
         return;
@@ -156,7 +166,7 @@ public static class OwWalls
             if (toX == atX && toY == atY)
                 return (0, 0);
             // (as the game's camera, inside the bounds)
-            float minX = left + s_half, maxX = right - s_half, minY = top + kAbove, maxY = bottom - kBelow;
+            float minX = left + s_half, maxX = right - s_half, minY = top + kAbove, maxY = bottom - s_below;
             float moveX = Math.Clamp(toX, minX, maxX) - Math.Clamp(atX, minX, maxX), moveY = Math.Clamp(toY, minY, maxY) - Math.Clamp(atY, minY, maxY);
             // The game's camera may have Link beside its middle (it keeps what an exit gave it). Near a wall it cannot stay so.
             float much = Smooth(0, 40, Length(toX - atX, toY - atY));
@@ -176,7 +186,7 @@ public static class OwWalls
             float midX = x + s_half, midY = y + kAbove;
             var (fromX, fromY) = Inside(midX + s_x, midY + s_y);
             goalX = Math.Clamp(midX + goalX, linkX - s_half + kInsideX, linkX + s_half - kInsideX);
-            goalY = Math.Clamp(midY + goalY, linkY - kBelow + kInsideY, linkY + kAbove - kInsideY);
+            goalY = Math.Clamp(midY + goalY, linkY - s_below + kInsideY, linkY + kAbove - kInsideY);
             (goalX, goalY) = Inside(goalX, goalY);
             if (IsBetween(fromX, fromY, goalX, goalY))
             {
@@ -185,7 +195,7 @@ public static class OwWalls
                 (goalX, goalY) = (endX + (goalX - endX) * on, endY + (goalY - endY) * on);
             }
 
-            float edge = Math.Min(s_half - Math.Abs(fromX - linkX), Math.Min(kAbove - (fromY - linkY), kBelow + (fromY - linkY)));
+            float edge = Math.Min(s_half - Math.Abs(fromX - linkX), Math.Min(kAbove - (fromY - linkY), s_below + (fromY - linkY)));
             float hurry = 1 + 2 * Smooth(kHurry, kNearest, edge), stiff = kStiff * hurry;
             float moreX = stiff * stiff * (goalX - fromX) - 2 * stiff * s_speedX, moreY = stiff * stiff * (goalY - fromY) - 2 * stiff * s_speedY;
             float much = Length(moreX, moreY) / (kSpeedUp * hurry), less = 1 / MathF.Sqrt(1 + much * much);
@@ -197,7 +207,7 @@ public static class OwWalls
             // Never past a border, never without Link.
             float toX = fromX + s_speedX, toY = fromY + s_speedY;
             var (nextX, nextY) = Inside(Math.Clamp(toX, linkX - s_half + kNearest, linkX + s_half - kNearest),
-                Math.Clamp(toY, linkY - kBelow + kNearest, linkY + kAbove - kNearest));
+                Math.Clamp(toY, linkY - s_below + kNearest, linkY + kAbove - kNearest));
             if (nextX != toX)
                 s_speedX = nextX - fromX;
             if (nextY != toY)
@@ -225,7 +235,7 @@ public static class OwWalls
         bool above = inX && HasWallDown(col, row - 1), below = inX && HasWallDown(col, row);
         bool before = inY && HasWallAcross(col - 1, row), after = inY && HasWallAcross(col, row);
         bool down = isBelow ? below : above, across = isRight ? after : before;
-        float wide = s_half + apart, high = (isBelow ? kAbove : kBelow) + apart, toU = u, toV = v;
+        float wide = s_half + apart, high = (isBelow ? kAbove : s_below) + apart, toU = u, toV = v;
         if (down)
             toU = Soft(u, wide, softX);
         if (across)
@@ -282,9 +292,9 @@ public static class OwWalls
         float dx = x - LineX(col), dy = y - LineY(row), sideways = s_half - Math.Abs(dx), deep = 0;
         if (sideways > near && dy < kAbove - near && HasWallDown(col, row - 1))
             deep = Math.Max(deep, Math.Min(sideways, kAbove - dy));
-        if (sideways > near && dy > near - kBelow && HasWallDown(col, row))
-            deep = Math.Max(deep, Math.Min(sideways, kBelow + dy));
-        float upDown = dy > 0 ? kAbove - dy : kBelow + dy;
+        if (sideways > near && dy > near - s_below && HasWallDown(col, row))
+            deep = Math.Max(deep, Math.Min(sideways, s_below + dy));
+        float upDown = dy > 0 ? kAbove - dy : s_below + dy;
         if (upDown > near && dx < s_half - near && HasWallAcross(col - 1, row))
             deep = Math.Max(deep, Math.Min(s_half - dx, upDown));
         if (upDown > near && dx > near - s_half && HasWallAcross(col, row))
@@ -303,7 +313,7 @@ public static class OwWalls
         for (int i = 0; i < 9; i++)
         {
             float atX = (i % 3) switch { 0 => x, 1 => cornerX - s_half, _ => cornerX + s_half };
-            float atY = (i / 3) switch { 0 => y, 1 => cornerY - kBelow, _ => cornerY + kAbove };
+            float atY = (i / 3) switch { 0 => y, 1 => cornerY - s_below, _ => cornerY + kAbove };
             float far = Length(atX - x, atY - y);
             if (far < best && Depth(atX, atY) == 0)
                 (best, found) = (far, (atX, atY));
@@ -331,7 +341,7 @@ public static class OwWalls
         (float, float) found = (toX, toY);
         for (int i = 0; i < 4; i++)
         {
-            float atX = cornerX + ((i & 1) == 0 ? -1 : 1) * (s_half + apart), atY = cornerY + (i < 2 ? -kBelow - apart : kAbove + apart);
+            float atX = cornerX + ((i & 1) == 0 ? -1 : 1) * (s_half + apart), atY = cornerY + (i < 2 ? -s_below - apart : kAbove + apart);
             if (Depth(atX, atY) > 0 || IsBetween(x, y, atX, atY))
                 continue;
             float far = Length(atX - x, atY - y) + Length(toX - atX, toY - atY) + (IsBetween(atX, atY, toX, toY) ? 1000 : 0);
@@ -364,7 +374,7 @@ public static class OwWalls
     // Link in the picture at (x, y), or not far out of it.
     private static bool HasLink(int x, int y, int width) =>
         link_x_coord >= x - kElsewhere && link_x_coord + kLinkWidth <= x + width + kElsewhere
-        && link_y_coord >= y - kElsewhere && link_y_coord + kLinkHeight <= y + kViewHeight + kElsewhere;
+        && link_y_coord >= y - kElsewhere && link_y_coord + kLinkHeight <= y + kAbove + s_below + kElsewhere;
 
     // ---- The walls ----
 

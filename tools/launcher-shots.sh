@@ -11,11 +11,14 @@
 #   --size=<width>,<height>   the page's size (default 1280,800)
 #   --catalog=<file or url>   the mod catalogue to show (the launcher's --CATALOG); --allow-local: http on 127.0.0.1
 #   --news=<file or url>      the news to show (the launcher's --NEWS)
+#   --language=<file.po>      the pages in that language (src/Triforge/Languages)
+#   --phone                   the pages as a phone shows them (500,1110 unless --size: Chrome makes none narrower)
 #   --keep                    only prepare the pages (local/launcher-ui/index.html), take no picture
 # The copy of the pages is made still (no opening picture, no animation), so that a picture shows the page as it ends.
 R=$(cd "$(dirname "$0")/.." && pwd)
 G=$R/local/tf_autotest
 size=1280,800
+phone=
 extra=()
 keep=
 while [ "${1#--}" != "$1" ]; do
@@ -24,7 +27,9 @@ while [ "${1#--}" != "$1" ]; do
     --size=*) size=${1#--size=} ;;
     --catalog=*) v=${1#--catalog=}; case "$v" in *://*) ;; *) v=$(cygpath -w "$v") ;; esac; extra+=("--CATALOG=$v") ;;
     --news=*) v=${1#--news=}; case "$v" in *://*) ;; *) v=$(cygpath -w "$v") ;; esac; extra+=("--NEWS=$v") ;;
+    --language=*) extra+=("--LANGUAGE=$(cygpath -w "${1#--language=}")") ;;
     --allow-local) extra+=("--ALLOW_LOCAL") ;;
+    --phone) phone=1; size=500,1110 ;;
     --keep) keep=1 ;;
     *) echo "unknown option $1"; exit 2 ;;
   esac
@@ -42,6 +47,7 @@ rm -rf "$W" && mkdir -p "$W/img" "$W/fonts"
 cp -r "$R"/src/Triforge.Launcher/ui/. "$W/"
 printf '\n#splash{display:none!important} *{animation:none!important;transition:none!important}\n' >> "$W/app.css"
 "$L" "--GAME=$(cygpath -w "$G")" "--TF_STATE=$(cygpath -w "$W/mock.js")" "${extra[@]}" || { echo "no state"; exit 1; }
+[ -z "$phone" ] || { sed -i 's/"system":"[a-z]*"/"system":"android"/' "$W/mock.js"; sed -i 's/<html lang="en">/<html lang="en" class="android">/; /pad\.js/d' "$W/index.html"; }
 [ -n "$keep" ] && { echo "$W/index.html"; exit 0; }
 for p in $pages; do
   n=${p//\//_}

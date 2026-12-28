@@ -96,6 +96,9 @@ rules.PotionHealth = 8 * 6;                      // a red potion gives six heart
 rules.Reset();
 ```
 
+What each weapon takes from one kind of enemy alone is `Game.Sprites[id].WeaponRows`: for each of the 16 classes of weapons, the row
+of `WeaponDamages` it uses, or -1 for the game's.
+
 ## Past the game's limits
 
 ```csharp
@@ -103,6 +106,30 @@ Game.Link.Limits.MaxHearts = 30;                 // set in Load
 Game.Link.Limits.MaxRupees = 9999;
 Game.Link.Limits.MaxBombs = 99;
 ```
+
+## The places of a randomizer's seed
+
+When the player plays a seed of the Randomizer, it tells the other mods the places where there is something to find:
+`Game.Items.Places` ([ItemPlaces](ItemPlaces)). A mod that shows them its own way (a map, a list, a second screen) reads
+that list; it needs no reference to the Randomizer, and works without it: the list is then empty.
+
+```csharp
+IReadOnlyList<ItemPlace> shown = null;
+Game.Events.Frame.Ended.Subscribe(_ =>
+{
+    var places = Game.Items.Places.All;
+    if (ReferenceEquals(places, shown)) return;      // the same list until something in it changes
+    shown = places;
+    int left = places.Count(p => !p.IsTaken), now = places.Count(p => p.Reach == PlaceReach.Yes);
+    context.Log($"{left} places left, {now} within reach");
+});
+```
+
+Each [ItemPlace](ItemPlace) has its name, its point on the map (`Spot`, `X`, `Y`, `IsDarkWorld`), whether it was emptied,
+whether Link can get there with what he has, and the item when the player saw it there. The list says only what the
+player may know. It is empty when the player turned the Randomizer's tracker off.
+
+A mod that moves the items about itself gives its own places with `Game.Items.Places.Tell`.
 
 ## Shops
 

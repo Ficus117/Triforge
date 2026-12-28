@@ -36,7 +36,7 @@ look at the game.
 
 | Section | What it does |
 |---|---|
-| `types` | Changes a type that exists: a sprite of the game (by its name), an ancilla, or a mod's own. `health`, `touchDamage`, `look`, `behavior`. |
+| `types` | Changes a type that exists: a sprite of the game (by its name), an ancilla, or a mod's own. `health`, `touchDamage`, `body` (`[x, y, width, height]`), `look`, `behavior`. |
 | `enemies` | New enemies of this mod, made from the file. Give a `look`: the type draws nothing itself. With no `behavior` it stays in place. |
 | `spawns` | Puts a type in a room or an area, by their names, each time Link comes in (`x`, `y` in the place's pixels). |
 | `texts` | The messages of the text box, by name ([MessageId](MessageId)). |
@@ -53,6 +53,7 @@ One name with its numbers, a name alone (`"still"`), or a list of them:
 | `original` | The game's own. |
 | `still` | |
 | `chase`, `flee` | `speed` |
+| `hunt` | `speed`, `reach`: a chase that finds its way around walls |
 | `keepDistance` | `min`, `max`, `speed` |
 | `wander` | `speed`, `radius`, `turnEvery` |
 | `patrol` | `speed`, `loop`, `points` (a list of `[x, y]`) |

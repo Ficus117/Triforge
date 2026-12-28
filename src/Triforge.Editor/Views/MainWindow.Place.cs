@@ -65,16 +65,8 @@ public sealed partial class MainWindow
 
         if (!events && field && _project.Map(_open.Id) is { } fm && find.Length == 0)
         {
-            // RPG Maker's tileset of the map: the game area its tiles come from, changed here at once
-            var areas = Enumerable.Range(0, 0x80).ToList();
-            var box = Combo(areas.Select(a => MapCatalog.AreaName(a)), fm.Look & 0x7f);
-            box.SelectionChanged += (_, _) =>
-            {
-                if (box.SelectedIndex < 0 || areas[box.SelectedIndex] == fm.Look) return;
-                ChangeField(fm.Id, fm.Name, fm.Folder, fm.Width, fm.Height, areas[box.SelectedIndex], fm.Music, fm.Weather);
-            };
-            ToolTip.SetTip(box, "The game area whose tiles, colours and animated water this map has");
-            _paletteHost.Children.Add(new DockPanel { Margin = new Thickness(8, 4, 8, 6), Children = { Docked(new TextBlock { Text = "Tiles from", FontWeight = FontWeight.SemiBold, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 8, 0) }, Dock.Left), box } });
+            // the game area whose tiles are shown (RPG Maker's tileset of the map, any of them at any time)
+            AddTilesFrom(fm);
         }
         if (area && _layer == EditLayer.Upper && find.Length == 0)
         {
@@ -92,16 +84,18 @@ public sealed partial class MainWindow
             foreach (var sec in _openPicture.Sections.Where(x => x.Name.StartsWith("Tileset ")))
                 if (Matches("Tiles · " + sec.Name, find))
                     AddChipPart(sec.Name, sec.Tiles.ToArray());
-            var mine = MyObjects(find);
+            var source = PaletteSource();
+            if (source == null) { _paletteHost.Children.Add(Muted($"Drawing the tiles of {MapCatalog.AreaName(TilesFrom)}...")); return; }
+            var mine = MyObjects(find, source);
             if (mine.Count > 0) AddFamily("My objects", Color.Parse("#f2c17d"), mine);
-            foreach (var part in Chipset.Objects(_openPicture.Objects, Palette.ObjectKinds))
+            foreach (var part in Chipset.Objects(source.Objects, Palette.ObjectKinds))
             {
                 if (!Matches(part.Name, find) && !part.Objects.Any(o => Matches(ObjectName(o.Object), find))) continue;
                 int section = AddChipPart(part.Name, part.Cells);
                 foreach (var (o, x, y) in part.Objects)
                     _objectSpots.Add((section, new PixelRect(x, y, o.Stamp.GetLength(1), o.Stamp.GetLength(0)), o));
             }
-            foreach (var sec in _openPicture.Sections.Where(x => !x.Name.StartsWith("Tileset ")))
+            foreach (var sec in source.Sections.Where(x => !x.Name.StartsWith("Tileset ")))
                 if (Matches("Tiles · " + sec.Name, find))
                     AddChipPart("Tiles · " + sec.Name, sec.Tiles.ToArray());
         }
@@ -770,11 +764,11 @@ public sealed partial class MainWindow
     private const string StorytellerWhere = "The storyteller is one of the game's houses' people: it goes only in its rooms (0E, 12, 14, 1A), where it knows which one it is.";
     internal static string RoomRefuses(int type, int room) => Unused(type) ?? (type == 0x28 && room is not (0x0E or 0x12 or 0x14 or 0x1A) ? StorytellerWhere : null);
 
-    // The three sprites the game never runs (their code is only the C's assert(0)): the cannon trooper (only its
-    // cannonballs, made by the wall cannons), the telepathic tile (the tiles speak through their room's tags) and the
-    // dialogue tester (a debug leftover).
-    internal static string Unused(int type) => type is 0x2D or 0x6B or 0xB8
-        ? "The game never uses this one (it does nothing): " + (type == 0x6B ? "put a wall cannon, which fires the cannonballs." : type == 0x2D ? "a telepathic tile speaks through its room's tag." : "it is a debug leftover.") : null;
+    // The two sprites the game never runs (their code is only the C's assert(0)): the telepathic tile (the tiles speak
+    // through their room's tags) and the dialogue tester (a debug leftover). The soldier with a cannon (0x6B), whom the game
+    // never places either, has his own code (Sprite_6B_CannonTrooper).
+    internal static string Unused(int type) => type is 0x2D or 0xB8
+        ? "The game never uses this one (it does nothing): " + (type == 0x2D ? "a telepathic tile speaks through its room's tag." : "it is a debug leftover.") : null;
 
     internal static bool HiddenOutdoors(int type) => type is >= 0xD8 and <= 0xE3;
     private static string HiddenOutdoorsNote(int type) =>

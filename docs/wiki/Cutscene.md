@@ -31,6 +31,7 @@ One cutscene runs at a time; starting one while another runs queues it after.
 
 | Member | What it does |
 |---|---|
+| `Cutscene Camera(params CameraShot[] shots)` | Leads the camera through shots, each with its place, time and zoom, in one smooth curve ([GameCamera.Play](GameCamera)), and waits until it is at the last one. |
 | `Cutscene CameraBack(int speed = 2)` | The camera goes back to Link, and the step waits until it is there. |
 | `Cutscene CameraTo(int x, int y, int speed = 2)` | Moves the camera to center world point (x, y), and waits until it is there (or as far as it goes). |
 | `Cutscene Do(Action action)` | Runs an action of the mod (spawn a sprite, play a sound, give an item...). |
@@ -43,5 +44,6 @@ One cutscene runs at a time; starting one while another runs queues it after.
 | `Cutscene WaitUntil(Func<bool> condition)` | Waits until a condition holds (checked every frame). |
 | `Cutscene Walk(int x, int y)` | Link walks to world point (x, y) (his top left), the game's way; he stops if he cannot go on. |
 | `Cutscene WalkBy(int dx, int dy)` | Link walks by (dx, dy) pixels from where he is when the step starts. |
+| `Cutscene Zoom(double zoom, int frames = 30)` | Brings the camera nearer or farther away ([GameCamera.ZoomTo](GameCamera); 1: as the game has it), and waits until it is there. |
 
-**Types used here:** [Buttons](Buttons), [Facing](Facing), [MessageId](MessageId)
+**Types used here:** [Buttons](Buttons), [CameraShot](CameraShot), [Facing](Facing), [MessageId](MessageId)

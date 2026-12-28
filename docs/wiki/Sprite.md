@@ -19,12 +19,14 @@ A sprite: every enemy, boss, person, pickup, prop, trap and projectile of the ga
 
 | Member | What it does |
 |---|---|
+| `Box? ActiveBody { get; }` | The body it has: its own, else its type's; null: the game's hit box. |
 | `int Age { get; }` | A mod's sprite: the frames it has been active (handy for animations; 0 for the game's). |
 | `int AiState { get; set; }` | The step of its behavior (the game's AI state of the slot). |
 | `bool AlwaysActive { get; set; }` | It runs even off the screen and is never taken away there. |
 | `int AnimationClock { get; set; }` | Its animation clock (counted by its behavior: which picture comes next). |
 | `bool BeeTarget { get; set; }` | The player's bee may go for it even though it is [Sprite.Harmless](Sprite). |
 | `bool BlockedByShield { get; set; }` | Link's shield stops it (a projectile): bounced or gone when he faces it. |
+| `Box? Body { get; set; }` | Its body for touching, of any size: a box from its place (0, 0: the top left of its 16 x 16 body, [Actor.X](Actor) and [Actor.Y](Actor)), raised with its height. Link's weapons, his touch, thrown things and the mods' own checks all go by it. Null (default): its type's ([CreatureType.Body](CreatureType)), else the game's ([Sprite.HitBoxShape](Sprite)). [Sprite.HitBox](Sprite) is the box in the world now. It grows with [Actor.Scale](Actor), around its feet. Walls do not go by it: see [Sprite.WallProbes](Sprite). |
 | `int ContactDamage { get; set; }` | How hard its touch hurts Link: the game's damage class 0-9 (the damage by his armor: `Game.Rules`'s player damages). [Sprite.Harmless](Sprite): no hurt at all. |
 | `CreatureType CreatureType { get; }` | Its type with the creatures' members (Spawn, Damaged, Died). |
 | `bool DeflectsArrows { get; set; }` | Arrows bounce off it. |
@@ -57,12 +59,16 @@ A sprite: every enemy, boss, person, pickup, prop, trap and projectile of the ga
 | `bool IsBossPart { get; set; }` | Part of a boss of several bodies, or a boss: a boss dying does not kill it with the others, the arrows do not stick in it, the boomerang and hookshot are given to it. |
 | `bool IsFrozen { get; set; }` | It is frozen in ice (stunned by the ice rod): the hammer shatters it. |
 | `bool IsHit { get; }` | It was just hit and flashes. |
+| `bool IsInGameSlot { get; }` | It is in one of the game's sixteen slots. What the game itself makes takes one: what an enemy drops or throws, a trap's enemies. All taken, nothing more comes (but in rooms joined into one, [RoomRegistry.SetBigRoom](RoomRegistry), where there is always room). |
 | `bool IsLookout { get; }` | No enemy, though of a soldier's type: what a soldier sends ahead of him to look for Link. It is never seen and flies through the room; what goes through the enemies one by one leaves it out. |
 | `bool IsOffScreen { get; }` | It is off the screen this frame (its behavior waits unless [Sprite.AlwaysActive](Sprite)). |
+| `bool IsShot { get; }` | It was shot, thrown or dropped by another, whatever its type (a Stalfos's bone is of the Stalfos's own type). |
 | `bool IsSmall { get; set; }` | It is a small (8 x 8) sprite: a small shadow, its puff and ripples moved to fit. |
 | `int this[SpriteField field] { get; set; }` | The game's own numbers of the slot, by their C names (sprite_flags... - each bit is a property above), for what a property does not cover. Reading and writing the game's RAM: Game.Memory for the rest. |
 | `override ActorKind Kind { get; }` | What it is: an enemy, a boss, a person, a projectile, an ancilla... |
 | `bool KnockbackIgnoresWalls { get; set; }` | Its knockback goes through walls. |
+| `Sprite Maker { get; }` | The sprite that shot, threw or made this one (an Octorok's rock, a soldier's arrow), while it is still there; null: none did, or it is gone. |
+| `SpriteType MakerType { get; }` | The game's type of the one that made it, even when that one is gone since; null: none did. |
 | `ModSpriteType ModType { get; }` | A mod's sprite type, null for the game's own. |
 | `override string Name { get; }` | A name to show or to log ("Octorok", "Link", "Kakariko Village"). |
 | `bool NeverStaysDead { get; set; }` | It comes back every time (its death is never kept in the room). |
@@ -116,6 +122,7 @@ A sprite: every enemy, boss, person, pickup, prop, trap and projectile of the ga
 | `override int VelocityZ { get; set; }` | Speed up (z), 1/16 pixel per frame, -128..127. |
 | `int WallProbes { get; set; }` | Which of the game's sets of wall-finding points it uses (0-15, by its size). |
 | `WallSides WallsHit { get; }` | The sides it ran into a wall this frame. |
+| `IReadOnlyList<(int, int)> WayAhead { get; }` | The corners still ahead of it on the way it follows ([Sprite.WalkTo](Sprite)), to show it or to look ahead; none when it follows none. |
 | `override int X { get; set; }` | Its place along x, world pixels. |
 | `override int Y { get; set; }` | Its place along y, world pixels. |
 | `override int Z { get; set; }` | Height above the ground (pixels). |
@@ -125,14 +132,19 @@ A sprite: every enemy, boss, person, pickup, prop, trap and projectile of the ga
 | Member | What it does |
 |---|---|
 | `bool BounceOffWalls()` | The walls around it, its velocity turned back off the one it touches. True when it touched one. |
+| `bool CanSee(IPlaced other)` | No wall stands between it and another thing (water and pits do not hide it), and both are on the same floor. |
+| `bool CanStandAt(int x, int y)` | It could stand there: nothing that stops it is at that place (world pixels, as its own X and Y would be). |
 | `bool CheckContactWithLink()` | The game's contact rules, to call each frame while active: Link's sword and other weapons hurt it (recoil, flash, death and drop like the game's enemies), and touching Link hurts him. True when Link was hit. |
 | `void CheckHitByLink()` | Only the first half of [Sprite.CheckContactWithLink](Sprite): Link's sword and other weapons hurt it, its touch does not hurt Link (e.g. a monster lying down). |
 | `override void Damage(int amount)` | Takes health away, with no flash and no recoil; at 0 it dies as [Sprite.Kill](Sprite) does. Nothing when `amount` is 0 or less, or when it is not alive. `amount`: Hit points to take away. |
 | `T Data<T>()` | A mod's sprite's own data (made on first use, freed with the sprite, kept in save states: plain classes, their fields saved with System.Text.Json). |
 | `void Draw(ModImage image, int frame = 0, bool flipX = false, int offsetX = 0, int offsetY = 0)` | Draws a frame of a picture at its place (its feet at the bottom center of the frame, raised by [Sprite.Z](Sprite)), behind or in front of the scenery like the game's sprites, flashing while hit. Call it every frame: what is drawn only lasts one frame. |
 | `void DrawShadow()` | Draws the game's small round shadow under it. |
+| `Way FindWay(int x, int y, int reach = 512, Func<int, int, bool> avoid = null)` | The way it could walk to a place, without going: to know whether it can get there and how long it is, or to follow by the mod's own means. A search takes a moment of the frame when the way is long: not each frame for many sprites. |
 | `void Hurt(Weapon weapon)` | Hit with one of the game's weapons: what that weapon does to this kind of enemy (damage, stun, freeze, no effect...) as the game decides it, with the hit flash and recoil. Nothing while it flashes. |
+| `bool HurtBy(int amount, IPlaced from = null, int push = 32)` | Hit by something else than Link (another creature, a mod's trap): it loses health, flashes and is pushed back as by his sword, and dies as the game's enemies do. Nothing while it flashes, or when nothing can hurt it. `amount`: Health taken away (the Fighter's Sword takes 2, the Master Sword 4). `from`: What hits it: it is pushed away from there; null: it is not pushed. `push`: How hard, in 1/16 pixel a frame. Returns True when it was hurt. |
 | `override void Kill()` | Defeated: death animation, sound and maybe a drop, like the game's enemies. A boss of the game ends as by Link's last blow: its explosions, its heart container once its other parts are beaten too, its room marked. |
+| `bool LeaveGameSlot()` | Leaves its slot among the game's sixteen to what the game makes: it goes on in one past them, the same sprite with all that it has (this object too; its [Sprite.Slot](Sprite) is another). For a mod that puts many in one place. False, and nothing is changed: it is past them already, it is a boss (its code counts on its slot), Link holds it or is in it (a pipe), or no slot is left. Not from what a sprite does in its turn (its Update, its Behavior), where it is false too: from Game.Events.Frame.Ended, for one. |
 | `void LoseLink(int frames)` | For the next `frames` frames it does not know where Link is: it wanders, looks for him in other places, cannot touch him; his blows still reach it. Its own behavior runs as usual otherwise (a guard walks on, a skeleton hops about). Renew it for as long as it should last; 0: it sees him again. |
 | `override void Move()` | Moves by its velocities (x, y). |
 | `void MoveZ()` | Moves up or down by [Sprite.VelocityZ](Sprite) with gravity; lands on the ground. |
@@ -141,14 +153,18 @@ A sprite: every enemy, boss, person, pickup, prop, trap and projectile of the ga
 | `bool PullLever()` | A lever in a wall is pulled without Link's hands: it goes through its whole movement and does what it does, Link stays where he is. False when it is no lever, or one that is moving or was pulled already. |
 | `bool Push(int dx, int dy, bool intoPits = true)` | Moved by something else than itself (a wave, a wind, a line pulled in), whenever a mod likes: that many pixels, or as far as the game's walls let it. As when it is knocked back, it falls into a pit it comes over ([Sprite.FallsInPits](Sprite)) and spikes hurt it; with `intoPits` false pits stop it. Its own speed is left as it was. True when something stopped it (it is still at the place before it). |
 | `void Remove()` | Gone at once, with no death (no animation, no drop). |
+| `WalkState SteerTo(int x, int y, int speed, int reach = 512, Func<int, int, bool> avoid = null)` | Its speed set along a way to a place, around walls, pits and water: to call each frame, then [Sprite.Step](Sprite). It keeps its way from one frame to the next, looks for another when the place moves or something holds it up, and goes straight when nothing is between. `x`: The place, world pixels, as its own [Actor.X](Actor) would be there. `y`: The place, as its own Y. `speed`: 1/16 pixel per frame. `reach`: How far from itself it looks for a way, in pixels each side (64 to 1024). `avoid`: Places it keeps out of though nothing stops it there (the light, a trap): told a world pixel, where the middle of its body would be, true keeps it out. Asked often: something quick, that says the same for the same moment of the game. |
+| `WalkState SteerTo(IPlaced target, int speed, int reach = 512, Func<int, int, bool> avoid = null)` | The same to another thing, its body on it: Link, an actor, a place. |
 | `override bool Step()` | Moves by its x and y speed, then checks the walls as the game's sprites do (pushed back out of the one ahead). True when it ran into one. |
 | `void Stop()` | Stops moving on the ground. |
 | `override string ToString()` | Its kind, name and slot, for logs. |
 | `override bool TouchesWall()` | The game's walls (and its floor's tiles that stop sprites) ahead of it, the way its speed goes; as in the game, it is pushed back out of one it ran into. |
 | `void Unload()` | Taken away as the game does when it goes far off screen: a sprite placed in the overworld area comes in again when its place nears the view ([SpriteEvents.Loading](EventHub.SpriteEvents) may keep it away); anything else is simply removed. |
+| `WalkState WalkTo(int x, int y, int speed, int reach = 512, Func<int, int, bool> avoid = null)` | Walks to a place by a way of its own, around walls, pits and water: to call each frame. [Sprite.SteerTo](Sprite), a step, and it faces the way it goes. `Game.Enemies[EnemyId.Octorok].Behavior = Behavior.From(a => { a.RunOriginal(move: false); // (its look and its rocks, on our way) ((Sprite)a).WalkTo(Game.Link, 14); });` `x`: The place, world pixels, as its own [Actor.X](Actor) would be there. `y`: The place, as its own Y. `speed`: 1/16 pixel per frame. `reach`: How far from itself it looks for a way, in pixels each side (64 to 1024). `avoid`: Places it keeps out of (as [Sprite.SteerTo](Sprite)). |
+| `WalkState WalkTo(IPlaced target, int speed, int reach = 512, Func<int, int, bool> avoid = null)` | The same to another thing: Link, an actor, a place. It goes on following one that moves. |
 
 **From [Creature](Creature):** `Damage()`, `Damaged`, `Died`, `Health`, `Kill()`
 
 **From [Actor](Actor):** `ActiveBehavior`, `ActiveLook`, `ActiveScale`, `Behavior`, `BreakTerrain()`, `Center`, `DistanceTo()`, `Exists`, `FaceMovement()`, `Facing`, `FacingToward()`, `Floor`, `HitBox`, `IsAlive`, `Kind`, `Look`, `Move()`, `Name`, `Properties`, `Removed`, `RunOriginal()`, `Scale`, `SetVelocityAwayFrom()`, `SetVelocityToward()`, `ShownAt`, `Step()`, `ToString()`, `Touches()`, `TouchesWall()`, `Type`, `VelocityX`, `VelocityY`, `VelocityZ`, `X`, `Y`, `Z`
 
-**Types used here:** [ActorKind](ActorKind), [ActorType](ActorType), [Box](Box), [CreatureType](CreatureType), [Facing](Facing), [HitBoxShape](HitBoxShape), [ModImage](ModImage), [ModSpriteType](ModSpriteType), [SoundEffect](SoundEffect), [SpriteDrop](SpriteDrop), [SpriteField](SpriteField), [SpriteId](SpriteId), [SpriteState](SpriteState), [SpriteType](SpriteType), [WallSides](WallSides), [Weapon](Weapon)
+**Types used here:** [ActorKind](ActorKind), [ActorType](ActorType), [Box](Box), [CreatureType](CreatureType), [Facing](Facing), [HitBoxShape](HitBoxShape), [IPlaced](IPlaced), [ModImage](ModImage), [ModSpriteType](ModSpriteType), [SoundEffect](SoundEffect), [SpriteDrop](SpriteDrop), [SpriteField](SpriteField), [SpriteId](SpriteId), [SpriteState](SpriteState), [SpriteType](SpriteType), [WalkState](WalkState), [WallSides](WallSides), [Way](Way), [Weapon](Weapon)

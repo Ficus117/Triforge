@@ -121,6 +121,76 @@ public sealed class ModContext
     }
 
     /// <summary>
+    /// Gives the player a benchmark to run (Options, System, Benchmark): a .tfbench file of the mod's folder, made in the benchmark
+    /// editor from a replay. Those of its <c>Benchmarks</c> folder are found by themselves; this adds one from elsewhere, or with a
+    /// <paramref name="help"/> of its own shown beside the list.
+    /// </summary>
+    public Benchmark AddBenchmark(string relativePath, string help = null)
+    {
+        var b = new Benchmark(Path.GetFullPath(PathOf(relativePath)), Mod, help);
+        GameBenchmarks.Instance.Added.Add(b);
+        return b;
+    }
+
+    /// <summary>
+    /// A setting of the mod's that a benchmark may weigh: it is turned off and on again while the benchmark plays, and the results tell
+    /// what it costs and advise to turn it off where the device needs it. For what only changes the picture (grass, rain, shadows):
+    /// one that changes how the game plays would make Link leave the recorded path. It is not a line of the options: the mod shows it in
+    /// its menu as ever. A setting that is in the mod's <see cref="ModMenu"/> needs no code: it is chosen in the game (Options, System,
+    /// Benchmark, For mod makers).
+    /// <code>
+    /// ctx.AddBenchmarkSetting("Standing grass", () =&gt; ctx.Settings.Get("Grass", true), v =&gt; ctx.Settings.Set("Grass", v));
+    /// </code>
+    /// </summary>
+    /// <param name="name">Its name in the mod's menu.</param>
+    /// <param name="get">Is it on?</param>
+    /// <param name="set">Turns it on or off, at once; called again and again. What goes to <see cref="Settings"/> meanwhile is not written.</param>
+    /// <param name="enabled">False while it has no effect (another setting it needs is off); null: always.</param>
+    public void AddBenchmarkSetting(string name, Func<bool> get, Action<bool> set, Func<bool> enabled = null)
+    {
+        ArgumentNullException.ThrowIfNull(get);
+        ArgumentNullException.ThrowIfNull(set);
+        AddBenchmarkSetting(name, new[] { "Off", "On" }, () => get() ? 1 : 0, v => set(v != 0), 0, enabled);
+    }
+
+    /// <summary>The same for a setting with several choices, weighed against <paramref name="lightest"/>, the one that costs the least.</summary>
+    /// <param name="get">The choice now, its number in <paramref name="choices"/>.</param>
+    public void AddBenchmarkSetting(string name, string[] choices, Func<int> get, Action<int> set, int lightest = 0, Func<bool> enabled = null)
+    {
+        ArgumentException.ThrowIfNullOrEmpty(name);
+        ArgumentNullException.ThrowIfNull(get);
+        ArgumentNullException.ThrowIfNull(set);
+        if (choices == null || choices.Length < 2)
+            throw new ArgumentException("A setting to weigh needs two choices at least", nameof(choices));
+        ArgumentOutOfRangeException.ThrowIfNegative(lightest);
+        ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(lightest, choices.Length);
+        var line = Weighed(name, name, choices, get, set, enabled);
+        if (GameBenchmarks.Instance.Given.Exists(w => w.Line.Key == line.Key))
+            throw new ArgumentException($"the setting '{name}' is there already", nameof(name));
+        GameBenchmarks.Instance.Given.Add((Mod, line, lightest));
+    }
+
+    // One a benchmark can read and change (path: what tells it from the mod's others).
+    internal Presentation.Settings.Setting Weighed(string path, string name, string[] choices, Func<int> get, Action<int> set, Func<bool> enabled) => new()
+    {
+        Key = $"mod:{Mod.Id}.{path}", Label = name, Group = Mod.Name, Choices = choices,
+        Get = () => Math.Clamp(Safe(name, get, 0), 0, choices.Length - 1),
+        Set = v => Safe(name, () => { set(v); return 0; }, 0),
+        Applies = enabled == null ? null : () => Safe(name, enabled, false),
+    };
+
+    // (a mod's own code: what it throws is told in the mods' log, and stops nothing)
+    private T Safe<T>(string label, Func<T> f, T otherwise)
+    {
+        try { return f(); }
+        catch (Exception ex)
+        {
+            ModLog.Error(Mod, $"option '{label}'", ex);
+            return otherwise;
+        }
+    }
+
+    /// <summary>
     /// Adds an entry to the mod's page (the options' MODS tab, title screen and in game). Choosing it pauses the
     /// game and shows the screen <paramref name="open"/> returns, until that screen closes itself.
     /// </summary>
@@ -228,19 +298,9 @@ public sealed class ModContext
         AddOption(new Presentation.Settings.Setting
         {
             Choices = choices,
-            Get = () => Math.Clamp(Safe(get, 0), 0, choices.Length - 1),
-            Set = v => Safe(() => { set(v); return 0; }, 0),
+            Get = () => Math.Clamp(Safe(label, get, 0), 0, choices.Length - 1),
+            Set = v => Safe(label, () => { set(v); return 0; }, 0),
         }, page, label, help);
-
-        T Safe<T>(Func<T> f, T otherwise)
-        {
-            try { return f(); }
-            catch (Exception ex)
-            {
-                ModLog.Error(Mod, $"option '{label}'", ex);
-                return otherwise;
-            }
-        }
     }
 
     /// <summary>A line of the mod's in one of the options' pages, changed there: off or on.</summary>
@@ -373,7 +433,33 @@ public sealed class ModSettings : ModValues
 {
     private readonly string _path;
     internal ModSettings(string path) { _path = path; Read(path); }
-    private protected override void Changed() => Write(_path);
+
+    private static HashSet<ModSettings> s_held;   // changed since (Hold)
+
+    private protected override void Changed()
+    {
+        if (s_held != null)
+            s_held.Add(this);
+        else
+            Write(_path);
+    }
+
+    /// <summary>
+    /// While others than the player's are tried (a benchmark), nothing is written: a program stopped meanwhile starts with the player's
+    /// own. Then what was changed is, as it is by then.
+    /// </summary>
+    internal static void Hold(bool on)
+    {
+        if (on)
+        {
+            s_held ??= new();
+            return;
+        }
+        var changed = s_held;
+        s_held = null;
+        foreach (var s in changed ?? new())
+            s.Write(s._path);
+    }
 }
 
 /// <summary>A mod's data for the game file played (saves/mods/ModId/fileN.json), written when the game saves it.</summary>
