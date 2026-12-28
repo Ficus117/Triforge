@@ -1,6 +1,5 @@
-# Once only: this branch takes over the trial app's signing key from the branch that built it before. GitHub keeps the
-# key in a cache that only the branch that saved it can read, so the old branch sends it encrypted. Step 1: a key pair for that;
-# the private half stays in this branch's own cache.
+# Once only: this branch takes over the trial app's signing key from the branch that built it before. Step 2: the key comes in
+# encrypted (run 52265230416), is compared with the app of run 52260396780, and goes into this branch's own cache.
 name: Trial key handover
 on:
   push:
@@ -8,22 +7,48 @@ on:
     paths: [.github/workflows/trial-key.yml]
 permissions:
   contents: read
+  actions: write
+env:
+  CERTIFICATE: 12904a72b2137c75c26de2dcbbc8698ec8517d97d2ce1d70d19375b94c961168
 jobs:
-  pair:
+  receive:
     runs-on: windows-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     defaults:
       run:
         shell: bash
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
     steps:
-      - name: The key pair
-        env:
-          MSYS_NO_PATHCONV: 1
-        run: |
-          mkdir handover
-          openssl req -x509 -newkey rsa:4096 -nodes -keyout handover/private.pem -out handover/public.pem -days 2 -subj "/CN=trial-key-handover" 2>/dev/null
-          cat handover/public.pem
-      - uses: actions/cache/save@v4
+      - uses: actions/cache/restore@v4
         with:
           path: handover
           key: trial-key-handover
+          fail-on-cache-miss: true
+      - name: The key, decrypted
+        run: |
+          set -euo pipefail
+          gh run download 52265230416 -n trial-key-encrypted -D in
+          echo "8494953789f2d7543a678efb0b91bc3b8ff09cd748d8831e7363d7de270eee98 *in/trial-key.cms" | sha256sum -c
+          to="$HOME/AppData/Local/Xamarin/Mono for Android"; mkdir -p "$to"
+          openssl cms -decrypt -binary -inform DER -in in/trial-key.cms -recip handover/public.pem -inkey handover/private.pem -out "$to/debug.keystore"
+          got=$("$(cygpath "$JAVA_HOME_21_X64")/bin/keytool" -list -v -keystore "$to/debug.keystore" -storepass android | sed -n 's/.*SHA256: //p' | tr -d ':\r' | tr A-F a-f)
+          echo "The key's certificate:     $got"; [ "$got" = "$CERTIFICATE" ]
+      - name: The same certificate as the app of run 52260396780
+        run: |
+          set -euo pipefail
+          gh run download 52260396780 -n Triforge-Trial -D app
+          signer=$(ls -d "$(cygpath "$ANDROID_HOME")"/build-tools/*/apksigner.bat | sort -V | tail -1)
+          apk=$(find app -name '*.apk'); echo "$apk"
+          got=$("$signer" verify --print-certs "$apk" | sed -n 's/.*certificate SHA-256 digest: //p' | tr -d '\r' | sort -u)
+          echo "That app's certificate:    $got"; [ "$got" = "$CERTIFICATE" ]
+      - uses: actions/cache/save@v4
+        with:
+          path: ~/AppData/Local/Xamarin/Mono for Android/debug.keystore
+          key: android-trial-key
+      - name: The temporary copies go (the key pair, the encrypted file)
+        run: |
+          gh api -X DELETE "repos/$GH_REPO/actions/caches?key=trial-key-handover&ref=refs/heads/trial-apk" -q '.total_count'
+          gh api -X DELETE "repos/$GH_REPO/actions/artifacts/18037346753"
+          echo "This branch's caches:"; gh api "repos/$GH_REPO/actions/caches?ref=refs/heads/trial-apk" -q '.actions_caches[].key'
