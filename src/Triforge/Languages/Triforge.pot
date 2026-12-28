@@ -5523,6 +5523,14 @@ msgstr ""
 msgid "While choosing where the bird flies Link with the flute, pressing X cancels the trip and leaves Link where he was."
 msgstr ""
 
+#. the options, tab GAME FILE, "Automatic translation"
+msgid "Automatic translation"
+msgstr ""
+
+#. the options, tab GAME FILE, "Automatic translation"
+msgid "Once Link has the Book of Mudora, press A to read the ancient Hylian texts, whatever item he has equipped. It works just as if he used the book: the Desert Palace opens, and the tablets of Ether and Bombos give their magic if he has the Master Sword. In the original game, the book must be equipped."
+msgstr ""
+
 #. the options, tab GAME FILE, "Achievements"
 msgid "Achievements are unlocked as this game file is played: the game's own and those of the mods. Each game file has its own. Off, nothing is unlocked and nothing pops up. They are listed in the pause menu."
 msgstr ""

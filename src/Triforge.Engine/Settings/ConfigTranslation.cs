@@ -117,5 +117,6 @@ public static class ConfigTranslation
         ("Features", "MiscBugFixes", B(o.BugFixes)),
         ("Features", "GameChangingBugFixes", B(o.GameChangingBugFixes)),
         ("Features", "CancelBirdTravel", B(o.CancelBirdTravel)),
+        ("Features", "AutomaticTranslation", B(o.AutomaticTranslation)),
     };
 }

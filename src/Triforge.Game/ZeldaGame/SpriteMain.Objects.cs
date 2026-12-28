@@ -793,7 +793,7 @@ public static partial class SpriteMain
         if ((filtered_joypad_H & 0x80) != 0 && GearStory.Sword == 2)
             return;
         int j = 1;
-        bool doAction = hud_cur_item == kHudItem_BookMudora && (filtered_joypad_H & 0x40) != 0;
+        bool doAction = hud_cur_item == kHudItem_BookMudora && (filtered_joypad_H & 0x40) != 0 || AutomaticTranslation.Reads(k);   // port: A too
         if (!doAction)
         {
             j = 0;
@@ -824,7 +824,7 @@ public static partial class SpriteMain
         if ((filtered_joypad_H & 0x80) != 0 && GearStory.Sword == 2)
             return;
         int j = 1;
-        bool doAction = hud_cur_item == kHudItem_BookMudora && (filtered_joypad_H & 0x40) != 0;
+        bool doAction = hud_cur_item == kHudItem_BookMudora && (filtered_joypad_H & 0x40) != 0 || AutomaticTranslation.Reads(k);   // port: A too
         if (!doAction)
         {
             j = 0;
@@ -2980,7 +2980,7 @@ public static partial class SpriteMain
         if (OpenWorld.AreaOf(k) != 48)
         {
             if (link_direction_facing != 0 || !Sprite.Sprite_CheckDamageToLink_same_layer(k)) return;
-            if (hud_cur_item == 15 && (filtered_joypad_H & 0x40) != 0) // kHudItem_BookMudora
+            if (hud_cur_item == 15 && (filtered_joypad_H & 0x40) != 0 || AutomaticTranslation.Reads(k)) // kHudItem_BookMudora (port: A too)
             {
                 player_handler_timer = 0;
                 link_position_mode = 32;
@@ -2996,7 +2996,10 @@ public static partial class SpriteMain
         else
         {
             if (link_direction_facing != 0 || !Sprite.Sprite_CheckDamageToLink_same_layer(k)) return;
-            if (hud_cur_item == 15 && (filtered_joypad_H & 0x40) != 0)
+            bool reads = AutomaticTranslation.Reads(k);   // port: A too
+            if (reads && byte_7E02F0 != 0)
+                Sprite.Sprite_ShowMessageUnconditional(0xbd);   // port: the way is open: he reads it, with no other prayer
+            else if (hud_cur_item == 15 && (filtered_joypad_H & 0x40) != 0 || reads)
             {
                 player_handler_timer = 0;
                 link_position_mode = 32;

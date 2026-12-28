@@ -984,6 +984,8 @@ public class Config
                 return ParseBoolBit(value, ref g_config.Features0, Features.kFeatures0_GameChangingBugFixes);
             else if (Util.StringEqualsNoCase(key, "CancelBirdTravel"))
                 return ParseBoolBit(value, ref g_config.Features0, Features.kFeatures0_CancelBirdTravel);
+            else if (Util.StringEqualsNoCase(key, "AutomaticTranslation"))
+                return ParseBoolBit(value, ref g_config.Features0, Features.kFeatures0_AutomaticTranslation);
         }
         else if (section == 6)
         {

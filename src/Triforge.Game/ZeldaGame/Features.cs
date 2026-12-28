@@ -52,6 +52,7 @@ public enum Features0 : uint
     PondBigGifts = 1048576,        // port-only (not in zelda3)
     PotsWithFirstSword = 2097152,  // port-only (not in zelda3)
     ItemLine = 4194304,            // port-only (not in zelda3)
+    AutomaticTranslation = 8388608, // port-only (not in zelda3)
 }
 
 /// <summary>
@@ -94,6 +95,9 @@ public static class Features
     // Port-only, not in zelda3: with SwitchLR, L or R kept down shows the items in a line, to choose from
     // (Extensions/Hud_ItemLine.cs).
     public const uint kFeatures0_ItemLine = 4194304;
+    // Port-only, not in zelda3: once Link has the Book of Mudora, A reads the ancient texts as the book on Y does
+    // (Extensions/AutomaticTranslation.cs).
+    public const uint kFeatures0_AutomaticTranslation = 8388608;
 
     public static uint g_wanted_zelda_features;
 

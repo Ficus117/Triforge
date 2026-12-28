@@ -272,6 +272,8 @@ public sealed class GameFileOptions
     public bool BugFixes { get; set; }
     public bool GameChangingBugFixes { get; set; }
     public bool CancelBirdTravel { get; set; }
+    /// <summary>Once Link has the Book of Mudora, A reads the ancient texts without the book on Y.</summary>
+    public bool AutomaticTranslation { get; set; }
     /// <summary>The world map shows only the places Link has been to (Host/Rendering/WorldMapArt).</summary>
     public bool MapFog { get; set; }
     /// <summary>The achievements of the game file (Achievements/AchievementBook): unlocked as it is played.</summary>

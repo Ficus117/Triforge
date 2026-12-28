@@ -127,7 +127,7 @@ internal static class GameSettings
     {
         (GameFileTab, "This game file", new[] { "PlayTime", "Achievements" }),
         (GameFileTab, "Items and buttons", new[] { "ItemSwitchLR", "ItemLine", "ItemSwitchLRLimit", "ShowLRItems", "TurnWhileDashing", "CollectItemsWithSword",
-            "BreakPotsWithSword", "BreakPotsWithFirstSword", "MoreActiveBombs", "CarryMoreRupees", "CancelBirdTravel" }),
+            "BreakPotsWithSword", "BreakPotsWithFirstSword", "MoreActiveBombs", "CarryMoreRupees", "CancelBirdTravel", "AutomaticTranslation" }),
         (GameFileTab, "The world", new[] { "OpenWorld", "MapFog", "MirrorToDarkworld", "MushroomOnce", "PondBigGifts" }),
         (GameFileTab, "On the screen", new[] { "ShowMaxItemsInYellow", "CarriedObjectsOnTop", "DisableLowHealthBeep" }),
         (GameFileTab, "Bug fixes", new[] { "MiscBugFixes", "GameChangingBugFixes" }),
@@ -369,6 +369,8 @@ internal static class GameSettings
             "The world map shows only the places Link has been to. The rest stays under the clouds on the Real world map, and is not drawn yet on the Parchment. The places count from the start of the game file."),
         FileOption("CancelBirdTravel", "Cancel the bird's flight", Features.kFeatures0_CancelBirdTravel, o => o.CancelBirdTravel, (o, v) => o.CancelBirdTravel = v,
             "While choosing where the bird flies Link with the flute, pressing X cancels the trip and leaves Link where he was."),
+        FileOption("AutomaticTranslation", "Automatic translation", Features.kFeatures0_AutomaticTranslation, o => o.AutomaticTranslation, (o, v) => o.AutomaticTranslation = v,
+            "Once Link has the Book of Mudora, press A to read the ancient Hylian texts, whatever item he has equipped. It works just as if he used the book: the Desert Palace opens, and the tablets of Ether and Bombos give their magic if he has the Master Sword. In the original game, the book must be equipped."),
         Kept(FileOption("Achievements", "Achievements", 0, o => o.Achievements, (o, v) => o.Achievements = v,
             "Achievements are unlocked as this game file is played: the game's own and those of the mods. Each game file has its own. Off, nothing is unlocked and nothing pops up. They are listed in the pause menu.")),
         FileOption("MiscBugFixes", "Bug fixes", Features.kFeatures0_MiscBugFixes, o => o.BugFixes, (o, v) => o.BugFixes = v,
