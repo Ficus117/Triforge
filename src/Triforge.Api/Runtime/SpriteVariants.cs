@@ -149,6 +149,7 @@ internal static class SpriteVariants
             if (w.Look != null) normal.Look = w.Look;
             if (w.Scale != null) normal.Scale = w.Scale;
         }
+        if (w.Material != null && ActorTable.At(k) is { } materialActor) materialActor.Material=w.Material;
         if (w.Traits.Count > 0) ActorTable.At(k)?.Traits.Add(w.Traits.Where(t => t != null).ToArray());
     }
 }

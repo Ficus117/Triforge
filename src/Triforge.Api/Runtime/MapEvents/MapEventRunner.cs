@@ -705,7 +705,7 @@ internal sealed partial class MapEventRunner
                     (moved.X, moved.Y) = at;
                     if (!st.FixedFacing) st.Facing = faced;
                 }
-                (l.Slot, l.Type, l.Age) = native && l.Sprite != null ? (l.Sprite.Slot, p.Sprite, 0) : (-1, -1, 0);
+                (l.Slot, l.Type, l.Age) = native && l.Sprite != null ? (l.Sprite.Slot, (int)l.Sprite.GameType, 0) : (-1, -1, 0);
                 if (Trace) Game.Log.Write("Events", $"Event {l.Event.Name}: look 0x{p.Sprite:X2} put, slot {l.Sprite?.Slot} (map {_map}, frame {Game.Memory.frame_counter})");
             }
             catch (Exception ex) { Game.Log.Error("Events", $"Event {l.Event.Name}: its look: {ex.Message}"); }
@@ -770,7 +770,7 @@ internal sealed partial class MapEventRunner
         if (Game.Memory.sprite_type[k] != l.Type && Game.Memory.sprite_state[k] == 0)
         {
             var (ox, oy) = Origin(l.Event.Map);
-            l.Sprite = EventActorType.Put(l.Type, l.Page, ox + l.Event.X * 16, oy + l.Event.Y * 16);
+            l.Sprite = EventActorType.Put(l.Page.Sprite, l.Page, ox + l.Event.X * 16, oy + l.Event.Y * 16);
             l.Slot = -1;
             Game.Log.Write("Events", $"Event {l.Event.Name}: sprite 0x{l.Type:X2} gone as the game set it up: its own figure instead");
         }

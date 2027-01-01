@@ -224,6 +224,29 @@ internal static partial class SelfTest
             EnemyAttackPlan One(EnemyAttackPhase p) => new() { Loops = 1, Range = 0, Phases = new() { p } };
             EventCommand Play(EnemyAttackPlan plan, bool wait = false) => new("enemyplan", plan.ToJson(), 2, wait ? 1 : 0);
             EventCommand Stop() => new("enemyplanstop", "", 2);
+            Check(EntityShader.Problem("rgb(b,g,r)")==null&&new EntityMaterial{Shader="rgb(b,g,r)"}.Preview(0xff0000ff)==0xffff0000,
+                "safe shader swaps channels on opaque source pixels");
+            Check(EntityShader.Problem("System.IO.File.Delete()")!=null&&EntityShader.Problem("rgb(r,g)")!=null&&
+                new EntityMaterial{Shader="rgb(b,g,r)"}.Preview(0)==0,"unsafe or malformed shader rejected and empty pixels remain transparent");
+            Check(Triforge.Editor.Controls.PixelCanvas.CompositeChecker(0x800000ff,0xff000000)==0xff000080,"preview checker composites partial alpha instead of thresholding");
+            var material=new EntityMaterial{Opacity=40,Hue=120,Saturation=0};
+            Check(material.Preview(0)==0 && material.Preview(0xff0000ff)==0x6600ff00 &&
+                material.Preview(0x800000ff)>>24==51,"entity material uses a transparent mask and hue/opacity on the same source pixels");
+            actor.Material=material;Frame(3);
+            Check(actor.IsAlive && actor.ActiveLook==null && ZeldaRtl.Env.ppu.extObjs.Any(o=>o.Style is {Opacity:>=0.399f and <=0.401f}),"native enemy is captured and rendered through material opacity");
+            Capture("entity-native-material");
+            var nativeMaterial=actor.Material;
+            Run(new EventCommand("enemymaterial","",2,65,0,-100,10,0,2,70));
+            Check(actor.Material is {Opacity:65,Saturation:-100,Effect:EntityPixelEffect.Spectral},"event applies masked material independently of native palette");
+            Run(new EventCommand("enemymaterial","",2,-1));
+            Check(actor.Material==nativeMaterial,"material restore preserves previous API setting");
+            var imported=new Look(new ModImage(2,2,new uint[]{0xff0000ff,0x400000ff,0,0x800000ff}));
+            actor.Look=imported;actor.Scale=2;Frame(2);
+            Check(ZeldaRtl.Env.ppu.extObjs.Any(o=>o.Style is {Opacity:>=0.399f and <=0.401f} && o.Image.Alpha!=null && o.Image.Alpha.Contains((byte)64) && o.Image.Alpha.Contains((byte)0)),
+                "custom image alpha survives scaling, color grading and opacity");
+            Capture("entity-imported-material");
+            actor.Look=look;actor.Scale=null;actor.Material=null;
+            Check(actor.ActiveMaterial==null && !actor.HasMaterial,"clearing material restores unchanged native rendering");
             var palettes=Game.Graphics.SpritePalettes;
             int row=palettes.Of(actor.GameType);
             palettes.SetColors(actor,row,new[]{31});
@@ -412,12 +435,15 @@ internal static partial class SelfTest
             runner.Use(new EventBook { Events =
             {
                 new() { Id=1, Name="Borrowed behavior controller", Map="area:2C", Pages=new(){controller} },
-                new() { Id=2, Name="Stalfos soldier", Map="area:2C", X=16,Y=24, Pages=new(){new(){Trigger=EventTrigger.Call,Sprite=(int)EnemyId.GreenSwordSoldier,EnemyVariant=993,GameBehavior=true} } },
+                new() { Id=2, Name="Stalfos soldier", Map="area:2C", X=16,Y=24, Pages=new(){new(){Trigger=EventTrigger.Call,Sprite=(int)EnemyId.GreenSwordSoldier,EnemyVariant=993,GameBehavior=true,Material=new EntityMaterial{Opacity=70,Shader="rgb(b,g,r)"}} } },
+                new() { Id=3, Name="Ghost NPC", Map="area:2C", X=15,Y=24, Pages=new(){new(){Trigger=EventTrigger.Call,Sprite=(int)SpriteId.KakarikoAdult,GameBehavior=false,Material=new EntityMaterial{Opacity=45}} } },
             }}); Frame(12);
             actor=runner.LookOf(2);
             Check(actor is { IsAlive:true, GameType:SpriteId.Stalfos, Health:40, Scale:1.25 } &&
                 SpriteVariant.Of(actor)==borrowed && actor.ActiveLook is EnemySkinLook { Source:SpriteId.GreenSwordSoldier } &&
                 actor.Behavior==null,"event variant initializes actual Stalfos AI and keeps soldier look and custom numbers");
+            Check(actor.Material is {Opacity:70,Shader:"rgb(b,g,r)"} && runner.LookOf(3)?.Material is {Opacity:45},
+                "native and scripted NPC event pages have independent materials");
             Check(palettes.ColorsSet(actor,palettes.Of(actor.GameType))?.All(c=>c==0x3e0)==true,"borrowed look receives independent variant palette");
             int startX=actor.X,startY=actor.Y, startZ=actor.Z;
             bool moved=false; for(int i=0;i<100;i++){Frame();if(actor.X!=startX||actor.Y!=startY||actor.Z!=startZ)moved=true;}
@@ -446,11 +472,11 @@ internal static partial class SelfTest
                 (SpriteId.Octorok,SpriteId.Buzzblob), (SpriteId.GreenSwordSoldier,SpriteId.Raven),
                 (SpriteId.Gibdo,SpriteId.Kodongo) })
             {
-                var mix = new SpriteVariant(appearance) { BehaviorType=donor, Health=60 };
+                var mix = new SpriteVariant(appearance) { BehaviorType=donor, Health=60, Material=material };
                 var actual = mix.Spawn(Game.Link.X+32, Game.Link.Y+16, a=>a.Floor=Game.Link.Floor);
                 Frame(8);
                 Check(actual is {IsAlive:true} && actual.GameType==donor && SpriteVariant.Of(actual)==mix
-                    && actual.ActiveLook is EnemySkinLook skin && skin.Source==appearance && skin.HasPictures,
+                    && actual.Material==material && actual.ActiveLook is EnemySkinLook skin && skin.Source==appearance && skin.HasPictures,
                     $"{appearance} can borrow {donor} while retaining its real appearance");
                 Frame(24);
                 Check(actual.Exists && actual.GameType==donor,$"{appearance} with {donor} AI runs safely");

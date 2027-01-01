@@ -21,6 +21,13 @@ public abstract class ActorType
     private IBehavior _behavior;
     private ILook _look;
 
+    private EntityMaterial _material;
+    /// <summary>Material inherited by actors of this type unless they have their own.</summary>
+    public EntityMaterial Material
+    {
+        get => _material;
+        set { _material=value?.Clean(); LookRunner.Install(); }
+    }
     private double _scale = 1;
 
     /// <summary>

@@ -21,10 +21,10 @@ internal sealed partial class MapEventRunner
     private Api.Sprite SpawnNativeEventActor(Live live, EventPage page, int x, int y)
     {
         var variant = page.EnemyVariant > 0 ? SpriteVariant.Find(page.EnemyVariant) : null;
-        if (variant?.Base == (SpriteId)page.Sprite) return variant.Spawn(x, y);
+        if (variant?.Base == (SpriteId)page.Sprite) return variant.Spawn(x, y,actor=>{if(page.Material!=null)actor.Material=page.Material;});
         if (page.EnemyVariant > 0)
             Game.Log.Write("Enemies", $"Event {live.Event.Name}: enemy variant {page.EnemyVariant} is missing or has a different base enemy.");
-        return Game.Sprites[(SpriteId)page.Sprite].Spawn(x, y, actor => OwnGraphics.GivePlacedActor(actor));
+        return Game.Sprites[(SpriteId)page.Sprite].Spawn(x,y,actor=>{OwnGraphics.GivePlacedActor(actor);if(page.Material!=null)actor.Material=page.Material;});
     }
 
     private void EnemyDefaultsFrame()

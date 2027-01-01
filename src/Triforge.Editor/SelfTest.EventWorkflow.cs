@@ -104,6 +104,30 @@ internal static partial class SelfTest
         Pump(w.EditEvent(w.OpenEvents.Single(e => e.Source is ScriptRef r && r.Id == id))); Settle(); w.TestEventWindow = null;
         Check(w.BookModel.ToJson() == created, "inspecting state pages does not change saved commands");
         Check(w.Save() && EventBook.Beside(w.DataPath).ToJson() == created, "new events survive saving and reloading");
+        var personEvent=w.BookModel.Events.Last();
+        int personId=personEvent.Id;
+        w.TestEventWindow=win=>
+        {
+            win.Show();Settle();
+            win.GetVisualDescendants().OfType<Expander>().Single(e=>e.Name=="EventMaterial").IsExpanded=true;Settle();
+            var toggle=win.GetVisualDescendants().OfType<CheckBox>().Single(b=>b.Content as string=="Override material for this page");
+            toggle.IsChecked=true;Settle();
+            win.GetVisualDescendants().OfType<NumericUpDown>().Single(c=>c.Name=="EventMaterialOpacity").Value=35;
+            win.GetVisualDescendants().OfType<NumericUpDown>().Single(c=>c.Name=="EventMaterialHue").Value=120;
+            var shaderBox=win.GetVisualDescendants().OfType<Expander>().Single(e=>e.Header as string=="Optional pixel shader");
+            shaderBox.IsExpanded=true;Settle();
+            var code=win.GetVisualDescendants().OfType<TextBox>().Single(c=>c.Name=="EventMaterialShader");
+            var apply=win.GetVisualDescendants().OfType<Button>().Single(c=>c.Name=="EventMaterialShaderApply");
+            code.Text="garbage()";Settle();Check(!apply.IsEnabled,"invalid shader cannot be applied");
+            code.Text="rgb(b,g,r)";Settle();Click(apply);
+            Check(w.BookModel.Events.Single(e=>e.Id==personId).Pages[0].Material is {Opacity:35,Hue:120,Shader:"rgb(b,g,r)"},
+                "event panel edits independent page material and validates shader");
+            code.BringIntoView();Settle();Snap(win,Path.Combine(folder,"event-material-shader.png"));
+            win.TestOk();
+        };
+        Pump(w.EditEvent(w.OpenEvents.Single(e=>e.Source is ScriptRef r&&r.Id==personId)));Settle();w.TestEventWindow=null;
+        Check(w.Save()&&EventBook.Beside(w.DataPath).Events.Single(e=>e.Id==personId).Pages[0].Material is {Opacity:35,Shader:"rgb(b,g,r)"}
+            && EventBook.Beside(w.DataPath).Events.Single(e=>e.Id==id).Pages.All(p=>p.Material==null),"event material persists without altering another event");
         Snap(w, Path.Combine(folder, "map-event-workflow.png"));
         log($"Event workflow: {count} passed");
     }

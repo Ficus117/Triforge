@@ -208,6 +208,10 @@ public sealed partial class MainWindow
         // the left: conditions, look, start
         var left = new StackPanel { Spacing = 12 };
         left.Children.Add(EventDisclosure("EventAppearance", EventAppearanceHeading(page), GraphicOf(w, ev, page), false));
+        left.Children.Add(EventDisclosure("EventMaterial",new StackPanel {Spacing=3,Children={
+            new TextBlock{Text="Entity material",FontWeight=FontWeight.SemiBold},
+            EventWindow.Note(page.Material==null?"Inherits its database appearance":"Custom material for this page")
+        }},EventMaterialPanel(w,page),page.Material!=null));
         left.Children.Add(EventEnemyCombatCard(w, page));
         var start = new StackPanel { Spacing = 6 };
         start.Children.Add(w.Choice(kTriggers, (int)page.Trigger, v => page.Trigger = (EventTrigger)v, true));
@@ -340,6 +344,54 @@ public sealed partial class MainWindow
             EventWindow.Row("Movement", move), routeRow, EventWindow.Row("Speed", speed), EventWindow.Row("Priority", priority), through, stepping, fixedFacing } };
     }
 
+    private Control EventMaterialPanel(EventWindow w,EventPage page)
+    {
+        var panel=new StackPanel{Spacing=7};
+        var img=new Image{Name="EventMaterialPreview",Width=96,Height=96,Stretch=Stretch.Uniform};
+        RenderOptions.SetBitmapInterpolationMode(img,Avalonia.Media.Imaging.BitmapInterpolationMode.None);
+        panel.Children.Add(new Border{Height=80,Background=Ui.Deep,Child=img});
+        img.Width=72;img.Height=72;
+        int request=0;
+        async void Refresh()
+        {
+            int id=++request;
+            var bitmap=await PageSpritePreview(page);
+            if(id==request)img.Source=bitmap;
+        }
+        var inherited=VariantOf(page.EnemyVariant)?.Material;
+        EntityMaterial Current()=>page.Material??inherited??new EntityMaterial();
+        panel.Children.Add(w.Check("Override material for this page",page.Material!=null,v=>
+        {page.Material=v?Current():null;w.Rebuild();}));
+        if(page.Material==null){panel.Children.Add(EventWindow.Note("Enable to change this event without changing its enemy or NPC definition."));Refresh();return panel;}
+        void Change(EntityMaterial m){page.Material=m.Clean();Refresh();}
+        var fields=new WrapPanel();panel.Children.Add(fields);
+        void Field(string id,string label,int min,int max,Func<EntityMaterial,int> read,Func<EntityMaterial,int,EntityMaterial> write)
+        {
+            var field=w.Number(read(Current()),min,max,value=>Change(write(Current(),value)));
+            field.Name="EventMaterial"+id;
+            fields.Children.Add(new StackPanel{Width=168,Margin=new Thickness(0,0,7,3),Spacing=2,Children={new TextBlock{Text=label,FontSize=12},field}});
+        }
+        Field("Opacity","Opacity (%)",0,100,m=>m.Opacity,(m,v)=>m with{Opacity=v});
+        Field("Hue","Hue (degrees)",-360,360,m=>m.Hue,(m,v)=>m with{Hue=v});
+        Field("Saturation","Saturation (%)",-100,100,m=>m.Saturation,(m,v)=>m with{Saturation=v});
+        Field("Contrast","Contrast (%)",-100,100,m=>m.Contrast,(m,v)=>m with{Contrast=v});
+        Field("Brightness","Brightness (%)",-100,100,m=>m.Brightness,(m,v)=>m with{Brightness=v});
+        var effect=w.Choice(new[]{(0,"None"),(1,"Pulse light"),(2,"Spectral blue"),(3,"White silhouette")},(int)Current().Effect,v=>Change(Current() with{Effect=(EntityPixelEffect)v}));
+        effect.Name="EventMaterialEffect";panel.Children.Add(EventWindow.Row("Masked effect",effect));
+        Field("Strength","Effect strength (%)",0,100,m=>m.Strength,(m,v)=>m with{Strength=v});
+        var shader=new TextBox{Name="EventMaterialShader",Text=Current().Shader??"",AcceptsReturn=true,MinHeight=65,TextWrapping=TextWrapping.Wrap,
+            FontFamily=new FontFamily("Consolas"),Watermark="rgb(r, g, b)"};
+        var validity=EventWindow.Note("");
+        var apply=EventWindow.Action("Apply shader",()=>{if(EntityShader.Problem(shader.Text)==null)Change(Current() with{Shader=shader.Text??""});});
+        apply.Name="EventMaterialShaderApply";
+        void Validate(){var error=EntityShader.Problem(shader.Text);validity.Text=error??"Use r, g, b, time (0–1), sin, cos, mix, clamp. Example: rgb(b, g, r)";apply.IsEnabled=error==null;}
+        shader.TextChanged+=(_,_)=>Validate();Validate();
+        panel.Children.Add(new Expander{Header="Optional pixel shader",IsExpanded=!string.IsNullOrWhiteSpace(Current().Shader),Content=new StackPanel{Spacing=6,Children={shader,validity,apply}}});
+        panel.Children.Add(EventWindow.Action("Reset to inherited material",()=>{page.Material=null;w.Rebuild();}));
+        panel.Children.Add(EventWindow.Note("Still preview. Test draft shows time-based effects in motion."));
+        Refresh();return panel;
+    }
+
     private readonly Dictionary<int, Avalonia.Media.Imaging.WriteableBitmap> _spritePictures = new();
 
     /// <summary>A game sprite's picture as the game draws it (its first frame), made once; null when the game has none.</summary>
@@ -385,11 +437,29 @@ public sealed partial class MainWindow
     {
         var (sprite, variant) = EventSprite(ev);
         if (sprite < 0) return null;
+        if(ev.Source is ScriptRef r && Script(r.Id) is {Pages.Count:>0} script && script.Pages[0].Material is {} material)
+        {
+            var key=(sprite,variant,material);
+            if(_eventMaterialPreviews.TryGetValue(key,out var rendered))return rendered;
+            if(_eventMaterialPending.Add(key))_ = MaterialThenMarks(key);
+            return null;
+        }
         if (_spritePreviews.TryGetValue((sprite, variant), out var bmp)) return bmp;
         _ = PictureThenMarks(sprite, variant);
         return null;
     }
 
+    private readonly Dictionary<(int Sprite,int Variant,EntityMaterial Material),Avalonia.Media.Imaging.WriteableBitmap> _eventMaterialPreviews=new();
+    private readonly HashSet<(int Sprite,int Variant,EntityMaterial Material)> _eventMaterialPending=new();
+    private async Task MaterialThenMarks((int Sprite,int Variant,EntityMaterial Material) key)
+    {
+        int generation=_spritePreviewGeneration;
+        var result=await ReadSpritePreview(key.Sprite,key.Variant,generation,key.Material,false);
+        _eventMaterialPending.Remove(key);
+        if(generation!=_spritePreviewGeneration)return;
+        if(_eventMaterialPreviews.Count>256)_eventMaterialPreviews.Clear();
+        _eventMaterialPreviews[key]=result;ShowMarkers();
+    }
     private async Task PictureThenMarks(int sprite, int variant)
     {
         if (!_picturesAsked.Add((sprite, variant))) return;

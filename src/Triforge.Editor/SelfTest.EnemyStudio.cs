@@ -84,6 +84,18 @@ internal static partial class SelfTest
                 && Triforge.Api.SpriteVariant.CanBorrowBehavior(Triforge.Api.SpriteId.Raven,Triforge.Api.SpriteId.Wizzrobe),
                 "non-soldier appearance and expanded native donor choices");
             Pump(win.ChooseSprite(Copy())); Settle(); win.TestDetailTab("Enemy Studio"); Settle();
+            Field<NumericUpDown>("MaterialOpacity").Value=55;
+            Field<NumericUpDown>("MaterialHue").Value=120;
+            Field<ComboBox>("MaterialEffect").SelectedIndex=(int)Triforge.Api.EntityPixelEffect.Spectral;
+            Settle();win.Checkpoint();
+            Check(Copy().Material is {Opacity:55,Hue:120,Effect:Triforge.Api.EntityPixelEffect.Spectral} && Original().Material==null,"material edits only the variant");
+            Pump(win.Undo());Settle();
+            Check(Copy().Material is {Opacity:55,Hue:120,Effect:Triforge.Api.EntityPixelEffect.None},"material effect undo");
+            Pump(win.Redo());Settle();
+            Check(Copy().Material?.Effect==Triforge.Api.EntityPixelEffect.Spectral,"material effect redo");
+            Pump(win.ChooseSprite(Copy()));Settle();win.TestDetailTab("Enemy Studio");Settle();
+            Field<NumericUpDown>("MaterialOpacity").BringIntoView();Settle();
+            Snap(win,Path.Combine(folder,"entity-material.png"));
             Snap(win, Path.Combine(folder, "enemy-studio.png"));
             Field<CheckBox>("Trait_fire").IsChecked = true; Settle();
             Field<CheckBox>("Trait_charging").IsChecked = true; Settle();
@@ -190,6 +202,7 @@ internal static partial class SelfTest
         Check(db.Variants?.GetValueOrDefault(variant.ToString()) is { Base: octorok, BehaviorType: (int)Triforge.Api.EnemyId.Stalfos, Health: health, Speed: 150, Size: 175, Damage: 3, Prize: 4 } stored && stored.Colors?[2] == 0x7c00, "reopened variant");
         Check(db.Variants[variant.ToString()].MakeVariant().Traits.Select(x=>x.FullId).SequenceEqual(new[]{"fire","charging"}),
             "reloaded game variant has both behavior traits in order");
+        Check(db.Variants[variant.ToString()].Material is {Opacity:55,Hue:120,Effect:Triforge.Api.EntityPixelEffect.Spectral},"material persists on disk");
         Check(db.Variants.Count == 2 && db.Variants.Values.Any(v => v.Health == 7 && v.Colors?[2] == 0x001f && v.BehaviorType == (int)Triforge.Api.EnemyId.Stalfos), "second copy saved");
         Check(!db.Sprites.ContainsKey(GameDatabase.Key(octorok)), "no base sprite override on disk");
     }

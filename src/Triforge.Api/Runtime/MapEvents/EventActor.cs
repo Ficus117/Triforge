@@ -52,6 +52,7 @@ internal sealed class EventActorType : ModSpriteType
         (st.Through, st.Priority, st.Stepping, st.FixedFacing) = (page.Through, (int)page.Priority, page.Stepping, page.FixedFacing);
         st.FieldFigure = fieldFigure;
         st.Variant = page.EnemyVariant;
+        s.Material=page.Material??FigureVariant(st,(SpriteId)look)?.Material??Game.Sprites[(SpriteId)look].Material;
         if (fieldFigure || st.Variant > 0)
         {
             if (fieldFigure && page.GameBehavior) st.Stepping = false;

@@ -74,7 +74,9 @@ internal sealed class DatabaseLook : ILook
     private void Put(Actor actor, int frame, int priority, int height, int? foot)
     {
         int x = actor.X - _data.OriginX, y = actor.Y - _data.OriginY - actor.Z - height;
-        if (foot is int at) Game.Graphics.DrawWorldStanding(_image, frame, x, y, at, priority);
+        if(_image.Pixels.Alpha!=null)
+            Game.Graphics.DrawWorld(_image,frame,x,y,new PictureStyle{Priority=priority,Stands=foot.HasValue,FootY=foot.HasValue?foot.Value-y:null});
+        else if (foot is int at) Game.Graphics.DrawWorldStanding(_image, frame, x, y, at, priority);
         else Game.Graphics.DrawWorld(_image, frame, x, y, priority);
     }
 

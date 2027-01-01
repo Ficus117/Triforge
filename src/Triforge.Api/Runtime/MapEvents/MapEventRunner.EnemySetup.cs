@@ -12,6 +12,18 @@ internal sealed partial class MapEventRunner
         public ILook Previous, Applied;
         public double? PreviousScale, AppliedScale;
     }
+    private readonly Dictionary<Api.Sprite,(EntityMaterial Before,EntityMaterial Applied)> _enemyMaterials=new();
+    private void SetEnemyMaterial(Api.Sprite actor,EntityMaterial material)
+    {
+        if(material==null){RestoreEnemyMaterial(actor);return;}
+        var previous=_enemyMaterials.TryGetValue(actor,out var old)&&actor.Material==old.Applied?old.Before:actor.Material;
+        actor.Material=material;
+        _enemyMaterials[actor]=(previous,actor.Material);
+    }
+    private void RestoreEnemyMaterial(Api.Sprite actor)
+    {
+        if(_enemyMaterials.Remove(actor,out var state)&&actor.Exists&&actor.Material==state.Applied)actor.Material=state.Before;
+    }
     private sealed record EnemyColors(int[] Previous, int[] Applied);
     private readonly Dictionary<Api.Sprite, EnemyAppearance> _enemyLooks = new();
     private readonly Dictionary<Api.Sprite, ((double Hue,double Saturation,double Contrast,double Light)? Before,(double Hue,double Saturation,double Contrast,double Light)? Applied)> _enemyGrades = new();
@@ -73,6 +85,7 @@ internal sealed partial class MapEventRunner
         }
         RestoreEnemyColors(actor);
         RestoreEnemyGrade(actor);
+        RestoreEnemyMaterial(actor);
     }
 
     private void SetEnemyLook(Api.Sprite actor, ILook look, double scale)
@@ -89,6 +102,7 @@ internal sealed partial class MapEventRunner
         foreach (var actor in _enemyLooks.Keys.ToArray()) RestoreEnemyLook(actor);
         foreach (var actor in _enemyColors.Keys.ToArray()) RestoreEnemyColors(actor);
         foreach (var actor in _enemyGrades.Keys.ToArray()) RestoreEnemyGrade(actor);
+        foreach(var actor in _enemyMaterials.Keys.ToArray())RestoreEnemyMaterial(actor);
     }
 
     private void PruneEnemySetup()
@@ -96,6 +110,7 @@ internal sealed partial class MapEventRunner
         foreach (var actor in _enemyLooks.Keys.Where(a => !a.IsAlive).ToArray()) _enemyLooks.Remove(actor);
         foreach (var actor in _enemyColors.Keys.Where(a => !a.IsAlive).ToArray()) _enemyColors.Remove(actor);
         foreach (var actor in _enemyGrades.Keys.Where(a=>!a.IsAlive).ToArray()) _enemyGrades.Remove(actor);
+        foreach(var actor in _enemyMaterials.Keys.Where(a=>!a.IsAlive).ToArray())_enemyMaterials.Remove(actor);
     }
 
     private static void FirePatternShot(Api.Sprite actor, Shot shot, int speed, int aim, double offset)
@@ -177,6 +192,9 @@ internal sealed partial class MapEventRunner
                     if (c.Arg(3, 1) != 0 && variant?.Colors is { } colors) _r.SetEnemyColors(target, -1, colors.ToArray());
                     return true;
                 }
+                case "enemymaterial":
+                    _r.SetEnemyMaterial(target,c.Arg(1,100)<0?null:new EntityMaterial{Opacity=c.Arg(1,100),Hue=c.Arg(2),Saturation=c.Arg(3),Contrast=c.Arg(4),Brightness=c.Arg(5),Effect=(EntityPixelEffect)c.Arg(6),Strength=c.Arg(7,50)});
+                    return true;
                 case "enemygrade":
                     var gradeLook = _r._enemyAnimations.FirstOrDefault(a => a.Actor == target)?.Previous ?? target.ActiveLook;
                     if(gradeLook!=null&&gradeLook is not EnemySkinLook&&!(c.Arg(1)==0&&c.Arg(2)==0&&c.Arg(3)==0&&c.Arg(4)==0))
