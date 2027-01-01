@@ -99,7 +99,11 @@ public sealed partial class MainWindow
             Refresh();
         }
 
-        internal readonly ComboBox NativeLandscape=Options("Mixed countryside","Mountain country","Coast and lakes","Wetland","Settlement");
+        internal readonly ComboBox NativeLandscape=Options("Mixed countryside","Mountain country","Coast and lakes","Wetland","Settlement","Ocean islands");
+        internal readonly Slider NativeIslandDensity=new(){Minimum=0,Maximum=100,Value=45,IsSnapToTickEnabled=true,TickFrequency=1};
+        internal readonly Slider NativeIslandSize=new(){Minimum=0,Maximum=100,Value=38,IsSnapToTickEnabled=true,TickFrequency=1};
+        internal readonly Slider NativeIslandSpacing=new(){Minimum=0,Maximum=100,Value=65,IsSnapToTickEnabled=true,TickFrequency=1};
+        private StackPanel _nativeOceanControls;
         internal readonly CheckBox NativeWater=new(){Content="Lake and coast",IsChecked=true};
         internal readonly CheckBox NativeCliffs=new(){Content="Cliffs",IsChecked=true};
         internal readonly CheckBox NativePaths=new(){Content="Paths",IsChecked=true};
@@ -121,11 +125,19 @@ public sealed partial class MainWindow
             _nativeControls=new StackPanel{Spacing=4,Children={Head("Native landscape"),NativeLandscape,
                 Row(NativeWater,NativeCliffs),Row(NativePaths,NativeVegetation),Head("Trail width"),NativeTrailWidth,NativeBuildings,
                 Muted("Uses the map's native graphics and whole tiles. Wetlands use the current map's look. Buildings are visual stamps, not linked interiors."),_nativeInfo}};
+            _nativeOceanControls=new StackPanel{Spacing=2,IsVisible=false};
+            foreach(var (title,slider) in new[]{("Island density",NativeIslandDensity),("Island size",NativeIslandSize),("Island spacing",NativeIslandSpacing)})
+            {
+                var label=Muted(title+" · "+(int)slider.Value);_nativeOceanControls.Children.Add(label);_nativeOceanControls.Children.Add(slider);
+                slider.ValueChanged+=(_,_)=>{label.Text=title+" · "+(int)slider.Value;if(!_nativeChanging&&ApplyButton!=null&&Style=="Native field")Refresh();};
+            }
+            _nativeControls.Children.Insert(2,_nativeOceanControls);
             NativeLandscape.SelectionChanged+=(_,_)=>{
                 _nativeChanging=true;
+                _nativeOceanControls.IsVisible=NativeLandscape.SelectedIndex==5;
                 NativeWater.IsChecked=NativeLandscape.SelectedIndex is not (1 or 4);
                 NativeCliffs.IsChecked=NativeLandscape.SelectedIndex is 0 or 1;
-                NativePaths.IsChecked=NativeLandscape.SelectedIndex is not (2 or 3);
+                NativePaths.IsChecked=NativeLandscape.SelectedIndex is not (2 or 3 or 5);
                 NativeVegetation.IsChecked=true;NativeBuildings.IsChecked=NativeLandscape.SelectedIndex==4;
                 _nativeChanging=false;if(ApplyButton!=null && Style=="Native field")Refresh();
             };
@@ -164,6 +176,9 @@ public sealed partial class MainWindow
             if(NativeWater.IsChecked==true && NativeWaterAvailable)
             {
                 var water=Patches(free,profile is 2 or 3?.34:.20,582,scale,.12,7,cleanupOverride:40);
+                if(profile==5){var oceanStart=_w._project.Start is {Room:null} home && home.Map==_w._open.Id?new PixelPoint(home.X,home.Y):(PixelPoint?)null;
+                    var ocean=OceanIslands(_width,_height,_seed,(int)NativeIslandDensity.Value,(int)NativeIslandSize.Value,(int)NativeIslandSpacing.Value,82,56,oceanStart);
+                    water=free.Where(p=>ocean.Heights[p.Y,p.X]<=0 && !reserved.Any(q=>Math.Abs(q.X-p.X)<=2&&Math.Abs(q.Y-p.Y)<=2)).ToHashSet();}
                 if(profile==2)
                 {
                     int depth=Math.Max(2,_width/5);

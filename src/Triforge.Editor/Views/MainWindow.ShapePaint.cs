@@ -206,7 +206,7 @@ public sealed partial class MainWindow
             ConfigureDarkCollection();
             if(encounters)
             {
-                ApplyButton=ActionButton("Apply enemies",()=>{if(ApplyButton.IsEnabled){Accepted=true;Close();}});
+                ApplyButton=ActionButton("Apply population",()=>{if(ApplyButton.IsEnabled){Accepted=true;Close();}});
                 PopulationWindow();return;
             }
             if(village)

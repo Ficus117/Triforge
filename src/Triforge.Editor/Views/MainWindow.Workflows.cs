@@ -327,7 +327,7 @@ public sealed partial class MainWindow
         Add("Terrain",Ui.Terrain,"Preview the entire field from a seed",()=>{OpenGenerator();return Task.CompletedTask;});
         Add("Wilderness",Ui.Blend,"Paint a landscape inside a shape",()=>{StartPaint("Wilderness");return Task.CompletedTask;});
         group=Group("Details and cleanup");
-        Add("Encounters",Ui.LayerEvents,"Place enemies and patrols",()=>ShapePaint("Populate enemies"));
+        Add("Encounters",Ui.LayerEvents,"Populate map with themed enemy bands and NPCs",()=>ShapePaint("Populate enemies"));
         Add("Polish field",Ui.Grid,"Refresh shores, paths and cliffs",()=>{StartPaint("Polish field");return Task.CompletedTask;});
         if(!fieldReady || !_decor.Depth.TryGetValue(DepthKey,out var marks) ||
             !marks.Values.Any(m=>m.Terrain is "auto:lake" or "auto:cliff" or "auto:path"))

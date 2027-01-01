@@ -64,7 +64,7 @@ internal static partial class SelfTest
                     File.WriteAllText(Path.Combine(rootDir, "rom.json"), "{ \"sha1\": \"ROOT\", \"name\": \"A Link to the Past (USA)\", \"label\": \"USA\", \"language\": \"us\", \"builder\": 20 }");
                     File.WriteAllText(Path.Combine(dir, "rom.json"), "{ \"sha1\": \"TEST\", \"name\": \"My game\", \"label\": \"USA\", \"language\": \"us\", \"builder\": 20, \"edited\": true, \"base\": \"ROOT\" }");
                 }
-                if (Environment.GetCommandLineArgs().Contains("--biomematerials") || Environment.GetCommandLineArgs().Contains("--surfaceblends") || Environment.GetCommandLineArgs().Contains("--projects") || Environment.GetCommandLineArgs().Contains("--phase6") || Environment.GetCommandLineArgs().Contains("--phase7") || Environment.GetCommandLineArgs().Contains("--example8") || Environment.GetCommandLineArgs().Contains("--brushfield") || Environment.GetCommandLineArgs().Contains("--storyblank") || Environment.GetCommandLineArgs().Contains("--numberedlayers"))
+                if (Environment.GetCommandLineArgs().Contains("--biomematerials") || Environment.GetCommandLineArgs().Contains("--surfaceblends") || Environment.GetCommandLineArgs().Contains("--projects") || Environment.GetCommandLineArgs().Contains("--phase6") || Environment.GetCommandLineArgs().Contains("--phase7") || Environment.GetCommandLineArgs().Contains("--example8") || Environment.GetCommandLineArgs().Contains("--brushfield") || Environment.GetCommandLineArgs().Contains("--storyblank") || Environment.GetCommandLineArgs().Contains("--numberedlayers") || Environment.GetCommandLineArgs().Contains("--ocean"))
                     File.WriteAllText(Path.Combine(dir, Modding.WorldBook.FileName), kOneField.Replace("KIND", "Empty"));
                 if (Environment.GetCommandLineArgs().Contains("--tilesfrom") || Environment.GetCommandLineArgs().Contains("--secrets"))   // (beside the game's maps)
                     File.WriteAllText(Path.Combine(dir, Modding.WorldBook.FileName), kOneField.Replace("KIND", "Game"));
@@ -347,6 +347,7 @@ internal static partial class SelfTest
             if (Environment.GetCommandLineArgs().Contains("--layers")) Layers(w, folder, assets, Log);
             if (Environment.GetCommandLineArgs().Contains("--layersgame")) LayersGame(w, folder, assets, Log);
             if (Environment.GetCommandLineArgs().Contains("--numberedlayers")) NumberedLayersTest(w,folder,assets,Log);
+            if (Environment.GetCommandLineArgs().Contains("--ocean")) OceanTest(w,folder,Log);
             if (Environment.GetCommandLineArgs().Contains("--layersgamecheck")) LayersGameCheck(w, folder, Log);
             if (lists) Lists(w, folder, Log);
             if (Environment.GetCommandLineArgs().Any(a => a is "--campaignstudio" or "--campaign-native"))
