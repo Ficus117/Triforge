@@ -399,6 +399,46 @@ internal static partial class SelfTest
             Run(Stop()); Check(actor.Invincible == originalShield && actor.Behavior == null && actor.ActiveLook == null,
                 "stopping layered tactics restores native AI, shield state and art");
 
+            // The donor must be prepared as its actual native type, not get another type's update delegate.
+            var borrowed = new SpriteVariant((SpriteId)EnemyId.GreenSwordSoldier)
+            {
+                BehaviorType=(SpriteId)EnemyId.Stalfos, Health=40, ContactDamage=3, PrizePack=4, Speed=150, Scale=1.25,
+                Colors=Enumerable.Repeat(0x3e0,15).ToArray()
+            };
+            borrowed.Register(993);
+            Check(borrowed.NativeType==(SpriteId)EnemyId.Stalfos &&
+                new SpriteVariant((SpriteId)EnemyId.GreenSwordSoldier) { BehaviorType=(SpriteId)BossId.Ganon }.NativeType==(SpriteId)EnemyId.GreenSwordSoldier,
+                "supported native donor resolves while multipart boss is rejected");
+            runner.Use(new EventBook { Events =
+            {
+                new() { Id=1, Name="Borrowed behavior controller", Map="area:2C", Pages=new(){controller} },
+                new() { Id=2, Name="Stalfos soldier", Map="area:2C", X=16,Y=24, Pages=new(){new(){Trigger=EventTrigger.Call,Sprite=(int)EnemyId.GreenSwordSoldier,EnemyVariant=993,GameBehavior=true} } },
+            }}); Frame(12);
+            actor=runner.LookOf(2);
+            Check(actor is { IsAlive:true, GameType:SpriteId.Stalfos, Health:40, Scale:1.25 } &&
+                SpriteVariant.Of(actor)==borrowed && actor.ActiveLook is EnemySkinLook { Source:SpriteId.GreenSwordSoldier } &&
+                actor.Behavior==null,"event variant initializes actual Stalfos AI and keeps soldier look and custom numbers");
+            Check(palettes.ColorsSet(actor,palettes.Of(actor.GameType))?.All(c=>c==0x3e0)==true,"borrowed look receives independent variant palette");
+            int startX=actor.X,startY=actor.Y, startZ=actor.Z;
+            bool moved=false; for(int i=0;i<100;i++){Frame();if(actor.X!=startX||actor.Y!=startY||actor.Z!=startZ)moved=true;}
+            Check(moved && actor.IsAlive && actor.GameType==SpriteId.Stalfos,"borrowed native behavior actually runs for 100 frames");
+            Capture("stalfos-soldier");
+            Run(new EventCommand("enemyspawn","",EventCombat.VariantOffset+993,18,24));
+            Check(Game.Actors.Sprites.Count(a=>a.IsAlive&&SpriteVariant.Of(a)==borrowed)>=2,"spawn enemy command uses same donor and preserves variant identity");
+            actor.Remove(); Frame(2);
+            // Test the map placement hook with the same metadata a native area sprite receives.
+            int placeX=20,placeY=24, area=Game.Memory.overworld_area_index;
+            borrowed.PlaceInArea((AreaId)area,placeX,placeY);
+            var placement=Game.Sprites[(SpriteId)EnemyId.GreenSwordSoldier].Spawn(Game.Link.X+48,Game.Link.Y);
+            int slot=placement.Slot;
+            sprite_N_word[slot]=(ushort)((placeX&15)|((placeY&15)<<4)|((placeX>>4)<<8)|((placeY>>4)<<10));
+            Frame(5);
+            var fromMap=ActorTable.At(slot);
+            Check(fromMap is {IsAlive:true,GameType:SpriteId.Stalfos,Health:40} && SpriteVariant.Of(fromMap)==borrowed &&
+                fromMap.ActiveLook is EnemySkinLook {Source:SpriteId.GreenSwordSoldier},"placed sprite chooses donor before native prep, without changing map identity");
+            SpriteVariant.ClearAreaPlace((AreaId)area,placeX,placeY);
+            fromMap?.Remove(); Frame(2);
+
         }
         finally { Game.Actors.AreHeld = false; runner.Use(new EventBook()); ZeldaRtl.RestoreState(snapshot); }
         return results;

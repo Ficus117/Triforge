@@ -67,6 +67,17 @@ internal static partial class SelfTest
             win.TestOwnColour(3, 0x7c00); Settle(); win.Checkpoint();
             bool Tuned() => Copy() is { Speed: 150, Size: 175, Damage: 3, Prize: 4, Health: health } && Copy().Colors?[2] == 0x7c00;
             Check(Tuned() && !Original().Changed, "combat, palette and prize pack isolated");
+            var ai = Field<ComboBox>("EnemyBehaviorDonor");
+            var donor = ai.Items.Cast<string>().ToList().FindIndex(name => name == "Stalfos");
+            Check(donor > 0, "native behavior list offers Stalfos");
+            ai.SelectedIndex = donor; Settle(); win.Checkpoint();
+            Check(Copy().BehaviorType == (int)Triforge.Api.EnemyId.Stalfos && Copy().Id == octorok && Tuned(), "behavior donor is independent of appearance and stats");
+            Snap(win, Path.Combine(folder, "enemy-native-behavior.png"));
+            Pump(win.Undo()); Settle();
+            Check(Copy().BehaviorType == null && Tuned(), "undo native AI donor");
+            Pump(win.Redo()); Settle();
+            Check(Copy().BehaviorType == (int)Triforge.Api.EnemyId.Stalfos && Tuned(), "redo native AI donor");
+            Pump(win.ChooseSprite(Copy())); Settle(); win.TestDetailTab("Enemy Studio"); Settle();
             Snap(win, Path.Combine(folder, "enemy-studio.png"));
             Field<CheckBox>("Trait_fire").IsChecked = true; Settle();
             Field<CheckBox>("Trait_charging").IsChecked = true; Settle();
@@ -170,10 +181,10 @@ internal static partial class SelfTest
         Check(w.Save(), "saved");
         var path = Path.Combine(Path.GetDirectoryName(assets), "zelda3_database.json");
         var db = GameDatabase.FromJson(File.ReadAllText(path));
-        Check(db.Variants?.GetValueOrDefault(variant.ToString()) is { Base: octorok, Health: health, Speed: 150, Size: 175, Damage: 3, Prize: 4 } stored && stored.Colors?[2] == 0x7c00, "reopened variant");
+        Check(db.Variants?.GetValueOrDefault(variant.ToString()) is { Base: octorok, BehaviorType: (int)Triforge.Api.EnemyId.Stalfos, Health: health, Speed: 150, Size: 175, Damage: 3, Prize: 4 } stored && stored.Colors?[2] == 0x7c00, "reopened variant");
         Check(db.Variants[variant.ToString()].MakeVariant().Traits.Select(x=>x.FullId).SequenceEqual(new[]{"fire","charging"}),
             "reloaded game variant has both behavior traits in order");
-        Check(db.Variants.Count == 2 && db.Variants.Values.Any(v => v.Health == 7 && v.Colors?[2] == 0x001f), "second copy saved");
+        Check(db.Variants.Count == 2 && db.Variants.Values.Any(v => v.Health == 7 && v.Colors?[2] == 0x001f && v.BehaviorType == (int)Triforge.Api.EnemyId.Stalfos), "second copy saved");
         Check(!db.Sprites.ContainsKey(GameDatabase.Key(octorok)), "no base sprite override on disk");
     }
 }

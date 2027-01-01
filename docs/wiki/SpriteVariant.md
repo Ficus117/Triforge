@@ -46,3 +46,7 @@ A sprite of one's own made from one of the game's types (the GD Editor's Duplica
 | `static SpriteVariant Of(Sprite actor)` | The variant a sprite of the map is; null: none. |
 
 **Types used here:** [AreaId](AreaId), [EnemyCombatSettings](EnemyCombatSettings), [ILook](ILook), [RoomId](RoomId), [Sprite](Sprite), [SpriteId](SpriteId), [Trait](Trait)
+
+### Borrow native behavior
+
+Set `BehaviorType` to a supported standalone enemy (for example, a Green Sword Soldier variant with Stalfos behavior). `Base` remains its placement and appearance type; `NativeType` is the type prepared and updated by the engine. Use `variant.Spawn(x, y)` for scripted spawning. `GiveTo` only applies to an actor already of the correct native type. Donor collisions, weapon reactions and special abilities are retained; variant stats, look, palette and authored attacks remain independent. Native behavior can be combined with traits and non-owning attack plans. Bosses and linked or special-purpose sprites are excluded.

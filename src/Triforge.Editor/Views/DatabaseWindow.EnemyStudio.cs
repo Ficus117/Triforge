@@ -4,6 +4,7 @@ using Avalonia.Layout;
 using Avalonia.Media;
 using Triforge.Editor.Engine;
 using Triforge.Editor.Controls;
+using Triforge.Api;
 
 namespace Triforge.Editor.Views;
 
@@ -34,6 +35,28 @@ public sealed partial class DatabaseWindow
         host.Children.Add(new Viewbox { Child = image, Width = 40, Height = 40 });
     }
 
+    private Control EnemyBehaviorDonor(SpriteEntry entry, Action refresh)
+    {
+        var donors = _sprites.All.Where(s => s.Id != entry.Id &&
+            SpriteVariant.CanBorrowBehavior((SpriteId)entry.Id, (SpriteId)s.Id)).OrderBy(s => s.Name).ToArray();
+        var ids = new int?[] { null }.Concat(donors.Select(s => (int?)s.Id)).ToArray();
+        var pick = new ComboBox { Name = "EnemyBehaviorDonor", ItemsSource = new[] { "Original native AI" }
+            .Concat(donors.Select(s => s.Name)).ToArray(),
+            HorizontalAlignment = HorizontalAlignment.Stretch, SelectedIndex = Math.Max(0, Array.IndexOf(ids,entry.BehaviorType)) };
+        var status = new TextBlock { Foreground = Ui.Muted, TextWrapping = TextWrapping.Wrap };
+        void Describe() => status.Text = pick.SelectedIndex <= 0
+            ? "Uses its original AI. Deliberately limited to standalone enemies; bosses and linked sprites keep their own setup."
+            : $"Looks like {entry.OriginalName}; runs {donors[pick.SelectedIndex-1].Name}'s native movement and attacks. Health, contact damage, drops, palette and size still belong to this variant. Native collision and special abilities come from the donor.";
+        pick.SelectionChanged += (_,_) =>
+        {
+            if (_jBusy || _spr != entry || pick.SelectedIndex < 0 || entry.BehaviorType == ids[pick.SelectedIndex]) return;
+            Checkpoint(); entry.BehaviorType = ids[pick.SelectedIndex]; SprMark(); refresh(); Describe(); Checkpoint();
+        };
+        Describe();
+        return DetailCard("Native behavior", "Borrow an enemy's AI independently of its appearance. Patterns and traits can still be layered over native AI.",
+            new StackPanel { Spacing=6, Children={pick,status} });
+    }
+
     private Control EnemyStudioPage(SpriteEntry s, Button duplicate, Button remove)
     {
         var source = _sprites.All.First(x => x.Id == s.Id);
@@ -57,7 +80,7 @@ public sealed partial class DatabaseWindow
             Name = "EnemyStudioPanel", Spacing = 10,
             Children =
             {
-                actions, summary, EnemyComparison(s), EnemyTuning(s, Refresh), EnemyTraits(s, Refresh),
+                actions, summary, EnemyComparison(s), EnemyBehaviorDonor(s, Refresh), EnemyTuning(s, Refresh), EnemyTraits(s, Refresh),
                 DetailCard("Palette", "Use Look for custom pictures and animations", OwnColours(s))
             }
         };

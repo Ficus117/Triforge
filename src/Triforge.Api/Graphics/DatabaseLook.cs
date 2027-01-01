@@ -44,8 +44,18 @@ internal sealed class DatabaseLook : ILook
         catch (Exception e) { Game.Log.Write("database", $"{path}: not read ({e.Message})"); return null; }
     }
 
+    private EnemySkinLook _borrowedSkin;
     public void Draw(Actor actor, int priority)
     {
+        if (actor is Sprite borrowed && SpriteVariant.Of(borrowed) is { } variant && variant.NativeType != variant.Base)
+        {
+            if (_borrowedSkin?.Source != variant.Base) _borrowedSkin = new EnemySkinLook(variant.Base);
+            var facing = EnemySkinLook.WalkFacing(borrowed);
+            int ticks = borrowed.VelocityX == 0 && borrowed.VelocityY == 0 ? 0 : Game.Memory.frame_counter;
+            var frame = _borrowedSkin.StepFrame(facing, ticks);
+            if (DrawWay(actor,priority,facing,ticks,0,null) || DrawPose(actor,priority,frame == null ? null : $"{frame.Graphics}:{frame.Direction}")) return;
+            _borrowedSkin.Draw(actor,priority); return;
+        }
         string pose = actor is Sprite { ModType: null } s ? $"{Game.Memory.sprite_graphics[s.Slot]}:{Game.Memory.sprite_D[s.Slot]}" : null;
         if (!DrawPose(actor, priority, pose)) DrawGame(priority);
     }

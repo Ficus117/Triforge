@@ -9,6 +9,7 @@ namespace Triforge.Modding;
 internal sealed class EnemySkinLook : ILook
 {
     private readonly SpriteId _source;
+    internal SpriteId Source => _source;
     private readonly Dictionary<Facing, List<SpriteFrame>> _walking = new();
     private readonly Dictionary<SpriteFrame, ModImage> _painted = new();
     private int[][] _colors;
@@ -23,9 +24,16 @@ internal sealed class EnemySkinLook : ILook
 
     public void Draw(Actor actor, int priority)
     {
-        if (actor is not Sprite s || !_walking.TryGetValue(s.Facing, out var frames) || frames.Count == 0) return;
-        DrawStep(s, priority, s.Facing, s.VelocityX == 0 && s.VelocityY == 0 ? 0 : Game.Memory.frame_counter);
+        if (actor is not Sprite s) return;
+        var direction = WalkFacing(s);
+        if (!DrawStep(s, priority, direction, s.VelocityX == 0 && s.VelocityY == 0 ? 0 : Game.Memory.frame_counter))
+            Game.Graphics.DrawGamePicture();
     }
+
+    internal static Facing WalkFacing(Sprite s) =>
+        s.VelocityX == 0 && s.VelocityY == 0 ? s.Facing
+        : Math.Abs(s.VelocityX) >= Math.Abs(s.VelocityY) ? (s.VelocityX < 0 ? Facing.Left : Facing.Right)
+        : s.VelocityY < 0 ? Facing.Up : Facing.Down;
 
     internal SpriteFrame StepFrame(Facing facing, int ticks) => _walking.TryGetValue(facing,out var frames) && frames.Count>0
         ? frames[(ticks/8)%frames.Count] : null;

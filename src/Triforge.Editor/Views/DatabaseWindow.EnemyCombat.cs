@@ -81,6 +81,7 @@ public sealed partial class DatabaseWindow
         };
         pick.SelectionChanged += (_, _) => { _combatLibrarySelection = pick.SelectedIndex >= 0 ? keys[pick.SelectedIndex] : null; updateUsage(); };
         updateUsage(); library.Children.Add(actions);
+        if (sprite.Variant > 0) page.Children.Add(EnemyBehaviorDonor(sprite, () => { }));
         page.Children.Add(DetailCard("Reusable attack patterns", "Shared across this project's enemies and encounters. Names can change without breaking assignments.", library));
         page.Children.Add(DetailCard("Attacks & AI", $"Default for {sprite.Name}. All placements use this unless their event page overrides it.", editor));
         return page;

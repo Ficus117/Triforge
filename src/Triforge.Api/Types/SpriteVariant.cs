@@ -17,6 +17,33 @@ public sealed class SpriteVariant
 
     /// <summary>The game's type it is made from (its code, its pictures).</summary>
     public SpriteId Base { get; }
+    /// <summary>Optional native AI donor. Only supported standalone enemies can borrow each other's
+    /// initialized game behavior. The variant retains its appearance, placement identity and stats.</summary>
+    public SpriteId? BehaviorType { get; set; }
+
+    /// <summary>The native type instantiated for this variant. Unsupported or missing donors use Base.</summary>
+    public SpriteId NativeType => BehaviorType is { } type && CanBorrowBehavior(Base, type) ? type : Base;
+
+    /// <summary>Standalone enemies whose native setup does not depend on a boss room or multipart actor.</summary>
+    public static bool SupportsBorrowedBehavior(SpriteId type) => (EnemyId)type is
+        EnemyId.Octorok or EnemyId.OctorokFourWay or EnemyId.Moblin or
+        EnemyId.BlueSwordSoldier or EnemyId.GreenSwordSoldier or EnemyId.RedSpearSoldier or
+        EnemyId.AssaultSoldier or EnemyId.GreenSpearSoldier or EnemyId.BlueArcher or
+        EnemyId.GreenKnifeSoldier or EnemyId.Rat or EnemyId.Rope or EnemyId.Keese or
+        EnemyId.Stalfos or EnemyId.GreenStalfos or EnemyId.YellowStalfos or
+        EnemyId.Gibdo or EnemyId.BlueZazak or EnemyId.RedZazak or EnemyId.Pengator or
+        EnemyId.WalkingZora or EnemyId.Lynel or EnemyId.Tektite;
+    public static bool CanBorrowBehavior(SpriteId appearance, SpriteId behavior) =>
+        SupportsBorrowedBehavior(appearance) && SupportsBorrowedBehavior(behavior);
+
+    /// <summary>Spawn with the correct native preparation and then apply this variant's own data.</summary>
+    public Sprite Spawn(int x, int y, Action<Sprite> onReady = null) =>
+        Game.Sprites[NativeType].Spawn(x, y, actor =>
+        {
+            if (NativeType == Base) OwnGraphics.GivePlacedActor(actor); else OwnGraphics.GiveActor(actor);
+            GiveTo(actor);
+            onReady?.Invoke(actor);
+        });
     /// <summary>Its hit points (null: its type's).</summary>
     public int? Health { get; set; }
     /// <summary>The damage it does by touching Link (0-15, the game's classes; null: its type's).</summary>
@@ -59,7 +86,7 @@ public sealed class SpriteVariant
     /// <summary>The sprite at tile (x, y) of an area the game's again.</summary>
     public static void ClearAreaPlace(AreaId area, int x, int y) => SpriteVariants.Place(SpriteVariants.AreaKey((int)area, x, y), null);
 
-    /// <summary>A sprite of its base type already on the map becomes this variant.</summary>
+    /// <summary>Apply to a sprite already initialized as NativeType; never change a living sprite's native memory layout.</summary>
     public void GiveTo(Sprite actor) => SpriteVariants.Apply(actor, this);
 
     /// <summary>The variant a sprite of the map is; null: none.</summary>
