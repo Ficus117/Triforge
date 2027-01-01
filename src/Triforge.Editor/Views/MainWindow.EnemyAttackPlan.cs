@@ -145,7 +145,15 @@ internal sealed class EnemyAttackPlanEditor : Grid
         playback.Children.Add(only);
         var zoom = new Slider { Name = "AttackPlanZoom", Minimum = .75, Maximum = 3, Value = _preview.Zoom, Width = 100 };
         zoom.PropertyChanged += (_, e) => { if (e.Property == RangeBase.ValueProperty) { _preview.Zoom = zoom.Value; _preview.InvalidateVisual(); } };
-        playback.Children.Add(new WrapPanel { Children = { EventWindow.Note("Preview zoom"), zoom } });
+        // the phases that begin only at some of its health, tried without a fight
+        var health = new Slider { Name = "AttackRehearsalHealth", Minimum = 1, Maximum = 100, Value = _preview.Health, Width = 100 };
+        var healthNote = EventWindow.Note("Enemy health 100 %");
+        health.PropertyChanged += (_, e) =>
+        {
+            if (e.Property != RangeBase.ValueProperty) return;
+            _preview.Health = Math.Round(health.Value); healthNote.Text = $"Enemy health {_preview.Health} %";
+        };
+        playback.Children.Add(new WrapPanel { Children = { EventWindow.Note("Preview zoom"), zoom, healthNote, health } });
 
         _scrub.PropertyChanged += (_, e) => { if (!_scrubbing && e.Property == RangeBase.ValueProperty) { _preview.Playing = false; _preview.Seek((int)_scrub.Value); } };
         playback.Children.Add(_scrub); playback.Children.Add(_status); playback.Children.Add(_error);
@@ -182,23 +190,34 @@ internal sealed class EnemyAttackPlanEditor : Grid
     private void Changed(bool reset = true)
     {
         _filling = true;
-        _phases.ItemsSource = Plan.Phases.Select((p, i) => $"{i + 1:00}  {p.Name}\n      {p.Kind} · {p.Frames / 60.0:0.0}s").ToArray();
+        _phases.ItemsSource = Plan.Phases.Select((p, i) => $"{i + 1:00}  {p.Name}\n      {p.Kind} · {p.Frames / 60.0:0.0}s{HealthText(p)}").ToArray();
         _phases.SelectedIndex = _selected; _filling = false;
         _error.Text = Plan.Problem() ?? (_numbers[1] != 0 && Plan.Loops == 0 ? "Choose a finite cycle count before waiting." : "");
         if (reset && Plan.Problem() == null)
         {
             var rehearsal = Plan.Copy();
-            if (_onlyPhase) rehearsal.Phases = new() { rehearsal.Phases[_selected] };
+            if (_onlyPhase)
+            {
+                rehearsal.Phases = new() { rehearsal.Phases[_selected] };
+                rehearsal.Phases[0].HealthAtMost = rehearsal.Phases[0].HealthAbove = 0;   // (seen whatever its health)
+            }
             _preview.SetPlan(rehearsal);
             _scrub.Maximum = Math.Min(3600, rehearsal.Phases.Sum(p => p.Frames) * (rehearsal.Loops == 0 ? 3 : rehearsal.Loops) + rehearsal.Phases.Max(p => p.Life));
         }
         UpdateStatus();
     }
+    private static string HealthText(EnemyAttackPhase p) => (p.HealthAtMost, p.HealthAbove) switch
+    {
+        (0, 0) => "",
+        (_, 0) => $"\n      health at most {p.HealthAtMost} %",
+        (0, _) => $"\n      health above {p.HealthAbove} %",
+        _ => $"\n      health above {p.HealthAbove}, at most {p.HealthAtMost} %",
+    };
     private void UpdateStatus()
     {
         var s = _preview.Simulation;
         if (s == null) return;
-        _status.Text = $"Frame {s.Frame} · {s.Current.Name} · {(s.SequenceDone ? "Finishing bullets" : s.Telegraph ? "Wind-up" : s.Active ? "Attack" : "Recovery")}\n{s.Bullets.Count} bullets · {_preview.Hits} target hits" + (s.Dropped > 0 ? $" · {s.Dropped} skipped at bullet limit" : "");
+        _status.Text = $"Frame {s.Frame} · {s.Current.Name} · {(s.SequenceDone ? "Finishing bullets" : s.Waiting ? "Waits: no phase begins at this health" : s.Telegraph ? "Wind-up" : s.Active ? "Attack" : "Recovery")}\n{s.Bullets.Count} bullets · {_preview.Hits} target hits" + (s.Dropped > 0 ? $" · {s.Dropped} skipped at bullet limit" : "");
         _play.Content = _preview.Playing ? "Pause" : "Play";
         _scrubbing = true; _scrub.Value = Math.Min(_scrub.Maximum, s.Frame); _scrubbing = false;
     }
@@ -228,6 +247,8 @@ internal sealed class EnemyAttackPlanEditor : Grid
         if (p.Kind != AttackPhaseKind.Rest)
             Pair(Number("Wind-up (frames)", "AttackWindup", p.Windup, 0, 600, v => p.Windup = v), Number("Recovery (frames)", "AttackRecovery", p.Recovery, 0, 600, v => p.Recovery = v));
         _fields.Children.Add(Number(p.Kind == AttackPhaseKind.Rest ? "Rest duration (frames)" : "Active duration (frames)", "AttackDuration", p.Duration, 1, 1800, v => p.Duration = v));
+        Pair(Number("Begins at health at most (%; 0 = any)", "AttackHealthAtMost", p.HealthAtMost, 0, 100, v => p.HealthAtMost = v),
+            Number("Only while health is above (%; 0 = any)", "AttackHealthAbove", p.HealthAbove, 0, 99, v => p.HealthAbove = v));
         if (p.Kind == AttackPhaseKind.Rest) return;
         var shield = new CheckBox { Name = "AttackShielded", Content = "Shield during active phase", IsChecked = p.Shielded };
         shield.IsCheckedChanged += (_, _) => { p.Shielded = shield.IsChecked == true; Changed(); };

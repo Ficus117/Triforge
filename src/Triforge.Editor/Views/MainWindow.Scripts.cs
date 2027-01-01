@@ -111,6 +111,8 @@ public sealed partial class MainWindow
             if (!_book.Common.Any(x => x.Id == c)) l.Add($"it calls the common event {c:D3}, deleted");
         foreach (var c in cmds.Where(c => EventCombat.IsCommand(c.Op)))
             if (EnemyCommandProblem(c) is { } why) l.Add(why);
+        if (cmds.Any(c => c.Op == "if" && c.Arg(0) == 21 && c.Arg(1) > 0 && !EnemyChoices(ParamKind.EnemyTarget).Any(t => t.Item1 == c.Arg(1))))
+            l.Add("a condition asks for an enemy's health, and its event is not an enemy with game behavior");
         foreach (var c in cmds.Where(c => EventCues.IsCommand(c.Op)))
             if ((EventCues.Problem(c) ?? CueTargetProblem(c)) is { } why) l.Add(why);
         // an Autorun ends when its own conditions change: a switch, a self switch, a variable, its erasing, Link sent elsewhere
@@ -1026,7 +1028,7 @@ public sealed partial class MainWindow
                 }
                 break;
             case "if":
-                p.Children.Add(EventWindow.Row("Condition", w.Choice(EventCommands.IfKinds.Select((s, i) => (i, s)), n[0], v => { n[0] = v; n[1] = v is 0 or 2 ? (v == 0 ? 1 : 0) : v == 12 ? -1 : v is 15 or 16 ? 1 : v == 20 && ev != null ? -1 : v == 20 ? RouteTargets(ev).FirstOrDefault(x => x.Item1 > 0).Item1 : 0; n[4] = 0; n[2] = v == 12 ? 0 : 1; n[3] = 0; }, true)));
+                p.Children.Add(EventWindow.Row("Condition", w.Choice(EventCommands.IfKinds.Select((s, i) => (i, s)), n[0], v => { n[0] = v; n[1] = v is 0 or 2 ? (v == 0 ? 1 : 0) : v == 12 ? -1 : v is 15 or 16 ? 1 : v == 20 && ev != null ? -1 : v == 20 ? RouteTargets(ev).FirstOrDefault(x => x.Item1 > 0).Item1 : v == 21 ? ev != null ? EventCombat.ThisEvent : EventCombat.Selected : 0; n[4] = 0; n[2] = v == 12 ? 0 : v == 21 ? 50 : 1; n[3] = 0; }, true)));
                 switch (n[0])
                 {
                     case 0:
@@ -1079,6 +1081,11 @@ public sealed partial class MainWindow
                     case 20:
                         p.Children.Add(EventWindow.Row("Event", w.Choice(RouteTargets(ev).Where(x => x.Item1 != 0), n[1], v => n[1] = v)));
                         p.Children.Add(EventWindow.Row("Faces", w.Choice(EventCommands.Ways.Select((t, i) => (i, t)), n[2], v => n[2] = v)));
+                        break;
+                    case 21:
+                        n[2] = Math.Clamp(n[2], 1, 100);   // (shown is kept)
+                        p.Children.Add(EventWindow.Row("Enemy", w.Choice(EnemyChoices(ParamKind.EnemyTarget), n[1], v => n[1] = v)));
+                        p.Children.Add(EventWindow.Row("Health at most (%)", w.Number(n[2], 1, 100, v => n[2] = v), "Of its full health (50: half of it). Not true while the enemy is not there, or once it is beaten"));
                         break;
                     case 15: p.Children.Add(EventWindow.Row("At least", w.Number(Math.Max(1, n[1]), 1, 16, v => n[1] = v), "The game's and the events' enemies there now, alive")); break;
                     case 14:

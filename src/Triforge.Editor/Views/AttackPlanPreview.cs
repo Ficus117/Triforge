@@ -12,6 +12,8 @@ internal sealed class AttackPlanPreview : Control
     internal EnemyAttackSimulation Simulation { get; private set; }
     internal bool Playing { get; set; }
     internal bool MovingTarget { get; set; }
+    /// <summary>What the enemy has left of its full health, in percent.</summary>
+    internal double Health { get; set; } = 100;
     internal int Hits { get; private set; }
     internal Action Updated;
     private EnemyAttackPlan _plan;
@@ -58,7 +60,7 @@ internal sealed class AttackPlanPreview : Control
         double px = _px, py = _py;
         if (MovingTarget) { px = Math.Cos(s.Frame / 70.0) * 96; py = Math.Sin(s.Frame / 70.0) * 72; }
         bool active = s.Plan.Range == 0 || Math.Sqrt(Math.Pow(px - _x, 2) + Math.Pow(py - _y, 2)) <= s.Plan.Range;
-        s.Advance(_x, _y, px, py, 0, active);
+        s.Advance(_x, _y, px, py, 0, active, Health);
         _x += s.MoveX; _y += s.MoveY; s.AlignOrigin(_x, _y);
         var box = new Box((int)px - 6, (int)py - 6, 12, 12);
         if (_immune > 0) _immune--;
