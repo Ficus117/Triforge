@@ -308,6 +308,7 @@ internal static partial class SelfTest
             if (Environment.GetCommandLineArgs().Contains("--ow4play")) Ow4Play(w, folder, Log);
             if (Environment.GetCommandLineArgs().Contains("--dbui")) DbUi(w, folder, Log);
             if (Environment.GetCommandLineArgs().Contains("--dbtime")) DbTime(w, folder, Log);
+            if (Environment.GetCommandLineArgs().Contains("--imported-hurt-art")) ImportedHurtArtTest(folder, Log);
             if (Environment.GetCommandLineArgs().Contains("--story-follower-art")) StoryFollowerArtTest(w, folder, Log);
             if (Environment.GetCommandLineArgs().Contains("--npcpair")) StoryArtTest(w, folder, assets, Log);
             if (Environment.GetCommandLineArgs().Contains("--db7")) Db7(w, folder, Log);
