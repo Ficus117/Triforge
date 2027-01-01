@@ -33,7 +33,7 @@ public sealed partial class MainWindow
             {
                 int tile;
                 var key = (words[0],words[1],words[2],words[3]);
-                if(_w.VanillaOnly)
+                if(_w.VanillaOnly&&!_w.NativeComposite)
                 {
                     tile=NativeCorner(words,terrainTag);
                     // Draw the actual native tile chosen, not the requested synthetic corner.
@@ -42,10 +42,14 @@ public sealed partial class MainWindow
                 else if (!ids.TryGetValue(key,out tile))
                 {
                     tile = model.Count+NewTiles.Count;
-                    if (tile>=OverworldTiles.MaxTiles)
-                        throw new InvalidOperationException("No room for more edge tiles. Simplify this outline or reuse existing edges.");
-                    NewTiles.Add(words);
-                    ids.Add(key,tile);
+                                        if (tile>=OverworldTiles.MaxTiles)
+                    {
+                        if(!_w.NativeComposite)throw new InvalidOperationException("No room for more edge tiles. Simplify this outline or reuse existing edges.");
+                        tile=NativeCorner(words,terrainTag);
+                        words=Enumerable.Range(0,4).Select(q=>model.Square(tile,q)).ToArray();
+                        _nativeApproxUsed=true;
+                    }
+                    else {NewTiles.Add(words);ids.Add(key,tile);}
                 }
                 if (!Has(tile) && !TerrainPictures.ContainsKey(tile))
                 {
@@ -158,7 +162,7 @@ public sealed partial class MainWindow
                         dirty.Remove(p);occupied.Remove(p);
                     }
                 }
-                var nativeBank=_w.VanillaOnly&&!path;
+                var nativeBank=_w.VanillaOnly&&!_w.NativeComposite&&!path;
                 var nativePlan=new Dictionary<PixelPoint,DecorBook.Mark>();
                 var nativeChoices=new Dictionary<PixelPoint,NativeChoice[]>();
                 foreach(var p in dirty.OrderBy(p=>p.Y).ThenBy(p=>p.X))

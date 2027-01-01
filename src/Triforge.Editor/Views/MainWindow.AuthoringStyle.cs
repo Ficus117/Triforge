@@ -13,27 +13,30 @@ public sealed partial class MainWindow
 {
     private readonly ToggleButton _expandedStyle=new(){Name="ExpandedStyle",Content="Expanded",Padding=new Thickness(8,5)};
     private readonly ToggleButton _vanillaStyle=new(){Name="VanillaStyle",Content="Vanilla",Padding=new Thickness(8,5)};
+    private readonly ToggleButton _nativePlusStyle=new(){Name="NativePlusStyle",Content="Native+",Padding=new Thickness(8,5)};
     private bool _changingAuthoringStyle;
     internal Task StyleChangeAction=Task.CompletedTask;
     private Control GlobalAuthoringStyle()
     {
         var header=new TextBlock{Text="Tiles",FontWeight=FontWeight.SemiBold,VerticalAlignment=VerticalAlignment.Center,Foreground=Ui.Gold};
         ToolTip.SetTip(_expandedStyle,"Expanded allows blends, regional artwork and original tiles. Existing artwork is retained when switching.");
-        ToolTip.SetTip(_vanillaStyle,"Vanilla limits new edits to the game's original tiles. Existing expanded artwork is retained.");
+        ToolTip.SetTip(_vanillaStyle,"Vanilla strictly limits new edits to original map16 tiles.");
+        ToolTip.SetTip(_nativePlusStyle,"Native+ completes missing 16x16 corners from the original 8x8 graphics and collision types. No new pixel artwork.");
         _expandedStyle.Click+=(_,_)=>StyleChangeAction=ChangeGlobalStyle(false);
         _vanillaStyle.Click+=(_,_)=>StyleChangeAction=ChangeGlobalStyle(true);
+        _nativePlusStyle.Click+=(_,_)=>StyleChangeAction=ChangeGlobalStyle(true,true);
         SyncGlobalStyle();
-        return new Border{Background=Ui.Island2,CornerRadius=new CornerRadius(5),Padding=new Thickness(5,3),Child=new StackPanel{Orientation=Orientation.Horizontal,Spacing=4,Children={header,_vanillaStyle,_expandedStyle}}};
+        return new Border{Background=Ui.Island2,CornerRadius=new CornerRadius(5),Padding=new Thickness(5,3),Child=new StackPanel{Orientation=Orientation.Horizontal,Spacing=4,Children={header,_vanillaStyle,_nativePlusStyle,_expandedStyle}}};
     }
     private void SyncGlobalStyle()
     {
         bool allowed=_project!=null&&_open!=null&&!_worldBroken&&!_changingAuthoringStyle;
-        _vanillaStyle.IsChecked=VanillaOnly;_expandedStyle.IsChecked=!VanillaOnly;
-        _vanillaStyle.IsEnabled=_expandedStyle.IsEnabled=allowed;
+        _vanillaStyle.IsChecked=VanillaOnly&&!NativeComposite;_nativePlusStyle.IsChecked=NativeComposite;_expandedStyle.IsChecked=!VanillaOnly;
+        _nativePlusStyle.IsEnabled=_vanillaStyle.IsEnabled=_expandedStyle.IsEnabled=allowed;
     }
-    private async Task ChangeGlobalStyle(bool vanilla)
+    private async Task ChangeGlobalStyle(bool vanilla,bool compose=false)
     {
-        if(_changingAuthoringStyle||vanilla==VanillaOnly||_project==null||_open==null){SyncGlobalStyle();return;}
+        if(_changingAuthoringStyle||vanilla==VanillaOnly&&compose==NativeComposite||_project==null||_open==null){SyncGlobalStyle();return;}
         _changingAuthoringStyle=true;SyncGlobalStyle();
         try
         {
@@ -43,26 +46,28 @@ public sealed partial class MainWindow
                 await ChangeWorkspace(0);
                 if(Shapes!=null||GeneratorsOpen)return; // Keep editing leaves the draft and style intact.
             }
-            SetAuthoringStyle(vanilla);
-            if(mode!=0&&VanillaOnly==vanilla)await ChangeWorkspace(mode);
+            SetAuthoringStyle(vanilla,compose);
+            if(mode!=0&&VanillaOnly==vanilla&&NativeComposite==compose)await ChangeWorkspace(mode);
         }
         finally{_changingAuthoringStyle=false;SyncGlobalStyle();}
     }
     internal bool VanillaOnly => _project?.VanillaTilesOnly == true;
-    private bool NativeAuthoringTile(int tile) => tile == -1 || tile >= 0 && BookMap.GameTile(tile) < _tiles.GameCount;
+    internal bool NativeComposite => VanillaOnly && _project.CompleteNativeCorners;
+    private bool NativeAuthoringTile(int tile) => tile == -1 || tile >= 0 && BookMap.GameTile(tile) < (NativeComposite?_tiles.Count:_tiles.GameCount);
     private bool AllowedBrush(int[,] brush) => !VanillaOnly || brush.Cast<int>().All(NativeAuthoringTile);
 
-    internal void SetAuthoringStyle(bool vanilla)
+    internal void SetAuthoringStyle(bool vanilla,bool compose=false)
     {
-        if (vanilla == VanillaOnly || _painting || PaintingOnMap || Shapes != null || _clipboardBusy) return;
-        var step = Begin("Authoring style: " + (vanilla ? "Vanilla tiles only" : "Expanded"), new[] { "world" });
+        if (vanilla == VanillaOnly && compose==NativeComposite || _painting || PaintingOnMap || Shapes != null || _clipboardBusy) return;
+        var step = Begin("Authoring style: " + (vanilla ? (compose?"Native+":"Vanilla tiles only") : "Expanded"), new[] { "world" });
         _project.VanillaTilesOnly = vanilla;
+        _project.CompleteNativeCorners=vanilla&&compose;
         End(step);
         if (OpenPaints && !AllowedBrush(_brush)) SetBrush(new[,] { { AreaGround(LookArea) } });
         if (vanilla && _tool == PaintTool.Surface) SetTool(PaintTool.Pencil);
         _recent.Clear();
         BuildPalette();
-        _state.Text = (vanilla ? "Vanilla tiles only: new edits use native tiles. Corners may show seams. " : "Expanded painting enabled. ") +
+        _state.Text = (vanilla ? (compose?"Native+: complete missing corners using only original map8 art. ":"Vanilla: strictly original map16 tiles. ") : "Expanded painting enabled. ") +
             "Existing artwork retained; no map tiles converted. Ctrl+Z undoes the setting.";
     }
 
@@ -72,7 +77,7 @@ public sealed partial class MainWindow
         panel.Children.Add(NeighborViewPicker());
         var library = new Button { Content = "All-game tile library…", HorizontalAlignment = HorizontalAlignment.Stretch };
         library.Click += (_, _) => _ = OpenTileLibrary(); panel.Children.Add(library);
-        panel.Children.Add(Muted(VanillaOnly ? "Retain existing expanded tiles. New edits use native tiles; corner seams are possible." :
+        panel.Children.Add(Muted(VanillaOnly ? (NativeComposite?"Native+: original artwork with completed native corners.":"Vanilla: strictly original map16 tiles. Use Native+ for missing corners.") :
             "Original blends, biomes, Paint Shapes and Paint with tools."));
         if (VanillaOnly)
         {

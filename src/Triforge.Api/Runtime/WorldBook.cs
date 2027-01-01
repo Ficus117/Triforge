@@ -30,6 +30,8 @@ internal sealed class WorldBook
     public int Version { get; set; } = 1;
     /// <summary>Authoring preference only. Existing expanded tiles are retained when enabled.</summary>
     public bool VanillaTilesOnly { get; set; }
+    /// <summary>Native graphics only, but allow new map16 combinations from original map8 squares.</summary>
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public bool CompleteNativeCorners { get; set; }
     /// <summary>What the project began as.</summary>
     public ProjectKind Kind { get; set; } = ProjectKind.Game;
     /// <summary>The project's name (its simple title screen shows it).</summary>
