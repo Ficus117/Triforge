@@ -39,7 +39,7 @@ public sealed partial class MainWindow
             "F5 selects the ground. F6 selects the upper layer where available, useful for roofs and arches. F7 selects events.",
             "Choose a tile in the palette, press B and drag. Shift-click extends a straight line. Ctrl or Shift+right-click opens the action menu while stamping; right-click or right-drag samples tiles. Alt-click also samples one tile. Switch back to plain right-click menus in View.",
             "To grow connected terrain from an existing patch, choose Terrain brush and right-drag a 3 × 3 or 5 × 3 sample. Drag over the map to extend it."),
-        new("Stamp", "Stamp workshop and scratch canvas", "The original game assets occupy the full-width bottom dock. Maps remain at the side; the drawing tools and brush settings are above the map.",
+        new("Stamp", "Stamp workshop and scratch canvas", "Stamp assets can sit below the map or at the side. Use Panels to choose a layout, or Auto to adapt to your screen. Drawing tools and brush settings are above the map.",
             "Search or use Jump to assets to find categories. Scroll sideways for more families and vertically inside a tile family. Drag the dock grip to give the assets or map more space.",
             "Turn on Scratch canvas for a resizable right-hand board on outdoor maps. The full-width asset library stays open; F4 switches to Inspector. Draw with the selected tiles, right-drag to erase, or Select and copy a shape. From map imports the current selected region; copy on another map, open this map, and Paste into scratch. Undo and Redo here never change the actual map.",
             "Use brush turns the scratch selection or board into your active stamp. Keep object saves a named brush under My objects. Random tiles chooses a native tile from your sampled pool for pencil, rectangle, ellipse or fill; turn it off for ordinary stamps.",
@@ -54,7 +54,7 @@ public sealed partial class MainWindow
             "Right-click a clear tile and choose Place here / spawn to open the same palette at that location. A selected thumbnail goes directly there.",
             "S or Esc cancels placement. Click an existing object to select it; drag to move it, double-click to edit it, Ctrl+Z to undo."),
         new("Stamp", "Right-click actions and map selection", "The click and the drag have different purposes.",
-            "Right-click to open commands for the clicked place. Open an event, place a sprite, copy, paste, inspect a door or play from here.",
+            "Ctrl or Shift + right-click while stamping opens commands for the clicked place. In Select or Events, right-click normally. Open an event, place a sprite, copy, paste, inspect a door or play from here.",
             "Right-drag in a Stamp drawing tool samples a tile block. Alt-click takes one tile. In Paint and Build right-drag still removes part of the active draft.",
             "Select (S) never duplicates or stamps an object. Drag from an empty tile to select a region or drag an existing selection to move it."),
         new("Paint", "Paint a path", "Open Paint with T on a field. The toolbar shows the selected brush and whether each stroke is direct or part of a draft.",
@@ -88,7 +88,7 @@ public sealed partial class MainWindow
         new("Build", "Pieces and crossings", "Use individual parts for custom architecture or place a crossing as a single feature.",
             "Open Pieces. Drag to draw a wall or roof, then add details. Right-drag to remove pieces from the draft.",
             "In Pieces choose a region: Castle, Village, Eastern Ruins, Death Mountain, Lost Woods, Desert, Lake & Wetlands or Dark World. Paint streets, repeat wall sections and place whole native-art objects. Right-drag a panel to lift the complete object.",
-            "Castle includes North, South, East and West wall faces, wide wall sections, and directional corners. Smart castle wall paints full-width native-scale architecture, turns and joins automatically; Rectangle creates a thick perimeter and a right-drag opens a gate. Use Build > Prefabs for the native castle frontage and Build > Parts to draw a fortress and courtyard by hand. Regional pieces use art from your game; balconies and cliff facades are decorative, not new elevation or travel systems. Use Hills & ramps, linked buildings and Events for real elevation and travel.",
+            "Castle includes North, South, East and West wall faces, wide wall sections, and directional corners. Smart castle wall paints full-width native-scale architecture, turns and joins automatically; Rectangle creates a thick perimeter and a right-drag opens a gate. Use Buildings for native castle frontage or Pieces to draw a fortress and courtyard by hand. Regional pieces use art from your game; balconies and cliff facades are decorative, not new elevation or travel systems. Use Hills & ramps, linked buildings and Events for real elevation and travel.",
             "Under Buildings choose Bridge for a water crossing or Tunnel for a passage through high ground. Leave clear walkable land at each end.",
             "Apply and walk the route from both sides. Inspect the approaches as well as the crossing itself."),
         new("Generate", "Preview a landscape", "Pick a generator by how much of the project you want to change.",
@@ -185,12 +185,12 @@ public sealed partial class MainWindow
     internal Window GuideWindow;
     private Action<string> _guideTopic;
 
-    private void OpenGuide()
+    private void OpenGuide(string requested = null)
     {
-        var topic = _campaignView != null ? "Campaign" : _storyView != null ? "Story" : _overview != null ? "World" :
+        var topic = requested ?? (PlanOn ? "Maps" : _campaignView != null ? "Campaign" : _storyView != null ? "Story" : _overview != null ? "World" :
             EventsOn && !LegacyStoryEnabled ? "Events" :
             GenerateMode.IsChecked == true ? "Generate" : BuildMode.IsChecked == true ? "Build" :
-            PaintMode.IsChecked == true ? "Paint" : "Stamp";
+            PaintMode.IsChecked == true ? "Paint" : "Stamp");
         if (GuideWindow != null) { _guideTopic(topic); GuideWindow.Activate(); return; }
 
         var search = new TextBox { Name = "GuideSearch", PlaceholderText = "Search the guide…", Margin = new Thickness(8) };
@@ -198,7 +198,9 @@ public sealed partial class MainWindow
         var results = new TextBlock { Name = "GuideResults", Foreground = Ui.Muted, FontSize = 12, Margin = new Thickness(10,0,10,6), TextWrapping = TextWrapping.Wrap };
         var chapters = new StackPanel { Spacing = 3, Margin = new Thickness(8,0,8,10) };
         var index = new ScrollViewer { Content = chapters, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled };
-        var sidebarHead = new StackPanel { Children = { search, results } };
+        var lab = new Button { Name = "GuideLearningLab", Content = "▶  Learning lab", Classes = { "gold" }, Margin = new Thickness(8,8,8,0), HorizontalAlignment = HorizontalAlignment.Stretch };
+        lab.Click += (_,_) => OpenLearningLab(topic);
+        var sidebarHead = new StackPanel { Children = { lab, search, results } };
         var side = new DockPanel { Width = 270, Background = Ui.Island, Children = { Docked(sidebarHead,Dock.Top), index } };
         var page = new StackPanel { Spacing = 14, Margin = new Thickness(24,20) };
         var reading = new ScrollViewer { Content = page, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled };
@@ -233,6 +235,11 @@ public sealed partial class MainWindow
             heading.FontWeight = FontWeight.Bold;
             page.Children.Add(heading);
             page.Children.Add(Text(lesson.Intro));
+            if (Labs.Any(l=>l.Section==lesson.Section))
+            {
+                var demo = new Button { Name="GuideDemo", Content="▶ Watch or practice this workflow", Classes={"gold"}, HorizontalAlignment=HorizontalAlignment.Stretch };
+                demo.Click+=(_,_)=>OpenLearningLab(lesson.Section); page.Children.Add(demo);
+            }
             int n = 0;
             foreach (var step in lesson.Steps)
             {
@@ -278,6 +285,12 @@ public sealed partial class MainWindow
                 actions.Children.Add(go);
             }
             var keys = new Button { Content = "Keyboard shortcuts" };
+            if (lesson.Section is "World" or "Maps")
+            {
+                var go=new Button { Content=lesson.Section=="World"?"Open World Overview":"Open Dungeon Overview",Classes={"gold"} };
+                go.Click+=(_,_)=>{window.Close();if(lesson.Section=="World")ShowOverview();else DungeonOverviewAction=EnterDungeonOverview();};
+                actions.Children.Add(go);
+            }
             if (lesson.Section is "Events" or "Campaign" or "Testing" || lesson.CommandOp != null)
             {
                 var go = new Button { Name = "GuideMapEvents", Content = "Map events", Classes = { "gold" } };
