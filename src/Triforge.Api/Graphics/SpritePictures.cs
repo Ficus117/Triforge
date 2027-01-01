@@ -186,6 +186,7 @@ public sealed partial class SpritePictures
             _room = _askedRoom;
             return;
         }
+        if (_asked == null && Id == SpriteId.Smithy && PlaceIn(false)) return;
         foreach (int phase in new[] { 1, 0, 2 })
             for (int a = 0; a < 0x90; a++)
             {
@@ -217,6 +218,8 @@ public sealed partial class SpritePictures
     {
         if (original)
         {
+            // Smithy also occurs as the frog outdoors. Prefer the actual forge for the default portrait.
+            if (want != (byte)SpriteId.Smithy)
             foreach (int phase in new[] { 1, 0, 2 })
                 for (int a = 0; a < 0x90; a++)
                     for (int at = s_origOwOffs[(a + phase * 144) * 2] | s_origOwOffs[(a + phase * 144) * 2 + 1] << 8; at + 2 < s_origOw.Length && s_origOw[at] != 0xff; at += 3)
@@ -331,6 +334,7 @@ public sealed partial class SpritePictures
             sprite_y_lo[k] = (byte)y; sprite_y_hi[k] = (byte)(y >> 8);
             sprite_floor[k] = 0; sprite_subtype[k] = 0; sprite_state[k] = 8;
             Fighting();
+            PrepareStoryPicture();
             if (Id == SpriteId.PurpleChest) Waiting();
             ZeldaGame.Sprite.SpriteModule_Initialize(k);
             if (sprite_state[k] != 9) return seen;
@@ -347,6 +351,7 @@ public sealed partial class SpritePictures
                 oam_ext_cur_ptr = 0xa20;
                 int bx = sprite_x_lo[k] | sprite_x_hi[k] << 8, by = sprite_y_lo[k] | sprite_y_hi[k] << 8;
                 ZeldaGame.Sprite.Sprite_ExecuteSingle(k);   // as the game's sprite loop: its timers, then its behavior
+                TransferFollowerPicture();
                 int mx = (sprite_x_lo[k] | sprite_x_hi[k] << 8) - bx, my = (sprite_y_lo[k] | sprite_y_hi[k] << 8) - by;
                 // each picture it shows, once (as drawn this frame); the first side's frames: which one, in time
                 int vx = mx != 0 || my != 0 ? mx : (sbyte)sprite_x_vel[k];
@@ -400,6 +405,43 @@ public sealed partial class SpritePictures
         byte_7E04C5 = 2;
         dung_savegame_state_bits = (ushort)(dung_savegame_state_bits & ~0x8000 | 0x2000);
         if (follower_indicator == 6) follower_indicator = 0;
+    }
+
+    // Story actors use state-dependent graphics, even when captured outside a running scene.
+    private void PrepareStoryPicture()
+    {
+        if (Id == SpriteId.Zelda)
+        {
+            follower_indicator = 0;
+            if (dungeon_room_index == 0x12) sram_progress_flags |= 4;
+            else sram_progress_flags &= 0xfb;
+        }
+        else if (Id == SpriteId.BlindMaiden)
+        {
+            follower_indicator = 0;
+            Set_save_dung_info(0xac, (ushort)(Get_save_dung_info(0xac) & ~0x800));
+        }
+        else if (Id == SpriteId.Smithy)
+        {
+            savegame_is_darkworld = (byte)(_room < 0 && (_area & 0x40) != 0 ? 64 : 0);
+            follower_indicator = 0;
+            sram_progress_indicator_3 &= 0xdf;
+        }
+    }
+
+    // OAM names dynamically uploaded follower characters. Mirror only those four
+    // transfers from the normal NMI, after the draw routine selects head/body poses.
+    // The caller already saves and restores RAM and VRAM; never run a whole NMI here.
+    private void TransferFollowerPicture()
+    {
+        if (Id is not (SpriteId.Zelda or SpriteId.BlindMaiden)) return;
+        for (int half = 0; half < 2; half++)
+            for (int row = 0; row < 2; row++)
+            {
+                int src = 0xb940 + g_ram[half == 0 ? 0xae8 : 0xaea] * 2 + row * 0x200;
+                int dst = 0x4200 + half * 0x20 + row * 0x100;
+                Buffer.BlockCopy(g_ram, src, ZeldaRtl.Env.vram, dst * 2, 0x40);
+            }
     }
 
     // the purple chest as when it waits to be taken (in the copy of the game's state): the smiths' quest at its step, the
@@ -460,6 +502,7 @@ public sealed partial class SpritePictures
         sprite_subtype[k] = 0;
         sprite_state[k] = 8;
         Fighting();
+        PrepareStoryPicture();
         if (Id == SpriteId.PurpleChest)
             Waiting();
         ZeldaGame.Sprite.SpriteModule_Initialize(k);
@@ -493,6 +536,7 @@ public sealed partial class SpritePictures
         oam_ext_cur_ptr = 0xa20;
         ZeldaGame.Sprite.Sprite_Get16BitCoords(k);
         SpriteMain.RunGameRoutine(k);
+        TransferFollowerPicture();
 
         var drawn = Capture(sprite_graphics[k], sprite_D[k]);
         if (drawn == null && pass == 2)
