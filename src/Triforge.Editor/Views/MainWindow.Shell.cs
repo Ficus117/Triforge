@@ -219,7 +219,7 @@ public sealed partial class MainWindow
             Item("Test play", () => _ = TestPlay(), "F9"));
         var help = Top("_Help",
             Item("Editor guide...", () => OpenGuide(), "Ctrl+F1"),
-            Item("Learning lab...", () => OpenLearningLab()),
+            Item("Hands-on walkthroughs...", () => OpenLearningLab()),
             Item("Keys...", ShowKeys, "F1"),
             Item("Guided edit...", StartFirstSteps),
             Item("Guided tour", StartTour),

@@ -185,38 +185,71 @@ public sealed partial class MainWindow
     internal Window GuideWindow;
     private Action<string> _guideTopic;
 
-    private void OpenGuide(string requested = null)
+    private void OpenGuide(string requested = null, bool home = false)
     {
         var topic = requested ?? (PlanOn ? "Maps" : _campaignView != null ? "Campaign" : _storyView != null ? "Story" : _overview != null ? "World" :
             EventsOn && !LegacyStoryEnabled ? "Events" :
             GenerateMode.IsChecked == true ? "Generate" : BuildMode.IsChecked == true ? "Build" :
             PaintMode.IsChecked == true ? "Paint" : "Stamp");
-        if (GuideWindow != null) { _guideTopic(topic); GuideWindow.Activate(); return; }
+        if (GuideWindow != null) { _guideTopic(home ? "Home" : topic); GuideWindow.Activate(); return; }
 
         var search = new TextBox { Name = "GuideSearch", PlaceholderText = "Search the guide…", Margin = new Thickness(8) };
         AutomationProperties.SetName(search,"Search the editor guide");
         var results = new TextBlock { Name = "GuideResults", Foreground = Ui.Muted, FontSize = 12, Margin = new Thickness(10,0,10,6), TextWrapping = TextWrapping.Wrap };
         var chapters = new StackPanel { Spacing = 3, Margin = new Thickness(8,0,8,10) };
         var index = new ScrollViewer { Content = chapters, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled };
-        var lab = new Button { Name = "GuideLearningLab", Content = "▶  Learning lab", Classes = { "gold" }, Margin = new Thickness(8,8,8,0), HorizontalAlignment = HorizontalAlignment.Stretch };
+        var lab = new Button { Name = "GuideLearningLab", Content = "Hands-on walkthroughs", Classes = { "gold" }, Margin = new Thickness(8,8,8,0), HorizontalAlignment = HorizontalAlignment.Stretch };
         lab.Click += (_,_) => OpenLearningLab(topic);
-        var sidebarHead = new StackPanel { Children = { lab, search, results } };
-        var side = new DockPanel { Width = 270, Background = Ui.Island, Children = { Docked(sidebarHead,Dock.Top), index } };
+        var homeButton = new Button { Name="GuideHome", Content=Ui.WithText(Ui.Map,"Guide home"), Margin=new Thickness(8,8,8,0), HorizontalAlignment=HorizontalAlignment.Stretch };
+        var sidebarHead = new StackPanel { Children = { homeButton, lab, search, results } };
+        var side = new DockPanel { Width = 226, Background = Ui.Island, Children = { Docked(sidebarHead,Dock.Top), index } };
         var page = new StackPanel { Spacing = 14, Margin = new Thickness(24,20) };
         var reading = new ScrollViewer { Content = page, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled };
         var window = GuideWindow = new Window
         {
-            Title = "GD Editor guide", Width = 1000, Height = 760, MinWidth = 640, MinHeight = 420,
+            Title = "GD Editor • Learn", Width = 1100, Height = 760, MinWidth = 640, MinHeight = 420,
             WindowStartupLocation = WindowStartupLocation.CenterOwner, ShowInTaskbar = false,
             Content = new DockPanel { Background = Ui.Bg, Children = { Docked(side,Dock.Left),reading } }
         };
         var links = new Dictionary<Lesson,ToggleButton>();
+        var chapterGroups=new Dictionary<string,Expander>();
         IBrush Tint(string section) => section switch
         {
             "Stamp" => _modeColors[StampMode], "Paint" => _modeColors[PaintMode],
             "Build" => _modeColors[BuildMode], "Generate" => _modeColors[GenerateMode], _ => Ui.Gold
         };
         TextBlock Text(string value,double size = 15) => new() { Text = value, FontSize = size, TextWrapping = TextWrapping.Wrap };
+        void Home()
+        {
+            page.Children.Clear();reading.Offset=default;
+            foreach(var link in links.Values)link.IsChecked=false;
+            foreach(var expander in chapterGroups.Values)expander.IsExpanded=false;
+            var headline=Text("Make your own adventure",30);headline.Classes.Add("title");
+            var heroText=new StackPanel{Spacing=8,Children={new TextBlock{Text="WELCOME TO GD EDITOR",FontWeight=FontWeight.Bold,Foreground=Ui.Gold},headline, Text("Choose what you want to make. Learn one workflow at a time, then build it in the actual editor.",16)}};
+            var start=new Button{Content="Start a first-map walkthrough",Classes={"gold"},HorizontalAlignment=HorizontalAlignment.Left};
+            start.Click+=(_,_)=>OpenLearningLab("Start");heroText.Children.Add(start);
+            var hero=new Border{Background=Ui.Island2,Padding=new Thickness(19),CornerRadius=new CornerRadius(12),BorderBrush=Ui.Line,BorderThickness=new Thickness(1),Child=heroText};
+            page.Children.Add(hero);
+            page.Children.Add(Text("Explore the tools",22));
+            var cards=new UniformGrid{Name="GuideCards",Columns=2};
+            foreach(var card in GuideCards)
+            {
+                var label=Text(card.Title,19);label.FontWeight=FontWeight.SemiBold;
+                var subtitle=Text(card.Subtitle,13);subtitle.Foreground=Ui.Muted;
+                var badge=Text(card.Section.ToUpperInvariant(),11);badge.Foreground=Ui.Brush(card.Accent);badge.FontWeight=FontWeight.Bold;
+                var art=GuidePicture(card,72);art.Width=136;
+                var info=new DockPanel{Children={Docked(new Border{Margin=new Thickness(0,0,10,0),Child=art},Dock.Left),new StackPanel{Spacing=5,Children={badge,label,subtitle}}}};
+                var button=new Button{Name="GuideCard"+card.Section,Content=info,HorizontalContentAlignment=HorizontalAlignment.Stretch,HorizontalAlignment=HorizontalAlignment.Stretch,Margin=new Thickness(4),Padding=new Thickness(11),MinHeight=110};
+                button.Click+=(_,_)=>OpenLearningLab(card.Section);cards.Children.Add(button);
+            }
+            void FitCards(){cards.Columns=window.ClientSize.Width-side.Width>=600?2:1;}
+            EventHandler<SizeChangedEventArgs> resize=(_,_)=>FitCards();
+            cards.AttachedToVisualTree+=(_,_)=>{window.SizeChanged+=resize;FitCards();};
+            cards.DetachedFromVisualTree+=(_,_)=>window.SizeChanged-=resize;
+            page.Children.Add(cards);
+            var refButton=new Button{Content="Browse detailed reference / use search",HorizontalAlignment=HorizontalAlignment.Left};
+            refButton.Click+=(_,_)=>Browse(topic);page.Children.Add(refButton);
+        }
         void Read(Lesson lesson)
         {
             page.Children.Clear();
@@ -227,26 +260,19 @@ public sealed partial class MainWindow
                 return;
             }
             foreach (var (item,b) in links) b.IsChecked = item == lesson;
+            if(chapterGroups.TryGetValue(lesson.Section,out var group))group.IsExpanded=true;
             var section = Text(lesson.Section.ToUpperInvariant(),13);
             section.Foreground = Tint(lesson.Section);
-            page.Children.Add(section);
             var heading = Text(lesson.Title,23);
             heading.Name = "GuideTitle";
             heading.FontWeight = FontWeight.Bold;
-            page.Children.Add(heading);
-            page.Children.Add(Text(lesson.Intro));
-            if (Labs.Any(l=>l.Section==lesson.Section))
+            var intro=new StackPanel{Spacing=9,Children={section,heading,Text(lesson.Intro,16)}};
+
+            page.Children.Add(new Border{Background=Ui.Island2,CornerRadius=new CornerRadius(11),Padding=new Thickness(16),Child=intro});
+            if (CardFor(lesson.Section)!=null)
             {
-                var demo = new Button { Name="GuideDemo", Content="▶ Watch or practice this workflow", Classes={"gold"}, HorizontalAlignment=HorizontalAlignment.Stretch };
+                var demo = new Button { Name="GuideDemo", Content="Start a hands-on walkthrough", Classes={"gold"}, HorizontalAlignment=HorizontalAlignment.Stretch };
                 demo.Click+=(_,_)=>OpenLearningLab(lesson.Section); page.Children.Add(demo);
-            }
-            int n = 0;
-            foreach (var step in lesson.Steps)
-            {
-                var number = Text((++n).ToString());
-                number.Foreground = section.Foreground;
-                number.Width = 26;
-                page.Children.Add(new DockPanel { Children = { Docked(number,Dock.Left),Text(step) } });
             }
             var actions = new WrapPanel { ItemSpacing = 6, LineSpacing = 6 };
             string practiceKey = lesson.Title switch
@@ -309,6 +335,20 @@ public sealed partial class MainWindow
             keys.Click += (_,_) => ShowKeys();
             actions.Children.Add(keys);
             page.Children.Add(actions);
+            var steps=new StackPanel{Spacing=9};
+            var more=new StackPanel{Spacing=9,Margin=new Thickness(0,6,0,0)};
+            int n=0;
+            foreach(var step in lesson.Steps)
+            {
+                var number=new Border{Width=32,Height=32,CornerRadius=new CornerRadius(16),Background=Tint(lesson.Section),VerticalAlignment=VerticalAlignment.Top,
+                    Child=new TextBlock{Text=(++n).ToString(),Foreground=Ui.Ink,FontWeight=FontWeight.Bold,HorizontalAlignment=HorizontalAlignment.Center,VerticalAlignment=VerticalAlignment.Center}};
+                var line=Text(step,15);line.LineHeight=21;
+                var row=new DockPanel{Children={Docked(new Border{Margin=new Thickness(0,0,12,0),Child=number},Dock.Left),line}};
+                var panel=new Border{Background=Ui.Island,CornerRadius=new CornerRadius(9),Padding=new Thickness(13),Child=row};
+                if(n<=3||lesson.CommandOp!=null)steps.Children.Add(panel);else more.Children.Add(panel);
+            }
+            page.Children.Add(Text("How to do it",20));page.Children.Add(steps);
+            if(more.Children.Count>0)page.Children.Add(new Expander{Header=$"More detail ({more.Children.Count} additional steps)",Content=more,IsExpanded=false,HorizontalAlignment=HorizontalAlignment.Stretch});
             var adjacent=GuideLessons.Where(p=>p.Section==lesson.Section).ToArray();
             int lessonIndex=Array.IndexOf(adjacent,lesson);
             var nav=new WrapPanel { ItemSpacing=8,LineSpacing=5 };
@@ -320,8 +360,8 @@ public sealed partial class MainWindow
         {
             var words = (search.Text ?? "").Split(' ',StringSplitOptions.RemoveEmptyEntries);
             links.Clear();
-            chapters.Children.Clear();
-            string section = null;
+            chapterGroups.Clear(); chapters.Children.Clear();
+            string section = null; StackPanel groupItems=null;
             foreach (var item in GuideLessons)
             {
                 string body = $"{item.Section} {item.Title} {item.Intro} {string.Join(" ",item.Steps)}";
@@ -329,15 +369,15 @@ public sealed partial class MainWindow
                 if (section != item.Section)
                 {
                     section = item.Section;
-                    var label = Text(section,13);
-                    label.Margin = new Thickness(6,10,0,3);
-                    label.Foreground = Tint(section);
-                    chapters.Children.Add(label);
+                    var label=Text(section,13);label.FontWeight=FontWeight.SemiBold;
+                    groupItems=new StackPanel{Spacing=3,Margin=new Thickness(2,3,2,5)};
+                    var expander=new Expander{Header=label,Content=groupItems,IsExpanded=words.Length>0||selected==section,HorizontalAlignment=HorizontalAlignment.Stretch};
+                    chapterGroups[section]=expander;chapters.Children.Add(expander);
                 }
                 var link = new ToggleButton { Content = Text(item.Title,13), HorizontalAlignment = HorizontalAlignment.Stretch,
                     HorizontalContentAlignment = HorizontalAlignment.Left, Padding = new Thickness(7,6) };
                 link.Click += (_,_) => Read(item);
-                chapters.Children.Add(link);
+                groupItems.Children.Add(link);
                 links.Add(item,link);
             }
             results.Text = words.Length == 0 ? $"{links.Count} topics · Ctrl+F to search" : $"{links.Count} matching topics";
@@ -345,15 +385,16 @@ public sealed partial class MainWindow
             var target = links.Keys.FirstOrDefault(x=>x.Section==selected)
                 ?? (query.Length > 0 ? links.Keys.FirstOrDefault(x=>x.Title.Equals(query,StringComparison.OrdinalIgnoreCase)) : null)
                 ?? links.Keys.FirstOrDefault();
-            Read(target);
+            if(selected=="Home")Home();else Read(target);
             index.Offset = default;
-            if (target != null && selected != null)
+            if (target != null && selected != null && selected!="Home")
             {
                 var link = links[target];
                 Avalonia.Threading.Dispatcher.UIThread.Post(() => link.BringIntoView(), Avalonia.Threading.DispatcherPriority.Loaded);
             }
         }
         _guideTopic = s => { search.Text = ""; Browse(s); };
+        homeButton.Click+=(_,_)=>_guideTopic("Home");
         search.TextChanging += (_,_) => Browse(null);
         window.KeyDown += (_,e) =>
         {
@@ -364,6 +405,6 @@ public sealed partial class MainWindow
         TitleChrome.Dialog(window);
         FitGenerator(window);
         window.Show(this);
-        Browse(topic);
+        Browse(home ? "Home" : topic);
     }
 }

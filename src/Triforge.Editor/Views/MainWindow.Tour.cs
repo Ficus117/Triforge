@@ -18,7 +18,7 @@ public sealed partial class MainWindow
 
     private static readonly (string Target, string Title, string Text)[] kTour =
     {
-        ("map", "Your first playable map", "Stamp places exact tiles. Paint draws paths, water and trees. Build places structures on your own fields. Generate previews larger changes. Open the Learning lab below for safe interactive practice in every workflow, or choose Next to tour the workspace."),
+        ("map", "Your first playable map", "Stamp places exact tiles. Paint draws paths, water and trees. Build places structures on your own fields. Generate previews larger changes. Open a guided walkthrough below to practice with the real editor tools, or choose Next to tour the workspace."),
         ("layers", "Ground, overhead and interactions", "Lower layer (F5) draws ground. Upper layer (F6) adds roofs and tree tops. Inspect (S) shows actions for a tile or object. Events (F7) shows people, doors and chests. F4 hides the inspector."),
         ("tabs", "Tiles and objects", "Choose a tile or drag across several. Stamp draws them on your map. Right-drag on the map to sample tiles. For a house with a working door, use Build and enable Generate interiors."),
         ("tools", "Drawing and undo", "Use the pencil, shapes or fill. Try Ctrl+Z to undo and Ctrl+Y to redo. In Paint, check whether a stroke applies on release or stays in a draft. Apply changes the map. Ctrl+S saves the project."),
@@ -150,7 +150,7 @@ public sealed partial class MainWindow
         next.Click += (_, _) => NextTourStep();
         var skip = new Button { Content = "Skip the tour", Classes = { "flat" }, Padding = new Thickness(10, 6) };
         skip.Click += (_, _) => EndTour();
-        var practice = new Button { Content = "Open Learning lab (safe practice)", IsVisible = _tourStep == 0, HorizontalAlignment = HorizontalAlignment.Stretch };
+        var practice = new Button { Content = "Start a real editor walkthrough", IsVisible = _tourStep == 0, HorizontalAlignment = HorizontalAlignment.Stretch };
         practice.Click += (_, _) => { EndTour(); OpenLearningLab("Start"); };
         const double bw = 340;
         var bubble = new Border

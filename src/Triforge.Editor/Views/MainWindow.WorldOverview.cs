@@ -41,7 +41,7 @@ public sealed partial class MainWindow
         ToolTip.SetTip(DungeonTab,"Browse all floors and linked exterior maps.");
         Closed+=(_,_)=>_overview?.Stop();
         var guide = Ui.IconButton(("M2 4 Q7 2 12 5 Q17 2 22 4 V20 Q17 18 12 21 Q7 18 2 20 Z M12 5V21",true),
-            "Learn", "Open the editor guide: watch demonstrations, practice workflows and search help (Ctrl+F1)", () => OpenGuide());
+            "Learn", "Open illustrated guide, start real editor walkthroughs or search help (Ctrl+F1)", () => OpenGuide(home:true));
         guide.Margin = new Thickness(0,4,8,4);
         guide.Padding = new Thickness(8,4);
         // One navigation/tool row. On a smaller window keep all page commands
