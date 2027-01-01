@@ -13,6 +13,8 @@ internal sealed class AttackPlanPreview : Control
     internal EnemyAttackSimulation Simulation { get; private set; }
     internal bool Playing { get; set; }
     internal bool MovingTarget { get; set; }
+    /// <summary>What the enemy has left of its full health, in percent.</summary>
+    internal double Health { get; set; } = 100;
     internal int TargetMotion { get; set; }
     internal int ActorType { get; set; } = (int)SpriteId.GreenSwordSoldier;
     internal int[] ActorColors { get; set; }
@@ -84,8 +86,6 @@ internal sealed class AttackPlanPreview : Control
         }
         catch(Exception e) { System.Diagnostics.Debug.WriteLine(e); }
     }
-    /// <summary>What the enemy has left of its full health, in percent.</summary>
-    internal double Health { get; set; } = 100;
     internal int Hits { get; private set; }
     internal Action Updated;
     private EnemyAttackPlan _plan;

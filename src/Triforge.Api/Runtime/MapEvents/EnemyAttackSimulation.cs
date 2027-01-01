@@ -38,6 +38,7 @@ internal sealed class EnemyAttackSimulation
     public bool Shielded => !SequenceDone && Current.Shielded && Active;
     private int _maneuverSpeed;
     public bool Telegraph => !SequenceDone && !Waiting && Current.Kind != AttackPhaseKind.Rest && _visualFrame < Current.Windup;
+    /// <summary>Its first active frame: the sound and the flash of it.</summary>
     public bool JustActivated => Active && _visualFrame == Current.Windup;
     public bool Active => !SequenceDone && !Waiting && Current.Kind != AttackPhaseKind.Rest && _visualFrame >= Current.Windup && _visualFrame < Current.Windup + Current.Duration;
     public double ActivePart => Math.Clamp((_visualFrame - Current.Windup) / (double)Math.Max(1, Current.Duration - 1), 0, 1);

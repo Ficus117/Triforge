@@ -295,6 +295,13 @@ public sealed class EnemyAttackPhase
     public int OrbitRadius { get; set; } = 32;
     /// <summary>How fast they turn; the other way below 0.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.Never)] public int OrbitSpeed { get; set; } = 4;
+    /// <summary>
+    /// It begins only once the enemy has this much of its full health left, or less (percent: 50, half of it). 0: whatever it has.
+    /// Until then the plan goes on without it.
+    /// </summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] public int HealthAtMost { get; set; }
+    /// <summary>It begins only while the enemy has more than this much of its full health left (percent). 0: whatever it has. What a boss no longer does once hurt.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] public int HealthAbove { get; set; }
     /// <summary>Maximum steering degrees per frame for seeking or returning shots.</summary>
     public int TurnRate { get; set; } = 6;
     /// <summary>Delay before delayed-homing starts, in frames.</summary>
@@ -303,13 +310,6 @@ public sealed class EnemyAttackPhase
     [JsonIgnore(Condition = JsonIgnoreCondition.Never)] public int LeadStrength { get; set; } = 100;
     /// <summary>Launch distance ahead of the actor, in pixels (0 keeps the old center launch).</summary>
     public int LaunchOffset { get; set; }
-    /// <summary>
-    /// It begins only once the enemy has this much of its full health left, or less (percent: 50, half of it). 0: whatever it has.
-    /// Until then the plan goes on without it.
-    /// </summary>
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] public int HealthAtMost { get; set; }
-    /// <summary>It begins only while the enemy has more than this much of its full health left (percent). 0: whatever it has. What a boss no longer does once hurt.</summary>
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] public int HealthAbove { get; set; }
     /// <summary>All of its time.</summary>
     [JsonIgnore] public int Frames => Kind == AttackPhaseKind.Rest ? Duration : Windup + Duration + Recovery;
     /// <summary>It may begin while the enemy has that much of its full health left (percent): <see cref="HealthAtMost"/>, <see cref="HealthAbove"/>.</summary>
