@@ -56,7 +56,11 @@ public sealed partial class MainWindow
         inspector.Click+=(_,_)=>ToggleInspector();
         var reset=new Button{Content="Show all docks",HorizontalAlignment=HorizontalAlignment.Stretch};
         reset.Click+=(_,_)=>{_hideSidePanel=_hideBottomPanel=false;SetMapFocus(false);};
-        var options=new StackPanel{Spacing=5,Width=200,Children={Head("Visible docks"),_showSideCheck,_showBottomCheck,_showScratchCheck,inspector,reset}};
+        var scale=new ComboBox{Name="WorkspaceUiScale",ItemsSource=UiSize.Steps.Select(p=>$"{p}%").ToArray(),HorizontalAlignment=HorizontalAlignment.Stretch};
+        bool syncing=false;
+        scale.SelectionChanged+=(_,_)=>{if(!syncing&&scale.SelectedIndex>=0)SetInterfaceSize(UiSize.Steps[scale.SelectedIndex]);};
+        var options=new StackPanel{Spacing=5,Width=200,Children={Head("Visible docks"),_showSideCheck,_showBottomCheck,_showScratchCheck,inspector,reset,Head("Interface size"),scale}};
+        options.AttachedToVisualTree+=(_,_)=>{syncing=true;scale.SelectedIndex=Array.IndexOf(UiSize.Steps,UiSize.Percent);syncing=false;};
         var menu=new Button{Name="WorkspacePanelPicker",Content=Ui.WithText(Ui.LayerLower,"Panels",15),Padding=new Thickness(7,5),Flyout=new Flyout{Content=options}};
         return new StackPanel{Orientation=Orientation.Horizontal,Spacing=4,Children={_mapFocusButton,menu}};
     }

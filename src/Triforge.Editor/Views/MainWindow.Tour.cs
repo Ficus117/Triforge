@@ -25,7 +25,7 @@ public sealed partial class MainWindow
         ("tree", "Find a map", "Find map (Ctrl+O) shows thumbnails. Right-click a map for properties and copies. Events (F7) opens map event authoring. Campaign holds progress flags, variables and shared events."),
         ("database", "Shared definitions (F8)", "The database holds enemies, items, shops, pictures and sounds. Changes here can affect many maps. To edit one event, select it on the Events layer instead."),
         ("test", "Test play (F9)", "F9 starts a new game with your applied edits, even before saving. On your maps, look for the gold star. On Events (F7), right-click a tile and choose Set Link's start here. Your player saves stay separate."),
-        ("menu", "Check, save and share", "Tools > Check my game finds problems. Tools > What I changed shows edits. File saves, restores and shares your project. View > Interface size changes text and controls. Help reopens the guides and keys (F1)."),
+        ("menu", "Check, save and share", "Tools > Check my game finds problems. Tools > What I changed shows edits. File saves, restores and shares your project. View > Interface size changes text and controls (70-300%). Stamp's layout switch offers side or bottom assets. Help reopens the guides and keys (F1)."),
     };
 
     private static string SettingsFile => Path.Combine(PlayerFiles, "LauncherData", "editor-settings.json");
@@ -85,6 +85,7 @@ public sealed partial class MainWindow
         UiSize.Choose(percent);
         UpdateLayout();
         SetScale(zoom);
+        Avalonia.Threading.Dispatcher.UIThread.Post(()=>{RefreshStampLayout();if(StampWorkshopActive&&_stampBottom)FitStampDock();});
         var s = ReadSettings();
         s.InterfaceSize = UiSize.Percent;
         WriteSettings(s);

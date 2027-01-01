@@ -80,6 +80,7 @@ internal static partial class SelfTest
             var w = new MainWindow(new GameDataChoice("A Link to the Past", "", assets)) { Width = 1400, Height = 860 };
             w.Show();
             Pump(w.Ready);
+            if (Environment.GetCommandLineArgs().Contains("--compact-stamp")) { CompactStampTest(w,folder,Log); w.Close(); return 0; }
             if (Environment.GetCommandLineArgs().Contains("--stamp-scratch")) { StampScratchTest(w,folder,Log); w.Close(); return 0; }
             if (Environment.GetCommandLineArgs().Contains("--clipboard"))
             {

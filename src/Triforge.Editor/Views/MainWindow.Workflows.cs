@@ -40,7 +40,7 @@ public sealed partial class MainWindow
         try
         {
             Directory.CreateDirectory(TerrainFolder);
-            File.WriteAllLines(LayoutFile,new[]{_canvasFirst?"B":"A",$"@dock {(_dockRight ? "R" : "L")} {_dockWidth} {_inspectorWidth}"}.Concat(_favorites));
+            File.WriteAllLines(LayoutFile,new[]{_canvasFirst?"B":"A",$"@dock {(_dockRight ? "R" : "L")} {_dockWidth} {_inspectorWidth}",$"@stamp {_stampPlacement}"}.Concat(_favorites));
         }
         catch(Exception e) when(e is IOException or UnauthorizedAccessException){ _state.Text=e.Message; }
     }
@@ -62,7 +62,9 @@ public sealed partial class MainWindow
                         _dockWidth = Math.Clamp(saved,312,640);
                         if (int.TryParse(inspector, out int size) && size > 0) _inspectorWidth = Math.Clamp(size,320,600);
                     }
-                    _favorites.AddRange(lines.Skip(1).Where(x=>x.Length>0 && !x.StartsWith("@dock ")).Distinct());
+                    var stamp=lines.FirstOrDefault(x=>x.StartsWith("@stamp "));
+                    if(stamp!=null&&Enum.TryParse<StampPlacement>(stamp[7..],out var placement)&&Enum.IsDefined(placement))_stampPlacement=placement;
+                    _favorites.AddRange(lines.Skip(1).Where(x=>x.Length>0 && !x.StartsWith("@dock ")&&!x.StartsWith("@stamp ")).Distinct());
                 }
             }
             catch(Exception e) when(e is IOException or UnauthorizedAccessException){ _state.Text=e.Message; }
@@ -84,7 +86,7 @@ public sealed partial class MainWindow
         ModeTab(BuildMode,"#ffab84","M2 11L12 2L22 11M5 9V21H19V9M10 21V14H14V21");
         ModeTab(EventMode,"#f1c17e",Ui.LayerEvents.Data);
         ModeTab(GenerateMode,"#c7a6ff","M10 4L12 11L19 13L12 15L10 22L8 15L1 13L8 11ZM19 1V7M16 4H22");
-        _workspaceRoot.SizeChanged += (_,_) => LimitDock();
+        _workspaceRoot.SizeChanged += (_,_) => { LimitDock(); Avalonia.Threading.Dispatcher.UIThread.Post(()=>{RefreshStampLayout();if(StampWorkshopActive){ArrangeStampOptions();if(_stampBottom)FitStampDock();}}); };
         _inspectDock.PropertyChanged += (_,e) => { if(e.Property==IsVisibleProperty) LimitDock(); };
         ToolTip.SetTip(LibraryLayout,"Show the asset library beside the map; active options remain above it.");
         ToolTip.SetTip(CanvasLayout,"More room for the map: your brushes in a bar below it");

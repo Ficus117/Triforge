@@ -341,9 +341,9 @@ public sealed partial class MainWindow
         _tourTargets["test"] = test;
 
         // (a second line when the window has no room for all of it)
-        var left = new WrapPanel
+        var left = new StackPanel
         {
-            ItemSpacing = 8, LineSpacing = 6, VerticalAlignment = VerticalAlignment.Center,
+            Orientation = Orientation.Horizontal, Spacing = 8, VerticalAlignment = VerticalAlignment.Center,
             Children =
             {
                 Group(_saveButton, _undoButton, _redoButton),
@@ -361,7 +361,7 @@ public sealed partial class MainWindow
         var right = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center, Children = { test } };
         var bar = new DockPanel { Margin = new Thickness(8, 6) };
         bar.Children.Add(Docked(right, Dock.Right));
-        bar.Children.Add(left);
+        bar.Children.Add(new ScrollViewer{Content=left,HorizontalScrollBarVisibility=ScrollBarVisibility.Auto,VerticalScrollBarVisibility=ScrollBarVisibility.Disabled});
         return new Border { Background = Ui.Island, Child = bar };
     }
 

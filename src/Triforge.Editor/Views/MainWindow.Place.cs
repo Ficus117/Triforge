@@ -47,6 +47,7 @@ public sealed partial class MainWindow
     /// <summary>The Place tab: the palette of the map open, the search applied.</summary>
     private void BuildPalette()
     {
+        if(StampWorkshopActive)_stampBottom=WantsStampBottom();
         bool stamp=StampAssetPalette;
         _stampToolRow.Children.Clear();
         _paletteHost.Orientation=stamp?Orientation.Horizontal:Orientation.Vertical;
