@@ -1020,6 +1020,7 @@ public sealed partial class MainWindow : Window
     {
         ShowSpriteCount();
         bool shown = _eventMode || _showMarksInTiles;
+        ShowPrefabArt(shown);
         _map.Markers = shown ? _events.Select(ev =>
         {
             var (badge, badgeColor) = LevelBadge(ev);

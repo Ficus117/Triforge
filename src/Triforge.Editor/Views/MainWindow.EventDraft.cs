@@ -66,7 +66,7 @@ public sealed partial class MainWindow
             Neighbors = _events.Where(e => e.Source is not ScriptRef r || r.Id != ev.Id).Select(e => new PixelPoint(e.X, e.Y)).ToList() };
         async Task Picture()
         {
-            if (page.Sprite < 0) return;
+            if (page.Sprite < 0 && page.Prefab==null) return;
             var image = await PageSpritePreview(page);
             preview.Actor = image; preview.InvalidateVisual();
         }

@@ -147,6 +147,9 @@ public class PixelGrid : Control
     /// <summary>The animated tiles at another frame (the same size as the map's picture, see-through elsewhere): drawn on it.</summary>
     public IImage Anim { get => _anim; set { _anim = value; InvalidateVisual(); } }
     private IImage _anim;
+    public sealed record Prop(int X,int Y,IImage Art);
+    private IReadOnlyList<Prop> _prefabs=Array.Empty<Prop>();
+    public IReadOnlyList<Prop> Prefabs {get=>_prefabs;set{_prefabs=value??Array.Empty<Prop>();InvalidateVisual();}}
     private IReadOnlyList<Marker> _markers = Array.Empty<Marker>();
     private PixelPoint? _markedCell;
 
@@ -247,6 +250,7 @@ public class PixelGrid : Control
             ctx.DrawImage(painted, new Rect(painted.Size), new Rect(size));
             if (PaintDraft.Overlay is { } mask) ctx.DrawImage(mask, new Rect(mask.Size), new Rect(size));
         }
+        foreach(var p in _prefabs)ctx.DrawImage(p.Art,new Rect(p.Art.Size),new Rect(p.X*16*_zoom,p.Y*16*_zoom,16*_zoom,16*_zoom));
         double c = _cell * _zoom;
         if (_grid)
         {

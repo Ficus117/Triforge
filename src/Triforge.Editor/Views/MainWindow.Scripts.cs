@@ -441,6 +441,7 @@ public sealed partial class MainWindow
     /// yet are made, then the marks shown again.</summary>
     private IImage EventPicture(MapEvent ev)
     {
+        if(ev.Source is ScriptRef prefabRef&&Script(prefabRef.Id)?.Pages.FirstOrDefault()?.Prefab is {} prefab&&PrefabArt(prefab) is {} propArt)return propArt;
         var (sprite, variant) = EventSprite(ev);
         if (sprite < 0) return null;
         if(ev.Source is ScriptRef r && Script(r.Id) is {Pages.Count:>0} script && script.Pages[0].Material is {} material)
@@ -1445,7 +1446,7 @@ public sealed partial class MainWindow
     {
         ("person", "a person who talks"), ("sign", "a sign to read"), ("chest", "a chest (an item, once)"), ("door", "a door to elsewhere"), ("enemy", "an enemy encounter"),
         ("touchreaction", "a touch reaction"),
-        ("torch", "a torch emitter"), ("crystal", "a glowing crystal"), ("smoke", "a smoke vent"), ("fairy", "a fairy aura"), ("leaves", "falling leaves"), ("fountain", "a fountain emitter"),
+
     };
 
     /// <summary>

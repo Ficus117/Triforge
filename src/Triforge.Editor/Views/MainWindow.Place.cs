@@ -22,7 +22,7 @@ namespace Triforge.Editor.Views;
 public sealed partial class MainWindow
 {
     /// <summary>A thing put by a click (not tiles): what it is and its value (a sprite's type, a secret's code...).</summary>
-    public enum PlaceKind { Sprite, Secret, Entrance, Hole, WayOut, Script, Chest, Pot, Block, Torch, Grave, Whirlpool, Flute, RewardChest, InventoryChest, DungeonTrap, WallDoor, RoomPiece }
+    public enum PlaceKind { Sprite, Secret, Entrance, Hole, WayOut, Script, Chest, Pot, Block, Torch, Grave, Whirlpool, Flute, RewardChest, InventoryChest, DungeonTrap, WallDoor, RoomPiece, Prefab }
 
     public sealed record PlaceBrush(PlaceKind Kind, int Value, string Name)
     {
@@ -875,6 +875,7 @@ public sealed partial class MainWindow
         if (!CanEditEvents && b.Kind is not PlaceKind.Block and not PlaceKind.Torch) return;
         bool room = InRoomObjects;
         var ec = EventCell(c);
+        if (b.Kind == PlaceKind.Prefab) {await PutPrefab(b,ec);return;}
         if (b.Kind == PlaceKind.Sprite)
         {
             var (type, variant) = SpriteOfBrush(b.Value);

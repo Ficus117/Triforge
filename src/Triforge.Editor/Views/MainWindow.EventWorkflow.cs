@@ -18,7 +18,7 @@ public sealed partial class MainWindow
     private Border _eventPlacementNotice;
     private TextBlock _eventPlacementText;
     internal bool EventPlacementActive => _placing is { Kind: PlaceKind.Script, Value: >= 0 } or { Kind: PlaceKind.InventoryChest or PlaceKind.RewardChest }
-        || _placing?.Kind is PlaceKind.Sprite or PlaceKind.DungeonTrap;
+        || _placing?.Kind is PlaceKind.Sprite or PlaceKind.DungeonTrap or PlaceKind.Prefab;
 
     private static (string Title, string Detail, (string, bool) Icon) EventPreset(string kind) => kind switch
     {

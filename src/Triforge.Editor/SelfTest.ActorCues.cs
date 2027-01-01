@@ -54,16 +54,34 @@ internal static partial class SelfTest
             var round=EventBook.FromJson(new EventBook{Events=[sample]}.ToJson()).Events[0].Pages[0].Effects;
             Check(!round.Additive&&round.ParticleRate==0&&round.OffsetX==0&&round.Particles==EventParticleKind.Smoke,"effect preset, false and zero settings survive JSON round trip");
             Check(MainWindow.CommonRecipes.Length>=8&&MainWindow.CommonRecipes.All(r=>r.Make().Count>0&&r.Make().All(c=>EventCommands.Kind(c.Op)!=null)),"common-event recipe library creates valid native commands");
-            int effectTemplate=Array.FindIndex(MainWindow.QuickEvents,q=>q.Kind=="torch")+1;
+            w.SetLayer(EditLayer.Lower);Settle();
+            var prefabButton=FindControl<Button>(w,"MapPrefabs");
+            Check(prefabButton.IsEffectivelyVisible&&prefabButton.IsEnabled,"Prefabs library is accessible directly from the map toolbar outside Events");
+            prefabButton.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));Settle();
+            var picker=w.PlacementPaletteWindow;
+            var cards=picker.GetVisualDescendants().OfType<Button>().Where(b=>b.Tag is MainWindow.PlaceBrush {Kind:MainWindow.PlaceKind.Prefab}).ToArray();
+            Check(cards.Length==8&&cards.All(b=>b.IsEnabled),"visual prefab library has eight ready-to-place objects");
+            Snap(picker,Path.Combine(folder,"map-prefab-library.png"));
+            cards.Single(b=>((MainWindow.PlaceBrush)b.Tag).Name=="Lit lantern").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));Pump(w.QuickPlacementAction);Settle();
+            Check(w.Placing?.Kind==MainWindow.PlaceKind.Prefab,"selecting a lantern arms its placement brush");
+            var cell=new PixelPoint(13,12);w.MapGrid.TestPress(cell,false);w.MapGrid.TestRelease(cell);Settle();
+            var prefab=w.BookModel.Events.Single(e=>e.Name=="Lit lantern");
+            Check(prefab.Pages[0].Prefab=="lantern"&&prefab.Pages[0].Effects.Light&&prefab.Pages[0].Commands.Count==0&&w.Placing==null,"one map click places visible lantern and light with zero commands or dialog");
+            var mark=w.OpenEvents.Single(e=>e.Title=="Lit lantern");
+            w.SetLayer(EditLayer.Lower);Settle();
+            Check(w.MapGrid.Prefabs.Any(p=>p.X==cell.X&&p.Y==cell.Y),"prefab artwork stays visible outside the Events workspace");
+            w.SetLayer(EditLayer.Events);Settle();
             w.TestEventWindow=win=>{
                 win.Show();Settle();var tabs=FindControl<TabControl>(win,"EventDetailTabs");tabs.SelectedIndex=1;Settle();
                 FindControl<Button>(win,"EffectPreset_crystal").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));Settle();
-                Snap(win,Path.Combine(folder,"event-effects-inspector.png"));
+                Snap(win,Path.Combine(folder,"prefab-effects-inspector.png"));
                 tabs=FindControl<TabControl>(win,"EventDetailTabs");tabs.SelectedIndex=0;Settle();
-                Check(win.TestOk()==null,"effects tab returns to the original command editor");
+                Check(win.TestOk()==null,"placed prefab can be customized through its inspector later");
             };
-            w.BeginEventPlacement(effectTemplate);Pump(w.Put(new(MainWindow.PlaceKind.Script,effectTemplate,"Torch"),new PixelPoint(13,12)));Settle();w.TestEventWindow=null;
-            Check(w.BookModel.Events.Any(e=>e.Name=="Torch"&&e.Pages[0].Effects?.Particles==EventParticleKind.Sparkles&&e.Pages[0].Commands.Count==0),"quick torch prefab and crystal preset work in the real event window without commands");
+            Pump(w.EditEvent(w.OpenEvents.Single(e=>e.Title=="Lit lantern")));Settle();w.TestEventWindow=null;
+            Check(prefab.Pages[0].Prefab=="lantern"&&prefab.Pages[0].Effects.Particles==EventParticleKind.Sparkles,"editing effects leaves the placed object's art and identity intact");
+            var persisted=EventBook.FromJson(w.BookModel.ToJson()).Events.Single(e=>e.Name=="Lit lantern");
+            Check(persisted.Pages[0].Prefab=="lantern"&&persisted.Pages[0].Effects.Light,"prefab identity and light survive persistence");
             Check(page.Trigger == EventTrigger.Touch && page.GameBehavior && page.Commands.Select(c => c.Op).SequenceEqual(["text", "actorflash", "actorexplode"]),
                 "the template links touch, dialogue, a timed color change and an explosion in order");
 
@@ -302,11 +320,12 @@ internal static partial class SelfTest
             results.Add((runner.Busy && !runner.Switch(844) && runner.ActorCueColor(other) == null, "a standalone Database effect has timing independent of the actor’s look"));
             Finish();
             results.Add((runner.Switch(844), "waiting for a custom effect resumes the event when its frames finish"));
-            var lamp=new ScriptEvent{Id=5,Map=placed.Map,X=18,Y=12,Pages=[new(){Sprite=-1,Trigger=EventTrigger.Call,Effects=EventEffects.Preset("torch")},new(){Sprite=-1,Trigger=EventTrigger.Call,Switch1=962}]};
+            var lamp=new ScriptEvent{Id=5,Map=placed.Map,X=18,Y=12,Pages=[MapPrefabs.Page("brazier"),new(){Sprite=-1,Trigger=EventTrigger.Call,Switch1=962}]};
             runner.SetSwitch(962,false);
             runner.Use(new EventBook{Events=[lamp]});Frames(14);
             var lights=Game.World.Lights.InView(Game.Link.X-320,Game.Link.Y-320,640,640,false);
             results.Add((runner.PageEffectCount==1&&runner.PageParticleCount==1&&lights.Any(l=>l.Radius==48&&l.Flicker>0),"active command-free page registers actual native light and particle system"));
+            results.Add((ZeldaRtl.Env.ppu.extObjs.Any(o=>ReferenceEquals(o.Image,MapPrefabs.Image("brazier",0).Pixels)||ReferenceEquals(o.Image,MapPrefabs.Image("brazier",1).Pixels)),"real game queues the decorative prefab art with its effect"));
             runner.SetSwitch(962,true);Frames(2);
             results.Add((runner.PageEffectCount==0&&runner.PageParticleCount==0,"switching pages removes emitter without scripts"));
             runner.SetSwitch(962,false);Frames(2);

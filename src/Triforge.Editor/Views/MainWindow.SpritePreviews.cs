@@ -134,14 +134,14 @@ public sealed partial class MainWindow
         await DescribeSpritePreview(caption, page, true);
     }
 
-    private Task<WriteableBitmap> PageSpritePreview(EventPage page)=>page.Sprite<0?Task.FromResult<WriteableBitmap>(null):
+    private Task<WriteableBitmap> PageSpritePreview(EventPage page)=>page.Prefab is {} prefab?Task.FromResult(PrefabArt(prefab)):page.Sprite<0?Task.FromResult<WriteableBitmap>(null):
         page.Material==null?SpritePreview(page.Sprite,page.EnemyVariant):ReadSpritePreview(page.Sprite,page.EnemyVariant,_spritePreviewGeneration,page.Material,false);
 
     private string SpritePreviewCaption(EventPage page)
     {
         var entry = VariantOf(page.EnemyVariant);
         if (entry?.Id != page.Sprite) entry = _sprites?.All.FirstOrDefault(s => s.Id == page.Sprite);
-        return page.Sprite < 0 ? "Invisible event" : $"{entry?.Name ?? Engine.Events.SpriteName(page.Sprite)} · {entry?.Size ?? 100}% size";
+        return MapPrefabs.Find(page.Prefab) is {} prefab?prefab.Name:page.Sprite < 0 ? "Invisible event" : $"{entry?.Name ?? Engine.Events.SpriteName(page.Sprite)} · {entry?.Size ?? 100}% size";
     }
 
     private async Task DescribeSpritePreview(TextBlock caption, EventPage page, bool detail = false)

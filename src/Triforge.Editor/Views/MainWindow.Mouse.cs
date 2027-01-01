@@ -182,6 +182,7 @@ public sealed partial class MainWindow
         _map.Ghost = null;
         if(PaintingOnMap)return;
         if (_open == null || _openPicture == null) return;
+        if(_tool==PaintTool.Pencil&&_placing is {Kind:PlaceKind.Prefab} prop&&prop.Value>=0&&prop.Value<MapPrefabs.All.Count){_map.Ghost=PrefabArt(MapPrefabs.All[prop.Value].Id);_map.GhostRect=new Rect(0,0,16,16);return;}
         if (InRoomObjects)
         {
             if (ActiveGroup is { } group && _tool == PaintTool.Pencil)

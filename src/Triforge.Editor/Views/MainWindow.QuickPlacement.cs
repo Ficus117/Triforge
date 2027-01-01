@@ -34,6 +34,7 @@ public sealed partial class MainWindow
     {
         yield return "All sprites";
         foreach (var f in SpawnFamilies) yield return f.Category;
+        yield return "Prefabs";
         yield return "Events & rewards";
         if (InRoomObjects) yield return "Room objects";
         yield return "Secrets";
@@ -68,6 +69,7 @@ public sealed partial class MainWindow
     private void UpdateQuickPlacementBar()
     {
         EventMode.IsEnabled=_open!=null && CanEditEvents && !_bookBroken;
+        if(_prefabLibraryButton!=null)_prefabLibraryButton.IsEnabled=EventMode.IsEnabled&&Shapes==null&&!GeneratorsOpen;
         if (_repeatPlaceButton == null) return;
         bool available = _open != null && CanEditEvents && !_bookBroken && Shapes == null && !GeneratorsOpen;
         foreach (var (category, button) in _quickSpawnButtons)
@@ -88,6 +90,7 @@ public sealed partial class MainWindow
 
     private IEnumerable<PlacementChoice> SpawnChoices(string category)
     {
+        if(category=="Prefabs"){foreach(var p in PrefabChoices())yield return p;yield break;}
         var kinds=SpawnFamilies.FirstOrDefault(f=>f.Category==category).Kinds;
         if (category=="All sprites" || kinds!=null)
         {
@@ -183,7 +186,7 @@ public sealed partial class MainWindow
                 var button=new Button { Name="SpawnChoice_"+brush.Kind+"_"+brush.Value, Tag=brush,Width=104,Height=92,Padding=new Thickness(4),IsEnabled=reason==null,
                     VerticalContentAlignment=VerticalAlignment.Top,HorizontalContentAlignment=HorizontalAlignment.Center,
                     Content=new StackPanel{Spacing=3,Children={new Border{Height=46,Child=choice.Art()},new TextBlock{Text=brush.Name,TextAlignment=TextAlignment.Center,TextWrapping=TextWrapping.Wrap,FontSize=11.5}}}};
-                AutomationProperties.SetName(button,brush.Name); ToolTip.SetTip(button,reason??brush.Name+" - "+(target==null?"choose placement brush":"place at this tile"));
+                AutomationProperties.SetName(button,brush.Name); ToolTip.SetTip(button,reason??(brush.Kind==PlaceKind.Prefab?MapPrefabs.All[brush.Value].Description:brush.Name)+" - "+(target==null?"choose placement brush":"place at this tile"));
                 button.Click+=(_,_)=>{if(_open!=map)return;window.Close();QuickPlacementAction=ChooseQuickPlacement(brush,target,map);};
                 grid.Children.Add(button);
             }

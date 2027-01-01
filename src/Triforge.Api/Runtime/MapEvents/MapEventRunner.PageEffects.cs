@@ -59,6 +59,11 @@ internal sealed partial class MapEventRunner
         foreach(var l in _live)
         {
             var f=l.Page?.Effects;
+            if(!l.Erased&&!l.Killed&&l.Page?.Prefab is {} prefab&&MapPrefabs.Image(prefab,(Game.Memory.frame_counter/12)%2) is {} art)
+            {
+                var (px,py)=Origin(l.Event.Map);
+                Game.Graphics.DrawWorld(art,0,px+l.Event.X*16,py+l.Event.Y*16,2);
+            }
             if(f==null||l.Erased||l.Killed||(l.Page.Sprite>=0&&(l.Sprite==null||!l.Sprite.IsAlive))) {RemovePageEffects(l);continue;}
             if(_pageEffects.TryGetValue(l,out var prev)&&!ReferenceEquals(prev.Settings,f))RemovePageEffects(l);
             if(!_pageEffects.TryGetValue(l,out var s))_pageEffects[l]=s=new(){Settings=f};
@@ -73,7 +78,7 @@ internal sealed partial class MapEventRunner
                 if(f.Pulse>0)strength*=1-(Bound(f.Pulse,0,100)/100f)*(float)(.5+.5*Math.Sin(Game.Memory.frame_counter*Math.PI/64));
                 Game.World.Lights.Glow(x,y,Bound(f.Radius,8,192),color,Bound(f.Flicker,0,100)/100f,strength);
             }
-            if(near&&f.Particles!=EventParticleKind.None&&Enum.IsDefined(f.Particles))
+            if(near&&distance<640&&f.Particles!=EventParticleKind.None&&Enum.IsDefined(f.Particles))
             {
                 s.Particles??=MakePageParticles(f);s.Particles.X=x;s.Particles.Y=y;
             }
