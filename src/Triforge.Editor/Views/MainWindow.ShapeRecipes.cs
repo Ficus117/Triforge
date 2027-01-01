@@ -54,7 +54,22 @@ public sealed partial class MainWindow
                 if(o.Kind=="Bushes & rocks" && a.Length<=4 && o.Count>=2) _shrubs.Add(a);
             }
             _shrubs.RemoveAll(a=>a.Cast<int>().Any(v=>v==257 || v==569));
-            if (_trees.Any(t=>t[0,0]==174)) _trees.RemoveAll(t=>t[0,0]!=174);
+            if(DarkField)
+            {
+                // Only offer this complete native tree where the reference
+                // map actually uses the Skull Woods graphics bank. Never
+                // reinterpret unrelated map16 IDs under a foreign palette.
+                int[,] skullTree={{2112,2113,2084,2085},{2115,1960,1961,2109},{2031,1967,1968,2074},{1944,2041,2042,2092},{1955,1981,1982,2396}};
+                var native=source.Cast<int>().ToHashSet();
+                if(skullTree.Cast<int>().Count(native.Contains)>=16 && skullTree.Cast<int>().All(Has))
+                {
+                    _trees.Clear();_trees.Add(skullTree);
+                    _objects["Skull Woods tree (native)"]=skullTree;
+                    _styles.Add("Skull Woods tree (native)");
+                    _objectLabels["Skull Woods tree (native)"]="Tree · Skull Woods · 4x5";
+                }
+            }
+            else if (_trees.Any(t=>t[0,0]==174)) _trees.RemoveAll(t=>t[0,0]!=174);
             if(!_w.UpperPainting)
             {
                 // Mountain looks use a different animated graphics bank.

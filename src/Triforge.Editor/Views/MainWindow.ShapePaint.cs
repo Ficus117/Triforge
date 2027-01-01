@@ -203,6 +203,7 @@ public sealed partial class MainWindow
             }
             Material.ItemsSource=_styles; Material.SelectedIndex=0;
             if(build && w.VanillaOnly)Material.SelectedItem=_objects.Keys.FirstOrDefault(k=>k.StartsWith("Buildings & doors"))??_styles[0];
+            if(DarkField){Climate.SelectedIndex=DefaultDarkClimate;Species.SelectedIndex=19;}
             ConfigureDarkCollection();
             if(encounters)
             {

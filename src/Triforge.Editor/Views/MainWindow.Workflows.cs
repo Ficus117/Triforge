@@ -354,11 +354,11 @@ public sealed partial class MainWindow
         private readonly Dictionary<string,(string Path,string Label)> _symbols=new();
         private static readonly Dictionary<string,int> NatureBrushes=new()
         {
-            ["Saplings"]=31,["Wildflowers"]=5,["Ferns"]=6
+            ["Saplings"]=31,["Wildflowers"]=5,["Ferns"]=6,["Skull Woods tree"]=19,["Dark water"]=20,["Dark flowers"]=21,["Dark moss"]=22,["Dark boulders"]=23,["Dark sprouts"]=24,["Liftable skulls"]=25,["Dark shrubs"]=26
         };
         internal bool CanPick(string name)=>HasMaterial(name) || NatureBrushes.ContainsKey(name) && HasMaterial("Biome brush");
-        internal string BrushKey=>Style=="Biome brush" && Species.SelectedItem is string item && NatureBrushes.ContainsKey(item)?item:Style;
-        private string BrushLabel=>Style=="Biome brush" && Species.SelectedItem is string item?item:DisplayName(Style);
+        internal string BrushKey=>Style=="Biome brush" ? NatureBrushes.FirstOrDefault(k=>k.Value==Species.SelectedIndex && (k.Value<19 || k.Value==31 || ClassicDark)).Key??Style:Style;
+        private string BrushLabel=>Style=="Biome brush" && Species.SelectedItem is string item?DarkLabel(item):DisplayName(Style);
         private bool _browsing;
 
         internal void BrowseBrushes()
@@ -375,12 +375,13 @@ public sealed partial class MainWindow
             if(NatureBrushes.TryGetValue(name,out int species))
             {
                 Material.SelectedItem="Biome brush";
+                if(species is >=19 and <=26)DarkCollection.SelectedIndex=0;
                 Species.SelectedIndex=species;
             }
             else
             {
                 Material.SelectedItem=name;
-                if(name=="Biome brush" && NatureBrushes.ContainsKey(BrushKey))Species.SelectedIndex=0;
+                if(name=="Biome brush" && NatureBrushes.ContainsKey(BrushKey))Species.SelectedIndex=DarkField?19:0;
             }
             _browsing=false;
             _filter.Text="";
@@ -395,7 +396,7 @@ public sealed partial class MainWindow
         private TextBox _filter;
         private StackPanel _categories;
         private string _category="Terrain";
-        private string GroupOf(string name)=>_objects.ContainsKey(name)?(_objectLabels.GetValueOrDefault(name,"").StartsWith("Tree") || name.StartsWith("Bushes & rocks")?"Nature":"Objects"):name switch {
+        private string GroupOf(string name)=>NatureBrushes.ContainsKey(name)?"Nature":_objects.ContainsKey(name)?(_objectLabels.GetValueOrDefault(name,"").StartsWith("Tree") || name.StartsWith("Bushes & rocks")?"Nature":"Objects"):name switch {
             "Structures" or "Bridges & tunnels"=>"Objects",
             "Shuffle vegetation" or "Saplings" or "Wildflowers" or "Ferns" or "Meadow" or "Grove" or "Wilderness" or "Biome brush" or "Blend biomes" or "Bushes & rocks"=>"Nature",
             _=>"Terrain"

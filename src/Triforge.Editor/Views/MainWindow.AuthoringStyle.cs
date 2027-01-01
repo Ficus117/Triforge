@@ -121,7 +121,15 @@ public sealed partial class MainWindow
 
         private Control NativeFieldControls()
         {
-            NativeLandscape.SelectedIndex=0; NativeTrailWidth.SelectedIndex=1;
+            if(DarkField)NativeLandscape.ItemsSource=NativeLandscape.Items.Cast<string>()
+                .Concat(new[]{"Skull Woods","Dark Death Mountain","Misery Mire","Village of Outcasts"}).ToArray();
+            NativeLandscape.SelectedIndex=DarkField?DefaultDarkClimate-8+6:0; NativeTrailWidth.SelectedIndex=1;
+            if(DarkField)
+            {
+                int choice=NativeLandscape.SelectedIndex;
+                NativeWater.IsChecked=choice==8;NativeCliffs.IsChecked=choice==7;NativePaths.IsChecked=choice==9;
+                NativeBuildings.IsChecked=choice==9;NativeVegetation.IsChecked=choice!=7;
+            }
             _nativeControls=new StackPanel{Spacing=4,Children={Head("Native landscape"),NativeLandscape,
                 Row(NativeWater,NativeCliffs),Row(NativePaths,NativeVegetation),Head("Trail width"),NativeTrailWidth,NativeBuildings,
                 Muted("Uses the map's native graphics and whole tiles. Wetlands use the current map's look. Buildings are visual stamps, not linked interiors."),_nativeInfo}};
@@ -135,10 +143,10 @@ public sealed partial class MainWindow
             NativeLandscape.SelectionChanged+=(_,_)=>{
                 _nativeChanging=true;
                 _nativeOceanControls.IsVisible=NativeLandscape.SelectedIndex==5;
-                NativeWater.IsChecked=NativeLandscape.SelectedIndex is not (1 or 4);
-                NativeCliffs.IsChecked=NativeLandscape.SelectedIndex is 0 or 1;
-                NativePaths.IsChecked=NativeLandscape.SelectedIndex is not (2 or 3 or 5);
-                NativeVegetation.IsChecked=true;NativeBuildings.IsChecked=NativeLandscape.SelectedIndex==4;
+                NativeWater.IsChecked=NativeLandscape.SelectedIndex is not (1 or 4 or 6 or 7 or 9);
+                NativeCliffs.IsChecked=NativeLandscape.SelectedIndex is 0 or 1 or 7;
+                NativePaths.IsChecked=NativeLandscape.SelectedIndex is not (2 or 3 or 5 or 6 or 7 or 8);
+                NativeVegetation.IsChecked=NativeLandscape.SelectedIndex!=7;NativeBuildings.IsChecked=NativeLandscape.SelectedIndex is 4 or 9;
                 _nativeChanging=false;if(ApplyButton!=null && Style=="Native field")Refresh();
             };
             NativeTrailWidth.SelectionChanged+=(_,_)=>{if(ApplyButton!=null && Style=="Native field")Refresh();};
@@ -175,7 +183,7 @@ public sealed partial class MainWindow
             double scale=Math.Max(3,Math.Min(_width,_height)/4.0);
             if(NativeWater.IsChecked==true && NativeWaterAvailable)
             {
-                var water=Patches(free,profile is 2 or 3?.34:.20,582,scale,.12,7,cleanupOverride:40);
+                var water=Patches(free,profile==8?.52:profile is 2 or 3?.34:.20,582,scale,.12,7,cleanupOverride:40);
                 if(profile==5){var oceanStart=_w._project.Start is {Room:null} home && home.Map==_w._open.Id?new PixelPoint(home.X,home.Y):(PixelPoint?)null;
                     var ocean=OceanIslands(_width,_height,_seed,(int)NativeIslandDensity.Value,(int)NativeIslandSize.Value,(int)NativeIslandSpacing.Value,68,65,oceanStart);
                     water=free.Where(p=>ocean.Heights[p.Y,p.X]<=0 && !reserved.Any(q=>Math.Abs(q.X-p.X)<=2&&Math.Abs(q.Y-p.Y)<=2)).ToHashSet();}
@@ -189,7 +197,7 @@ public sealed partial class MainWindow
             else if(NativeWater.IsChecked==true)warnings.Add("water: select a look with native water graphics");
             if(NativeCliffs.IsChecked==true)
             {
-                var cliffs=Patches(free,profile==1?.46:.23,15,scale*1.1,.16,7,cleanupOverride:35);
+                var cliffs=Patches(free,profile is 1 or 7?.46:.23,15,scale*1.1,.16,7,cleanupOverride:35);
                 Layer("auto:cliff",NativeFootprint(cliffs,free));
             }
             if(NativePaths.IsChecked==true)
@@ -221,7 +229,20 @@ public sealed partial class MainWindow
                 if(houses.Count==0)warnings.Add("buildings: no whole native building available in this look");
                 Scatter(houses,Math.Min(240,(int)_density.Value*4),"native:building",211,true);
             }
-            if(NativeVegetation.IsChecked==true)Scatter(_trees.Concat(_shrubs).Where(_w.AllowedBrush).ToList(),(int)_density.Value*14,"native:vegetation",93);
+            if(NativeVegetation.IsChecked==true)
+            {
+                if(profile==6)
+                {
+                    Scatter(_trees.Where(_w.AllowedBrush).ToList(),(int)_density.Value*45,"native:vegetation",93,true);
+                    Scatter(_shrubs.Where(_w.AllowedBrush).ToList(),(int)_density.Value*9,"native:vegetation",94);
+                }
+                else if(profile is 7 or 8 or 9)
+                {
+                    Scatter(_trees.Where(_w.AllowedBrush).ToList(),(int)_density.Value*(profile==7?4:12),"native:vegetation",93);
+                    Scatter(_shrubs.Where(_w.AllowedBrush).ToList(),(int)_density.Value*(profile==8?22:14),"native:vegetation",94);
+                }
+                else Scatter(_trees.Concat(_shrubs).Where(_w.AllowedBrush).ToList(),(int)_density.Value*14,"native:vegetation",93);
+            }
             if(_nativeApproxUsed)warnings.Add("Some missing corners use the closest whole native tile; check collision at seams.");
             _nativeInfo.Text=warnings.Count==0?"Native terrain and object recipes only; no expanded graphics generated.":string.Join("; ",warnings);
         }
