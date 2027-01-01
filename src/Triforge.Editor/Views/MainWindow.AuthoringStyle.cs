@@ -392,6 +392,7 @@ public sealed partial class MainWindow
             // different object in another graphics bank even when its collision type matches.
             _nativeLocalIds??=_w._openPicture.PaletteIds.Where(t=>t>=0 && t<model.GameCount).Distinct().ToArray();
             var candidates=new List<NativeChoice>();
+            var cleanCandidates=new List<NativeChoice>();
             int wantedWater=families.Count(c=>c==1);
             bool bank=terrainTag is "auto:lake" or "auto:cliff";
             foreach(int t in _nativeLocalIds)
@@ -399,7 +400,7 @@ public sealed partial class MainWindow
                 // Wet-bank graphics can have wall or ledge collision as well as
                 // water collision. Never insert blue shoreline art into a dry cliff.
                 if(terrainTag!="auto:lake" && Enumerable.Range(0,4).Any(q=>NativeWetGraphic(model.Square(t,q)&511)))continue;
-                int matches=0,graphics=0,oriented=0,types=0,behavior=0,common=0,pixels=0,foreign=0;
+                int matches=0,graphics=0,oriented=0,types=0,behavior=0,common=0,pixels=0,foreign=0,colourDistance=0;
                 int[] actual=Enumerable.Range(0,4).Select(q=>model.TypeOf(model.Square(t,q))).ToArray();
                 var classes=actual.Select(NativeCollisionClass).ToArray();
                 if(!bank && classes.Any(c=>!families.Contains(c) && !(c is 2 or 3 && families.Any(f=>f is 2 or 3))))continue;
@@ -440,7 +441,11 @@ public sealed partial class MainWindow
                     {
                         int ai=j^((a&0x4000)!=0?7:0)^((a&0x8000)!=0?56:0);
                         int bi=j^((b&0x4000)!=0?7:0)^((b&0x8000)!=0?56:0);
-                        if(ac[ap[ai]]==bc[bp[bi]])pixels++;
+                        uint ca=ac[ap[ai]],cb=bc[bp[bi]];
+                        if(ca==cb)pixels++;
+                        else colourDistance+=Math.Abs((int)(ca&255)-(int)(cb&255))+
+                            Math.Abs((int)((ca>>8)&255)-(int)((cb>>8)&255))+
+                            Math.Abs((int)((ca>>16)&255)-(int)((cb>>16)&255));
                     }
                     if(actual[q]==wanted[q])types++;if(classes[q]==families[q])behavior++;
                 }
@@ -448,10 +453,13 @@ public sealed partial class MainWindow
                 // Pixel agreement is especially useful for missing composite corners.
                 // Exact whole squares, correct orientation and matching collision still
                 // outrank visually similar but incompatible pieces.
-                int rank=matches*2048+oriented*512+graphics*128+pixels*12+behavior*512+common*128+types*64-foreign*4500;
-                candidates.Add(new(t,rank,types!=4 || pixels<256));
+                int rank=matches*2048+oriented*512+graphics*128+pixels*12+behavior*512+common*128+types*64-foreign*6000-colourDistance/12;
+                var candidate=new NativeChoice(t,rank,types!=4 || pixels<256);
+                candidates.Add(candidate);
+                if(foreign==0) cleanCandidates.Add(candidate);
             }
             if(candidates.Count==0)throw new InvalidOperationException("No compatible native tile fits this corner. Adjust the shape or use Expanded.");
+            if(bank && cleanCandidates.Count>0)candidates=cleanCandidates;
             return _nativeCorners[key]=candidates.OrderByDescending(c=>c.Rank).ThenBy(c=>c.Tile).Take(bank?26:18).ToArray();
         }
 

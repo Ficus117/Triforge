@@ -193,7 +193,7 @@ public sealed partial class MainWindow
                     _nativeApproxUsed|=list[0].Approximate;
                     // Full grass at the top of a cliff is never turned into a
                     // wall to satisfy a neighboring seam.
-                    if(list.Length>1&&!words.All(w=>w==0x08aa))nativeChoices[p]=list;
+                    if(list.Length>1&&list[0].Approximate&&!words.All(w=>w==0x08aa))nativeChoices[p]=list;
                 }
                 else id=Tile(words);
                 // Some looks share the graphics but have no example of the

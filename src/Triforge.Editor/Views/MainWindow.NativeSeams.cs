@@ -58,7 +58,7 @@ public sealed partial class MainWindow
         private bool NativeObserved(int a,int b,int dir)
         {
             if(a<0||b<0||!Has(a)||!Has(b))return true;
-            return _nativePairs.Contains((a,b,dir))||
+            return NativeEdge(a,dir)==NativeEdge(b,dir+2)||_nativePairs.Contains((a,b,dir))||
                 _nativeEdgePairs.Contains((NativeEdge(a,dir),NativeEdge(b,dir+2),dir));
         }
 
@@ -72,13 +72,21 @@ public sealed partial class MainWindow
             // seam metric by itself would flatten or rotate legitimate detail.
             if(NativeObserved(a,b,dir))return _nativeSeamCost[key]=0;
             var p=_w._openPicture.TilePictures[a];var q=_w._openPicture.TilePictures[b];
-            int mismatch=0;
+            int mismatch=0, distance=0;
             for(int i=0;i<16;i++)
             {
                 uint u=p[dir==0?i*16+15:240+i],v=q[dir==0?i*16:i];
-                if(u!=v)mismatch++;
+                if(u!=v)
+                {
+                    mismatch++;
+                    // Large colour jumps are more objectionable than adjacent
+                    // shades of the same rock. Compare actual rendered edges.
+                    distance+=Math.Abs((int)(u&255)-(int)(v&255))+
+                        Math.Abs((int)((u>>8)&255)-(int)((v>>8)&255))+
+                        Math.Abs((int)((u>>16)&255)-(int)((v>>16)&255));
+                }
             }
-            return _nativeSeamCost[key]=2400+mismatch*200;
+            return _nativeSeamCost[key]=800+mismatch*120+distance*5;
         }
 
         private void FitNativeSeams(Dictionary<PixelPoint,DecorBook.Mark> planned,
@@ -120,12 +128,23 @@ public sealed partial class MainWindow
             }
             int initial=Unseen(),bestUnseen=initial;
             var bestValues=new Dictionary<PixelPoint,int>(values);
+            long bestEnergy=Energy();
             NativeSeamsBefore+=initial;
+            long Energy()
+            {
+                long total=0;
+                foreach(var (p,list) in choices)
+                {
+                    var chosen=list.First(c=>c.Tile==values[p]);
+                    total+=(list[0].Rank-chosen.Rank)/2+Cost(p,chosen.Tile);
+                }
+                return total;
+            }
             void Remember()
             {
-                int unseen=Unseen();
-                if(unseen>bestUnseen)return;
-                bestUnseen=unseen;bestValues=new(values);
+                int unseen=Unseen();long energy=Energy();
+                if(unseen>initial||energy>bestEnergy||energy==bestEnergy&&unseen>bestUnseen)return;
+                bestEnergy=energy;bestUnseen=unseen;bestValues=new(values);
             }
             var sequence=choices.Keys.OrderBy(p=>p.Y).ThenBy(p=>p.X).ToArray();
             // Minimize a joint energy over whole native tiles. Alternating sweeps
@@ -164,7 +183,7 @@ public sealed partial class MainWindow
                     {
                         if(!choices.TryGetValue(n,out var bList)||NativeObserved(values[p],values[n],dir))continue;
                         var aList=choices[p];int a0=values[p],b0=values[n];
-                        NativeChoice[] Short(NativeChoice[] list,int current)=>list.Take(9).Concat(list.Where(c=>c.Tile==current)).Distinct().ToArray();
+                        NativeChoice[] Short(NativeChoice[] list,int current)=>list.Take(14).Concat(list.Where(c=>c.Tile==current)).Distinct().ToArray();
                         int Unary(NativeChoice[] list,NativeChoice c)=>(list[0].Rank-c.Rank)/2;
                         var aCandidates=Short(aList,a0);var bCandidates=Short(bList,b0);
                         var ax=aCandidates.ToDictionary(c=>c.Tile,c=>Unary(aList,c)+Cost(p,c.Tile)-NativeSeam(c.Tile,b0,dir));
