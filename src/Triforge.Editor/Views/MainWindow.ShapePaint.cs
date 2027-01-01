@@ -550,6 +550,7 @@ public sealed partial class MainWindow
                     }
                     else if(!passage && (_mask.Count>0 || Refining))
                     {
+                        if(NativeSkullTree && CustomField){_regionTiles??=await LoadRegionTiles();if(gen!=_generation)return;}
                         void PaintAreaNow()
                         {
                             if(Polishing)PolishField();

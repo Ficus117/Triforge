@@ -80,7 +80,8 @@ public sealed partial class MainWindow
                 Get(0x6c,54,true),Get(0x6c,527,true),Get(0x6c,225,true),Get(0x6c,53,true),
                 Get(0x6c,877,true),Get(0x6c,878,true),Get(0x6c,884,true),Get(0x6c,885,true),
                 Get(0x6c,717),Get(0x6c,52),Get(0x40,53),Get(0x6c,53)};
-            ExtractDarkTree(tiles);
+            var nativeTree=FieldArt.SkullTreeSilhouette(Game.Graphics,0x40);
+            for(int t=0;t<20;t++)tiles[28+t]=nativeTree[t];
             return tiles;
         });
 
