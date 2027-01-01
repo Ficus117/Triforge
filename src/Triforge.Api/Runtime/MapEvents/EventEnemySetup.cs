@@ -25,6 +25,12 @@ internal static partial class EventCombat
         new("enemyappearance", "Change enemy appearance", Group,
             "Borrows a base enemy's walking pictures or a saved variant's custom look. The enemy keeps its native AI, health and attacks. Choose its native AI with Spawn or the event page's enemy. Restore appearance also restores palette changes made by these commands.",
             new[] { Target(), new CommandParam("Appearance", ParamKind.EnemyAppearance, -1, 99999, (int)EnemyId.Octorok), new CommandParam("Size (%)", ParamKind.Number, 25, 400, 100), new CommandParam("Copy variant palette", ParamKind.YesNo, 0, 1, 1) }),
+        new("enemygrade", "Grade enemy colors (hue / saturation)", Group,
+            "Changes all palette-indexed colors of this individual enemy relative to its native or edited palette. Repeated values are absolute, not cumulative. All zeroes restore its previous grade. Does not recolor other enemies or full-color imported art.",
+            new[] { Target(), new CommandParam("Hue rotation (degrees)",ParamKind.Number,-360,360,0),
+                new CommandParam("Saturation change (%)",ParamKind.Number,-100,100,0),
+                new CommandParam("Contrast change (%)",ParamKind.Number,-100,100,0),
+                new CommandParam("Brightness change (%)",ParamKind.Number,-100,100,0) }),
         new("enemypalette", "Change enemy palette", Group,
             "Edits this enemy's indexed colors with a live picture preview. Unchecked swatches keep the current colors. The preview source helps choose colors; it does not change the target's appearance. Custom PNG looks use their own image colors instead of indexed palettes.",
             new[] { Target(), new CommandParam("Change", ParamKind.PaletteChange, 0, 1), new CommandParam("Palette (-1: appearance's main palette)", ParamKind.Number, -1, 7, -1), new CommandParam("Preview source", ParamKind.EnemyTemplate, 0, 99999, (int)EnemyId.Octorok) }

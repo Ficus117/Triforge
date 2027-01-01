@@ -94,6 +94,21 @@ internal static partial class SelfTest
         phase = new() { Formation = AttackFormation.Stream, Flight = AttackFlight.Homing, Windup = 0, Duration = 1, Life = 60, Aim = AttackAim.Fixed };
         sim = new(One(phase)); sim.Advance(0,0,100,0); sim.Advance(0,0,0,100);
         Check(sim.Bullets[0].Angle > 0 && sim.Bullets[0].Angle <= 6, "homing projectile turns gradually toward target");
+        phase = new() { Formation = AttackFormation.GapRing, Count=12, Arc=90, Aim=AttackAim.Fixed, Windup=0, Duration=1 };
+        sim=new(One(phase)); sim.Advance(0,0,100,0);
+        Check(sim.Emitted.Count==12&&sim.Emitted.All(b=>Math.Abs(Math.IEEERemainder(b.Angle,360))>45),"gap ring has a real empty escape lane");
+        phase.Formation=AttackFormation.AlternatingFan;phase.Count=4;phase.Arc=60;phase.Duration=3;phase.Interval=2;
+        sim=new(One(phase));sim.Advance(0,0,100,0);var firstVolley=sim.Emitted.Select(b=>b.Angle).ToArray();sim.Advance(0,0,100,0);sim.Advance(0,0,100,0);
+        Check(sim.Emitted.Count==4&&!sim.Emitted.Select(b=>b.Angle).SequenceEqual(firstVolley),"alternating fan staggers shots");
+        phase=new(){Kind=AttackPhaseKind.Projectiles,Formation=AttackFormation.Stream,Aim=AttackAim.Feint,Windup=3,Duration=2,Interval=1,LaunchOffset=12};
+        sim=new(One(phase));sim.Advance(0,0,100,0);sim.Advance(0,0,0,100);sim.Advance(0,0,0,100);sim.Advance(0,0,0,100);
+        Check(Math.Abs(sim.Emitted.Single().Angle-90)<.01&&Math.Abs(sim.Emitted.Single().Y-12)<.01,"feint reacquires Link and launches from authored muzzle");
+        sim.Advance(0,0,-100,0);Check(Math.Abs(sim.Emitted.Single().Angle-90)<.01,"feint locks the true strike rather than chasing indefinitely");
+        phase=new(){Formation=AttackFormation.Stream,Aim=AttackAim.Fixed,Flight=AttackFlight.DelayedHoming,SeekDelay=3,TurnRate=2,Windup=0,Duration=1};
+        sim=new(One(phase));sim.Advance(0,0,100,0);sim.Advance(0,0,0,100);sim.Advance(0,0,0,100);
+        Check(sim.Bullets.Single().Angle==0,"delayed seeking initially travels straight");sim.Advance(0,0,0,100);Check(sim.Bullets.Single().Angle==2,"delayed seeking obeys custom turn rate");
+        Check(Colors.ShiftSnes(31,120,0)==31<<5&&Colors.ShiftSnes(31,240,0)==31<<10,"shared palette grade rotates red to green and blue exactly");
+        int grey=Colors.ShiftSnes(31,-180,-100);Check((grey&31)==(grey>>5&31)&&(grey&31)==(grey>>10&31)&&Colors.ShiftSnes(-1,90,20)==-1,"desaturation is neutral and sentinel stays untouched");
         var command = EventCommands.Make("enemyplan")[0];
         w.TestCommandWindow = win =>
         {
@@ -127,6 +142,18 @@ internal static partial class SelfTest
             Snap(win, Path.Combine(folder, "attack-plan-melee.png"));
             only.IsChecked = false;
             Check(preview.Simulation.Plan.Phases.Count == list.ItemCount, "whole-sequence rehearsal restores all phases");
+            // Load game-sourced body pictures off the UI thread; wait for the sample once in the fixture.
+            for(int i=0;i<100&&!preview.ActorPictureAvailable;i++){Dispatcher.UIThread.RunJobs();Thread.Sleep(10);}
+            Check(preview.ActorPictureAvailable,"rehearsal loads real native enemy pictures");
+            presets.SelectedIndex=7; Click(win,"AttackPlanUsePreset"); Dispatcher.UIThread.RunJobs();
+            var countBefore=list.ItemCount; Click(win,"AttackAppendPreset");
+            Check(list.ItemCount==countBefore*2,"append combo preserves prior phases");
+            int timeBefore=preview.Simulation.Plan.Phases.Sum(p=>p.Frames);Click(win,"AttackFaster");
+            Check(preview.Simulation.Plan.Phases.Sum(p=>p.Frames)<timeBefore,"combo pace changes all phase timings");
+            presets.SelectedIndex=7;Click(win,"AttackPlanUsePreset");scrub.Value=38;Snap(win,Path.Combine(folder,"combat-duelist.png"));
+            presets.SelectedIndex=0;Click(win,"AttackPlanUsePreset");Click(win,"AttackAddMelee");
+            win.GetVisualDescendants().OfType<TextBox>().Single(c=>c.Name=="AttackPhaseName").Text="Testing slash"; Dispatcher.UIThread.RunJobs();
+            win.GetVisualDescendants().OfType<NumericUpDown>().Single(c=>c.Name=="AttackReach").Value=88;
             Check(win.TestOk() == null, "planner saves a valid modular sequence");
         };
         try
@@ -197,6 +224,20 @@ internal static partial class SelfTest
             EnemyAttackPlan One(EnemyAttackPhase p) => new() { Loops = 1, Range = 0, Phases = new() { p } };
             EventCommand Play(EnemyAttackPlan plan, bool wait = false) => new("enemyplan", plan.ToJson(), 2, wait ? 1 : 0);
             EventCommand Stop() => new("enemyplanstop", "", 2);
+            var palettes=Game.Graphics.SpritePalettes;
+            int row=palettes.Of(actor.GameType);
+            palettes.SetColors(actor,row,new[]{31});
+            palettes.SetHueSaturation(actor,120,0);
+            var graded=ModHost.Enemies.ColorsOf(actor.Slot);
+            Check(graded!=null&&(graded[row][1]&0x7fff)==31<<5&&graded.All(p=>p[0]==0),"runtime grade transforms all indexed rows, preserves transparency");
+            palettes.SetHueSaturation(actor,120,0);
+            Check((ModHost.Enemies.ColorsOf(actor.Slot)[row][1]&0x7fff)==31<<5,"repeated runtime hue does not accumulate");
+            Run(new EventCommand("enemygrade","",2,240,0,0,0));
+            Check((ModHost.Enemies.ColorsOf(actor.Slot)[row][1]&0x7fff)==31<<10,"event grade applies the same transform in live game");
+            Run(new EventCommand("enemygrade","",2,0,0,0,0));
+            Check((ModHost.Enemies.ColorsOf(actor.Slot)[row][1]&0x7fff)==31<<5,"event restores prior mod grade without touching palette override");
+            palettes.ClearHueSaturation(actor);Check(palettes.ColorsSet(actor,row)[0]==31,"clearing grade preserves authored palette");
+            palettes.SetColors(actor,row,null);
             var dense = One(new() { Formation = AttackFormation.Ring, Count = 32, Windup = 10, Duration = 90, Interval = 2, Speed = 12, Life = 120, Damage = 0 });
             int actors = Game.Actors.Sprites.Count();
             Run(Play(dense)); Frame(7);

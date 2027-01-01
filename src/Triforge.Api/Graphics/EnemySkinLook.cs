@@ -12,6 +12,7 @@ internal sealed class EnemySkinLook : ILook
     private readonly Dictionary<Facing, List<SpriteFrame>> _walking = new();
     private readonly Dictionary<SpriteFrame, ModImage> _painted = new();
     private int[][] _colors;
+    private (double Hue,double Saturation,double Contrast,double Light)? _grade;
     internal bool HasPictures => _walking.Values.Any(frames => frames.Count > 0);
 
     internal EnemySkinLook(SpriteId source)
@@ -39,9 +40,10 @@ internal sealed class EnemySkinLook : ILook
     internal ModImage PictureFor(Sprite s, SpriteFrame frame)
     {
         var colors = Enumerable.Range(0, 8).Select(p => Game.Graphics.SpritePalettes.ColorsSet(s, p)).ToArray();
-        if (_colors == null || colors.Where((row, i) => !(row == _colors[i] || row != null && _colors[i] != null && row.SequenceEqual(_colors[i]))).Any())
-        { _colors = colors; _painted.Clear(); }
-        if (colors.All(row => row == null)) return frame.Image;
+        var grade = Game.Graphics.SpritePalettes.GradeOf(s);
+        if (_grade != grade || _colors == null || colors.Where((row, i) => !(row == _colors[i] || row != null && _colors[i] != null && row.SequenceEqual(_colors[i]))).Any())
+        { _colors = colors; _grade = grade; _painted.Clear(); }
+        if (grade == null && colors.All(row => row == null)) return frame.Image;
         if (!_painted.TryGetValue(frame, out var picture))
         {
             var palette = frame.Colours.ToArray();
@@ -51,6 +53,7 @@ internal sealed class EnemySkinLook : ILook
                 var row = colors[p == donor ? own : p];
                 for (int i = 0; row != null && i < 15 && p * 16 + i + 1 < palette.Length; i++) if (row[i] >= 0) palette[p * 16 + i + 1] = (ushort)row[i];
             }
+            if (grade is { } g) for (int i=0;i<palette.Length;i++) if (i%16!=0) palette[i]=(ushort)Triforge.Api.Colors.ShiftSnes(palette[i],g.Hue,g.Saturation,g.Contrast,g.Light);
             picture = Recolor(frame, palette);
             _painted[frame] = picture;
         }
