@@ -33,8 +33,8 @@ public sealed class LauncherSettings
     /// <summary>The new look's backgrounds move (the cards', the home page's scene); null: they do but on a phone or a TV, until
     /// the page finds this device too slow for it (app.js: tooSlow).</summary>
     public bool? Moving { get; set; }
-    /// <summary>What lives in the moving cards (ui/effects.js: stars, lightning, fireflies); null: there, but on a phone or a TV.</summary>
-    public bool? CardEffects { get; set; }
+    /// <summary>What lives in the moving cards (ui/effects.js: stars, lightning, fireflies); off until the player wants it.</summary>
+    public bool CardEffects { get; set; }
     /// <summary>The new look's letters: "triforge" (its own pixel capitals for the titles), "plain", "game" (those of the player's ROM, PlayerLetters).</summary>
     public string Letters { get; set; } = "triforge";
 
@@ -51,8 +51,8 @@ public sealed class LauncherSettings
     /// <summary>Whether the backgrounds move, chosen or not.</summary>
     internal bool Moves => Moving ?? !OperatingSystem.IsAndroid();
 
-    /// <summary>Whether the cards have their effects, chosen or not.</summary>
-    internal bool Effects => CardEffects ?? !OperatingSystem.IsAndroid();
+    /// <summary>Whether the cards have their effects: only where the backgrounds move.</summary>
+    internal bool Effects => CardEffects;
 
     /// <summary>The question's answer.</summary>
     internal void AnswerLook(string look, bool moving)

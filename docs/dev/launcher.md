@@ -88,7 +88,7 @@ never references the engine and talks to the game only through files and the gam
 - Its look: `ui/new.css` over `app.css`, all of it under `html.new`, or Classic, `app.css` alone ([new-look.md](new-look.md)). The classes of
   `<html>` are set by `Assets.Page` at the start, then by `applyLook` in `ui/app.js`. The player is asked for it once (`askLook`), and the game is
   told (`--menu-style`, `--moving-menus`). The home page's moving scene: `ui/scene.js`, from `title-scene.bin` beside the game data.
-  What lives in the cards (stars, lightning, fireflies; `--menu-effects` for the game): `ui/effects.js`, and `UiEffects.cs` with `Card.fx` for the game's menus (the same drawing twice: change both).
+  What lives in the cards (stars, lightning, fireflies; `--menu-effects` for the game): `ui/effects.js`, and `UiEffects.cs` with `Card.fx` for the game's menus (the same drawing twice: change both). Off until the player chooses it, as all that is new (the owner, 1/1/2027).
 - The page is given whole to the web view (`LoadRawString`: index.html with app.css and app.js in it, all inside the
   program); its logo and font come through the bridge (`asset`), mods' pictures inline in the state. WebView2 never
   follows a custom scheme's address for the page itself (`app://` stays about:blank): no such address is used.

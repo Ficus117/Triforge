@@ -74,7 +74,7 @@ An enum is written as its number, so its choices are numbers: `"choices": { "0":
 If you keep a class, a dictionary or an array under one key, `path` says where the value is in it: names, or places counted from 0.
 
 ```csharp
-context.FileData.Set("village", new Village { Houses = 3, Mayor = "Ilia" });
+context.FileData.Set("village", new Dictionary<string, int> { ["Houses"] = 3, ["People"] = 7 });
 ```
 
 ```json

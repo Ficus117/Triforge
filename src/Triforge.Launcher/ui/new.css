@@ -131,7 +131,7 @@
 /* dialogs */
 .new .dlg-bg{background:#03040ac4!important}
 .new .dlg{border-image-source:var(--f-main)!important;background:var(--in-page) 0 0/480px 480px border-box!important;box-shadow:none!important;padding:26px 26px 22px!important;overflow:visible}
-.new.android .dlg{overflow:auto}   /* (a phone: a window higher than the screen, or than the keyboard leaves, is scrolled) */
+.new.android .dlg{overflow:auto;padding-bottom:calc(22px + var(--sb))!important}   /* (a phone: its last button above the system's own bar; a window higher than the screen, or than the keyboard leaves, is scrolled) */
 .new .dlg h2{color:var(--sec)}
 .new .dlg.bad{border-image-source:var(--f-lose)!important}
 .new .umod{background:var(--val)!important}
