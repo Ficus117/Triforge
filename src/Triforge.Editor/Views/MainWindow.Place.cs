@@ -100,7 +100,6 @@ public sealed partial class MainWindow
             if (!_eventCatalog)
             {
                 BuildMapEventBrowser(find);
-                if (room && CanEditEvents && find.Length == 0) _paletteHost.Children.Add(DungeonKit());
                 _paletteScroll.Offset = sameMap ? offset : default;
                 return;
             }

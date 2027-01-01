@@ -68,8 +68,10 @@ internal static partial class SelfTest
         });
         Pump(w.Open(map)); Settle();
         string before = w.BookModel.ToJson();
-        Check(FindControl<ToggleButton>("MapEventBrowse").IsChecked == true && Rows().Any(b => b.Tag is MapEvent { Source: ScriptRef r } && r.Id == id), "map events are discoverable without opening the object catalog");
+        Check(FindControl<ComboBox>("MapDockView").SelectedIndex == 0 && Rows().Any(b => b.Tag is MapEvent { Source: ScriptRef r } && r.Id == id), "map events are discoverable without opening the object catalog");
         Check(Rows().Count == w.OpenEvents.Count, "the browser retains all loaded map objects and references");
+        FindControl<ComboBox>("MapEventFilter").SelectedIndex=1;Settle();Check(Rows().Count>0&&Rows().All(b=>b.Tag is MapEvent {Source:ScriptRef}),"Authored events filter isolates project-authored entries");
+        FindControl<ComboBox>("MapEventFilter").SelectedIndex=0;Settle();Check(Rows().Count==w.OpenEvents.Count&&w.BookModel.ToJson()==before,"All events restores the complete unmodified list");
         var search = w.GetVisualDescendants().OfType<TextBox>().Single(b => b.Watermark as string == "Find an event on this map…");
         search.Text = "Gate keeper"; Settle();
         Check(Rows().Count == 1, "search narrows the current map without changing it");
@@ -77,9 +79,9 @@ internal static partial class SelfTest
         Check(w.ChosenEventTitle == "Gate keeper" && FindControl<Button>("MapEventCommands").IsEnabled, "selecting a list entry finds it and opens its inspector");
         Check(Rows().Single().IsChecked == true && w.BookModel.ToJson() == before, "selection stays synchronized and browsing preserves data");
         search.Text = ""; Settle();
-        Click(FindControl<ToggleButton>("MapEventCatalog"));
-        Check(FindControl<ToggleButton>("MapEventCatalog").IsChecked == true && Rows().Count == 0, "the full object catalog remains directly available");
-        Click(FindControl<ToggleButton>("MapEventBrowse"));
+        FindControl<ComboBox>("MapDockView").SelectedIndex=1; Settle();
+        Check(FindControl<ComboBox>("MapDockView").SelectedIndex == 1 && Rows().Count == 0, "the full object catalog remains directly available");
+        FindControl<ComboBox>("MapDockView").SelectedIndex=0; Settle();
         Check(Rows().Count == w.OpenEvents.Count, "returning from the catalog restores the event list");
         var menu = (StackPanel)((Flyout)FindControl<Button>("MapNewEvent").Flyout).Content;
         Check(menu.Children.OfType<Button>().Count() == MainWindow.QuickEvents.Length + 1, "new event offers all existing templates plus a blank event");
@@ -111,7 +113,7 @@ internal static partial class SelfTest
             Check(Words(win, "for an adventure.") && Words(win, "The path leads to the next map."), "dialogue shows every authored line rather than only the first line");
             win.TestOk();
         };
-        Click(FindControl<ToggleButton>("MapEventCatalog"));
+        FindControl<ComboBox>("MapDockView").SelectedIndex=1; Settle();
         w.GetVisualDescendants().OfType<TextBox>().Single(b => b.Watermark as string == "Find tiles and objects…").Text = "Octorok";
         Settle();
         w.BeginEventPlacement(person);
@@ -119,7 +121,7 @@ internal static partial class SelfTest
         w.TestEventWindow = null; w.TestPickCommand = null; w.TestCommandWindow = null;
         string created = w.BookModel.ToJson();
         Check(!w.EventPlacementActive && w.ChosenEventTitle == "Person" && w.BookModel.Events.Last().Pages[0].Commands.Count == 2, "Done returns to the newly created event in selection mode");
-        Check(FindControl<ToggleButton>("MapEventBrowse").IsChecked == true, "creating from a filtered catalog returns to the map event list");
+        Check(FindControl<ComboBox>("MapDockView").SelectedIndex == 0, "creating from a filtered catalog returns to the map event list");
         Check(Rows().Any(b => b.Tag is MapEvent { Title: "Person" } && b.IsChecked == true), "the newly created event appears selected in the browser");
         Pump(w.UndoStep(true)); Settle();
         Check(w.BookModel.ToJson() == before && !Rows().Any(b => b.Tag is MapEvent { Title: "Person" }), "one undo removes the complete new event and refreshes the list");

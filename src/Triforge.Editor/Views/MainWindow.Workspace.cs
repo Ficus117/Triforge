@@ -199,7 +199,7 @@ public sealed partial class MainWindow
         var mode = BuildMode.IsChecked == true ? BuildMode : GenerateMode.IsChecked == true ? GenerateMode :
             PaintMode.IsChecked == true ? PaintMode : EventMode.IsChecked==true?EventMode:StampMode;
         _dockTitle.Text = mode == BuildMode ? "Construction" : mode == GenerateMode ? "Generators" :
-            mode == PaintMode ? "Brushes" : mode==EventMode?"Events & maps":"Maps";
+            mode == PaintMode ? "Brushes" : mode==EventMode?"Map events":"Maps";
         _dockTitle.Foreground = _modeColors[mode];
         ApplyLibraryReveal();LimitDock();
     }

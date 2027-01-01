@@ -144,7 +144,7 @@ public sealed partial class MainWindow
                 if(_shelf.Child==_stampDock&&_stampDock!=null){_shelf.Child=null;_shelf.IsVisible=false;}
             }
         }
-        finally{_stampArranging=false;ApplyLibraryReveal();LimitDock();}
+        finally{_stampArranging=false;ApplyLibraryReveal();ApplyEventListDockLayout();LimitDock();}
     }
     /// <summary>The library's most, by what the bars leave of the window: the map always keeps its place, in a small window too.</summary>
     private double StampDockMost()

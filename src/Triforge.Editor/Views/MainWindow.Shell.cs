@@ -350,6 +350,7 @@ public sealed partial class MainWindow
                 Group(_saveButton, _undoButton, _redoButton),
                 Group(_layerButtons[EditLayer.Lower], _layerButtons[EditLayer.Upper], NumberedLayerPicker(),NumberedLayerOptions(),_layerButtons[EditLayer.Events]),
                 Group(tools.ToArray()),
+                _eventRibbonSlot,
                 Group(database, resources),
             },
         };
@@ -552,6 +553,7 @@ public sealed partial class MainWindow
             b.IsEnabled = _open == null || k != EditLayer.Upper || UpperAllowed;
         }
         ShowNumberedLayerPicker();
+        foreach(var (tool,button) in _toolButtons)button.IsVisible=!EventsOn||tool==PaintTool.Select;
         _statusLayer.Text = _layer switch
         {
             EditLayer.Lower when InRoomObjects => _roomLowerLayer == 0 ? "Lower layer: floor & walls" : "Lower layer: the room's layer 2",
@@ -563,7 +565,7 @@ public sealed partial class MainWindow
         };
         _paletteTitle.Text = _layer switch
         {
-            EditLayer.Events => "Events · drag to the map or click to place",
+            EditLayer.Events => "Events on this map",
             _ when InRoomObjects => "Room pieces · " + (_layer == EditLayer.Upper ? "Upper layer" : "Lower layer"),
             _ => "Tiles · " + (_layer == EditLayer.Upper ? "Upper layer" : "Lower layer"),
         };

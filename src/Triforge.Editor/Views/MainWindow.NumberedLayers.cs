@@ -188,8 +188,8 @@ public sealed partial class MainWindow
     {
         if(_numberedLayerPicker==null)return;
         bool area=OpenPaints&&_open!=null,room=InRoomObjects;
-        _numberedLayerPicker.IsVisible=area||room;
-        _numberedLayerOptions.IsVisible=area&&ExtraLayerAllowed;
+        _numberedLayerPicker.IsVisible=!EventsOn&&(area||room);
+        _numberedLayerOptions.IsVisible=!EventsOn&&area&&ExtraLayerAllowed;
         if(!_numberedLayerPicker.IsVisible)return;
         var list=room?new List<(int Id,string Name)>{(1,"1 • Floor & walls"),(2,"2 • Below"),(3,"3 • On top")}:
             new List<(int,string)>{(1,"1 • Ground"),(2,"2 • Native upper")};
