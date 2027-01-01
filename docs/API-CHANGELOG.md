@@ -2,7 +2,7 @@
 
 One section per version of the modding API (`ModApi.Version`). A major version may break mods; a minor one only adds.
 
-## 14.46
+## 14.48
 
 - **The worlds made in the GD Editor, for mods.** `Game.World.Project` lists the maps, the dungeons, houses and caves and the rooms of the game data played, by name or by number. `Map("Misty Hollow")`,
   `Place("Ember Den")` and `Room("Hall")` give null for what it does not have. `CurrentMap` and `CurrentRoom` tell where Link is, null in the game's own places.
@@ -12,6 +12,18 @@ One section per version of the modding API (`ModApi.Version`). A major version m
 - The event command `if` has a new condition, 21: an enemy has at most so many percent of its health (this event's, the selected one or another event's).
 - **Fixed.** `Sprite.MaxHealth` of an enemy of the game could be what the one before it in its slot had left.
 - **Fixed.** An event's enemy with the game's own behavior came back at once after it was beaten. It stays gone until Link comes to the map again.
+
+## 14.46
+
+- **The game in a scene.** `Game.Ui.Stage.Show(scene)`: a `PictureScene` says where the game's picture goes in the window (`GamePlace`) and draws what is around it or over it (`Draw`, a `UiPainter`): a
+  tracker beside the game, a frame, the room of a streamer's camera. The game takes the shape of its place unless `TakesShape` is false. `Hide()` gives it the whole window again.
+- **Windows beside the game's.** `Game.Ui.Windows.Open(title, width, height)`, on a computer (`AreSupported`): a `ModWindow` that shows pixels (`Show`), tells when the player makes it larger, clicks
+  in it or closes it (`Resized`, `Clicked`, `Closed`), and where it is (`Place`), to open it there the next time.
+- **Pages for a browser of this computer.** `Game.Ui.LocalPages.Open(port)`: a `LocalPage` with files (`Put`) and words every page open hears at once (`Say`, by `/live?what=NAME`): what a streaming
+  program shows as a browser source. On this computer only, unless the player opens it to the home. A page only shows: what comes from it is never read.
+- `HdPicture`: a picture in all its colors that a mod writes pixel by pixel, whole or in parts, drawn by `UiPainter.Picture(picture, dest)`.
+- `Game.Rules.World.LampLights` is asked outdoors too, for the light of Link's lamp in the storm the story opens with, drawn by Triforge or by a mod's sky: a mod can take it away.
+- The keys at the foot of a screen know `"Select"`, which `UiInput.Select` already told.
 
 ## 14.45
 

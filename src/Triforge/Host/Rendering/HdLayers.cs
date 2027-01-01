@@ -418,7 +418,10 @@ public sealed class HdLayers
         float lamp = Math.Max(0f, Presentation.Hd.GradeFx.LightRadius);
         if (HdScene.StormOutside() && Ram.link_item_torch != 0)
             lamp = Math.Max(lamp, 44f);
-        lamp *= OutOfDoor();
+        // in that storm, a mod's sky or not, the player may do without this light, and a mod (the same answer as for the dark rooms)
+        if (HdScene.GameRainHidden() && (!Engine.Settings.SettingsStore.General.Effects.StormLamp || Ram.link_item_torch != 0 && !GameHost.World.LampLights(true)))
+            lamp = 0f;
+        lamp *= OutOfDoor() * HdScene.LampReach;
         fx.Parameters["GradeLightRadius"].SetValue(lamp * 1.6f * (float)(1 + 0.03 * Math.Sin(t * 13) + 0.02 * Math.Sin(t * 7.3)));
         fx.Parameters["GradeLightWarmth"].SetValue(Math.Clamp(Presentation.Hd.GradeFx.LightWarmth, 0f, 1f));
         // the mods' lights in the world (Api.WorldLights) that reach the view, on the picture
