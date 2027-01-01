@@ -303,8 +303,17 @@ public sealed class EnemyAttackPhase
     [JsonIgnore(Condition = JsonIgnoreCondition.Never)] public int LeadStrength { get; set; } = 100;
     /// <summary>Launch distance ahead of the actor, in pixels (0 keeps the old center launch).</summary>
     public int LaunchOffset { get; set; }
+    /// <summary>
+    /// It begins only once the enemy has this much of its full health left, or less (percent: 50, half of it). 0: whatever it has.
+    /// Until then the plan goes on without it.
+    /// </summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] public int HealthAtMost { get; set; }
+    /// <summary>It begins only while the enemy has more than this much of its full health left (percent). 0: whatever it has. What a boss no longer does once hurt.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] public int HealthAbove { get; set; }
     /// <summary>All of its time.</summary>
     [JsonIgnore] public int Frames => Kind == AttackPhaseKind.Rest ? Duration : Windup + Duration + Recovery;
+    /// <summary>It may begin while the enemy has that much of its full health left (percent): <see cref="HealthAtMost"/>, <see cref="HealthAbove"/>.</summary>
+    public bool CanStartAt(double health) => (HealthAtMost == 0 || health <= HealthAtMost) && (HealthAbove == 0 || health > HealthAbove);
     /// <summary>Another one, the same.</summary>
     public EnemyAttackPhase Copy() => (EnemyAttackPhase)MemberwiseClone();
     /// <summary>Why it cannot be used; null: it can.</summary>
@@ -321,6 +330,8 @@ public sealed class EnemyAttackPhase
         if (TurnRate is < 1 or > 24 || SeekDelay is < 0 or > 600 || LeadStrength is < 0 or > 150 || LaunchOffset is < 0 or > 48) return "steering, prediction or launch distance is outside its supported range";
         if (Kind == AttackPhaseKind.Projectiles && Formation == AttackFormation.Orbit && Shot != -3) return "Orbit uses planned pixel projectiles";
         if (Kind == AttackPhaseKind.Projectiles && Shot != -3 && Count > 16) return "native projectiles support at most 16 shots per volley; use planned bullets for dense patterns";
+        if (HealthAtMost is < 0 or > 100 || HealthAbove is < 0 or > 99) return "the health it begins at is a percentage of the enemy's full health";
+        if (HealthAtMost != 0 && HealthAtMost <= HealthAbove) return "it could never begin: its health \"at most\" has to be more than its health \"above\"";
         return null;
     }
 }

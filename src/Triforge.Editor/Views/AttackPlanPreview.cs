@@ -84,6 +84,8 @@ internal sealed class AttackPlanPreview : Control
         }
         catch(Exception e) { System.Diagnostics.Debug.WriteLine(e); }
     }
+    /// <summary>What the enemy has left of its full health, in percent.</summary>
+    internal double Health { get; set; } = 100;
     internal int Hits { get; private set; }
     internal Action Updated;
     private EnemyAttackPlan _plan;
@@ -142,7 +144,7 @@ internal sealed class AttackPlanPreview : Control
         (_targetX,_targetY)=(px,py);
         bool active = s.Plan.Range == 0 || Math.Sqrt(Math.Pow(px - _x, 2) + Math.Pow(py - _y, 2)) <= s.Plan.Range;
         double aim=_facing switch { Facing.Up=>-90,Facing.Down=>90,Facing.Left=>180,_=>0 };
-        s.Advance(_x, _y, px, py, aim, active);
+        s.Advance(_x, _y, px, py, aim, active, Health);
         if(s.MoveX!=0||s.MoveY!=0) _facing=Direction(s.MoveX,s.MoveY);
         else if(!s.SequenceDone&&s.Current.Kind==AttackPhaseKind.Melee) _facing=Direction(Math.Cos(s.Angle*Math.PI/180),Math.Sin(s.Angle*Math.PI/180));
         _x += s.MoveX; _y += s.MoveY; s.AlignOrigin(_x, _y);

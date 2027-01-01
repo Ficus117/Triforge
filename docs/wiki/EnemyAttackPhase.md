@@ -32,6 +32,8 @@ A phase of an [EnemyAttackPlan](EnemyAttackPlan). Times are frames, angles degre
 | `AttackFlight Flight { get; set; }` | How its shots fly. |
 | `AttackFormation Formation { get; set; }` | How its shots leave. |
 | `int Frames { get; }` | All of its time. |
+| `int HealthAbove { get; set; }` | It begins only while the enemy has more than this much of its full health left (percent). 0: whatever it has. What a boss no longer does once hurt. |
+| `int HealthAtMost { get; set; }` | It begins only once the enemy has this much of its full health left, or less (percent: 50, half of it). 0: whatever it has. Until then the plan goes on without it. |
 | `int Interval { get; set; }` | The time between two volleys. |
 | `AttackPhaseKind Kind { get; set; }` | What it does. |
 | `int Life { get; set; }` | The time they live. |
@@ -56,6 +58,7 @@ A phase of an [EnemyAttackPlan](EnemyAttackPlan). Times are frames, angles degre
 
 | Member | What it does |
 |---|---|
+| `bool CanStartAt(double health)` | It may begin while the enemy has that much of its full health left (percent): [EnemyAttackPhase.HealthAtMost](EnemyAttackPhase), [EnemyAttackPhase.HealthAbove](EnemyAttackPhase). |
 | `EnemyAttackPhase Copy()` | Another one, the same. |
 | `string Problem()` | Why it cannot be used; null: it can. |
 

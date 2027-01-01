@@ -113,6 +113,11 @@ internal static partial class SelfTest
                 StampEventObjectTest(w,folder,Log);
                 w.Close(); return 0;
             }
+            if (Environment.GetCommandLineArgs().Contains("--ownworlds"))
+            {
+                OwnWorldsTest(w, folder, assets, Log);
+                w.Close(); return 0;
+            }
             if(Environment.GetCommandLineArgs().Contains("--overview-direct"))
             {
                 OverviewDirectTest(w,folder,assets,Log);

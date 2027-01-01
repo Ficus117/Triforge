@@ -4007,6 +4007,8 @@ A phase of an [EnemyAttackPlan](#enemyattackplan). Times are frames, angles degr
 | `AttackFlight Flight { get; set; }` | How its shots fly. |
 | `AttackFormation Formation { get; set; }` | How its shots leave. |
 | `int Frames { get; }` | All of its time. |
+| `int HealthAbove { get; set; }` | It begins only while the enemy has more than this much of its full health left (percent). 0: whatever it has. What a boss no longer does once hurt. |
+| `int HealthAtMost { get; set; }` | It begins only once the enemy has this much of its full health left, or less (percent: 50, half of it). 0: whatever it has. Until then the plan goes on without it. |
 | `int Interval { get; set; }` | The time between two volleys. |
 | `AttackPhaseKind Kind { get; set; }` | What it does. |
 | `int Life { get; set; }` | The time they live. |
@@ -4031,6 +4033,7 @@ A phase of an [EnemyAttackPlan](#enemyattackplan). Times are frames, angles degr
 
 | | |
 |---|---|
+| `bool CanStartAt(double health)` | It may begin while the enemy has that much of its full health left (percent): [EnemyAttackPhase.HealthAtMost](#enemyattackphase), [EnemyAttackPhase.HealthAbove](#enemyattackphase). |
 | `EnemyAttackPhase Copy()` | Another one, the same. |
 | `string Problem()` | Why it cannot be used; null: it can. |
 
@@ -16758,6 +16761,137 @@ public sealed class ProjectileType : SpriteType
 
 A sprite type of the game whose sprites are thrown or shot by other sprites ([ActorKind.Projectile](#actorkind)).
 
+<a id="projectmap"></a>
+## ProjectMap
+
+```csharp
+public sealed class ProjectMap
+```
+
+An own map of the game played ([ProjectWorld.Maps](#projectworld)), made with the GD Editor: a place under the open sky.
+
+**Properties**
+
+| | |
+|---|---|
+| `int Height { get; }` | How high it is, in 16-pixel tiles. |
+| `int Id { get; }` | Its number (the editor's "map:5" is 5): never given to another map. |
+| `bool IsHere { get; }` | Link is on it now. |
+| `string Name { get; }` | Its name in the editor. |
+| `int Width { get; }` | How wide it is, in 16-pixel tiles. |
+| `ModWorld World { get; }` | The map as the game plays it, a world with one area (0), for all else a world can do. Null while the mods load: there from `Game.Events.Program.Launched` on. |
+
+**Methods**
+
+| | |
+|---|---|
+| `void AddSprite(int x, int y, ModSpriteType type)` | A mod's own sprite type put at tile (x, y) (16-pixel tiles from the top left, as the editor counts them): it appears each time Link comes in. One for each tile: another put there takes its place. |
+| `void RemoveSprite(int x, int y)` | Takes away the mods' sprite put at tile (x, y): it no longer comes with the map. |
+
+<a id="projectplace"></a>
+## ProjectPlace
+
+```csharp
+public sealed class ProjectPlace
+```
+
+An own dungeon, house or cave of the game played ([ProjectWorld.Places](#projectworld)), made with the GD Editor.
+
+**Properties**
+
+| | |
+|---|---|
+| `ProjectRoom BossRoom { get; }` | Its boss's room; null: it has none. |
+| `int Id { get; }` | Its number: never given to another one. |
+| `ProjectPlaceKind Kind { get; }` | A dungeon, a house or a cave. |
+| `string Name { get; }` | Its name in the editor. |
+| `IReadOnlyList<ProjectRoom> Rooms { get; }` | Its rooms, of all its floors. |
+
+**Methods**
+
+| | |
+|---|---|
+| `ProjectRoom Room(string name)` | One of its rooms by its name, large and small letters alike; null: none has it. |
+
+<a id="projectplacekind"></a>
+## ProjectPlaceKind
+
+```csharp
+public enum ProjectPlaceKind
+```
+
+What a [ProjectPlace](#projectplace) is.
+
+| Value | | |
+|---|---|---|
+| `Dungeon` | 0 | A dungeon: its own keys, map and compass. |
+| `House` | 1 | A house. |
+| `Cave` | 2 | A cave. |
+
+<a id="projectroom"></a>
+## ProjectRoom
+
+```csharp
+public sealed class ProjectRoom
+```
+
+An own room of the game played ([ProjectWorld.Rooms](#projectworld)), made with the GD Editor: 32 x 32 tiles of 16 pixels.
+
+**Properties**
+
+| | |
+|---|---|
+| `int Floor { get; }` | Its floor: 0 the ground floor, 1 the one above, -1 the first below. |
+| `RoomId Id { get; }` | Its number. |
+| `bool IsHere { get; }` | Link is in it now. |
+| `string Name { get; }` | Its name in the editor. |
+| `ProjectPlace Place { get; }` | The dungeon, house or cave it is in. |
+| `Room Room { get; }` | The room itself, for all else a room can do. What is changed in it while the mods load is lost: change it from `Game.Events.Program.Launched` on. |
+
+**Methods**
+
+| | |
+|---|---|
+| `void AddSprite(int x, int y, ModSpriteType type)` | A mod's own sprite type put at tile (x, y) (16-pixel tiles from the top left, 0 to 31): it appears each time Link comes in. One for each tile: another put there takes its place. In a room larger than the view, one that is to wait far from Link needs [ModSpriteType.StaysOffScreen](#modspritetype). |
+| `void RemoveSprite(int x, int y)` | Takes away the mods' sprite put at tile (x, y): it no longer comes with the room. |
+
+<a id="projectworld"></a>
+## ProjectWorld
+
+```csharp
+public sealed class ProjectWorld
+```
+
+The own maps and rooms of the game played, when it was made with the GD Editor ([WorldRegistry.Project](#worldregistry)): found by name or number, and a mod's creature, boss or person put there, as in one of the game's areas or rooms. In a game without any, the lists are empty and what is asked for is null.
+
+```csharp
+Game.World.Project.Map("Misty Hollow")?.AddSprite(24, 30, slime);      // it appears each time Link comes in
+Game.World.Project.Room("The Warden's hall")?.AddSprite(15, 10, warden);
+```
+
+All of it may be asked and done from a mod's Load on.
+
+**Properties**
+
+| | |
+|---|---|
+| `ProjectMap CurrentMap { get; }` | The own map Link is on; null: on none. |
+| `ProjectRoom CurrentRoom { get; }` | The own room Link is in; null: in none. |
+| `IReadOnlyList<ProjectMap> Maps { get; }` | Its own maps, those under the open sky, as the editor lists them. |
+| `string Name { get; }` | The project's name; null: the game played was not made with the GD Editor. |
+| `IReadOnlyList<ProjectPlace> Places { get; }` | Its own dungeons, houses and caves. |
+| `IReadOnlyList<ProjectRoom> Rooms { get; }` | The rooms of all of them. |
+
+**Methods**
+
+| | |
+|---|---|
+| `ProjectMap Map(int id)` | One of its maps by its number (the editor's "map:5" is 5), which never changes; null: none has it. |
+| `ProjectMap Map(string name)` | One of its maps by its name, large and small letters alike; the first, if several have it. Null: none has it. |
+| `ProjectPlace Place(string name)` | One of its dungeons, houses or caves by its name, large and small letters alike; the first, if several have it. Null: none has it. |
+| `ProjectRoom Room(RoomId id)` | One of its rooms by its number; null: none has it (the game's own rooms: [WorldRegistry.Rooms](#worldregistry)). |
+| `ProjectRoom Room(string name)` | One of its rooms by its name, large and small letters alike; the first, if several have it: then look in its place ([ProjectPlace.Room](#projectplace)). Null: none has it. |
+
 <a id="prop"></a>
 ## Prop
 
@@ -25063,6 +25197,7 @@ Game.World.Areas[AreaId.LinksHouse].SetTile(10, 20, OverworldTile.Grass);
 | `string Name { get; }` | The world's name: "Light World", "Dark World" or the mod's world's name. |
 | `OverworldMap Overworld { get; }` | The overworld's map: its areas' tiles, its sprites. |
 | `AreaId OverworldArea { get; }` | The overworld area the game keeps while Link is indoors too: the one he comes out in (in [WorldEvents.CameOutdoors](#eventhub-worldevents), before [WorldRegistry.Area](#worldregistry) is set). |
+| `ProjectWorld Project { get; }` | The own maps and rooms of the game played, when it was made with the GD Editor: found by name or number, a mod's creature put there. |
 | `PuzzleRegistry Puzzles { get; }` | The puzzles of rooms: what they ask for, and what they do once solved. |
 | `RoomId? Room { get; }` | The room Link is in (a building's, a cave's, a dungeon's); null outdoors. In a mod's room that is one of the game's ([Room.StandsFor](#room)), that one: [WorldRegistry.LoadedRoom](#worldregistry) tells the mod's. |
 | `RoomRegistry Rooms { get; }` | The rooms, by number (the game's 0x000-0x127 and the mods' new ones): read, change and add them. |
