@@ -27,7 +27,7 @@ internal static partial class SelfTest
             .Single(x => x.Name == name && x.IsEffectivelyVisible);
         Button Tool(string name) => Named<Button>(name);
         void Click(string name) { Tool(name).RaiseEvent(new RoutedEventArgs(Button.ClickEvent)); Settle(); }
-        void Right(PixelPoint cell) { w.MapGrid.TestButton(MouseButton.Right, cell); w.MapGrid.TestUp(cell); Settle(); }
+        void Right(PixelPoint cell) { w.MapGrid.TestButton(MouseButton.Right, cell, KeyModifiers.Control); w.MapGrid.TestUp(cell); Settle(); }
         MainWindow.PlaceBrush Brush(string name) => (MainWindow.PlaceBrush)Tool(name).Tag;
         bool Drop(string name, PixelPoint tile)
         {

@@ -61,7 +61,7 @@ public sealed partial class MainWindow
                 if(Shapes!=null||GeneratorsOpen)return "Choose Stamp. Keep or discard any existing draft before switching.";
                 if(lesson=="Context")
                 {
-                    if (_contextSequence==baselineMenu) return "1 / 2   Right-click a tile. The action menu opens on release, and does not stamp a tile.";
+                    if (_contextSequence==baselineMenu) return _modifierMapMenu && _map.RightPicks ? "1 / 2   Ctrl+right-click a tile (or Shift+right-click). The action menu opens on release." : "1 / 2   Right-click a tile. The action menu opens on release, and does not stamp a tile.";
                     skip.Content="Finish";
                     return "2 / 2   The menu offers Place here / spawn, clipboard commands, and Play from here. Click outside to close. Press S to return to Select.";
                 }

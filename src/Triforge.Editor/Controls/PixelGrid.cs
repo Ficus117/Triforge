@@ -78,6 +78,8 @@ public class PixelGrid : Control
 
     /// <summary>The right button pressed is a press of its own (RPG Maker's: it takes what is under it), not a menu.</summary>
     public bool RightPicks { get; set; }
+    public bool ModifiedContext { get; set; }
+    private bool _rightMenu;
     // A stationary right click is a menu; a right drag samples only when the map allows it.
     private PixelPoint? _rightStart;
     private Point _rightAt;
@@ -449,7 +451,7 @@ public class PixelGrid : Control
 
     private void Moved(PixelPoint? c)
     {
-        if (_rightStart is { } start && RightPicks && c is { } end && end != start)
+        if (_rightStart is { } start && RightPicks && !_rightMenu && c is { } end && end != start)
         {
             _rightStart = null; _pressed = true; CellPressed?.Invoke(start, true);
         }
@@ -526,6 +528,7 @@ public class PixelGrid : Control
             {
                 if (CellAt(p) is not { } rc) return false;
                 _rightStart = _hover = rc; _rightAt = p;
+                _rightMenu = ModifiedContext && RightPicks && (Modifiers & (KeyModifiers.Control | KeyModifiers.Shift)) != 0;
                 return true;
             }
             if (button != MouseButton.Left && !(button == MouseButton.Right && pick)) return false;
@@ -567,7 +570,8 @@ public class PixelGrid : Control
         {
             if (anyDown) return;
             _rightStart = null;
-            if (RightPicks && c is { } end && end != start) { CellPressed?.Invoke(start,true); CellReleased?.Invoke(end); }
+            if (RightPicks && !_rightMenu && c is { } end && end != start) { CellPressed?.Invoke(start,true); CellReleased?.Invoke(end); }
+            else if (RightPicks && ModifiedContext && !_rightMenu) { CellPressed?.Invoke(start,true); CellReleased?.Invoke(start); }
             else ContextAt?.Invoke(start, _rightAt);
             InvalidateVisual(); return;
         }

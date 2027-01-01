@@ -168,7 +168,7 @@ public sealed partial class MainWindow
                 _ when Spaced => "Drag: repeat whole brushes · J: build brush · Shift+click: line",
                 _ => "Click and drag: paint · Shift+click: a straight line",
             };
-            if (!EventsOn) text += InRoomObjects ? " · right-click for actions · Alt+click to sample" : " · right-click for actions · right-drag to sample";
+            if (!EventsOn) text += InRoomObjects ? " · right-click for actions · Alt+click to sample" : (_modifierMapMenu ? " · Ctrl/Shift+right-click: actions · right-click/drag: sample" : " · right-click for actions · right-drag to sample");
         }
         _eventInfo.Text = text;
         chip.IsVisible = text.Length > 0;

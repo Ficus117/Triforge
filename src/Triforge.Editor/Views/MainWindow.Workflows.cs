@@ -22,6 +22,7 @@ public sealed partial class MainWindow
     private readonly Button _inspectorToggle=new(){Content="Settings"};
     private readonly List<string> _favorites=["Dirt path","Lake","Cliff","Grove","Meadow","Biome brush","Hills & ramps","Bridges & tunnels","Structures"];
     private bool _canvasFirst, _collapsed;
+    private bool _modifierMapMenu=true;
     private Control _recipes;
     internal readonly Dictionary<string,Button> GeneratorButtons=new();
     private void FitGenerator(Window window)
@@ -40,7 +41,7 @@ public sealed partial class MainWindow
         try
         {
             Directory.CreateDirectory(TerrainFolder);
-            File.WriteAllLines(LayoutFile,new[]{_canvasFirst?"B":"A",$"@dock {(_dockRight ? "R" : "L")} {_dockWidth} {_inspectorWidth}",$"@stamp {_stampPlacement}"}.Concat(_favorites));
+            File.WriteAllLines(LayoutFile,new[]{_canvasFirst?"B":"A",$"@dock {(_dockRight ? "R" : "L")} {_dockWidth} {_inspectorWidth}",$"@stamp {_stampPlacement}",$"@mapmenu {_modifierMapMenu}",$"@autohide {_autoHideLibraries}"}.Concat(_favorites));
         }
         catch(Exception e) when(e is IOException or UnauthorizedAccessException){ _state.Text=e.Message; }
     }
@@ -64,11 +65,16 @@ public sealed partial class MainWindow
                     }
                     var stamp=lines.FirstOrDefault(x=>x.StartsWith("@stamp "));
                     if(stamp!=null&&Enum.TryParse<StampPlacement>(stamp[7..],out var placement)&&Enum.IsDefined(placement))_stampPlacement=placement;
-                    _favorites.AddRange(lines.Skip(1).Where(x=>x.Length>0 && !x.StartsWith("@dock ")&&!x.StartsWith("@stamp ")).Distinct());
+                    var menu=lines.FirstOrDefault(x=>x.StartsWith("@mapmenu "));
+                    if(menu!=null&&bool.TryParse(menu[9..],out var modifier))_modifierMapMenu=modifier;
+                    var hide=lines.FirstOrDefault(x=>x.StartsWith("@autohide "));
+                    if(hide!=null&&bool.TryParse(hide[10..],out var autoHide))_autoHideLibraries=autoHide;
+                    _favorites.AddRange(lines.Skip(1).Where(x=>x.Length>0 && !x.StartsWith("@")).Distinct());
                 }
             }
             catch(Exception e) when(e is IOException or UnauthorizedAccessException){ _state.Text=e.Message; }
         }
+        _map.ModifiedContext=_modifierMapMenu;
         StampMode.Click+=(_,_)=>SwitchWorkspace(0);
         PaintMode.Click+=(_,_)=>SwitchWorkspace(1);
         BuildMode.Click+=(_,_)=>SwitchWorkspace(3);
@@ -78,6 +84,7 @@ public sealed partial class MainWindow
         LibraryLayout.Click+=(_,_)=>ChangeLayout(false);
         CanvasLayout.Click+=(_,_)=>ChangeLayout(true);
         _inspectorToggle.Click+=(_,_)=>{_collapsed=!_collapsed;ArrangeWorkspace();};
+        ToolTip.SetTip(EventMode,"Place events, people, enemies and travel links");
         ToolTip.SetTip(StampMode,"Use the tile palette and sample blocks from the map");
         ToolTip.SetTip(PaintMode,"Paint terrain or carve dungeon walls, floors, pits and decorations directly on the map (T)");
         ToolTip.SetTip(GenerateMode,"Preview a field, connected world or rooms. Field tools select the lower layer.");
@@ -86,7 +93,11 @@ public sealed partial class MainWindow
         ModeTab(BuildMode,"#ffab84","M2 11L12 2L22 11M5 9V21H19V9M10 21V14H14V21");
         ModeTab(EventMode,"#f1c17e",Ui.LayerEvents.Data);
         ModeTab(GenerateMode,"#c7a6ff","M10 4L12 11L19 13L12 15L10 22L8 15L1 13L8 11ZM19 1V7M16 4H22");
-        _workspaceRoot.SizeChanged += (_,_) => { LimitDock(); Avalonia.Threading.Dispatcher.UIThread.Post(()=>{RefreshStampLayout();if(StampWorkshopActive){ArrangeStampOptions();if(_stampBottom)FitStampDock();}}); };
+        _workspaceRoot.SizeChanged += (_,_) => {
+            bool compact=_workspaceRoot.Bounds.Width<1120;
+            foreach(var button in _modeColors.Keys)
+                if(button.Content is StackPanel panel&&panel.Children.LastOrDefault() is TextBlock label)label.IsVisible=!compact;
+            LimitDock(); Avalonia.Threading.Dispatcher.UIThread.Post(()=>{RefreshStampLayout();if(StampWorkshopActive){ArrangeStampOptions();if(_stampBottom)FitStampDock();}}); };
         _inspectDock.PropertyChanged += (_,e) => { if(e.Property==IsVisibleProperty) LimitDock(); };
         ToolTip.SetTip(LibraryLayout,"Show the asset library beside the map; active options remain above it.");
         ToolTip.SetTip(CanvasLayout,"More room for the map: your brushes in a bar below it");

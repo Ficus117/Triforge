@@ -24,15 +24,19 @@ internal static partial class SelfTest
         var cells=Enumerable.Range(4,12).Select(x=>new PixelPoint(x,9)).Where(c=>!w.OpenEvents.Any(e=>e.X==c.X&&e.Y==c.Y)).Take(5).ToArray();
         Check(cells.Length>=5,"test map has five free placement tiles");
         var grid=w.MapGrid;var brush=(int[,])w.Brush.Clone();int before=w.JournalCount;
-        grid.TestButton(MouseButton.Right,cells[0]);grid.TestUp(cells[0]);Settle();
+        grid.TestButton(MouseButton.Right,cells[0],KeyModifiers.Control);grid.TestUp(cells[0]);Settle();
         Check(w.LastMenu.Contains("Place here / spawn")&&w.LastMenu.Contains("Sample this tile (brush)")&&w.JournalCount==before&&w.Brush.Cast<int>().SequenceEqual(brush.Cast<int>()),"right click opens spawn and sample commands without modifying brush or map");
+        grid.TestButton(MouseButton.Right,new PixelPoint(2,2));grid.TestMove(new PixelPoint(4,4));grid.TestUp(new PixelPoint(4,4));Settle();
+        var menuBefore=w.LastMenu;
+        grid.TestButton(MouseButton.Right,cells[0]);grid.TestUp(cells[0]);Settle();
+        Check(ReferenceEquals(menuBefore,w.LastMenu)&&w.Brush.GetLength(0)==1&&w.Brush.GetLength(1)==1&&w.JournalCount==before,"plain right click samples without opening the action menu");
         grid.TestButton(MouseButton.Right,new PixelPoint(2,2));grid.TestMove(new PixelPoint(4,4));grid.TestUp(new PixelPoint(4,4));Settle();
         Check(w.Brush.GetLength(0)==3&&w.Brush.GetLength(1)==3&&w.JournalCount==before,"right drag still samples a terrain block without a map edit");
         // The same popup used in the actual editor, not just a list of menu headers.
         MainWindow.Filming=true;
         try
         {
-            grid.TestButton(MouseButton.Right,cells[0]);grid.TestUp(cells[0]);Settle();
+            grid.TestButton(MouseButton.Right,cells[0],KeyModifiers.Shift);grid.TestUp(cells[0]);Settle();
             Check(w.FilmMenu?.IsOpen==true,"the actual context menu opens after mouse release");w.FilmMenu.Close();
         }finally{MainWindow.Filming=false;}
         var dock=FindControl<Border>(w,"StampBottomDock");
@@ -61,7 +65,7 @@ internal static partial class SelfTest
         grid.TestButton(MouseButton.Left,cells[1]);grid.TestUp(cells[1]);Settle();
         Check(!w.OpenEvents.Any(e=>e.X==cells[1].X&&e.Y==cells[1].Y&&e.Source!=null),"the next click selects instead of cloning the enemy");
         w.SetLayer(EditLayer.Lower);w.SetTool(PaintTool.Pencil);Settle();
-        grid.TestButton(MouseButton.Right,cells[1]);grid.TestUp(cells[1]);Settle();
+        grid.TestButton(MouseButton.Right,cells[1],KeyModifiers.Shift);grid.TestUp(cells[1]);Settle();
         w.TestSpawnClick("Enemies");Settle();
         picker=w.PlacementPaletteWindow;FindControl<TextBox>(picker,"SpawnSearch").Text="Octorok";Settle();
         Click(picker.GetVisualDescendants().OfType<Button>().First(b=>b.Tag is MainWindow.PlaceBrush&&b.IsEnabled));
@@ -79,8 +83,8 @@ internal static partial class SelfTest
         repeat.IsChecked=false;repeat.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));Settle();
         w.SetLayer(EditLayer.Lower);w.StartPractice("Context");Settle();
         var tutorial=FindControl<TextBlock>(w,"FirstEditHint");
-        Check(tutorial.Text.Contains("Right-click a tile"),"guided lesson teaches the context action");
-        grid.TestButton(MouseButton.Right,cells[4]);grid.TestUp(cells[4]);Settle();
+        Check(tutorial.Text.Contains("right-click",StringComparison.OrdinalIgnoreCase),"guided lesson teaches the context action");
+        grid.TestButton(MouseButton.Right,cells[4],KeyModifiers.Control);grid.TestUp(cells[4]);Settle();
         Check(tutorial.Text.Contains("Place here / spawn"),"guided lesson observes the real context menu without editing");
         w.StartPractice("Terrain sample");Settle();Check(FindControl<TextBlock>(w,"FirstEditHint").Text.Contains("Terrain brush"),"terrain sample tutorial points to the actual brush");
         w.StartPractice("Placement");Settle();Check(FindControl<TextBlock>(w,"FirstEditHint").Text.Contains("Enemies"),"placement practice teaches the visual toolbar");

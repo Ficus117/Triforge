@@ -37,7 +37,7 @@ public sealed partial class MainWindow
             "Press M for map details or F4 to hide the inspector. F5 goes back to ground."),
         new("Stamp", "Tiles, layers and sampling", "Stamp works directly on the selected layer. Each completed edit goes into the undo history.",
             "F5 selects the ground. F6 selects the upper layer where available, useful for roofs and arches. F7 selects events.",
-            "Choose a tile in the palette, press B and drag. Shift-click extends a straight line. Right-click opens the action menu; right-drag a block on the map to sample it. Alt-click samples one tile.",
+            "Choose a tile in the palette, press B and drag. Shift-click extends a straight line. Ctrl or Shift+right-click opens the action menu while stamping; right-click or right-drag samples tiles. Alt-click also samples one tile. Switch back to plain right-click menus in View.",
             "To grow connected terrain from an existing patch, choose Terrain brush and right-drag a 3 × 3 or 5 × 3 sample. Drag over the map to extend it."),
         new("Stamp", "Stamp workshop and scratch canvas", "The original game assets occupy the full-width bottom dock. Maps remain at the side; the drawing tools and brush settings are above the map.",
             "Search or use Jump to assets to find categories. Scroll sideways for more families and vertically inside a tile family. Drag the dock grip to give the assets or map more space.",

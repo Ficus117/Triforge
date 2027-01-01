@@ -201,6 +201,6 @@ public sealed partial class MainWindow
         _dockTitle.Text = mode == BuildMode ? "Construction" : mode == GenerateMode ? "Generators" :
             mode == PaintMode ? "Brushes" : mode==EventMode?"Events & maps":"Maps";
         _dockTitle.Foreground = _modeColors[mode];
-        LimitDock();
+        ApplyLibraryReveal();LimitDock();
     }
 }

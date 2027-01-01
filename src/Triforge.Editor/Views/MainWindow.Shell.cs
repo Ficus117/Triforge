@@ -137,6 +137,7 @@ public sealed partial class MainWindow
         }
         var view = Top("_View", new Control[]
         {
+            Check("Ctrl / Shift + right-click menu while stamping", () => { _modifierMapMenu=!_modifierMapMenu; _map.ModifiedContext=_modifierMapMenu; StoreWorkspace(); }, () => _modifierMapMenu),
             Check("Grid", () => SetGrid(!_gridChosen), () => _map.ShowGrid, "Ctrl+G"),
             Check("Events on the tile layers", () => ShowMarks(!_showMarksInTiles), () => _showMarksInTiles, "H"),
             Check("Links: where each door leads", () => SetLinksView(!_linksView), () => _linksView, "K"),
@@ -361,7 +362,7 @@ public sealed partial class MainWindow
         var right = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center, Children = { test } };
         var bar = new DockPanel { Margin = new Thickness(8, 6) };
         bar.Children.Add(Docked(right, Dock.Right));
-        bar.Children.Add(new ScrollViewer{Content=left,HorizontalScrollBarVisibility=ScrollBarVisibility.Auto,VerticalScrollBarVisibility=ScrollBarVisibility.Disabled});
+        bar.Children.Add(new ScrollViewer{Content=left,HorizontalScrollBarVisibility=ScrollBarVisibility.Auto,VerticalScrollBarVisibility=ScrollBarVisibility.Disabled,ClipToBounds=true});
         return new Border { Background = Ui.Island, Child = bar };
     }
 

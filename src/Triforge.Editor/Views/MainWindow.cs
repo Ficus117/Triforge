@@ -174,6 +174,7 @@ public sealed partial class MainWindow : Window
         var body = new DockPanel();
         _paintHost = new Panel { Children = { LeftColumn() } };
         body.Children.Add(Docked(CreateScratchRightDock(),Dock.Right));
+        body.Children.Add(Docked(_sideReveal,Dock.Left));
         body.Children.Add(CreateToolDock());
         body.Children.Add(Docked(BuildInspector(), Dock.Right));
         body.Children.Add(new FrameBox(mapArea, "main", 9));
@@ -183,7 +184,9 @@ public sealed partial class MainWindow : Window
         root.Children.Add(Docked(WorkspaceCommands(), Dock.Top));
         root.Children.Add(Docked(_contextBar,Dock.Top));
         root.Children.Add(Docked(StatusBar(), Dock.Bottom));
+        root.Children.Add(Docked(_bottomReveal,Dock.Bottom));
         root.Children.Add(Docked(_shelf,Dock.Bottom));
+        HookDockReveal();
         root.Children.Add(body);
         var title = MenuBar();
         _paintChrome = [_tourTargets["menu"], root.Children[2], ..mapArea.Children.Skip(1)];
