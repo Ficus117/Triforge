@@ -103,9 +103,14 @@ internal static class ProjectItems
                 _weapon.Breaks = false;
                 _weapon.DrawAtGrip = !Parts.WieldIcon;
                 SetWeaponArt(_weapon, Parts.WieldIcon ? Icon : Painted(Art.Stroke(Parts, null)));
-                if (!Parts.WieldIcon && Parts.Stroke == ItemStroke.Lash) _weapon.Link = Painted(Art.Chain);
+                if (!Parts.WieldIcon && (Parts.Stroke == ItemStroke.Lash||Parts.FollowUp==ItemStroke.Lash||Parts.Finisher==ItemStroke.Lash)) _weapon.Link = Painted(Art.Chain);
                 if (Does == "effect" && Effect != null) _weapon.Element = Game.Elements.Find(Effect.Element);
                 _weapon.Strokes.Add(Parts.MakeStroke());
+
+                if(Parts.FollowUp!=ItemStroke.None)_weapon.Strokes.Add(Parts.MakeStroke(Parts.FollowUp));
+                if(Parts.Finisher!=ItemStroke.None)_weapon.Strokes.Add(Parts.MakeStroke(Parts.Finisher));
+                if(_weapon.Strokes.Count>1)
+                    _weapon.Started=s=>{if(s.Index>=0&&s.Index<_weapon.Strokes.Count-1)s.Next=true;};
                 if (Parts.Flair is { } flair)
                     _weapon.Hit = (_, foe) => ItemFlairRunner.Emit(this, flair.Impact, foe.X + 8, foe.Y + 8 - foe.Z);
             }

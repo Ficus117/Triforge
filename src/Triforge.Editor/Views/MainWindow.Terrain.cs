@@ -33,7 +33,7 @@ public sealed partial class MainWindow
             {
                 int tile;
                 var key = (words[0],words[1],words[2],words[3]);
-                if(_w.VanillaOnly)
+                if(_w.VanillaOnly&&!_w.NativeComposite)
                 {
                     tile=NativeCorner(words,terrainTag);
                     // Draw the actual native tile chosen, not the requested synthetic corner.
@@ -42,10 +42,14 @@ public sealed partial class MainWindow
                 else if (!ids.TryGetValue(key,out tile))
                 {
                     tile = model.Count+NewTiles.Count;
-                    if (tile>=OverworldTiles.MaxTiles)
-                        throw new InvalidOperationException("No room for more edge tiles. Simplify this outline or reuse existing edges.");
-                    NewTiles.Add(words);
-                    ids.Add(key,tile);
+                                        if (tile>=OverworldTiles.MaxTiles)
+                    {
+                        if(!_w.NativeComposite)throw new InvalidOperationException("No room for more edge tiles. Simplify this outline or reuse existing edges.");
+                        tile=NativeCorner(words,terrainTag);
+                        words=Enumerable.Range(0,4).Select(q=>model.Square(tile,q)).ToArray();
+                        _nativeApproxUsed=true;
+                    }
+                    else {NewTiles.Add(words);ids.Add(key,tile);}
                 }
                 if (!Has(tile) && !TerrainPictures.ContainsKey(tile))
                 {
@@ -159,7 +163,8 @@ public sealed partial class MainWindow
                         dirty.Remove(p);occupied.Remove(p);
                     }
                 }
-                var nativeBank=_w.VanillaOnly&&!path;
+                var nativeBank=_w.VanillaOnly&&!_w.NativeComposite&&!path;
+                var composite=_w.NativeComposite?CompleteNativeContour(dirty,route,tag):null;
                 var nativePlan=new Dictionary<PixelPoint,DecorBook.Mark>();
                 var nativeChoices=new Dictionary<PixelPoint,NativeChoice[]>();
                 foreach(var p in dirty.OrderBy(p=>p.Y).ThenBy(p=>p.X))
@@ -170,9 +175,10 @@ public sealed partial class MainWindow
                 if(under<0 && mark==null && (_ground.Contains(t[p.Y,p.X]) || t[p.Y,p.X]>=OverworldTiles.OwnTileBase))
                     under=t[p.Y,p.X];
                 var words = new ushort[4];
-                for(int q=0;q<4;q++) words[q]=Edge(p,q,route,path,lake);
+                if(composite!=null)words=composite[p];
+                else for(int q=0;q<4;q++) words[q]=Edge(p,q,route,path,lake);
                 int id;
-                if(path && _w.VanillaOnly && NativePathTile(p,route) is >=0 and var nativePath)
+                if(path && _w.VanillaOnly && !_w.NativeComposite && NativePathTile(p,route) is >=0 and var nativePath)
                     id=nativePath;
                 else if (lake && words.All(w=>w==0x1dfe))
                 {
@@ -185,15 +191,16 @@ public sealed partial class MainWindow
                     id=Has(171) && Noise(p.X,p.Y)<_density.Value*14 ? 171 : 198;
                     if(!paint.Contains(p) && t[p.Y,p.X] is 171 or 198) id=t[p.Y,p.X];
                 }
-                else if(path && CustomField && Blends.IsChecked==true && (selected || t[p.Y,p.X]>=OverworldTiles.OwnTileBase))
+                else if(path && !_w.VanillaOnly && CustomField && Blends.IsChecked==true && (selected || t[p.Y,p.X]>=OverworldTiles.OwnTileBase))
                     id=PathBlend(p,route,under,road);
                 else if(nativeBank)
                 {
-                    var list=NativeChoices(words,tag);
+                    var list=NativeShapeChoices(words,tag,p,route);
                     id=list[0].Tile;
                     _nativeApproxUsed|=list[0].Approximate;
                     // Full grass at the top of a cliff is never turned into a
                     // wall to satisfy a neighboring seam.
+                    // Even a whole exact piece can need a different native corner next to a diagonal step.
                     if(list.Length>1&&!words.All(w=>w==0x08aa))nativeChoices[p]=list;
                 }
                 else id=Tile(words);

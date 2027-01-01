@@ -203,10 +203,11 @@ public sealed partial class MainWindow
             }
             Material.ItemsSource=_styles; Material.SelectedIndex=0;
             if(build && w.VanillaOnly)Material.SelectedItem=_objects.Keys.FirstOrDefault(k=>k.StartsWith("Buildings & doors"))??_styles[0];
+            if(DarkField){Climate.SelectedIndex=DefaultDarkClimate;Species.SelectedIndex=19;}
             ConfigureDarkCollection();
             if(encounters)
             {
-                ApplyButton=ActionButton("Apply enemies",()=>{if(ApplyButton.IsEnabled){Accepted=true;Close();}});
+                ApplyButton=ActionButton("Apply population",()=>{if(ApplyButton.IsEnabled){Accepted=true;Close();}});
                 PopulationWindow();return;
             }
             if(village)
@@ -454,7 +455,7 @@ public sealed partial class MainWindow
             ClearedBrushCells=0; _clearingBlocked.Clear();
             BlockedCells.Clear();PlacementReason=null;_actorInWay=false;
             _trail.Clear();
-            _extraTypes.Clear(); _wavePic=null; ApplyButton.IsEnabled=false; NewTiles.Clear(); TerrainPictures.Clear(); Extra.Clear(); Canopy.Clear(); _variants.Clear(); Output.Clear(); Batches=new(); Structural=false; _nativeApproxUsed=false; NativeSeamsBefore=NativeSeamsAfter=0;
+            _extraTypes.Clear(); _wavePic=null; ApplyButton.IsEnabled=false; NewTiles.Clear(); TerrainPictures.Clear(); Extra.Clear(); Canopy.Clear(); _variants.Clear(); Output.Clear(); Batches=new(); Structural=false; _nativeApproxUsed=false; NativeSeamsBefore=NativeSeamsAfter=0; NativeVisualBefore=NativeVisualAfter=0;
             _count.Text=Inline?"Drag on the map to begin.":"Draw on the preview to begin.";
             var pic=_original;
             try
@@ -549,6 +550,7 @@ public sealed partial class MainWindow
                     }
                     else if(!passage && (_mask.Count>0 || Refining))
                     {
+                        if(NativeSkullTree && CustomField){_regionTiles??=await LoadRegionTiles();if(gen!=_generation)return;}
                         void PaintAreaNow()
                         {
                             if(Polishing)PolishField();
@@ -557,7 +559,7 @@ public sealed partial class MainWindow
                             {
                                 if(!Polishing && !AutoTerrain && _protect.IsChecked!=true)PlanTerrain(true);
                                 if(!Polishing && ClearSite.IsChecked!=true)ResolveScenery();
-                                if(CustomField) ContactDetails();
+                                if(CustomField && !(Polishing && _w.VanillaOnly)) ContactDetails();
                                 if(_trail.Count>0)PaintHills(_trail);
                             }
                         }
@@ -565,8 +567,10 @@ public sealed partial class MainWindow
                         else PaintAreaNow();
                     }
                     if(!passage && CustomField)KeepCrossings();
-                    if (_w.VanillaOnly && (NewTiles.Count > 0 || Extra.Count > 0 ||
-                        Output.Values.Any(m => !_w.NativeAuthoringTile(m.Tile)) || Canopy.Values.Any(t => !_w.NativeAuthoringTile(t))))
+                                        bool NativePreviewTile(int tile)=>_w.NativeAuthoringTile(tile)||
+                        _w.NativeComposite&&tile>=_w._tiles.Count&&tile<_w._tiles.Count+NewTiles.Count;
+                    if (_w.VanillaOnly && ((!_w.NativeComposite&&NewTiles.Count>0) || Extra.Count>0 ||
+                        Output.Values.Any(m=>!NativePreviewTile(m.Tile)) || Canopy.Values.Any(t=>!_w.NativeAuthoringTile(t))))
                         throw new InvalidOperationException("This preview needs expanded tiles. Choose native tiles or switch to Expanded.");
                     pic=new Picture(_original.Width,_original.Height);
                     Array.Copy(_original.Bgra,pic.Bgra,pic.Bgra.Length);
@@ -594,7 +598,8 @@ public sealed partial class MainWindow
                     ApplyButton.IsEnabled=Output.Count>0 || Building && HomeLots.Any(h=>h.OnlyPeople);
                     if(_mask.Count>0) _count.Text=Output.Count==0?"No tiles changed. Check the highlighted footprint and placement settings.":$"{Output.Count} tiles  ·  one undo step";
                     if(Refining) _count.Text=Output.Count==0?(Polishing?"This field is already polished.":"Corners are already up to date."):$"{Output.Count} tiles  ·  one undo step";
-                    if(_w.VanillaOnly && _nativeApproxUsed && Output.Count>0)_count.Text+="\nSome native corners are approximate; check their collision.";
+                    if(_w.NativeComposite&&NewTiles.Count>0)_count.Text+=$"\n{NewTiles.Count} original-art corner combinations";
+                    if(_w.VanillaOnly && _nativeApproxUsed && Output.Count>0)_count.Text+="\nSome native corners are approximate (a compatible piece or recipe slot was unavailable); check their collision.";
                     if(Polishing && Spaced>0)_count.Text+=$"\n{Spaced} crowded groups removed";
                     if(Polishing && PathHoles>0)_count.Text+=$"\n{PathHoles} path tiles restored";
                     if(Polishing && StrayCount>0)_count.Text+=$"\n{StrayCount} stray water tiles cleared";

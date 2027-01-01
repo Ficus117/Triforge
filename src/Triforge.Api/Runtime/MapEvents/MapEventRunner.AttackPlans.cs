@@ -21,6 +21,7 @@ internal sealed partial class MapEventRunner
         public readonly ILook PreviousLook, OwnLook;
         public readonly Dictionary<EnemyAttackSimulation.Bullet, Api.Sprite> Native = new();
         public bool CanStep;
+        public int LastCue = -100;
         public readonly EnemyWalkPresentation ManeuverWalk;
         public bool ManeuverWalking;
         private bool _shield, _previousShield;
@@ -113,6 +114,19 @@ internal sealed partial class MapEventRunner
                 double facing = actor.Facing switch { Facing.Up => -90, Facing.Down => 90, Facing.Left => 180, _ => 0 };
                 sim.Advance(x, y, px, py, facing, runPhase, sim.AsksHealth ? HealthPercent(actor) : 100);
                 session.Shield(runPhase && sim.Shielded);
+                if(runPhase && !sim.SequenceDone && sim.Current.Cue!=AttackCue.Silent && sim.Frame-session.LastCue>=6
+                    && (sim.Current.Kind==AttackPhaseKind.Melee && sim.JustActivated || sim.Emitted.Any(b=>!b.Native)))
+                {
+                    var p=sim.Current;
+                    SoundEffect effect=p.Cue switch {
+                        AttackCue.Slash=>SoundEffect.SwordSwing1, AttackCue.Impact=>SoundEffect.HammerPound,
+                        AttackCue.Arrow=>SoundEffect.ArrowShoot, AttackCue.Flame=>SoundEffect.FireRod, AttackCue.Ice=>SoundEffect.IceRod,
+                        _=>p.Kind==AttackPhaseKind.Melee ? p.Melee==MeleePattern.Slam?SoundEffect.HammerPound:p.Melee==MeleePattern.Bite?SoundEffect.Thud:SoundEffect.SwordSwing1
+                            : p.Art==AttackArt.Fire?SoundEffect.FireRod:p.Art==AttackArt.Ice?SoundEffect.IceRod:SoundEffect.ArrowShoot,
+                    };
+                    Game.Sound.PlayEffect(effect);
+                    session.LastCue=sim.Frame;
+                }
                 session.ManeuverWalking = runPhase && (sim.MoveX!=0 || sim.MoveY!=0) && session.ManeuverWalk!=null;
                 if (runPhase && (sim.Plan.ControlsActor || sim.MoveX != 0 || sim.MoveY != 0))
                 {
@@ -185,7 +199,7 @@ internal sealed partial class MapEventRunner
             if (!PlanArt.TryGetValue(pixels, out var image))
                 PlanArt[pixels] = image = new ModImage(AttackPixelArt.Size, AttackPixelArt.Size, pixels);
             Game.Graphics.DrawWorld(image, 0, Math.Round(stamp.X)-8, Math.Round(stamp.Y)-8-session.Actor.Z,
-                new PictureStyle { Scale = stamp.Scale, Priority = 3, InFront = true });
+                new PictureStyle { Scale = stamp.Scale, Priority = 2, InFront = true, Blended = true });
         }
     }
 

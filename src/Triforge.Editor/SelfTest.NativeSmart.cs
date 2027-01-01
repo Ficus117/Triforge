@@ -45,6 +45,10 @@ internal static partial class SelfTest
         d.NativeLandscape.SelectedIndex=2;Ready();Check(Native() && d.Output.Values.Any(m=>m.Terrain=="auto:lake"),"Coast profile creates native shoreline");
         Check(d.Output.Any(k=>k.Key.X==0 && k.Value.Terrain=="auto:lake"),"Coast touches edge");
         Snap(w,Path.Combine(folder,"native-coast.png"));
+        d.NativeLandscape.SelectedIndex=5;Ready();
+        Check(Native()&&d.Output.Values.Count(m=>m.Terrain=="auto:lake")>d.Output.Count*.65,"Ocean islands generates mostly native water and isolated shores without imported artwork");
+        Snap(w,Path.Combine(folder,"native-ocean.png"));
+
         d.NativeLandscape.SelectedIndex=1;Ready();Check(Native() && d.Output.Values.Any(m=>m.Terrain=="auto:cliff"),"Mountain profile creates native cliff mask");
         Check(d.Output.Values.All(m=>m.Terrain!="auto:lake"),"Mountain profile has no water unless enabled");
         d.NativeLandscape.SelectedIndex=3;Ready();Check(Native() && d.Output.Values.Any(m=>m.Terrain=="auto:lake"),"Wetland profile creates native pools");
