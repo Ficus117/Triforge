@@ -250,12 +250,14 @@ public sealed partial class MainWindow
         // the right: the commands
         var right = new DockPanel();
         var context = EventDraftContext(w, ev, page);
-        var mapPreview=new Expander{Header="Map preview & test draft (F9)",Content=context,IsExpanded=!_eventEffectsTab,HorizontalAlignment=HorizontalAlignment.Stretch};
+        // (slim: what is under it, the commands, is what the window is for)
+        var mapPreview=new Expander{Header=new TextBlock{Text="Map preview & test draft (F9)",FontSize=12},Content=context,IsExpanded=!_eventEffectsTab,HorizontalAlignment=HorizontalAlignment.Stretch,
+            MinHeight=26,Resources={["ExpanderMinHeight"]=26d,["ExpanderHeaderPadding"]=new Thickness(10,0,0,0),["ExpanderContentPadding"]=new Thickness(0),["ExpanderChevronButtonSize"]=22d}};
         DockPanel.SetDock(mapPreview,Dock.Top);
         right.Children.Add(mapPreview);
         var effectTabs=new TabControl{Name="EventDetailTabs",Items={
-            new TabItem{Header="Commands",Content=Box("What happens in order",CommandList(w,page.Commands,ev),fill:true)},
-            new TabItem{Header="Effects & ambience",Content=new ScrollViewer{Content=EventEffectsPanel(w,page),HorizontalScrollBarVisibility=Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled}}
+            new TabItem{Header="What happens · in order",FontSize=14,MinHeight=30,Padding=new Thickness(10,2),Content=new Border{Padding=new Thickness(0,6,0,0),Child=CommandList(w,page.Commands,ev)}},
+            new TabItem{Header="Effects & ambience",FontSize=14,MinHeight=30,Padding=new Thickness(10,2),Content=new ScrollViewer{Content=EventEffectsPanel(w,page),HorizontalScrollBarVisibility=Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled}}
         },SelectedIndex=_eventEffectsTab?1:0};
         effectTabs.SelectionChanged+=(_,_)=>{if(effectTabs.SelectedIndex>=0){_eventEffectsTab=effectTabs.SelectedIndex==1;mapPreview.IsExpanded=!_eventEffectsTab;}};
         right.Children.Add(effectTabs);

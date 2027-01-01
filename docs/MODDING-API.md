@@ -627,6 +627,10 @@ Game.Graphics.Palettes[PaletteId.MainSprites][3] = Colors.Rgb(255, 0, 0);
 Game.Graphics.Font.Redraw('e', pixels, 6);
 ```
 
+**Materials** (ModApi 14.48): `actor.Material = new EntityMaterial { Opacity = 55, Hue = 120, Effect = EntityPixelEffect.Pulse, Strength = 40 }` draws one sprite or effect see-through, in other colors or with an
+effect; `Game.Enemies[EnemyId.Octorok].Material` does it for a whole type, `SpriteVariant.Material` for a variant. Values are absolute, never added up; `null` gives the pictures back. The palette it shares with others,
+its shadow and what it does do not change. `Shader` takes a formula, `rgb(b, g, r)`: `r g b time` from 0 to 1, `+ - * /`, min, max, clamp, mix, sin, cos, abs; nothing is run.
+
 ### The world, the items, the game file (src/Triforge.Api/World) - ModApi 4.5
 
 **The world** (`Game.World`, a `WorldRegistry`):

@@ -57,12 +57,13 @@ internal sealed record LanHello(string Token, string Name, int Color, LanGame Ga
 internal sealed record LanRefusal(bool Full, LanGame Game);
 
 /// <summary>What two devices must have the same to play together: the version of Triforge, the game's data, the mods.</summary>
-internal sealed record LanGame(string Version, string Language, string Data, List<ModPrint> Mods)
+/// <param name="Files">The files of the game's data, each with the start of its hash: which one is not the same.</param>
+internal sealed record LanGame(string Version, string Language, string Data, List<ModPrint> Mods, List<string> Files = null)
 {
     public static LanGame Here()
     {
         var same = SessionFingerprint.Current();
-        return new(Api.Game.Version.ToString(), same.Language, same.GameData, same.Mods);
+        return new(Api.Game.Version.ToString(), same.Language, same.GameData, same.Mods, SessionFingerprint.DataFiles());
     }
 
     /// <summary>What keeps this device out of a game that has <paramref name="theirs"/>, in lines for the player.</summary>
@@ -74,7 +75,13 @@ internal sealed record LanGame(string Version, string Language, string Data, Lis
         if (Language != theirs.Language)
             d.Add(string.Format(Triforge.Language.Say("Your game's ROM is not the same version as the one on {0}."), who));
         else if (Data != theirs.Data)
+        {
             d.Add(string.Format(Triforge.Language.Say("Your game's data is not the same as on {0}."), who));
+            // (the one file that is too many, missing or changed: most often something put beside the game's data by hand)
+            if (SessionFingerprint.FirstDifference(Files, theirs.Files) is { } f)
+                d.Add(string.Format(f.OnlyHere ? Triforge.Language.Say("The file {0} is only here.") : f.OnlyThere ? Triforge.Language.Say("The file {0} is only on {1}.")
+                    : Triforge.Language.Say("The file {0} is not the same."), f.Name, who));
+        }
         foreach (var m in theirs.Mods.Where(m => !Mods.Exists(o => o.Id == m.Id)))
             d.Add(string.Format(Triforge.Language.Say("You need the mod {0} {1}."), m.Name, m.Version));
         foreach (var m in Mods.Where(m => !theirs.Mods.Exists(o => o.Id == m.Id)))

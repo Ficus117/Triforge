@@ -73,6 +73,7 @@ public static class Assets
             offset += size;
         }
         LinkColors.RememberOriginal();   // port: Link's own colors, before other graphics may replace his palettes
+        LinkGear.RememberOriginal();
     }
 
     /// <summary>

@@ -22,7 +22,7 @@ public abstract class ActorType
     private ILook _look;
 
     private EntityMaterial _material;
-    /// <summary>Material inherited by actors of this type unless they have their own.</summary>
+    /// <summary>How the pictures of all its actors are drawn, unless one has its own (<see cref="Actor.Material"/>). Null: as in the game.</summary>
     public EntityMaterial Material
     {
         get => _material;

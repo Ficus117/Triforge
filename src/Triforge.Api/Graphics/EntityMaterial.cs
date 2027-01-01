@@ -2,21 +2,46 @@ using System;
 
 namespace Triforge.Api;
 
-/// <summary>Masked, non-destructive pixel effects for native and custom actor artwork.</summary>
-public enum EntityPixelEffect { None, Pulse, Spectral, Silhouette }
+/// <summary>An effect on an actor's pixels (<see cref="EntityMaterial.Effect"/>). What is transparent stays so.</summary>
+public enum EntityPixelEffect
+{
+    /// <summary>None.</summary>
+    None,
+    /// <summary>It brightens and fades, again and again.</summary>
+    Pulse,
+    /// <summary>A ghost's pale blue.</summary>
+    Spectral,
+    /// <summary>Its shape in white.</summary>
+    Silhouette
+}
 
-/// <summary>Applies to the final actor pictures, not to the shared game palette or surrounding scene.
-/// Engine colors remain SNES BGR555; opacity also retains the per-pixel alpha of imported images.</summary>
+/// <summary>How an actor's pictures are drawn, the game's or a mod's: see-through, other colors, an effect. Only its own pictures
+/// change: not the palette it shares with others, nor the scene, nor what it does. Given to one actor (<see cref="Actor.Material"/>), to a
+/// whole type (<see cref="ActorType.Material"/>) or to a variant (<see cref="SpriteVariant.Material"/>). For sprites and effects, not for Link nor the HUD.
+/// <code>
+/// Game.Enemies[EnemyId.Octorok].Material = new EntityMaterial { Opacity = 55, Hue = 120, Effect = EntityPixelEffect.Pulse, Strength = 40 };
+/// </code>
+/// </summary>
 public sealed record EntityMaterial
 {
+    /// <summary>0 (not seen) to 100, as it is.</summary>
     public int Opacity { get; init; } = 100;
+    /// <summary>Its colors turned, in degrees: -360 to 360.</summary>
     public int Hue { get; init; }
+    /// <summary>-100 (gray) to 100.</summary>
     public int Saturation { get; init; }
+    /// <summary>-100 to 100.</summary>
     public int Contrast { get; init; }
+    /// <summary>-100 (black) to 100 (white).</summary>
     public int Brightness { get; init; }
+    /// <summary>An effect over its colors.</summary>
     public EntityPixelEffect Effect { get; init; }
+    /// <summary>How much of <see cref="Effect"/>, 0 to 100.</summary>
     public int Strength { get; init; } = 50;
+    /// <summary>Its colors by a formula of its own: <c>rgb(red, green, blue)</c>, with <c>r g b time</c> (0 to 1), <c>+ - * /</c>, min, max, clamp, mix, sin, cos and abs.
+    /// <c>rgb(b, g, r)</c> exchanges red and blue. Empty: none. <see cref="EntityShader.Problem"/> tells what is wrong in one.</summary>
     public string Shader { get; init; } = "";
+    /// <summary>The same with every value within its limits, and without a formula that cannot be read.</summary>
     public EntityMaterial Clean() => this with
     {
         Opacity=Math.Clamp(Opacity,0,100), Hue=Math.Clamp(Hue,-360,360),
@@ -25,6 +50,7 @@ public sealed record EntityMaterial
         Effect=Enum.IsDefined(Effect)?Effect:EntityPixelEffect.None, Shader=EntityShader.Problem(Shader)==null?Shader??"":""
     };
     [System.Text.Json.Serialization.JsonIgnore]
+    /// <summary>It changes nothing.</summary>
     public bool IsNeutral => Opacity==100 && Hue%360==0 && Saturation==0 && Contrast==0 && Brightness==0 &&
         (Effect==EntityPixelEffect.None || Strength==0) && string.IsNullOrWhiteSpace(Shader);
     internal int Phase(int tick) => (Effect==EntityPixelEffect.Pulse && Strength>0)||!string.IsNullOrWhiteSpace(Shader)
@@ -50,12 +76,13 @@ public sealed record EntityMaterial
         uint result=(rgba&0xff000000u)|(uint)Mix(r,target.R)|(uint)Mix(g,target.G)<<8|(uint)Mix(b,target.B)<<16;
         return string.IsNullOrWhiteSpace(Shader)?result:EntityShader.Apply(Shader,result,phase);
     }
-    /// <summary>Editor preview of the same material, retaining every source pixel's alpha.</summary>
+    /// <summary>A color as this material draws it, at a given frame.</summary>
     public uint Preview(uint rgba,int tick=0)
     {
         var m=Clean(); uint color=m.Color(rgba,m.Phase(tick));
         return (color&0xffffffu)|(uint)Math.Round((rgba>>24)*m.Opacity/100.0)<<24;
     }
+    /// <summary>A whole picture as this material draws it, at a given frame.</summary>
     public uint[] PreviewPixels(uint[] pixels,int tick=0)
     {
         var m=Clean();int phase=m.Phase(tick);

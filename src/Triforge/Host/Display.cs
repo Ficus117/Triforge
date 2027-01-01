@@ -198,7 +198,7 @@ public sealed class Display
         var (w, h) = (mode.Width, mode.Height - 48);   // (a task bar, where the system does not say)
         try
         {
-            if (SDL_GetDisplayUsableBounds(Math.Max(0, SDL_GetWindowDisplayIndex(_window.Handle)), out var free) == 0 && free is { Width: > 0, Height: > 0 })
+            if (!OperatingSystem.IsAndroid() && SDL_GetDisplayUsableBounds(Math.Max(0, SDL_GetWindowDisplayIndex(_window.Handle)), out var free) == 0 && free is { Width: > 0, Height: > 0 })
                 (w, h) = (free.Width, free.Height);
         }
         catch (Exception ex) { GameLog.LogOnce("usable", "the desktop's free part: " + ex.Message); }

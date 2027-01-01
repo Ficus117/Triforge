@@ -148,6 +148,30 @@ public sealed class SessionFingerprint
     // made of, the pictures of its title. Not the same on two devices that have the same game.
     private static readonly string[] s_beside = { "rom.json", "rom.sfc", "title.tfclip" };
 
+    /// <summary>The files of the game data that count, each with the start of its hash ("data.json 1a2b3c4d"): what tells two players which one is not the same. The first ones only, when there are very many.</summary>
+    public static List<string> DataFiles() => Counted().Take(400).Select(f => $"{f.Name} {HashFile(f.File)[..8]}").ToList();
+
+    /// <summary>The first file that is not the same in two lists of <see cref="DataFiles"/>, and whether it is only here, or only there; null: none found.</summary>
+    public static (string Name, bool OnlyHere, bool OnlyThere)? FirstDifference(List<string> here, List<string> there)
+    {
+        static Dictionary<string, string> Read(List<string> l) => (l ?? new()).Where(x => x is { Length: > 9 }).GroupBy(x => x[..^9]).ToDictionary(g => g.Key, g => g.First()[^8..]);
+        var (mine, theirs) = (Read(here), Read(there));
+        if (mine.Count == 0 || theirs.Count == 0)
+            return null;
+        foreach (string name in mine.Keys.Union(theirs.Keys).OrderBy(n => n, StringComparer.Ordinal))
+            if (!mine.TryGetValue(name, out string a) | !theirs.TryGetValue(name, out string b) || a != b)
+                return (name, b == null, a == null);
+        return null;
+    }
+
+    private static IEnumerable<(string Name, string File)> Counted()
+    {
+        string file = GameFolders.AssetsFile, dir = Path.GetDirectoryName(file);
+        var files = Directory.Exists(dir) ? Directory.GetFiles(dir, "*", SearchOption.AllDirectories) : new[] { file };
+        return files.Select(f => (Name: Path.GetRelativePath(dir ?? "", f).Replace('\\', '/').ToLowerInvariant(), File: f)).OrderBy(f => f.Name, StringComparer.Ordinal)
+            .Where(f => File.Exists(f.File) && !s_beside.Contains(f.Name));
+    }
+
     // The game data and every file beside it that counts (the editor's database, its pictures and sounds, another version's tables).
     public static string DataHash()
     {
@@ -155,12 +179,8 @@ public sealed class SessionFingerprint
         if (s_data != null && s_dataOf == file)
             return s_data;
         var h = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
-        string dir = Path.GetDirectoryName(file);
-        var files = Directory.Exists(dir) ? Directory.GetFiles(dir, "*", SearchOption.AllDirectories) : new[] { file };
-        foreach (var (name, f) in files.Select(f => (Name: Path.GetRelativePath(dir ?? "", f).Replace('\\', '/').ToLowerInvariant(), f)).OrderBy(f => f.Name, StringComparer.Ordinal))
+        foreach (var (name, f) in Counted())
         {
-            if (!File.Exists(f) || s_beside.Contains(name))
-                continue;
             h.AppendData(Encoding.UTF8.GetBytes(name));
             h.AppendData(File.ReadAllBytes(f));
         }

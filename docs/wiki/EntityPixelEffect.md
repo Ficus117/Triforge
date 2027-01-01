@@ -7,13 +7,13 @@
 public enum EntityPixelEffect
 ```
 
-Masked, non-destructive pixel effects for native and custom actor artwork.
+An effect on an actor's pixels ([EntityMaterial.Effect](EntityMaterial)). What is transparent stays so.
 
 **Reached with** `Game.Ancillas[...].Material.Effect`
 
 | Value | Number | What it is |
 |---|---|---|
-| `None` | 0 |  |
-| `Pulse` | 1 |  |
-| `Spectral` | 2 |  |
-| `Silhouette` | 3 |  |
+| `None` | 0 | None. |
+| `Pulse` | 1 | It brightens and fades, again and again. |
+| `Spectral` | 2 | A ghost's pale blue. |
+| `Silhouette` | 3 | Its shape in white. |

@@ -82,7 +82,7 @@ The base of every actor: what all share (place, speed, facing, body, the mods' d
 |---|---|
 | `IBehavior ActiveBehavior { get; }` | The behavior that runs it: its own, else its type's, else null (the game's own). |
 | `ILook ActiveLook { get; }` | The look it is drawn with: its own, else its type's, else null (the game's picture). |
-| `EntityMaterial ActiveMaterial { get; }` |  |
+| `EntityMaterial ActiveMaterial { get; }` | The material it is drawn with: its own, else its type's. Null: none. |
 | `double ActiveScale { get; }` | The size it is drawn at: its own [Actor.Scale](#actor), else its type's, else 1; a sprite's traits make it bigger or smaller still. |
 | `IBehavior Behavior { get; set; }` | This actor's own behavior, run every frame it is active instead of the game's (null: its type's, else the game's own). Sprites and ancillas; Link is the player's. |
 | `(int, int) Center { get; }` | The middle of its body, in world pixels. |
@@ -93,7 +93,7 @@ The base of every actor: what all share (place, speed, facing, body, the mods' d
 | `abstract bool IsAlive { get; }` | There and acting (not dying, not gone). |
 | `abstract ActorKind Kind { get; }` | What it is: an enemy, a boss, a person, a projectile, an ancilla... |
 | `ILook Look { get; set; }` | This actor's own look, drawn in the game's place (null: its type's, else the game's picture). Sprites and ancillas; Link's look is Game.Graphics.Link. |
-| `EntityMaterial Material { get; set; }` | Post-composite material just for this actor; null inherits the type's material. Sprites and ancillas, including native and custom artwork. |
+| `EntityMaterial Material { get; set; }` | How its pictures are drawn: see-through, other colors, an effect. Null: as its type ([ActorType.Material](#actortype)). For sprites and effects. |
 | `abstract string Name { get; }` | A name to show or to log ("Octorok", "Link", "Kakariko Village"). |
 | `PropertyBag Properties { get; }` | The mods' own data kept on this actor ([PropertyKey](#propertykey-t)). |
 | `GameEvent<ActorEventArgs> Removed { get; }` | This actor is gone (its slot freed or taken by another). |
@@ -282,7 +282,7 @@ What a kind of actor is, the same for all of them (every Octorok, every arrow): 
 | `IEnumerable<Actor> Instances { get; }` | The actors of this type there now. |
 | `abstract ActorKind Kind { get; }` | What kind of actor its actors are (an enemy, a boss, a person, a weapon...). |
 | `ILook Look { get; set; }` | The look of every actor of this type, drawn in the game's place (an actor's own comes first); null: the game's picture. |
-| `EntityMaterial Material { get; set; }` | Material inherited by actors of this type unless they have their own. |
+| `EntityMaterial Material { get; set; }` | How the pictures of all its actors are drawn, unless one has its own ([Actor.Material](#actor)). Null: as in the game. |
 | `abstract string Name { get; }` | A name to show or to log; a mod's type gives its full id ("MyMod.Slime"). |
 | `PropertyBag Properties { get; }` | The mods' own data on this type. |
 | `GameEvent<ActorEventArgs> Removed { get; }` | One of this type is gone (its slot freed or taken by another). |
@@ -4401,7 +4401,11 @@ A text with {0}, {1}... has parts filled in when shown (a count, a name: keep th
 public sealed record EntityMaterial : IEquatable<EntityMaterial>
 ```
 
-Applies to the final actor pictures, not to the shared game palette or surrounding scene. Engine colors remain SNES BGR555; opacity also retains the per-pixel alpha of imported images.
+How an actor's pictures are drawn, the game's or a mod's: see-through, other colors, an effect. Only its own pictures change: not the palette it shares with others, nor the scene, nor what it does. Given to one actor ([Actor.Material](#actor)), to a whole type ([ActorType.Material](#actortype)) or to a variant ([SpriteVariant.Material](#spritevariant)). For sprites and effects, not for Link nor the HUD.
+
+```csharp
+Game.Enemies[EnemyId.Octorok].Material = new EntityMaterial { Opacity = 55, Hue = 120, Effect = EntityPixelEffect.Pulse, Strength = 40 };
+```
 
 **Constructors**
 
@@ -4413,23 +4417,23 @@ Applies to the final actor pictures, not to the shared game palette or surroundi
 
 | | |
 |---|---|
-| `int Brightness { get; init; }` |  |
-| `int Contrast { get; init; }` |  |
-| `EntityPixelEffect Effect { get; init; }` |  |
-| `int Hue { get; init; }` |  |
+| `int Brightness { get; init; }` | -100 (black) to 100 (white). |
+| `int Contrast { get; init; }` | -100 to 100. |
+| `EntityPixelEffect Effect { get; init; }` | An effect over its colors. |
+| `int Hue { get; init; }` | Its colors turned, in degrees: -360 to 360. |
 | `bool IsNeutral { get; }` |  |
-| `int Opacity { get; init; }` |  |
-| `int Saturation { get; init; }` |  |
-| `string Shader { get; init; }` |  |
-| `int Strength { get; init; }` |  |
+| `int Opacity { get; init; }` | 0 (not seen) to 100, as it is. |
+| `int Saturation { get; init; }` | -100 (gray) to 100. |
+| `string Shader { get; init; }` | Its colors by a formula of its own: `rgb(red, green, blue)`, with `r g b time` (0 to 1), `+ - * /`, min, max, clamp, mix, sin, cos and abs. `rgb(b, g, r)` exchanges red and blue. Empty: none. [EntityShader.Problem](#entityshader) tells what is wrong in one. |
+| `int Strength { get; init; }` | How much of [EntityMaterial.Effect](#entitymaterial), 0 to 100. |
 
 **Methods**
 
 | | |
 |---|---|
-| `EntityMaterial Clean()` |  |
-| `uint Preview(uint rgba, int tick = 0)` | Editor preview of the same material, retaining every source pixel's alpha. |
-| `uint[] PreviewPixels(uint[] pixels, int tick = 0)` |  |
+| `EntityMaterial Clean()` | The same with every value within its limits, and without a formula that cannot be read. |
+| `uint Preview(uint rgba, int tick = 0)` | A color as this material draws it, at a given frame. |
+| `uint[] PreviewPixels(uint[] pixels, int tick = 0)` | A whole picture as this material draws it, at a given frame. |
 
 <a id="entitypixeleffect"></a>
 ## EntityPixelEffect
@@ -4438,14 +4442,14 @@ Applies to the final actor pictures, not to the shared game palette or surroundi
 public enum EntityPixelEffect
 ```
 
-Masked, non-destructive pixel effects for native and custom actor artwork.
+An effect on an actor's pixels ([EntityMaterial.Effect](#entitymaterial)). What is transparent stays so.
 
 | Value | | |
 |---|---|---|
-| `None` | 0 |  |
-| `Pulse` | 1 |  |
-| `Spectral` | 2 |  |
-| `Silhouette` | 3 |  |
+| `None` | 0 | None. |
+| `Pulse` | 1 | It brightens and fades, again and again. |
+| `Spectral` | 2 | A ghost's pale blue. |
+| `Silhouette` | 3 | Its shape in white. |
 
 <a id="entityshader"></a>
 ## EntityShader
@@ -4454,13 +4458,13 @@ Masked, non-destructive pixel effects for native and custom actor artwork.
 public static class EntityShader
 ```
 
-Bounded RGB shader expressions. No files, reflection, loops or arbitrary code execution.
+The color formulas of [EntityMaterial.Shader](#entitymaterial): arithmetic only, 512 characters at most, no code is run.
 
 **Methods**
 
 | | |
 |---|---|
-| `static string Problem(string source)` |  |
+| `static string Problem(string source)` | What is wrong in a formula, in words; null: nothing. |
 
 <a id="entrance"></a>
 ## Entrance
@@ -17088,8 +17092,12 @@ public sealed class ProjectWorld
 The own maps and rooms of the game played, when it was made with the GD Editor ([WorldRegistry.Project](#worldregistry)): found by name or number, and a mod's creature, boss or person put there, as in one of the game's areas or rooms. In a game without any, the lists are empty and what is asked for is null.
 
 ```csharp
-Game.World.Project.Map("Misty Hollow")?.AddSprite(24, 30, slime);      // it appears each time Link comes in
-Game.World.Project.Room("The Warden's hall")?.AddSprite(15, 10, warden);
+// slime and warden: what your mod got from RegisterSprite
+void PutThem(ModSpriteType slime, ModSpriteType warden)
+{
+    Game.World.Project.Map("Misty Hollow")?.AddSprite(24, 30, slime);   // it appears each time Link comes in
+    Game.World.Project.Room("The Warden's hall")?.AddSprite(15, 10, warden);
+}
 ```
 
 All of it may be asked and done from a mod's Load on.
@@ -22497,14 +22505,14 @@ A sprite of one's own made from one of the game's types (the GD Editor's Duplica
 | | |
 |---|---|
 | `SpriteId Base { get; }` | The game's type it is made from (its code, its pictures). |
-| `SpriteId? BehaviorType { get; set; }` | Optional native AI donor. Every ordinary enemy appearance may use a supported standalone enemy's initialized behavior. The variant retains its appearance, placement identity and stats. |
+| `SpriteId? BehaviorType { get; set; }` | Another enemy of the game it behaves as: a soldier that moves as a Stalfos. It keeps its pictures, its place and its figures; how it moves, what it runs into and how it takes a weapon are the other one's. Null: as [SpriteVariant.Base](#spritevariant). Which ones may: [SpriteVariant.SupportsBorrowedBehavior](#spritevariant). |
 | `IReadOnlyList<int> Colors { get; set; }` | Its 15 colours of its palette, BGR555 (null: its type's). |
 | `EnemyCombatSettings Combat { get; set; }` | Default attacks and tactics. Null inherits the base enemy's database default. |
 | `int? ContactDamage { get; set; }` | The damage it does by touching Link (0-15, the game's classes; null: its type's). |
 | `int? Health { get; set; }` | Its hit points (null: its type's). |
 | `ILook Look { get; set; }` | Its look of its own (null: the game's pictures). |
-| `EntityMaterial Material { get; set; }` |  |
-| `SpriteId NativeType { get; }` | The native type instantiated for this variant. Unsupported or missing donors use Base. |
+| `EntityMaterial Material { get; set; }` | How its pictures are drawn: see-through, other colors, an effect (null: as its type). |
+| `SpriteId NativeType { get; }` | The game's type it is made as: [SpriteVariant.BehaviorType](#spritevariant) when it may be borrowed, else [SpriteVariant.Base](#spritevariant). |
 | `int? PrizePack { get; set; }` | Its prize pack (0-7; null: its type's). |
 | `double? Scale { get; set; }` | Its size: 1.00 the game's, 0.25 to 4 (its picture and its hit box, as [Actor.Scale](#actor); null: its type's). |
 | `int? Speed { get; set; }` | Its speed in percent of the native movement (100 the same, 200 twice; null: its type's). |
@@ -22514,20 +22522,20 @@ A sprite of one's own made from one of the game's types (the GD Editor's Duplica
 
 | | |
 |---|---|
-| `void GiveTo(Sprite actor)` | Apply to a sprite already initialized as NativeType; never change a living sprite's native memory layout. |
+| `void GiveTo(Sprite actor)` | A sprite already on the map becomes this variant. It must be of its [SpriteVariant.NativeType](#spritevariant). |
 | `void PlaceInArea(AreaId area, int x, int y)` | The game sprite of its base type at tile (x, y) of an area (16-pixel tiles from its top left) is this variant. |
 | `void PlaceInRoom(RoomId room, int x, int y)` | The game sprite of its base type at tile (x, y) of a room (16-pixel tiles, 0-31) is this variant. |
 | `void Register(int number)` | Gives it the number the event commands know it by ([SpriteVariant.Find](#spritevariant)). |
-| `Sprite Spawn(int x, int y, Action<Sprite> onReady = null)` | Spawn with the correct native preparation and then apply this variant's own data. |
-| `static bool CanBorrowBehavior(SpriteId appearance, SpriteId behavior)` |  |
+| `Sprite Spawn(int x, int y, Action<Sprite> onReady = null)` | Makes one appear there. `onReady` is called with it once it has all that is its own. |
+| `static bool CanBorrowBehavior(SpriteId appearance, SpriteId behavior)` | The first can behave as the second. |
 | `static void ClearAll()` | Every place of every variant the game's again, and no variant has a number any more. |
 | `static void ClearAreaPlace(AreaId area, int x, int y)` | The sprite at tile (x, y) of an area the game's again. |
 | `static void ClearNumbers()` | No variant has a number any more. |
 | `static void ClearRoomPlace(RoomId room, int x, int y)` | The sprite at tile (x, y) of a room the game's again. |
 | `static SpriteVariant Find(int number)` | The variant of that number; null: none. |
 | `static SpriteVariant Of(Sprite actor)` | The variant a sprite of the map is; null: none. |
-| `static bool SupportsBehaviorAppearance(SpriteId type)` | Appearance is independent of behavior. Bosses, NPCs, traps and projectiles outside the enemy catalog are not remapped through this facility. |
-| `static bool SupportsBorrowedBehavior(SpriteId type)` | Standalone enemies whose native setup does not depend on a boss room or multipart actor. |
+| `static bool SupportsBehaviorAppearance(SpriteId type)` | A sprite that can take another one's behavior: the ordinary enemies, not bosses, people, traps nor shots. |
+| `static bool SupportsBorrowedBehavior(SpriteId type)` | An enemy whose behavior another one can take: those that need neither a room of their own nor other parts. |
 
 <a id="squad"></a>
 ## Squad

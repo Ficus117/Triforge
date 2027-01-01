@@ -10,8 +10,12 @@ namespace Triforge.Api;
 /// name or number, and a mod's creature, boss or person put there, as in one of the game's areas or rooms. In a game without any,
 /// the lists are empty and what is asked for is null.
 /// <code>
-/// Game.World.Project.Map("Misty Hollow")?.AddSprite(24, 30, slime);      // it appears each time Link comes in
-/// Game.World.Project.Room("The Warden's hall")?.AddSprite(15, 10, warden);
+/// // slime and warden: what your mod got from RegisterSprite
+/// void PutThem(ModSpriteType slime, ModSpriteType warden)
+/// {
+///     Game.World.Project.Map("Misty Hollow")?.AddSprite(24, 30, slime);   // it appears each time Link comes in
+///     Game.World.Project.Room("The Warden's hall")?.AddSprite(15, 10, warden);
+/// }
 /// </code>
 /// All of it may be asked and done from a mod's Load on.
 /// </summary>

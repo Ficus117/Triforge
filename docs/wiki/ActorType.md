@@ -21,7 +21,7 @@ What a kind of actor is, the same for all of them (every Octorok, every arrow): 
 | `IEnumerable<Actor> Instances { get; }` | The actors of this type there now. |
 | `abstract ActorKind Kind { get; }` | What kind of actor its actors are (an enemy, a boss, a person, a weapon...). |
 | `ILook Look { get; set; }` | The look of every actor of this type, drawn in the game's place (an actor's own comes first); null: the game's picture. |
-| `EntityMaterial Material { get; set; }` | Material inherited by actors of this type unless they have their own. |
+| `EntityMaterial Material { get; set; }` | How the pictures of all its actors are drawn, unless one has its own ([Actor.Material](Actor)). Null: as in the game. |
 | `abstract string Name { get; }` | A name to show or to log; a mod's type gives its full id ("MyMod.Slime"). |
 | `PropertyBag Properties { get; }` | The mods' own data on this type. |
 | `GameEvent<ActorEventArgs> Removed { get; }` | One of this type is gone (its slot freed or taken by another). |

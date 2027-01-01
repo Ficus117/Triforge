@@ -77,7 +77,7 @@ internal static class ProjectItems
             if (Ally != null && Parts.Summon is { } summon)
             {
                 if (!Ally.IsWithLink) Ally.Join();
-                else if (!summon.WhileEquipped) Ally.Leave();
+                else if (Parts.Summon is not { WhileEquipped: true }) Ally.Leave();
             }
             if (Parts.Flair is { } flair)
             {

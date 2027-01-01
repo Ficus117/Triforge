@@ -171,7 +171,7 @@ The first line of the tab sets the picture in one choice. The one in use is lit,
 | Beautiful | Every HD effect, at the full resolution of the screen: also the sky and the sun in the water, the light on its bottom, rooms lit by their torches alone, the haze of the Dark World and the HD zoom effects. For a good graphics card. |
 | Custom | Your own choices, once you have made some. They are kept when you try another one: choose Custom to find them again. |
 
-Nothing chooses for you: a new profile starts as before. The window, the FPS limit, the shape of the picture, the HUD, the brightness, the hair, the hearts, Link's clothes and the strength of the lights are never touched, nor a Parchment map.
+Nothing chooses for you: a new profile starts as before. The window, the FPS limit, the shape of the picture, the HUD, the brightness, the hair, the hearts, Link's look and the strength of the lights are never touched, nor a Parchment map.
 
 ### The screen
 
@@ -215,7 +215,9 @@ On the lower screen, or under the game in portrait, the third tab holds the game
 | Screen effect | Off, Scanlines, CRT, LCD, NTSC, NTSC CRT, CRT Lottes, Aperture grille, Shadow mask, Slot mask, NTSC CRT Lottes, Game Boy, VHS, Bloom, Black and white, Sepia | Off | What kind of screen shows the picture. It combines with any filter. |
 | Brightness | 50% to 150%, by steps of 10% | 100% | How bright the game's picture is, after the filter and the effects. Above 100% the dark places get lighter the most: black stays black and white is not washed out. Below 100% the whole picture is dimmer. The menus drawn over the game (the pause menu, the options) keep their own light; the options show a live picture of the game beside the line. |
 | Hair color | Original, Custom | Original | The color of Link's hair, picked in a color picker among the colors the Super Nintendo can show. Link drawn from other graphics keeps his own colors. |
-| Link's clothes | Original, Custom | Original | The colors of Link's tunic, cap and sleeves, for each of the three mails, and of the Power Glove and the Titan's Mitt. Each is picked in the same color picker; the darker shade of the tunic and the cap follows by itself. The bunny and the electric shock keep the game's colors, and so does Link drawn from other graphics. |
+| Link's look | Original, Custom | Original | One page, three tabs (`L` and `R`). **Clothes**: the colors of Link's tunic, cap and sleeves, for each of the three mails, and of the Power Glove and the Titan's Mitt. **Swords**: the blade, the shine and the hilt of each of the four. **Shields**: the edge, the face and the pattern of each of the three, and your own picture on any of them. Under each, *Random* draws its colors; *All random* does the whole page, and *Put mine back* undoes it. You see Link with them as you choose; what he receives, what a shop sells and the item menu follow. The bunny and the electric shock keep the game's colors, and so do the graphics of a mod. |
+
+**Your picture on a shield** (*Link's look*, *Shields*, *Draw or import* under the shield; each of the three has its own): the shield is shown big, Link holding it beside. With the controller, the cursor walks on the shield: `A` draws, held it draws a line; `L` and `R` change the color, `Y` takes the one under the cursor, `X` undoes; go past an edge to reach the colors and the buttons. With the mouse or a finger, draw on it. *Fill* paints a whole part, *Eraser* gives the shield's own pixels back. *Random* draws something for you: press it again for another. *Import a picture* takes a PNG, a JPEG, a BMP or a GIF, makes it fit, and shows it inside the frame and on the whole shield: choose one. On a computer you can also drop the file on the window. *Save as a PNG* keeps your shield in a file of 16 x 16 pixels: change it in another program, or give it to a friend, and import it again. Everything is kept when you leave.
 
 ### The HUD and the menus
 

@@ -4,13 +4,14 @@ using System.Globalization;
 
 namespace Triforge.Api;
 
-/// <summary>Bounded RGB shader expressions. No files, reflection, loops or arbitrary code execution.</summary>
+/// <summary>The color formulas of <see cref="EntityMaterial.Shader"/>: arithmetic only, 512 characters at most, no code is run.</summary>
 public static class EntityShader
 {
     private readonly record struct Input(double R,double G,double B,double T);
     private delegate double Expr(Input p);
     private sealed record Program(Expr R,Expr G,Expr B);
     private static readonly Dictionary<string,(Program Code,string Error)> Cache=new();
+    /// <summary>What is wrong in a formula, in words; null: nothing.</summary>
     public static string Problem(string source) => Read(source).Error;
     private static (Program Code,string Error) Read(string source)
     {

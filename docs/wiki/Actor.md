@@ -19,7 +19,7 @@ The base of every actor: what all share (place, speed, facing, body, the mods' d
 |---|---|
 | `IBehavior ActiveBehavior { get; }` | The behavior that runs it: its own, else its type's, else null (the game's own). |
 | `ILook ActiveLook { get; }` | The look it is drawn with: its own, else its type's, else null (the game's picture). |
-| `EntityMaterial ActiveMaterial { get; }` |  |
+| `EntityMaterial ActiveMaterial { get; }` | The material it is drawn with: its own, else its type's. Null: none. |
 | `double ActiveScale { get; }` | The size it is drawn at: its own [Actor.Scale](Actor), else its type's, else 1; a sprite's traits make it bigger or smaller still. |
 | `IBehavior Behavior { get; set; }` | This actor's own behavior, run every frame it is active instead of the game's (null: its type's, else the game's own). Sprites and ancillas; Link is the player's. |
 | `(int, int) Center { get; }` | The middle of its body, in world pixels. |
@@ -30,7 +30,7 @@ The base of every actor: what all share (place, speed, facing, body, the mods' d
 | `abstract bool IsAlive { get; }` | There and acting (not dying, not gone). |
 | `abstract ActorKind Kind { get; }` | What it is: an enemy, a boss, a person, a projectile, an ancilla... |
 | `ILook Look { get; set; }` | This actor's own look, drawn in the game's place (null: its type's, else the game's picture). Sprites and ancillas; Link's look is Game.Graphics.Link. |
-| `EntityMaterial Material { get; set; }` | Post-composite material just for this actor; null inherits the type's material. Sprites and ancillas, including native and custom artwork. |
+| `EntityMaterial Material { get; set; }` | How its pictures are drawn: see-through, other colors, an effect. Null: as its type ([ActorType.Material](ActorType)). For sprites and effects. |
 | `abstract string Name { get; }` | A name to show or to log ("Octorok", "Link", "Kakariko Village"). |
 | `PropertyBag Properties { get; }` | The mods' own data kept on this actor ([PropertyKey](PropertyKey-T)). |
 | `GameEvent<ActorEventArgs> Removed { get; }` | This actor is gone (its slot freed or taken by another). |

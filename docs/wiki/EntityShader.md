@@ -7,10 +7,10 @@
 public static class EntityShader
 ```
 
-Bounded RGB shader expressions. No files, reflection, loops or arbitrary code execution.
+The color formulas of [EntityMaterial.Shader](EntityMaterial): arithmetic only, 512 characters at most, no code is run.
 
 **Methods**
 
 | Member | What it does |
 |---|---|
-| `static string Problem(string source)` |  |
+| `static string Problem(string source)` | What is wrong in a formula, in words; null: nothing. |

@@ -37,7 +37,7 @@ The game's things have names, never bare numbers: each enum is a list of them. [
 | [DungeonId](DungeonId) | 15 | The game's dungeons, by the game's number (its palace index): [DungeonRegistry](DungeonRegistry). A mod's dungeon has its own ([ModDungeon.DungeonId](ModDungeon), 0x20 on). |
 | [EnemyDoing](EnemyDoing) | 4 | What an enemy is about, as far as those who fight it care. |
 | [EnemyId](EnemyId) | 82 | The game's sprite types of kind Enemy (the same values as [SpriteId](SpriteId)). |
-| [EntityPixelEffect](EntityPixelEffect) | 4 | Masked, non-destructive pixel effects for native and custom actor artwork. |
+| [EntityPixelEffect](EntityPixelEffect) | 4 | An effect on an actor's pixels ([EntityMaterial.Effect](EntityMaterial)). What is transparent stays so. |
 | [EntranceId](EntranceId) | 133 | The game's entrances (0x00-0x84): the doors, caves and holes of the overworld that lead into rooms, and where Link arrives. [EntranceRegistry](EntranceRegistry) holds them; a mod's entrances come after them, by number ([EntranceRegistry.AddLike](EntranceRegistry) gives it). Several entrances of a cave or a dungeon lead to its different rooms (West, East...); a "drop" is a hole Link falls through. |
 | [Equipment](Equipment) | 7 | Link's equipment (not on Y): `Game.Items[Equipment.Sword]`. |
 | [EventMove](EventMove) | 4 | How an event's look moves. |

@@ -7,7 +7,11 @@
 public sealed record EntityMaterial : IEquatable<EntityMaterial>
 ```
 
-Applies to the final actor pictures, not to the shared game palette or surrounding scene. Engine colors remain SNES BGR555; opacity also retains the per-pixel alpha of imported images.
+How an actor's pictures are drawn, the game's or a mod's: see-through, other colors, an effect. Only its own pictures change: not the palette it shares with others, nor the scene, nor what it does. Given to one actor ([Actor.Material](Actor)), to a whole type ([ActorType.Material](ActorType)) or to a variant ([SpriteVariant.Material](SpriteVariant)). For sprites and effects, not for Link nor the HUD.
+
+```csharp
+Game.Enemies[EnemyId.Octorok].Material = new EntityMaterial { Opacity = 55, Hue = 120, Effect = EntityPixelEffect.Pulse, Strength = 40 };
+```
 
 **Reached with** `Game.Ancillas[...].Material`, `Game.Bosses[...].Material`, `Game.Enemies[...].Material`
 
@@ -21,22 +25,22 @@ Applies to the final actor pictures, not to the shared game palette or surroundi
 
 | Member | What it does |
 |---|---|
-| `int Brightness { get; init; }` |  |
-| `int Contrast { get; init; }` |  |
-| `EntityPixelEffect Effect { get; init; }` |  |
-| `int Hue { get; init; }` |  |
+| `int Brightness { get; init; }` | -100 (black) to 100 (white). |
+| `int Contrast { get; init; }` | -100 to 100. |
+| `EntityPixelEffect Effect { get; init; }` | An effect over its colors. |
+| `int Hue { get; init; }` | Its colors turned, in degrees: -360 to 360. |
 | `bool IsNeutral { get; }` |  |
-| `int Opacity { get; init; }` |  |
-| `int Saturation { get; init; }` |  |
-| `string Shader { get; init; }` |  |
-| `int Strength { get; init; }` |  |
+| `int Opacity { get; init; }` | 0 (not seen) to 100, as it is. |
+| `int Saturation { get; init; }` | -100 (gray) to 100. |
+| `string Shader { get; init; }` | Its colors by a formula of its own: `rgb(red, green, blue)`, with `r g b time` (0 to 1), `+ - * /`, min, max, clamp, mix, sin, cos and abs. `rgb(b, g, r)` exchanges red and blue. Empty: none. [EntityShader.Problem](EntityShader) tells what is wrong in one. |
+| `int Strength { get; init; }` | How much of [EntityMaterial.Effect](EntityMaterial), 0 to 100. |
 
 **Methods**
 
 | Member | What it does |
 |---|---|
-| `EntityMaterial Clean()` |  |
-| `uint Preview(uint rgba, int tick = 0)` | Editor preview of the same material, retaining every source pixel's alpha. |
-| `uint[] PreviewPixels(uint[] pixels, int tick = 0)` |  |
+| `EntityMaterial Clean()` | The same with every value within its limits, and without a formula that cannot be read. |
+| `uint Preview(uint rgba, int tick = 0)` | A color as this material draws it, at a given frame. |
+| `uint[] PreviewPixels(uint[] pixels, int tick = 0)` | A whole picture as this material draws it, at a given frame. |
 
 **Types used here:** [EntityPixelEffect](EntityPixelEffect)

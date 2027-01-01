@@ -375,6 +375,9 @@ internal static partial class SelfTest
                 Frame(Buttons.Y); Frames(2);
                 results.Add((MapEventRunner.MapNow() == "area:2C" && ItemEffectRunner.Count != 0,
                     "the same saved item also casts directly on an original game area"));
+                ItemEffectRunner.Clear(); Game.World.ModWorlds.Warp(world, world.AddExit(0, 12, 14), Facing.Right);   // (back on the field of the trials)
+                for (int i = 0; i < 600 && !(main_module_index == 9 && submodule_index == 0 && i > 55); i++) Frame();
+                link_player_handler_state = 0; Frames(25);
             }
             ItemEffectRunner.Clear();
             var testItem=Game.Items.Mods.Types.Values.OfType<ProjectItems.Item>().Single(it=>it.Number==ids[4]);

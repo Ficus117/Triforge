@@ -27,6 +27,11 @@ One section per version of the modding API (`ModApi.Version`). A major version m
 - **Attacks that depend on health.** A phase of an `EnemyAttackPlan` can begin only when the enemy has at most so many percent of its health (`HealthAtMost`), or only while it has more (`HealthAbove`). 0, as
   before: whatever it has. A phase that may not begin is passed over; with none that may, the plan waits. `EnemyAttackSimulation.Advance` takes the health, `EnemyAttackPhase.CanStartAt` asks for it.
 - The event command `if` has a new condition, 21: an enemy has at most so many percent of its health (this event's, the selected one or another event's).
+- **Materials.** `Actor.Material`, `ActorType.Material` and `SpriteVariant.Material`, an `EntityMaterial`: an actor's pictures see-through, in other colors (`Hue`, `Saturation`, `Contrast`, `Brightness`), with an
+  effect (`EntityPixelEffect`: a pulse, a ghost, a white shape) or by a formula of one's own (`Shader`, checked by `EntityShader.Problem`). Only that actor changes, not those that share its palette. Null gives it
+  back as it was. For sprites and effects, not for Link nor the HUD.
+- **An enemy that behaves as another.** `SpriteVariant.BehaviorType`: a soldier that moves as a Stalfos, with its own pictures, place and figures. `SupportsBorrowedBehavior` and `CanBorrowBehavior` say which ones may,
+  `NativeType` what it is made as, `Spawn(x, y)` makes one appear.
 - **Fixed.** `Sprite.MaxHealth` of an enemy of the game could be what the one before it in its slot had left.
 - **Fixed.** An event's enemy with the game's own behavior came back at once after it was beaten. It stays gone until Link comes to the map again.
 

@@ -50,6 +50,15 @@ public sealed class ModStartup
             tex.GetData(px);
             return (tex.Width, tex.Height, px);
         });
+        Presentation.Input.SystemFiles.Ask = Api.Game.Ui.Files.Choose;
+        Presentation.Input.SystemFiles.Save = Api.Game.Ui.Files.Keep;
+        Presentation.Input.SystemFiles.ReadPicture = bytes => Api.ModImage.Decoder(new MemoryStream(bytes));
+        Presentation.Input.SystemFiles.WritePng = (pixels, w, h) =>
+        {
+            var to = new MemoryStream();
+            ImageFiles.WritePng(to, Array.ConvertAll(pixels, c => new Color(c)), w, h, alpha: true);
+            return to.ToArray();
+        };
         _loading = new LoadingScreen(_gd, quick: TestRun.Requested || Triforge.LaunchArgs.Get("TF_TESTHERE") != null);   // (the editor's test: no wait, its own loading screen follows)
         _task = Task.Run(() =>
         {

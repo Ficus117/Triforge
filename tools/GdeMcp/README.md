@@ -1,6 +1,6 @@
 # gde-mcp
 
-With this, your own AI app (Claude Code, Codex and others) uses the GD Editor for you. You say what you want in your own words; it draws, builds, tries it in the
+With this, your own AI app, any one that takes an MCP server, uses the GD Editor for you. You say what you want in your own words; it draws, builds, tries it in the
 real game and looks at the pictures. "MCP" is the plug between an AI app and another program.
 
 ## Setup on Windows, once
@@ -39,17 +39,12 @@ Unzip them and name the folders so that you have:
 
 Each line says `ok` or `WRONG`, and what to do. (Leave `assets` out and it tells you where the file is.) Go on when it says "All is right".
 
-**6. Connect your AI app**, again in Command Prompt.
+**6. Connect your AI app**, again in Command Prompt. Most of those that run there have a command for it; put the app's own in place of `APP`:
 
-Claude Code:
+    APP mcp add gde -- C:/TriforgeAI/source/mcp/gde-mcp.exe --config C:/TriforgeAI/config.json
 
-    claude mcp add --scope user --transport stdio gde -- C:/TriforgeAI/source/mcp/gde-mcp.exe --config C:/TriforgeAI/config.json
-
-Codex:
-
-    codex mcp add gde -- C:/TriforgeAI/source/mcp/gde-mcp.exe --config C:/TriforgeAI/config.json
-
-Codex gives up on a tool after 60 seconds, and a test in the game can take longer. Open the file `config.toml` in the folder `.codex` in your user folder and add the last line:
+(If it asks for a transport, it is `stdio`.) Some apps give up on a tool after 60 seconds, and a test in the game can take longer: look for that time in the app's settings. In one that
+keeps them in a `config.toml`, add the last line:
 
     [mcp_servers.gde]
     command = ...          (is there already)

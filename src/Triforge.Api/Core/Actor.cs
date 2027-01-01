@@ -83,8 +83,8 @@ public abstract class Actor : IActor
     public ILook ActiveLook => _look ?? Type?.Look;
 
     private EntityMaterial _material;
-    /// <summary>Post-composite material just for this actor; null inherits the type's material.
-    /// Sprites and ancillas, including native and custom artwork.</summary>
+    /// <summary>How its pictures are drawn: see-through, other colors, an effect. Null: as its type (<see cref="ActorType.Material"/>).
+    /// For sprites and effects.</summary>
     public EntityMaterial Material
     {
         get => _material;
@@ -94,6 +94,7 @@ public abstract class Actor : IActor
             _material=value?.Clean(); LookRunner.Install();
         }
     }
+    /// <summary>The material it is drawn with: its own, else its type's. Null: none.</summary>
     public EntityMaterial ActiveMaterial => _material ?? Type?.Material;
     internal bool HasMaterial => ActiveMaterial is { IsNeutral:false };
 

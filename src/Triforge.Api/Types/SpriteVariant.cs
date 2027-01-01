@@ -17,14 +17,14 @@ public sealed class SpriteVariant
 
     /// <summary>The game's type it is made from (its code, its pictures).</summary>
     public SpriteId Base { get; }
-    /// <summary>Optional native AI donor. Every ordinary enemy appearance may use a supported standalone
-    /// enemy's initialized behavior. The variant retains its appearance, placement identity and stats.</summary>
+    /// <summary>Another enemy of the game it behaves as: a soldier that moves as a Stalfos. It keeps its pictures, its place and its figures; how
+    /// it moves, what it runs into and how it takes a weapon are the other one's. Null: as <see cref="Base"/>. Which ones may: <see cref="SupportsBorrowedBehavior"/>.</summary>
     public SpriteId? BehaviorType { get; set; }
 
-    /// <summary>The native type instantiated for this variant. Unsupported or missing donors use Base.</summary>
+    /// <summary>The game's type it is made as: <see cref="BehaviorType"/> when it may be borrowed, else <see cref="Base"/>.</summary>
     public SpriteId NativeType => BehaviorType is { } type && CanBorrowBehavior(Base, type) ? type : Base;
 
-    /// <summary>Standalone enemies whose native setup does not depend on a boss room or multipart actor.</summary>
+    /// <summary>An enemy whose behavior another one can take: those that need neither a room of their own nor other parts.</summary>
     public static bool SupportsBorrowedBehavior(SpriteId type) => (EnemyId)type is
         EnemyId.Octorok or EnemyId.OctorokFourWay or EnemyId.Moblin or
         EnemyId.BlueSwordSoldier or EnemyId.GreenSwordSoldier or EnemyId.RedSpearSoldier or
@@ -38,13 +38,13 @@ public sealed class SpriteVariant
         EnemyId.HardhatBeetle or EnemyId.Popo or EnemyId.Popo2 or EnemyId.Crab or
         EnemyId.Kodongo or EnemyId.Terrorpin or EnemyId.Blob or EnemyId.Wizzrobe;
 
-    /// <summary>Appearance is independent of behavior. Bosses, NPCs, traps and projectiles
-    /// outside the enemy catalog are not remapped through this facility.</summary>
+    /// <summary>A sprite that can take another one's behavior: the ordinary enemies, not bosses, people, traps nor shots.</summary>
     public static bool SupportsBehaviorAppearance(SpriteId type) => Enum.IsDefined((EnemyId)type);
+    /// <summary>The first can behave as the second.</summary>
     public static bool CanBorrowBehavior(SpriteId appearance, SpriteId behavior) =>
         SupportsBehaviorAppearance(appearance) && SupportsBorrowedBehavior(behavior);
 
-    /// <summary>Spawn with the correct native preparation and then apply this variant's own data.</summary>
+    /// <summary>Makes one appear there. <paramref name="onReady"/> is called with it once it has all that is its own.</summary>
     public Sprite Spawn(int x, int y, Action<Sprite> onReady = null) =>
         Game.Sprites[NativeType].Spawn(x, y, actor =>
         {
@@ -66,6 +66,7 @@ public sealed class SpriteVariant
     public IReadOnlyList<int> Colors { get; set; }
     /// <summary>Its look of its own (null: the game's pictures).</summary>
     public ILook Look { get; set; }
+    /// <summary>How its pictures are drawn: see-through, other colors, an effect (null: as its type).</summary>
     public EntityMaterial Material { get; set; }
     /// <summary>Default attacks and tactics. Null inherits the base enemy's database default.</summary>
     public EnemyCombatSettings Combat
@@ -95,7 +96,7 @@ public sealed class SpriteVariant
     /// <summary>The sprite at tile (x, y) of an area the game's again.</summary>
     public static void ClearAreaPlace(AreaId area, int x, int y) => SpriteVariants.Place(SpriteVariants.AreaKey((int)area, x, y), null);
 
-    /// <summary>Apply to a sprite already initialized as NativeType; never change a living sprite's native memory layout.</summary>
+    /// <summary>A sprite already on the map becomes this variant. It must be of its <see cref="NativeType"/>.</summary>
     public void GiveTo(Sprite actor) => SpriteVariants.Apply(actor, this);
 
     /// <summary>The variant a sprite of the map is; null: none.</summary>
