@@ -38,6 +38,8 @@ internal static partial class SelfTest
         if(Environment.GetCommandLineArgs().Contains("--video-feedback")){VideoFeedbackTest(w,folder,assets,log);return;}
         if(Environment.GetCommandLineArgs().Contains("--native-plus")){NativePlusTest(w,folder,assets,log);return;}
         if(Environment.GetCommandLineArgs().Contains("--native-feedback")){NativeFeedbackTest(w,folder,log);return;}
+        if(Environment.GetCommandLineArgs().Contains("--ground-color")){GroundColorTest(w,folder,log);return;}
+        if(Environment.GetCommandLineArgs().Contains("--native-banks")){NativeBanksTest(w,folder,log);return;}
         if(Environment.GetCommandLineArgs().Contains("--native-smart")){NativeSmartTest(w,folder,assets,log);return;}
         if(Environment.GetCommandLineArgs().Contains("--construction-kit")){ConstructionKitTest(w,folder,assets,log);return;}
         if(Environment.GetCommandLineArgs().Contains("--hillfield"))

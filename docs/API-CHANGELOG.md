@@ -2,6 +2,23 @@
 
 One section per version of the modding API (`ModApi.Version`). A major version may break mods; a minor one only adds.
 
+## 14.49
+
+- **Materials.** `Actor.Material`, or `Material` of its type, of a `SpriteVariant` or of an event's page: an `EntityMaterial` changes how an actor's own pictures are drawn (opacity, hue, saturation, contrast,
+  brightness, an effect, a formula for the colors) and nothing else: no palette, no other actor, no behavior. `Actor.ActiveMaterial` is the one in use. `EntityShader.Problem` says what is wrong with a formula.
+- `SpritePalettes.SetHueSaturation`, `ClearHueSaturation` and `GradeOf`: a grade for the colors of one of the game's sprites. `Colors.ShiftSnes` does the same to a color.
+- **The behavior of another enemy.** `SpriteVariant.BehaviorType`: a variant keeps its own look and moves and fights as another enemy of the game. `NativeType` is the enemy the game then runs, `Spawn` makes
+  one, `CanBorrowBehavior` tells what goes together.
+- **Attack plans.** New formations (`Cross`, `AlternatingFan`, `GapRing`), the aim and the maneuver `Feint`, `Dodge`, the flight `DelayedHoming`, more pictures, a sound (`AttackCue`), and `TurnRate`, `SeekDelay`,
+  `LeadStrength` and `LaunchOffset` for the shots.
+- **Events.** `EventPage.Effects` (`EventEffects`: light, particles and a sound that goes on), `Material`, `StandingAnimation` and `Prefab`; `MapPrefabs` has the ready-made objects
+  and their pictures.
+- **Pictures to draw yourself.** `SpritePictures.WalkAt`, `MotionAt` and `Seen` give one picture of how the game moves a sprite, `HasMotion` says whether it does, `Walk` is an animation for an actor of yours.
+  `Sprite.MovesTo` is the way a sprite goes. `ModImage.HasSoftPixels`: some of its pixels are half see-through.
+- `GameSound.PlayLoopAt(path)`: a sound file anywhere, on in a loop, as `PlayEffectAt` and `PlayMusicAt`.
+- `WeaponSwing.GoOn()`: the weapon's next stroke follows, as if the player pressed the button again.
+- **Fixed.** `OverworldMap.GameAreaLook` read past the game's table for the special areas (0x80 and up: the Master Sword's glade, Zora's Domain), so one could pass for another area's look. Each has its own now.
+
 ## 14.48
 
 - **The worlds made in the GD Editor, for mods.** `Game.World.Project` lists the maps, the dungeons, houses and caves and the rooms of the game data played, by name or by number. `Map("Misty Hollow")`,

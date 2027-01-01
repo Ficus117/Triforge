@@ -57,7 +57,8 @@ public static class MapPrefabs
         }
         return p;
     }
-    internal static ModImage Image(string id,int frame)
+    /// <summary>The picture of one (<see cref="Entry.Id"/>), to draw yourself; most have two frames, 0 and 1. Null: there is no such object.</summary>
+    public static ModImage Image(string id,int frame=0)
     {
         if(Find(id)==null)return null;var key=(id,frame%2);
         if(!Images.TryGetValue(key,out var img))Images[key]=img=new ModImage(16,16,Pixels(id,key.Item2));return img;

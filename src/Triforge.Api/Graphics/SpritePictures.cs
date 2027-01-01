@@ -57,6 +57,33 @@ public sealed partial class SpritePictures
     /// <summary>The way the game moves this sprite, picture after picture, to show on an actor of yours; null when the game has none to show.</summary>
     public IActorAnimation Play(bool loop = false) => Modding.NativeAnimationPlayback.Create(Id, motion: true, 0, 0, loop);
 
+    /// <summary>Its walk the way <paramref name="facing"/>, to show on an actor of yours; the way the game moves it where it has no walk, null when there is nothing to show.</summary>
+    public IActorAnimation Walk(Facing facing, bool loop = false) => Modding.NativeAnimationPlayback.Create(Id, motion: true, (int)facing + 1, 0, loop);
+
+    /// <summary>
+    /// The picture of its walk at that frame (each stays 8 frames), to draw yourself. An enemy that hides or has no walk of its own gives the
+    /// picture it is known by; null when it has none.
+    /// </summary>
+    public SpriteFrame WalkAt(Facing facing, int ticks)
+    {
+        var frames = Walking(facing);
+        return frames.Count > 0 ? frames[Math.Max(0, ticks) / 8 % frames.Count] : SpritePlacementArt.Reference(Id, Game.World.IsIndoors)?.Frame;
+    }
+
+    /// <summary>The picture the game shows at that frame of the way it moves this sprite (<see cref="Play"/>), to draw yourself; null: none at that frame.</summary>
+    public SpriteFrame MotionAt(int ticks)
+    {
+        var shown = Shown();
+        int at = Timeline.Count > 0 ? Timeline[Math.Max(0, ticks) % Timeline.Count] : -1;
+        return at >= 0 && at < shown.Count ? shown[at].Frame : null;
+    }
+
+    /// <summary>It moves in the game, so that <see cref="MotionAt"/> has pictures to give.</summary>
+    public bool HasMotion => Shown().Count > 0 && Timeline.Count > 0;
+
+    /// <summary>The picture the game showed as it moved this sprite, with these sprite_graphics and direction; null: it did not show that one.</summary>
+    public SpriteFrame Seen(int graphics, int direction) => Shown().FirstOrDefault(p => p.Graphics == graphics && p.Direction == direction).Frame;
+
     /// <summary>One of its pictures (the game's sprite_graphics and direction) held for that many frames, to show on an actor of yours; null when there is none.</summary>
     public IActorAnimation Hold(int graphics, int direction = 0, int frames = 30, bool loop = false) =>
         Modding.NativeAnimationPlayback.Create(Id, motion: false, graphics << 8 | direction & 255, frames, loop);

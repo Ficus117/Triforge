@@ -75,7 +75,7 @@ public sealed partial class MainWindow
             if(!_w.UpperPainting)
             {
                 // Mountain looks use a different animated graphics bank.
-                if(_w.LakeAvailable) _styles.Add("Lake");
+                if(_w.LakeAvailable && (!_w.VanillaOnly || Has(717))) _styles.Add("Lake");
                 _styles.Add("Cliff");
             }
             if(_trees.Count>0)_styles.Add("Grove");

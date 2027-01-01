@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Triforge.Api;
-using static Triforge.ZeldaGame.Ram;
 
 namespace Triforge.Modding;
 
@@ -72,9 +71,9 @@ internal static class NumberedMapLayers
     }
     internal static void Draw()
     {
-        if(Maps.Count==0||!Game.World.IsPlaying||Game.World.IsIndoors||(TM_copy&2)==0)return;
-        var world=ModWorldRegistry.Instance.Current;
-        DrawMap(world,world==null&&(overworld_area_index&0x40)!=0,0,0);
+        if(Maps.Count==0||!Game.World.IsPlaying||Game.World.IsIndoors||(Game.Memory.TM_copy&2)==0)return;
+        var world=Game.World.ModWorlds.Current;
+        DrawMap(world,world==null&&(Game.Memory.overworld_area_index&0x40)!=0,0,0);
 #if TRIFORGE_ENGINE
         if(world!=null&&RegionScroll.Visible is {} view)
             foreach(var neighbor in view)
@@ -84,7 +83,7 @@ internal static class NumberedMapLayers
     private static void DrawMap(ModWorld world,bool dark,int dx,int dy)
     {
         if(!Maps.TryGetValue((world,dark),out var buckets))return;
-        int viewX=Triforge.ZeldaGame.FarObjects.ViewX-dx,viewY=Triforge.ZeldaGame.FarObjects.ViewY-dy;
+        int viewX=Game.Camera.X-dx,viewY=Game.Camera.Y-dy;
         int x0=(viewX-192)>>9,x1=(viewX+448)>>9,y0=(viewY-64)>>9,y1=(viewY+304)>>9;
         for(int cy=y0;cy<=y1;cy++)for(int cx=x0;cx<=x1;cx++)
             if(buckets.TryGetValue((cx,cy),out var stamps))

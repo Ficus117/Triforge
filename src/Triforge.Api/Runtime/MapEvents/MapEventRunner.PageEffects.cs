@@ -91,7 +91,7 @@ internal sealed partial class MapEventRunner
                 {
                     s.TriedLoop=true;
                     var path=DataFile("sounds",f.LoopFile);
-                    if(System.IO.File.Exists(path)&&Audio.PlayLoop(path,0,0,false) is {Playing:true} loop)s.Loop=new SoundLoop(loop);
+                    if(System.IO.File.Exists(path))s.Loop=Game.Sound.PlayLoopAt(path,0);
                 }
                 if(s.Loop!=null){s.Loop.Volume=volume;s.Loop.Pan=(float)Math.Clamp(dx/radius,-1,1);}
             }

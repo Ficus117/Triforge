@@ -275,18 +275,16 @@ internal sealed class EventActorType : ModSpriteType
         bool nativeOverride = false;
         if (clip == "native:motion")
         {
-            var shown = pictures.Shown();
-            var timeline = pictures.Timeline;
-            if (timeline.Count > 0 && shown.Count > 0)
+            if (pictures.HasMotion)
             {
-                int at = timeline[st.Step % timeline.Count];
-                if (at < 0) return;
-                if (at < shown.Count) { f = shown[at].Frame; nativeOverride = f != null; }
+                f = pictures.MotionAt(st.Step);
+                if (f == null) return;
+                nativeOverride = true;
             }
         }
         else if (clip?.StartsWith("native:pose:", StringComparison.Ordinal) == true && int.TryParse(clip[12..], out int pose))
         {
-            f = pictures.Shown().FirstOrDefault(q => q.Graphics == (pose >> 8) && q.Direction == (pose & 255)).Frame;
+            f = pictures.Seen(pose >> 8, pose & 255);
             nativeOverride = f != null;
         }
         if (st.FieldFigure && !st.Walking && st.JumpT == 0 && !st.Stepping)

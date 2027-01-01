@@ -45,14 +45,15 @@ internal sealed class DatabaseLook : ILook
     }
 
     private EnemySkinLook _borrowedSkin;
+    private SpriteId _borrowedFrom;
     public void Draw(Actor actor, int priority)
     {
         if (actor is Sprite borrowed && SpriteVariant.Of(borrowed) is { } variant && variant.NativeType != variant.Base)
         {
-            if (_borrowedSkin?.Source != variant.Base) _borrowedSkin = new EnemySkinLook(variant.Base);
-            var facing = EnemySkinLook.WalkFacing(borrowed);
+            if (_borrowedSkin == null || _borrowedFrom != variant.Base) (_borrowedSkin, _borrowedFrom) = (new EnemySkinLook(variant.Base), variant.Base);
+            var facing = borrowed.MovesTo;
             int ticks = borrowed.VelocityX == 0 && borrowed.VelocityY == 0 ? 0 : Game.Memory.frame_counter;
-            var frame = _borrowedSkin.StepFrame(facing, ticks);
+            var frame = Game.Sprites[variant.Base].Pictures.WalkAt(facing, ticks);
             if (DrawWay(actor,priority,facing,ticks,0,null) || DrawPose(actor,priority,frame == null ? null : $"{frame.Graphics}:{frame.Direction}")) return;
             _borrowedSkin.Draw(actor,priority); return;
         }
@@ -85,7 +86,7 @@ internal sealed class DatabaseLook : ILook
         int x = actor.X - _data.OriginX, y = actor.Y - _data.OriginY - actor.Z - height;
         if(actor is Sprite { HitFlash: > 0 } hit)
             Game.Graphics.DrawWorld(_image,frame,x,y,HurtStyle(hit,priority,foot.HasValue?foot.Value-y:null));
-        else if(_image.Pixels.Alpha!=null)
+        else if(_image.HasSoftPixels)
             Game.Graphics.DrawWorld(_image,frame,x,y,new PictureStyle{Priority=priority,Stands=foot.HasValue,FootY=foot.HasValue?foot.Value-y:null});
         else if (foot is int at) Game.Graphics.DrawWorldStanding(_image, frame, x, y, at, priority);
         else Game.Graphics.DrawWorld(_image, frame, x, y, priority);

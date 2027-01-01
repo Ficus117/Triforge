@@ -382,7 +382,8 @@ internal static partial class SelfTest
             try
             {
                 testItem.Effect=ItemEffect.Preset(6).ForPlay();testItem.CastArt=null;testItem.Parts=null;
-                Stand(15,14);Frames(130);Equip(ids[4]);Game.Link.Magic=128;
+                if(!nativeMaps)Stand(15,14);   // (on the game's area he stands in the picture already; the test map's place is far outside it)
+                Frames(130);Equip(ids[4]);Game.Link.Magic=128;
                 Frame(Buttons.Y);Frames(4);
                 results.Add((ItemEffectRunner.Count==1&&ZeldaRtl.Env.ppu.extObjs.Count(o=>ReferenceEquals(o.Image,testItem.CastArt?.Pixels))>=6,"equipped radial item draws multiple real projectiles from its actual Y-button cast"));
                 Capture("star-halo-ingame");Frames(160);
@@ -390,7 +391,8 @@ internal static partial class SelfTest
                 foreach(var foe in Game.Actors.Sprites.ToArray())foe.Remove();
                 link_player_handler_state=0;Game.Link.Health=Game.Link.MaxHealth;
                 testItem.Parts=new ItemParts{Stroke=ItemStroke.Thrust,FollowUp=ItemStroke.Slash,Finisher=ItemStroke.Spin,ComboPace=75};
-                Stand(15,14);Frame();Frame(Buttons.Y);Frames(2);
+                if(!nativeMaps)Stand(15,14);
+                Frame();Frame(Buttons.Y);Frames(2);
                 var first=WeaponRunner.Swing;
                 results.Add((first?.Weapon.Strokes.Count==3&&first.Stroke.Name=="thrust","runtime equips the three authored melee combo stages"));
                 bool second=false,third=false;

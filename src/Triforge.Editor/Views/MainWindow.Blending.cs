@@ -99,11 +99,13 @@ public sealed partial class MainWindow
                 bool region=mark?.Biome>0 && mark.Terrain is null or "wild:soil";
                 if(!editable(p) || !region && (land(p)!=null || !_ground.Contains(mark?.Tile??_w.Painted[y,x]))
                     || !(Road(x-1,y)||Road(x+1,y)) || !(Road(x,y-1)||Road(x,y+1)))continue;
+                int ground=mark?.Tile??_w.Painted[y,x];
+                var floor=region || MatchGround.IsChecked==true && GrassOf(ground)!=GreenGrass?GroundPixels(ground):null;
                 for(int j=0;j<16;j++)for(int i=0;i<16;i++)
                 {
                     int wx=x*16+i,wy=y*16+j;
                     double d=road.Sample(wx,wy).d;
-                    uint under=region?GroundPixels(mark.Tile)[j*16+i]:_atlas.Colors[2][6];
+                    uint under=floor?[j*16+i]??_atlas.Colors[2][6];
                     uint c=RoadInk(wx,wy,d,under);
                     if(c!=under)canvas(p)[j*16+i]=c;
                 }

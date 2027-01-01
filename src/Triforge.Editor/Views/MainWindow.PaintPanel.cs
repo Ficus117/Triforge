@@ -261,6 +261,7 @@ public sealed partial class MainWindow
                 MatchObjectGround.IsChecked=previous.MatchObjectGround.IsChecked;
                 BankStyle.SelectedIndex=previous.BankStyle.SelectedIndex;
                 Blends.IsChecked=previous.Blends.IsChecked;
+                if(previous._native==_native)MatchGround.IsChecked=previous.MatchGround.IsChecked;
                 _protect.IsChecked=previous._protect.IsChecked;
                 ClearSite.IsChecked=previous.ClearSite.IsChecked;KeepGround.IsChecked=previous.KeepGround.IsChecked;
                 AutoBridge.IsChecked=previous.AutoBridge.IsChecked;

@@ -134,7 +134,8 @@ internal sealed partial class MapEventRunner
                 playing = (appearance as DatabaseLook)?.Play((c.T ?? "").Trim(), loop);
             }
             else if (art >= 0)
-                playing = c.Arg(3) == EventCues.NativeMotion ? NativeAnimationPlayback.Create((SpriteId)art, true, c.Arg(4), 0, loop)
+                playing = c.Arg(3) == EventCues.NativeMotion
+                        ? c.Arg(4) is >= 1 and <= 4 ? Game.Sprites[(SpriteId)art].Pictures.Walk((Facing)(c.Arg(4) - 1), loop) : Game.Sprites[(SpriteId)art].Pictures.Play(loop)
                     : Game.Sprites[(SpriteId)art].Pictures.Hold(c.Arg(4) >> 8, c.Arg(4) & 255, c.Arg(5, 30), loop);
 
             if (playing == null)

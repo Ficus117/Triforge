@@ -34,7 +34,7 @@ generate {"kind": "dungeon", "map": "Field", "at": [20, 12], "options": {"Dungeo
 
 ```
 generate {"kind": "cave", "map": "Field", "options": {"Cave name": "Dripstone", "Cave theme": "Water cave", "Rooms per floor": 4}}
-generate {"kind": "encounters", "map": "Field", "options": {"Count": 6}}
+generate {"kind": "encounters", "map": "Field", "options": {"Enemies": 6, "NPCs": 0}}
 generate {"kind": "world", "options": {"World name": "Aldry", "Across": "3 wide", "Down": "2 tall", "Land & water": "Archipelago", "Starting landscapes": "Sunlit coast", "Populate world": true, "Villages": 60, "Caves": 40, "Dungeons": 20, "Copy to all": true, "Start new games here": true, "Seed": 7}}
 ```
 A world: 4 to 25 maps joined by roads (minutes, not seconds). `Villages`, `Caves`, `Dungeons` are chances for each map of the biome in `Biomes`; `"Copy to all": true` gives them to every biome. `Also create Dark World` makes a second one with portals.
