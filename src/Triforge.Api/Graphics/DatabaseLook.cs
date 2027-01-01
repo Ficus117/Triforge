@@ -71,6 +71,15 @@ internal sealed class DatabaseLook : ILook
         return true;
     }
 
+    internal bool DrawNamed(Actor actor, int priority, string name, int ticks, int height, int? foot)
+    {
+        if (string.IsNullOrEmpty(name) || !_anims.TryGetValue(name, out var a)) return false;
+        int t = ticks % a.Total, n = 0;
+        while (t >= a.Times[n]) { t -= a.Times[n]; n++; }
+        Put(actor, a.Frames[n], priority, height, foot);
+        return true;
+    }
+
     private void Put(Actor actor, int frame, int priority, int height, int? foot)
     {
         int x = actor.X - _data.OriginX, y = actor.Y - _data.OriginY - actor.Z - height;

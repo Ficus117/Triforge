@@ -246,6 +246,8 @@ public sealed class EventPage
     /// <summary>Its steps shown even while it stands (RPG Maker's stepping animation; true by default).</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.Never)]   // (its default is not C#'s: always written, or false would read back as the default)
     public bool Stepping { get; set; } = true;
+    /// <summary>Optional standing animation: native captured motion, held pose or named database clip. Null preserves directional stepping.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public string StandingAnimation { get; set; }
     /// <summary>It keeps facing the same way as it moves (RPG Maker's "Direction fix").</summary>
     public bool FixedFacing { get; set; }
     /// <summary>What starts the page's commands (by default Link facing it presses A).</summary>

@@ -319,14 +319,14 @@ public sealed partial class MainWindow
         var caption = new TextBlock { Name = "EventGraphicCaption", Classes = { "muted" }, FontSize = 12.5, TextWrapping = TextWrapping.Wrap, Width = 230, VerticalAlignment = VerticalAlignment.Center };
         _ = ShowSpritePreview(img, p, caption);
         var looks = new[] { (-1, "(none: an invisible event)") }.Concat(SpriteChoices.Select(c => (c.Type, c.Name))).ToList();
-        var list = WithFind(w, w.Choice(looks, p.Sprite, v => { if (p.Sprite != v) p.EnemyVariant = 0; p.Sprite = v; w.Rebuild(); }), looks, async v => await SpritePreview(v), "sprite");
+        var list = WithFind(w, w.Choice(looks, p.Sprite, v => { if (p.Sprite != v) { p.EnemyVariant = 0; p.StandingAnimation = null; } p.Sprite = v; w.Rebuild(); }), looks, async v => await SpritePreview(v), "sprite");
         var move = w.Choice(new[] { ((int)EventMove.Fixed, "Stays where it is"), ((int)EventMove.Random, "Walks about at random"), ((int)EventMove.TowardLink, "Comes toward Link"), ((int)EventMove.Route, "Follows its route") }, (int)p.Move, v => p.Move = (EventMove)v, true);
         bool fieldFigure = ev.Map.StartsWith("map:", StringComparison.Ordinal) && SpritePlacementArt.UseFieldFigure((SpriteId)p.Sprite);
         var speed = w.Choice(new[] { (1, "Slow"), (2, "Normal"), (3, "Fast"), (4, "Very fast") }, p.Speed, v => p.Speed = v);
         var priority = w.Choice(new[] { ((int)EventPriority.Below, "Under Link (a rug: never in his way)"), ((int)EventPriority.Same, "Like Link (in his way)"), ((int)EventPriority.Above, "Over Link (a bird)") }, (int)p.Priority, v => p.Priority = (EventPriority)v);
         var through = w.Check("Through (walls and Link do not stop it)", p.Through, v => p.Through = v);
         var stepping = w.Check("Stepping (its steps shown standing)", p.Stepping && !(fieldFigure && p.GameBehavior),
-            v => { if (fieldFigure) p.GameBehavior = false; p.Stepping = v; });
+            v => { if (fieldFigure) p.GameBehavior = false; p.Stepping = v; w.Rebuild(); });
         var fixedFacing = w.Check("Fixed facing", p.FixedFacing, v => p.FixedFacing = v);
         ToolTip.SetTip(fixedFacing, "It keeps facing the same way as it moves");
         var routeSummary = new TextBlock { Text = EventRoute.Short(p.Route ?? new(), 4), Classes = { "muted" }, FontSize = 12, TextWrapping = TextWrapping.Wrap };
@@ -341,7 +341,7 @@ public sealed partial class MainWindow
         return new StackPanel { Spacing = 8, Children = { new StackPanel { Orientation = Orientation.Horizontal, Spacing = 12, Children = { frame,
             caption } }, list,
             fieldFigure ? EventWindow.Note("Uses this page’s movement on custom fields.") : ai,
-            EventWindow.Row("Movement", move), routeRow, EventWindow.Row("Speed", speed), EventWindow.Row("Priority", priority), through, stepping, fixedFacing } };
+            EventWindow.Row("Movement", move), routeRow, EventWindow.Row("Speed", speed), EventWindow.Row("Priority", priority), through, stepping, StandingAnimationField(p), fixedFacing } };
     }
 
     private Control EventMaterialPanel(EventWindow w,EventPage page,bool placed=false)

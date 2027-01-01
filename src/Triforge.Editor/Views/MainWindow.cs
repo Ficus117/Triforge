@@ -588,6 +588,7 @@ public sealed partial class MainWindow : Window
     /// <summary>Tiles changed on the open area: its tiles, its picture.</summary>
     private void Apply(IEnumerable<(int X, int Y, int Tile)> changes, bool deferPictures = false)
     {
+        if(ExtraLayerPainting){ApplyAuthoredUpper(changes);return;}
         if (UpperPainting)
         {
             var upper=UpperOf(OpenKey);
@@ -618,6 +619,14 @@ public sealed partial class MainWindow : Window
     private void EndStroke(object tilesBefore = null, bool redrawTerrain = false, BlendChange blend = null, bool clearSite = false, InteriorEdit homes = null, Triforge.Modding.FieldOverlay sky = null)
     {
         if (_after) { AfterStrokeEnd(); return; }
+        if(ExtraLayerPainting)
+        {
+            var up=ActiveUpper;
+            if(Same(_strokeBefore,up))return;
+            var extraStep=Begin($"Paint layer {_activeExtraLayer} • {_open.Name}",Array.Empty<string>(),session:false);
+            extraStep.Before[AuthoredUpperPart]=_strokeBefore;extraStep.After[AuthoredUpperPart]=(int[,])up.Clone();Push(extraStep);
+            return;
+        }
         if(blend==null || UpperPainting)GuardPassages();
         if (UpperPainting)
         {
@@ -1180,9 +1189,8 @@ public sealed partial class MainWindow : Window
             else if (e.Key == Key.K) { SetLinksView(!_linksView); e.Handled = true; }
             else if (e.Key == Key.N && OpenPaints) { SetBesideView(!_showBeside); e.Handled = true; }
             else if (e.Key == Key.H) { ShowMarks(!_showMarksInTiles); e.Handled = true; }
-            else if (e.Key is Key.D1 or Key.NumPad1) { SetLayer(EditLayer.Lower); e.Handled = true; }
-            else if (e.Key is Key.D2 or Key.NumPad2) { SetLayer(EditLayer.Upper); e.Handled = true; }
-            else if (e.Key is Key.D3 or Key.NumPad3) { ChooseMapLayer(EditLayer.Events); e.Handled = true; }
+            else if(e.Key>=Key.D1&&e.Key<=Key.D9){ChooseNumberedLayer((int)e.Key-(int)Key.D1+1);e.Handled=true;}
+            else if(e.Key>=Key.NumPad1&&e.Key<=Key.NumPad9){ChooseNumberedLayer((int)e.Key-(int)Key.NumPad1+1);e.Handled=true;}
             else if (e.Key == Key.M) { OpenInspector(SideTab.Map); e.Handled = true; }
             else if (e.Key is Key.OemPlus or Key.Add) { StepZoom(1); e.Handled = true; }
             else if (e.Key is Key.OemMinus or Key.Subtract) { StepZoom(-1); e.Handled = true; }

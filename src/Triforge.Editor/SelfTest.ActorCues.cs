@@ -85,10 +85,35 @@ internal static partial class SelfTest
                 win.Show();
                 for (int i = 0; i < 180 && FindControl<Image>(win, "CuePreviewImage").Source == null; i++) Pump(Task.Delay(20));
                 Check(FindControl<Image>(win, "CuePreviewImage").Source != null, "the actor’s captured native pictures are available beside named animations");
+                for (int i=0; i<180 && !win.GetVisualDescendants().OfType<ListBox>().Any(b=>b.Name=="CueNativeClip"); i++) Pump(Task.Delay(20));
+                var clips = FindControl<ListBox>(win,"CueNativeClip");
+                Check(clips.ItemsSource.Cast<string>().Any(c => c.Contains("Directional stepping")), "native clip list labels available directional stepping sequences");
+                clips.SelectedIndex = 1; Settle();
+                Check(FindControl<Image>(win, "CuePreviewImage").Source != null, "directional native clip selection updates the preview");
                 Snap(win, Path.Combine(folder, "actor-native-motion.png"));
                 Check(win.TestOk() == null, "captured motion can be saved without an animation name");
             };
             Pump(w.TestEditActorCue(native, placed, page));
+            Check(native.Arg(4) is >= 1 and <= 4, "native clip choice is persisted with the command");
+
+            page.GameBehavior = false;
+            w.TestEventWindow = win =>
+            {
+                win.Show(); Settle(); FindControl<Expander>(win, "EventAppearance").IsExpanded = true; Settle();
+                var picker = FindControl<ComboBox>(win,"StandingAnimation");
+                for (int i=0; i<180 && picker.ItemsSource == null; i++) Pump(Task.Delay(20));
+                var labels = picker.ItemsSource.Cast<string>().ToArray();
+                Check(labels.Contains("Charge up") && labels.Contains("Idle"), "event appearance lists its own standing clips by name");
+                picker.SelectedIndex = Array.IndexOf(labels,"Charge up"); Settle();
+                Check(FindControl<Image>(win,"CuePreviewImage").Source != null, "the standing clip has the same live preview");
+                Snap(win, Path.Combine(folder,"standing-animation-chooser.png"));
+                Check(win.TestOk() == null, "the standing clip can be accepted in the event window");
+            };
+            Pump(w.EditEvent(new MapEvent(EventKind.Script, placed.X*16+8, placed.Y*16+8, placed.Name, "") { Source = new ScriptRef(placed.Id) }));
+            w.TestEventWindow = null;
+            Check(EventBook.FromJson(w.BookModel.ToJson()).Events.Single(e=>e.Id==placed.Id).Pages[0].StandingAnimation == "custom:Charge up", "standing clip survives an event book round trip");
+            page.GameBehavior = true;
+            page.StandingAnimation = null;
 
             var pose = new EventCommand("enemyanimation", "", EventCombat.ThisEvent, 0, 1, EventCues.NativePose, 65535, 12);
             w.TestCommandWindow = win =>
@@ -188,7 +213,7 @@ internal static partial class SelfTest
             placed.Pages[0].Commands.Add(EventCommand.SetSwitch(841, true));
             // Leave room for the neighbor's native walk to stay in view for both tint frames.
             var neighbor = new ScriptEvent { Id = 2, Map = placed.Map, X = 20, Y = 10, Pages = [new() { Sprite = placed.Pages[0].Sprite, GameBehavior = true, Trigger = EventTrigger.Call }] };
-            var person = new ScriptEvent { Id = 3, Map = placed.Map, X = 19, Y = 14, Pages = [new() { Sprite = (int)SpriteId.KakarikoAdult, Trigger = EventTrigger.Call }] };
+            var person = new ScriptEvent { Id = 3, Map = placed.Map, X = 19, Y = 14, Pages = [new() { Sprite = (int)SpriteId.KakarikoAdult, Trigger = EventTrigger.Call, StandingAnimation = "custom:Wave" }] };
             var control = new ScriptEvent { Id = 4, Map = placed.Map, X = 18, Y = 14, Pages = [new() { Trigger = EventTrigger.Call }] };
             runner.Use(new EventBook { Events = [placed, neighbor, person, control] });
             Frames(14);
@@ -244,7 +269,15 @@ internal static partial class SelfTest
             results.Add((other.Look is NativeAnimationPlayback && runner.Busy, "a chosen native pose holds across engine frames for its configured time"));
             Finish();
 
+            Start(new EventCommand("enemyanimation", "", 2, 0, 1, EventCues.NativeMotion, (int)Facing.Left + 1, 30));
+            results.Add((other.Look is NativeAnimationPlayback && runner.Busy, "selected directional stepping plays in the engine"));
+            Finish();
             var npc = runner.LookOf(3);
+            Frames(2); var standingA = Capture("standing-clip-a");
+            Frames(8); var standingB = Capture("standing-clip-b");
+            int changed = standingA.Zip(standingB).Count(pair => pair.First == 0xffc6c6c6u && pair.Second == 0xff848484u || pair.First == 0xff848484u && pair.Second == 0xffc6c6c6u);
+            results.Add((npc?.Data<EventActorType.State>()?.StandingAnimation == "custom:Wave" && changed >= 100 && npc.Look == null,
+                $"the authored standing animation renders {changed} changing pixels without replacing the actor's look"));
             Start(new EventCommand("enemyanimation", "Wave", 3, 0, 1), EventCommand.SetSwitch(843, true));
             results.Add((npc?.Look is DatabaseLook.Playback && !runner.Switch(843), "a normal event character can play its own named animation"));
             Finish();

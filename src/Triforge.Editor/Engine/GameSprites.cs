@@ -762,6 +762,14 @@ public sealed partial class GameSprites
         return list;
     });
 
+    public Task<List<FramePicture>> DirectionalFrames(int id, Facing way) => GameEngine.Run(() =>
+        SpritePictures.ForPlacement((SpriteId)id).Walking(way).Select(f =>
+        {
+            var picture = FramePicture.FromFrame(f, f.Graphics, f.Direction);
+            if (f.Mirrored) for (int y = 0; y < picture.Height; y++) Array.Reverse(picture.Pixels, y * picture.Width, picture.Width);
+            return picture;
+        }).ToList());
+
     private readonly Dictionary<int, int[]> _timelines = new();
 
     /// <summary>A sprite's animation as the game plays it (after <see cref="Frames"/>): each game frame's picture, -1 none.</summary>

@@ -347,7 +347,7 @@ public sealed partial class MainWindow
             Children =
             {
                 Group(_saveButton, _undoButton, _redoButton),
-                Group(_layerButtons[EditLayer.Lower], _layerButtons[EditLayer.Upper], _layerButtons[EditLayer.Events]),
+                Group(_layerButtons[EditLayer.Lower], _layerButtons[EditLayer.Upper], NumberedLayerPicker(),NumberedLayerOptions(),_layerButtons[EditLayer.Events]),
                 Group(tools.ToArray()),
                 Group(database, resources),
             },
@@ -471,7 +471,7 @@ public sealed partial class MainWindow
     // ---------------------------------------------------------------- the layers
 
     /// <summary>The layer chosen (RPG Maker's F5 / F6 / F7): the palette, the tools and what the mouse chooses follow it.</summary>
-    public void SetLayer(EditLayer l)
+    public void SetLayer(EditLayer l,int extraLayer=0)
     {
         if (l == EditLayer.Upper && _open != null && !UpperAllowed) { _state.Text = "This map has no upper layer."; ShowLayerButtons(); return; }
         ActiveGroup = null;
@@ -481,6 +481,7 @@ public sealed partial class MainWindow
             _paletteScroll.Offset = default;
         }
         if(l!=EditLayer.Events)_stampLastLayer=l;
+        _activeExtraLayer=l==EditLayer.Upper&&OpenPaints&&ExtraDefinition(extraLayer)!=null?extraLayer:0;
         _layer = l;
         _placing = null;
         _brushPiece = l == EditLayer.Events ? null : _brushPiece;
@@ -510,6 +511,7 @@ public sealed partial class MainWindow
     private void ApplyLayer()
     {
         if (_layer == EditLayer.Upper && !UpperAllowed) _layer = EditLayer.Lower;
+        if(InRoomObjects)_activeExtraLayer=0;
         if (InRoomObjects) _roomLayer = _layer switch { EditLayer.Lower => _roomLowerLayer, EditLayer.Upper => 2, _ => -1 };
         if (_layer == EditLayer.Events && _tool != PaintTool.Select && _placing == null) _tool = PaintTool.Select;
         if (_layer != EditLayer.Events && _tool == PaintTool.Select && !InRoomObjects && _lastDrawTool != PaintTool.Select) _tool = _lastDrawTool;
@@ -545,15 +547,17 @@ public sealed partial class MainWindow
         foreach (var (k, b) in _layerButtons)
         {
             b.IsChecked = k == _layer;
-            b.IsVisible=k!=EditLayer.Events||EventsOn;
+            b.IsVisible=k==EditLayer.Events?EventsOn:!OpenPaints&&!InRoomObjects;
             b.IsEnabled = _open == null || k != EditLayer.Upper || UpperAllowed;
         }
+        ShowNumberedLayerPicker();
         _statusLayer.Text = _layer switch
         {
             EditLayer.Lower when InRoomObjects => _roomLowerLayer == 0 ? "Lower layer: floor & walls" : "Lower layer: the room's layer 2",
-            EditLayer.Lower => "Lower layer",
+            EditLayer.Lower => "1 • Ground",
             EditLayer.Upper when InRoomObjects => "Upper layer: the room's layer 3 (on top)",
-            EditLayer.Upper => "Upper layer: over Link",
+            EditLayer.Upper when ExtraLayerPainting => $"{_activeExtraLayer} • {ExtraDefinition(_activeExtraLayer).Name}",
+            EditLayer.Upper => "2 • Native upper",
             _ => $"Events · {_events.Count(e => e.Source != null)}",
         };
         _paletteTitle.Text = _layer switch
