@@ -248,9 +248,15 @@ public sealed partial class MainWindow
         // the right: the commands
         var right = new DockPanel();
         var context = EventDraftContext(w, ev, page);
-        DockPanel.SetDock(context, Dock.Top);
-        right.Children.Add(context);
-        right.Children.Add(Box("What happens · in order", CommandList(w, page.Commands, ev), fill: true));
+        var mapPreview=new Expander{Header="Map preview & test draft (F9)",Content=context,IsExpanded=!_eventEffectsTab,HorizontalAlignment=HorizontalAlignment.Stretch};
+        DockPanel.SetDock(mapPreview,Dock.Top);
+        right.Children.Add(mapPreview);
+        var effectTabs=new TabControl{Name="EventDetailTabs",Items={
+            new TabItem{Header="Commands",Content=Box("What happens in order",CommandList(w,page.Commands,ev),fill:true)},
+            new TabItem{Header="Effects & ambience",Content=new ScrollViewer{Content=EventEffectsPanel(w,page),HorizontalScrollBarVisibility=Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled}}
+        },SelectedIndex=_eventEffectsTab?1:0};
+        effectTabs.SelectionChanged+=(_,_)=>{if(effectTabs.SelectedIndex>=0){_eventEffectsTab=effectTabs.SelectedIndex==1;mapPreview.IsExpanded=!_eventEffectsTab;}};
+        right.Children.Add(effectTabs);
         var body = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,14,*"), Margin = new Thickness(18, 0, 18, 0) };
         body.Children.Add(leftScroll);
         Grid.SetColumn(right, 2);
@@ -1383,6 +1389,11 @@ public sealed partial class MainWindow
                     chosen = _book.Common.Count - 1;
                     win.Rebuild();
                 }, "A new common event"),
+                EventWindow.Action("From template", async () => {
+                    int index=await PickCommonRecipe(win);if(index<0)return;
+                    var recipe=CommonRecipes[index];_book.Common.Add(new CommonEvent{Id=_book.NewCommonId(),Name=recipe.Name,Commands=recipe.Make()});
+                    chosen=_book.Common.Count-1;win.Rebuild();
+                }, "A reusable recipe, editable like any common event"),
                 EventWindow.Action("Delete", () => { if (chosen >= 0) { _book.Common.RemoveAt(chosen); chosen = Math.Min(chosen, _book.Common.Count - 1); win.Rebuild(); } }, "The common event chosen"));
             var leftDock = new DockPanel { Width = 300 };
             DockPanel.SetDock(buttons, Dock.Bottom);
@@ -1434,6 +1445,7 @@ public sealed partial class MainWindow
     {
         ("person", "a person who talks"), ("sign", "a sign to read"), ("chest", "a chest (an item, once)"), ("door", "a door to elsewhere"), ("enemy", "an enemy encounter"),
         ("touchreaction", "a touch reaction"),
+        ("torch", "a torch emitter"), ("crystal", "a glowing crystal"), ("smoke", "a smoke vent"), ("fairy", "a fairy aura"), ("leaves", "falling leaves"), ("fountain", "a fountain emitter"),
     };
 
     /// <summary>
@@ -1456,6 +1468,10 @@ public sealed partial class MainWindow
         EventCommand Cmd(string op, string text, params int[] n) => new() { Op = op, N = n, T = text ?? "" };
         switch (kind)
         {
+            case "torch": case "crystal": case "smoke": case "fairy": case "leaves": case "fountain":
+                e.Name=EffectPresets.First(p=>p.Key==kind).Name;
+                e.Pages[0]=new EventPage{Sprite=-1,Trigger=EventTrigger.Call,Effects=EventEffects.Preset(kind)};
+                break;
             case "enemy":
                 e.Name = "Enemy encounter";
                 e.Pages[0] = new EventPage { Sprite = (int)EnemyId.Octorok, GameBehavior = true, Trigger = EventTrigger.Enter };

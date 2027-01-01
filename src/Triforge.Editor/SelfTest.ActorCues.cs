@@ -49,6 +49,21 @@ internal static partial class SelfTest
             w.TestEventWindow = null;
             var placed = w.BookModel.Events.Single(e => e.Name == "Touch reaction");
             var page = placed.Pages[0];
+            var sample=new ScriptEvent();MainWindow.MakeQuick(sample,"smoke",false,0x2c);
+            sample.Pages[0].Effects.ParticleRate=0;sample.Pages[0].Effects.OffsetX=0;
+            var round=EventBook.FromJson(new EventBook{Events=[sample]}.ToJson()).Events[0].Pages[0].Effects;
+            Check(!round.Additive&&round.ParticleRate==0&&round.OffsetX==0&&round.Particles==EventParticleKind.Smoke,"effect preset, false and zero settings survive JSON round trip");
+            Check(MainWindow.CommonRecipes.Length>=8&&MainWindow.CommonRecipes.All(r=>r.Make().Count>0&&r.Make().All(c=>EventCommands.Kind(c.Op)!=null)),"common-event recipe library creates valid native commands");
+            int effectTemplate=Array.FindIndex(MainWindow.QuickEvents,q=>q.Kind=="torch")+1;
+            w.TestEventWindow=win=>{
+                win.Show();Settle();var tabs=FindControl<TabControl>(win,"EventDetailTabs");tabs.SelectedIndex=1;Settle();
+                FindControl<Button>(win,"EffectPreset_crystal").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));Settle();
+                Snap(win,Path.Combine(folder,"event-effects-inspector.png"));
+                tabs=FindControl<TabControl>(win,"EventDetailTabs");tabs.SelectedIndex=0;Settle();
+                Check(win.TestOk()==null,"effects tab returns to the original command editor");
+            };
+            w.BeginEventPlacement(effectTemplate);Pump(w.Put(new(MainWindow.PlaceKind.Script,effectTemplate,"Torch"),new PixelPoint(13,12)));Settle();w.TestEventWindow=null;
+            Check(w.BookModel.Events.Any(e=>e.Name=="Torch"&&e.Pages[0].Effects?.Particles==EventParticleKind.Sparkles&&e.Pages[0].Commands.Count==0),"quick torch prefab and crystal preset work in the real event window without commands");
             Check(page.Trigger == EventTrigger.Touch && page.GameBehavior && page.Commands.Select(c => c.Op).SequenceEqual(["text", "actorflash", "actorexplode"]),
                 "the template links touch, dialogue, a timed color change and an explosion in order");
 
@@ -287,6 +302,16 @@ internal static partial class SelfTest
             results.Add((runner.Busy && !runner.Switch(844) && runner.ActorCueColor(other) == null, "a standalone Database effect has timing independent of the actor’s look"));
             Finish();
             results.Add((runner.Switch(844), "waiting for a custom effect resumes the event when its frames finish"));
+            var lamp=new ScriptEvent{Id=5,Map=placed.Map,X=18,Y=12,Pages=[new(){Sprite=-1,Trigger=EventTrigger.Call,Effects=EventEffects.Preset("torch")},new(){Sprite=-1,Trigger=EventTrigger.Call,Switch1=962}]};
+            runner.SetSwitch(962,false);
+            runner.Use(new EventBook{Events=[lamp]});Frames(14);
+            var lights=Game.World.Lights.InView(Game.Link.X-320,Game.Link.Y-320,640,640,false);
+            results.Add((runner.PageEffectCount==1&&runner.PageParticleCount==1&&lights.Any(l=>l.Radius==48&&l.Flicker>0),"active command-free page registers actual native light and particle system"));
+            runner.SetSwitch(962,true);Frames(2);
+            results.Add((runner.PageEffectCount==0&&runner.PageParticleCount==0,"switching pages removes emitter without scripts"));
+            runner.SetSwitch(962,false);Frames(2);
+            results.Add((runner.PageEffectCount==1&&runner.PageParticleCount==1,"returning to active page recreates its effects"));
+            runner.Use(new());results.Add((runner.PageEffectCount==0&&runner.PageParticleCount==0,"changing the active book cleans up persistent effects"));
         }
         finally
         {

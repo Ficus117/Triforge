@@ -281,7 +281,7 @@ internal sealed partial class MapEventRunner
 
     internal void Reset()
     {
-        ResetCombat();
+        ResetCombat(); ClearPageEffects();
         ClearActorCues();
         foreach (var l in _live) RemoveLook(l);
         DropAway();
@@ -621,6 +621,7 @@ internal sealed partial class MapEventRunner
 
     private void Enter(string map)
     {
+        ClearPageEffects();
         ClearActorCues();
         bool walking = _map != null && _map.StartsWith("area") && map.StartsWith("area") && Game.World.IsOpenWorld;
         if (walking)
@@ -950,6 +951,7 @@ internal sealed partial class MapEventRunner
             // the tiles the events changed here, a few a frame (as the game sends tiles to the screen)
             for (int n = 0; n < 8 && _tilesBack.Count > 0 && (Game.Memory.main_module_index is 7 or 9) && Game.Memory.submodule_index == 0; n++) EventWorld.PutBack(_map, _tilesBack.Dequeue());
             foreach (var l in _live) { Refresh(l); KeepPlaced(l); Look(l); }
+            PageEffectsFrame();
             if (_away.Count != 0) AwayFrame();
             if (Game.World.IsPlaying && _blocking == null)
             {
