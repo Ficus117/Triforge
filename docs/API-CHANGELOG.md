@@ -2,6 +2,17 @@
 
 One section per version of the modding API (`ModApi.Version`). A major version may break mods; a minor one only adds.
 
+## 14.48
+
+- **The worlds made in the GD Editor, for mods.** `Game.World.Project` lists the maps, the dungeons, houses and caves and the rooms of the game data played, by name or by number. `Map("Misty Hollow")`,
+  `Place("Ember Den")` and `Room("Hall")` give null for what it does not have. `CurrentMap` and `CurrentRoom` tell where Link is, null in the game's own places.
+- `ProjectMap.AddSprite` and `ProjectRoom.AddSprite` put a mod's enemy, boss or person there, on a tile, as in the game's own places: it appears each time Link comes in. They can be called as the mod loads.
+- **Attacks that depend on health.** A phase of an `EnemyAttackPlan` can begin only when the enemy has at most so many percent of its health (`HealthAtMost`), or only while it has more (`HealthAbove`). 0, as
+  before: whatever it has. A phase that may not begin is passed over; with none that may, the plan waits. `EnemyAttackSimulation.Advance` takes the health, `EnemyAttackPhase.CanStartAt` asks for it.
+- The event command `if` has a new condition, 21: an enemy has at most so many percent of its health (this event's, the selected one or another event's).
+- **Fixed.** `Sprite.MaxHealth` of an enemy of the game could be what the one before it in its slot had left.
+- **Fixed.** An event's enemy with the game's own behavior came back at once after it was beaten. It stays gone until Link comes to the map again.
+
 ## 14.46
 
 - **The game in a scene.** `Game.Ui.Stage.Show(scene)`: a `PictureScene` says where the game's picture goes in the window (`GamePlace`) and draws what is around it or over it (`Draw`, a `UiPainter`): a

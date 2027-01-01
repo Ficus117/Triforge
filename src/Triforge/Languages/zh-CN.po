@@ -4104,6 +4104,10 @@ msgid "{0}: this value cannot be used."
 msgstr ""
 
 #. the launcher
+msgid "Changing only the name keeps the achievements clean."
+msgstr ""
+
+#. the launcher
 msgid "More than 999 with the option for a larger purse."
 msgstr ""
 

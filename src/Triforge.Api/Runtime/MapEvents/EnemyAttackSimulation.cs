@@ -26,6 +26,10 @@ internal sealed class EnemyAttackSimulation
     public int Dropped { get; private set; }
     public int TotalEmitted { get; private set; }
     public bool SequenceDone { get; private set; }
+    /// <summary>No phase may begin at the enemy's health: it does nothing until one may.</summary>
+    public bool Waiting { get; private set; }
+    /// <summary>One of its phases asks for the enemy's health.</summary>
+    public bool AsksHealth { get; }
     public double X { get; private set; }
     public double Y { get; private set; }
     public double Angle { get; private set; }
@@ -33,12 +37,13 @@ internal sealed class EnemyAttackSimulation
     public double MoveY { get; private set; }
     public bool Shielded => !SequenceDone && Current.Shielded && Active;
     private int _maneuverSpeed;
-    public bool Telegraph => !SequenceDone && Current.Kind != AttackPhaseKind.Rest && _visualFrame < Current.Windup;
+    public bool Telegraph => !SequenceDone && !Waiting && Current.Kind != AttackPhaseKind.Rest && _visualFrame < Current.Windup;
+    /// <summary>Its first active frame: the sound and the flash of it.</summary>
     public bool JustActivated => Active && _visualFrame == Current.Windup;
-    public bool Active => !SequenceDone && Current.Kind != AttackPhaseKind.Rest && _visualFrame >= Current.Windup && _visualFrame < Current.Windup + Current.Duration;
+    public bool Active => !SequenceDone && !Waiting && Current.Kind != AttackPhaseKind.Rest && _visualFrame >= Current.Windup && _visualFrame < Current.Windup + Current.Duration;
     public double ActivePart => Math.Clamp((_visualFrame - Current.Windup) / (double)Math.Max(1, Current.Duration - 1), 0, 1);
     public EnemyAttackPhase Current => Plan.Phases[PhaseIndex];
-    private bool _started, _meleeHit;
+    private bool _started, _meleeHit, _played;
     private int _volley, _visualFrame;
     private double _locked, _feintAim;
     private int _side;
@@ -49,9 +54,11 @@ internal sealed class EnemyAttackSimulation
     {
         if (plan.Problem() is { } error) throw new ArgumentException(error);
         Plan = plan.Copy();
+        AsksHealth = Plan.Phases.Any(p => p.HealthAtMost != 0 || p.HealthAbove != 0);
     }
 
-    public void Advance(double x, double y, double playerX, double playerY, double facing = 0, bool advancePhase = true)
+    /// <param name="health">What the enemy has left of its full health, in percent: the phases it may begin.</param>
+    public void Advance(double x, double y, double playerX, double playerY, double facing = 0, bool advancePhase = true, double health = 100)
     {
         Frame++; X = x; Y = y; MoveX = MoveY = 0; Emitted.Clear();
         _target.X = (int)Math.Round(playerX); _target.Y = (int)Math.Round(playerY);
@@ -85,16 +92,15 @@ internal sealed class EnemyAttackSimulation
             else { double a = b.Angle * Math.PI / 180; b.X += Math.Cos(a) * b.Speed; b.Y += Math.Sin(a) * b.Speed; }
         }
         if (SequenceDone || !advancePhase) return;
-        if (PhaseFrame >= Current.Frames)
+        if (PhaseFrame >= Current.Frames && !NextPhase()) return;
+        // A phase begun goes to its end. One that may not begin at this health is passed over; none of them may: it waits.
+        Waiting = false;
+        for (int passed = 0; !_started && !Current.CanStartAt(health); passed++)
         {
-            PhaseFrame = 0; PhaseIndex++; _started = false;
-            if (PhaseIndex >= Plan.Phases.Count)
-            {
-                Cycle++;
-                if (Plan.Loops > 0 && Cycle >= Plan.Loops) { PhaseIndex--; SequenceDone = true; return; }
-                PhaseIndex = 0;
-            }
+            if (passed == Plan.Phases.Count) { Waiting = true; return; }
+            if (!NextPhase()) return;
         }
+        _played = true;
         var p = Current;
         double aimed = Math.Atan2(playerY - y, playerX - x) * 180 / Math.PI;
         if (!_started) { _started = true; _locked = aimed; _volley = 0; _meleeHit = false;
@@ -146,6 +152,17 @@ internal sealed class EnemyAttackSimulation
             Bullets.Add(b); Emitted.Add(b); TotalEmitted++;
         }
         _volley++;
+    }
+
+    // The next phase, a cycle counted after the last; false: the plan is over. A cycle that played nothing (no phase could begin) does not count.
+    private bool NextPhase()
+    {
+        PhaseFrame = 0; PhaseIndex++; _started = false;
+        if (PhaseIndex < Plan.Phases.Count) return true;
+        if (_played) Cycle++;
+        if (_played && Plan.Loops > 0 && Cycle >= Plan.Loops) { PhaseIndex--; SequenceDone = true; return false; }
+        PhaseIndex = 0; _played = false;
+        return true;
     }
 
     public void AlignOrigin(double x, double y) { foreach (var b in Bullets.Where(b => b.Orbit)) { b.X += x-X; b.Y += y-Y; } X = x; Y = y; }

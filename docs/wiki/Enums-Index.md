@@ -97,6 +97,7 @@ The game's things have names, never bare numbers: each enum is a list of them. [
 | [Precipitation](Precipitation) | 3 | What falls from the sky ([Sky.Fall](Sky)). |
 | [PrizeKind](PrizeKind) | 2 | What a dungeon gives once its boss is beaten. |
 | [ProjectileId](ProjectileId) | 11 | The game's sprite types of kind Projectile (the same values as [SpriteId](SpriteId)). |
+| [ProjectPlaceKind](ProjectPlaceKind) | 3 | What a [ProjectPlace](ProjectPlace) is. |
 | [PropId](PropId) | 31 | The game's sprite types of kind Prop (the same values as [SpriteId](SpriteId)). |
 | [QuestState](QuestState) | 4 | How a quest stands ([Quest.State](Quest)). |
 | [ReceiptId](ReceiptId) | 76 | The items the game gives Link, held up over his head with their text (a chest's, a person's, a prize's): the game's receipt ids (0x00-0x4B), as [ItemGivingArgs.Item](ItemGivingArgs), [PlayerCharacter.Receive](PlayerCharacter) and a room's chests take them. |
