@@ -24,6 +24,8 @@ internal static partial class SelfTest
         Click(FindControl<Button>(w.GuideWindow,"GuideHome"));
         var dashboard=FindControl<Avalonia.Controls.Primitives.UniformGrid>(w.GuideWindow,"GuideCards");
         Check(dashboard.Children.Count==14,"Visual home contains fourteen task cards");
+        var previews=dashboard.GetVisualDescendants().OfType<Image>().Where(i=>i.Name?.StartsWith("GuideScreenshot")==true).ToArray();
+        Check(previews.Length==14&&previews.All(i=>i.Source is Avalonia.Media.Imaging.Bitmap)&&previews.Select(i=>i.Source).Distinct().Count()==14,"All fourteen cards render real bitmap screenshots");
         Check(w.GuideWindow.GetVisualDescendants().OfType<Expander>().All(e=>!e.IsExpanded),"Detailed chapters are collapsed on home");
         Shot(w.GuideWindow,"01-guide-home");
         w.GuideWindow.Width=640;w.GuideWindow.Height=480;Settle();w.GuideWindow.UpdateLayout();Settle();
@@ -40,6 +42,9 @@ internal static partial class SelfTest
             Check(FindControl<Button>(lab,"LabLive").IsEnabled,"Workflow "+choice.SelectedItem+" offers real editor actions");
         }
         choice.SelectedIndex=2;Settle();Shot(lab,"lab-Paint");
+        Click(FindControl<Button>(lab,"LabShowScreenshot"));
+        Check(w.GuideScreenshotWindow?.IsVisible==true&&FindControl<Image>(w.GuideScreenshotWindow,"FullGuideScreenshot").Source is Avalonia.Media.Imaging.Bitmap,"The walkthrough opens a larger actual screenshot");
+        Shot(w.GuideScreenshotWindow,"guide-full-screenshot");w.GuideScreenshotWindow.Close();Settle();
         choice.SelectedIndex=1;Settle();Click(FindControl<Button>(lab,"LabLive"));Pump(w.WalkthroughAction);Settle();
         Check(w.LearningLabWindow==null&&w.GuideWindow==null&&FindControl<TextBlock>(w,"FirstEditHint")!=null,"Stamp walkthrough uses actual map guide, not a quiz");
         Shot(w,"lab-live-stamp");

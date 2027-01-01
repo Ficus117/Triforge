@@ -237,9 +237,9 @@ public sealed partial class MainWindow
                 var label=Text(card.Title,19);label.FontWeight=FontWeight.SemiBold;
                 var subtitle=Text(card.Subtitle,13);subtitle.Foreground=Ui.Muted;
                 var badge=Text(card.Section.ToUpperInvariant(),11);badge.Foreground=Ui.Brush(card.Accent);badge.FontWeight=FontWeight.Bold;
-                var art=GuidePicture(card,72);art.Width=136;
-                var info=new DockPanel{Children={Docked(new Border{Margin=new Thickness(0,0,10,0),Child=art},Dock.Left),new StackPanel{Spacing=5,Children={badge,label,subtitle}}}};
-                var button=new Button{Name="GuideCard"+card.Section,Content=info,HorizontalContentAlignment=HorizontalAlignment.Stretch,HorizontalAlignment=HorizontalAlignment.Stretch,Margin=new Thickness(4),Padding=new Thickness(11),MinHeight=110};
+                var art=GuidePicture(card,132);
+                var info=new StackPanel{Spacing=6,Children={art,badge,label,subtitle}};
+                var button=new Button{Name="GuideCard"+card.Section,Content=info,HorizontalContentAlignment=HorizontalAlignment.Stretch,HorizontalAlignment=HorizontalAlignment.Stretch,Margin=new Thickness(4),Padding=new Thickness(11),MinHeight=218};
                 button.Click+=(_,_)=>OpenLearningLab(card.Section);cards.Children.Add(button);
             }
             void FitCards(){cards.Columns=window.ClientSize.Width-side.Width>=600?2:1;}
@@ -269,10 +269,11 @@ public sealed partial class MainWindow
             var intro=new StackPanel{Spacing=9,Children={section,heading,Text(lesson.Intro,16)}};
 
             page.Children.Add(new Border{Background=Ui.Island2,CornerRadius=new CornerRadius(11),Padding=new Thickness(16),Child=intro});
-            if (CardFor(lesson.Section)!=null)
+            if (CardFor(lesson.Section) is {} card)
             {
                 var demo = new Button { Name="GuideDemo", Content="Start a hands-on walkthrough", Classes={"gold"}, HorizontalAlignment=HorizontalAlignment.Stretch };
                 demo.Click+=(_,_)=>OpenLearningLab(lesson.Section); page.Children.Add(demo);
+                var screenshot=new Button{Name="GuideShowScreenshot",Content="View actual editor screenshot"};screenshot.Click+=(_,_)=>ShowGuideScreenshot(card.Section,window);page.Children.Add(screenshot);
             }
             var actions = new WrapPanel { ItemSpacing = 6, LineSpacing = 6 };
             string practiceKey = lesson.Title switch

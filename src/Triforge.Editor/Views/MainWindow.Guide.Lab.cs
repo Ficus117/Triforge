@@ -44,8 +44,9 @@ public sealed partial class MainWindow
             var lesson=WalkthroughFor(card.Section);
             panel.Children.Clear();
             var goal=new TextBlock{Text=lesson.Title,FontSize=21,FontWeight=FontWeight.Bold,TextWrapping=TextWrapping.Wrap};
+            var screenshot=new Button{Name="LabShowScreenshot",Content="View full editor screenshot",HorizontalAlignment=HorizontalAlignment.Stretch};screenshot.Click+=(_,_)=>ShowGuideScreenshot(card.Section,_labWindow);
             panel.Children.Add(new Border{Background=Ui.Island2,CornerRadius=new CornerRadius(10),Padding=new Thickness(14),
-                Child=new StackPanel{Spacing=9,Children={GuidePicture(card,80),new TextBlock{Text=card.Section.ToUpperInvariant(),Foreground=Ui.Brush(card.Accent),FontWeight=FontWeight.Bold},goal,new TextBlock{Text=lesson.Intro,TextWrapping=TextWrapping.Wrap}}}});
+                Child=new StackPanel{Spacing=9,Children={GuidePicture(card,132),screenshot,new TextBlock{Text=card.Section.ToUpperInvariant(),Foreground=Ui.Brush(card.Accent),FontWeight=FontWeight.Bold},goal,new TextBlock{Text=lesson.Intro,TextWrapping=TextWrapping.Wrap}}}});
             var first=new TextBlock{Text=lesson.Steps.FirstOrDefault(),TextWrapping=TextWrapping.Wrap,Foreground=Ui.Cream,FontSize=15};
             panel.Children.Add(new Border{Background=Ui.Island,CornerRadius=new CornerRadius(8),Padding=new Thickness(13),Child=new StackPanel{Spacing=6,Children={new TextBlock{Text="FIRST ACTION",Foreground=Ui.Brush(card.Accent),FontWeight=FontWeight.Bold},first}}});
             panel.Children.Add(new TextBlock{Text="You'll use the actual editor. Follow the small on-screen guide, and use Undo or Cancel if you're experimenting. Practice on a spare project when making changes.",Foreground=Ui.Muted,FontSize=13,TextWrapping=TextWrapping.Wrap});
