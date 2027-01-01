@@ -130,6 +130,7 @@ public sealed class ModStartup
         bool looks = Modding.GameDatabase.Apply(Triforge.ZeldaGame.GameFolders.AssetsFile);   // the editor's database: numbers, looks
         bool rooms = Modding.RoomBook.Apply(Triforge.ZeldaGame.GameFolders.AssetsFile);   // the editor's rooms past the game's, its dungeons
         rooms |= Modding.WorldBook.Apply(Triforge.ZeldaGame.GameFolders.AssetsFile);   // a GD Editor project's own maps and start
+        Triforge.Api.ProjectWorld.Ready();   // what the mods put there as they loaded
         bool test = Modding.EditorTest.Start();   // the GD Editor's Test here (--TF_TESTHERE)
         if (Modding.ModLoader.AnyLoaded || events || looks || rooms || test)
         {

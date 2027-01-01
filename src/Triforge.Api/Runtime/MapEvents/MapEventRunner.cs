@@ -838,6 +838,8 @@ internal sealed partial class MapEventRunner
             if (_blocking != null) { Game.Memory.sprite_pause[l.Slot] = 1; l.Paused = true; }
             else if (l.Paused) { Game.Memory.sprite_pause[l.Slot] = 0; l.Paused = false; }   // (only what it paused itself)
         }
+        // set up, its slot is followed by the API's sprite alone: beaten (falling, drowning, exploding, dying) all the same
+        else if (l.Page.GameBehavior && l.Sprite is { Exists: true } s && Game.Memory.sprite_state[s.Slot] is >= 1 and <= 6) l.Killed = true;
         // (no place for its look among the game's sprites: tried again now and then)
         if (!alive && !l.Killed && homeSeen && (!l.HomeSeen || l.Sprite != null || (Game.Memory.frame_counter & 31) == 0))
         {
@@ -1308,6 +1310,7 @@ internal sealed partial class MapEventRunner
                 18 => (c.Arg(1) == 0 ? Game.Memory.link_sword_type is >= 1 and <= 4 ? Game.Memory.link_sword_type : 0 : c.Arg(1) == 1 ? Game.Memory.link_shield_type : Game.Memory.link_armor + 1) >= c.Arg(2),
                 19 => Count(c.Arg(1)) >= c.Arg(2),
                 20 => _r.FacingOf(c.Arg(1) < 0 ? _event?.Id ?? -1 : c.Arg(1)) == c.Arg(2),
+                21 => CombatTarget(c.Arg(1)) is { } enemy && HealthPercent(enemy) <= c.Arg(2),
                 _ => false,
             };
         }

@@ -38,10 +38,10 @@ Everything a mod uses, as objects under Game: actors, types, behaviors, texts, g
 | [AsepriteSlice](Triforge.Api.md#asepriteslice) | record | A slice of an Aseprite drawing: a rectangle with a name, in the drawing's pixels. |
 | [AsepriteTag](Triforge.Api.md#asepritetag) | class | A tag of an Aseprite drawing: an animation. |
 | [AttackAim](Triforge.Api.md#attackaim) | enum | Where a phase is aimed. |
-| [AttackArt](Triforge.Api.md#attackart) | enum |  |
-| [AttackFlight](Triforge.Api.md#attackflight) | enum |  |
+| [AttackArt](Triforge.Api.md#attackart) | enum | What an attack looks like: pictures drawn by Triforge itself. |
+| [AttackFlight](Triforge.Api.md#attackflight) | enum | How a shot flies. |
 | [AttackFormation](Triforge.Api.md#attackformation) | enum | How the shots of a phase leave. |
-| [AttackManeuver](Triforge.Api.md#attackmaneuver) | enum |  |
+| [AttackManeuver](Triforge.Api.md#attackmaneuver) | enum | How an enemy moves while a phase plays ([AttackPhaseKind.Maneuver](#attackphasekind)). |
 | [AttackPhaseKind](Triforge.Api.md#attackphasekind) | enum | What a phase of an attack is. |
 | [BackgroundSheetId](Triforge.Api.md#backgroundsheetid) | enum | The game's scenery sheets (`Game.Graphics.BackgroundSheets[BackgroundSheetId.KakarikoArea1]`), named after the places that load them: a dungeon or a kind of rooms, an overworld area and those around it, or every place of a world (`Common`). |
 | [BarMark](Triforge.Api.md#barmark) | struct | One thing a part shows: a picture, a text, or both. |
@@ -472,6 +472,11 @@ Everything a mod uses, as objects under Game: actors, types, behaviors, texts, g
 | [Projectile](Triforge.Api.md#projectile) | class | Something thrown or shot by a sprite. |
 | [ProjectileId](Triforge.Api.md#projectileid) | enum | The game's sprite types of kind Projectile (the same values as [SpriteId](#spriteid)). |
 | [ProjectileType](Triforge.Api.md#projectiletype) | class | A sprite type of the game whose sprites are thrown or shot by other sprites ([ActorKind.Projectile](#actorkind)). |
+| [ProjectMap](Triforge.Api.md#projectmap) | class | An own map of the game played ([ProjectWorld.Maps](#projectworld)), made with the GD Editor: a place under the open sky. |
+| [ProjectPlace](Triforge.Api.md#projectplace) | class | An own dungeon, house or cave of the game played ([ProjectWorld.Places](#projectworld)), made with the GD Editor. |
+| [ProjectPlaceKind](Triforge.Api.md#projectplacekind) | enum | What a [ProjectPlace](#projectplace) is. |
+| [ProjectRoom](Triforge.Api.md#projectroom) | class | An own room of the game played ([ProjectWorld.Rooms](#projectworld)), made with the GD Editor: 32 x 32 tiles of 16 pixels. |
+| [ProjectWorld](Triforge.Api.md#projectworld) | class | The own maps and rooms of the game played, when it was made with the GD Editor ([WorldRegistry.Project](#worldregistry)): found by name or number, and a mod's creature, boss or person put there, as in one of the game's areas or rooms. In a game without any, the lists are empty and what is asked for is null. `Game.World.Project.Map("Misty Hollow")?.AddSprite(24, 30, slime); // it appears each time Link comes in Game.World.Project.Room("The Warden's hall")?.AddSprite(15, 10, warden);` All of it may be asked and done from a mod's Load on. |
 | [Prop](Triforge.Api.md#prop) | class | A thing of the world that acts: a switch, a statue, a platform, a sign... |
 | [PropertyBag](Triforge.Api.md#propertybag) | class | The mods' own data on one game object (or one type), by typed key. Gone with the object. |
 | [PropertyKey&lt;T&gt;](Triforge.Api.md#propertykey-t) | class | A typed key for a mod's data on game objects: declare it once, use it on any object. `var rage = new PropertyKey<int>("MyMod.Rage", 0); // kept in a static field of the mod foreach (var enemy in Game.Actors.Enemies) enemy.Properties.Set(rage, enemy.Properties.Get(rage) + 1);` |

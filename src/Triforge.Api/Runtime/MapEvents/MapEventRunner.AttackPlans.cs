@@ -111,14 +111,14 @@ internal sealed partial class MapEventRunner
                 bool runPhase = session.CanStep && inRange;
                 session.CanStep = false;
                 double facing = actor.Facing switch { Facing.Up => -90, Facing.Down => 90, Facing.Left => 180, _ => 0 };
-                sim.Advance(x, y, px, py, facing, runPhase);
+                sim.Advance(x, y, px, py, facing, runPhase, sim.AsksHealth ? HealthPercent(actor) : 100);
                 session.Shield(runPhase && sim.Shielded);
                 session.ManeuverWalking = runPhase && (sim.MoveX!=0 || sim.MoveY!=0) && session.ManeuverWalk!=null;
                 if (runPhase && (sim.Plan.ControlsActor || sim.MoveX != 0 || sim.MoveY != 0))
                 {
                     // Projectile aim belongs to the shot; do not spin the enemy through four poses
                     // every time tracking or a spiral crosses a cardinal boundary.
-                    if (sim.Plan.ControlsActor && !sim.SequenceDone && sim.Current.Kind == AttackPhaseKind.Melee)
+                    if (sim.Plan.ControlsActor && !sim.SequenceDone && !sim.Waiting && sim.Current.Kind == AttackPhaseKind.Melee)
                         actor.Facing = Math.Abs(Math.Cos(sim.Angle * Math.PI / 180)) >= Math.Abs(Math.Sin(sim.Angle * Math.PI / 180))
                             ? Math.Cos(sim.Angle * Math.PI / 180) >= 0 ? Facing.Right : Facing.Left
                             : Math.Sin(sim.Angle * Math.PI / 180) >= 0 ? Facing.Down : Facing.Up;
@@ -166,6 +166,9 @@ internal sealed partial class MapEventRunner
             if (session.Floor == Game.Link.Floor) DrawAttackPlan(session);
         }
     }
+
+    // What an enemy has left of its full health, in percent (the most it has had).
+    private static double HealthPercent(Api.Sprite actor) => actor.MaxHealth is > 0 and var most ? actor.Health * 100.0 / most : 100;
 
     private static bool PlanHurt(int damage)
     {
