@@ -34,8 +34,8 @@ public sealed partial class MainWindow
     {
         yield return "All sprites";
         foreach (var f in SpawnFamilies) yield return f.Category;
-        yield return "Prefabs";
         yield return "Events & rewards";
+        yield return "Ambient effects";
         if (InRoomObjects) yield return "Room objects";
         yield return "Secrets";
     }
@@ -53,7 +53,7 @@ public sealed partial class MainWindow
             var button = new Button { Name="QuickSpawn"+label, Padding=new Thickness(5,4),
                 Content=new StackPanel { Orientation=Orientation.Horizontal, Spacing=4, Children={icon,
                     new TextBlock { Text=label, FontSize=11.5, VerticalAlignment=VerticalAlignment.Center } }} };
-            ToolTip.SetTip(button, $"Open a searchable thumbnail palette for {category.ToLowerInvariant()}. Choose a card, then click the map.");
+            ToolTip.SetTip(button, category=="Events & rewards" ? "Place events and rewards. Optional lights and smoke are in the Ambient effects category." : $"Open a searchable thumbnail palette for {category.ToLowerInvariant()}. Choose a card, then click the map.");
             AutomationProperties.SetName(button, "Browse "+category);
             button.Click += (_,_) => OpenPlacementPalette(name);
             _quickSpawnButtons[category]=button; _quickSpawnArt[category]=icon; row.Children.Add(button);
@@ -69,7 +69,6 @@ public sealed partial class MainWindow
     private void UpdateQuickPlacementBar()
     {
         EventMode.IsEnabled=_open!=null && CanEditEvents && !_bookBroken;
-        if(_prefabLibraryButton!=null)_prefabLibraryButton.IsEnabled=EventMode.IsEnabled&&Shapes==null&&!GeneratorsOpen;
         if (_repeatPlaceButton == null) return;
         bool available = _open != null && CanEditEvents && !_bookBroken && Shapes == null && !GeneratorsOpen;
         foreach (var (category, button) in _quickSpawnButtons)
@@ -90,7 +89,12 @@ public sealed partial class MainWindow
 
     private IEnumerable<PlacementChoice> SpawnChoices(string category)
     {
-        if(category=="Prefabs"){foreach(var p in PrefabChoices())yield return p;yield break;}
+        if(category=="Ambient effects")
+        {
+            // Optional, event-backed decorations, not native construction assets.
+            foreach(var effect in PrefabChoices())yield return effect;
+            yield break;
+        }
         var kinds=SpawnFamilies.FirstOrDefault(f=>f.Category==category).Kinds;
         if (category=="All sprites" || kinds!=null)
         {

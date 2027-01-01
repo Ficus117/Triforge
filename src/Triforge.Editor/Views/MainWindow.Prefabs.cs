@@ -10,19 +10,11 @@ namespace Triforge.Editor.Views;
 public sealed partial class MainWindow
 {
     private readonly Dictionary<string,WriteableBitmap> _prefabArt=new();
-    private Button _prefabLibraryButton;
     private WriteableBitmap PrefabArt(string id)
     {
         if(MapPrefabs.Find(id)==null)return null;
         if(!_prefabArt.TryGetValue(id,out var art))_prefabArt[id]=art=Bitmaps.From(Pic(MapPrefabs.Pixels(id),16,16));
         return art;
-    }
-    private Control PrefabLibraryButton()
-    {
-        _prefabLibraryButton=new Button{Name="MapPrefabs",Content="Prefabs",Classes={"flat"}};
-        ToolTip.SetTip(_prefabLibraryButton,"Choose a ready-made object and place it on the map. No event setup needed.");
-        _prefabLibraryButton.Click+=(_,_)=>OpenPlacementPalette("Prefabs");
-        return _prefabLibraryButton;
     }
     private IEnumerable<PlacementChoice> PrefabChoices()
     {
@@ -34,7 +26,7 @@ public sealed partial class MainWindow
     private async Task PutPrefab(PlaceBrush brush,PixelPoint cell)
     {
         if(_bookBroken||!CanEditEvents||brush.Value<0||brush.Value>=MapPrefabs.All.Count||!KitTileIsFree(cell))
-        {_state.Text="Choose a clear tile for the prefab.";return;}
+        {_state.Text="Choose a clear tile for the decorative effect.";return;}
         var prop=MapPrefabs.All[brush.Value];
         var step=Snapshot(_open.Id,"Place "+prop.Name);
         var e=new ScriptEvent{Id=_book.NewEventId(),Map=OpenMapKey,Name=prop.Name,X=cell.X,Y=cell.Y,Pages=[MapPrefabs.Page(prop.Id)]};
@@ -50,5 +42,4 @@ public sealed partial class MainWindow
             .Select(e=>new PixelGrid.Prop(e.X,e.Y,PrefabArt(Script(((ScriptRef)e.Source).Id).Pages[0].Prefab)))
             .Where(p=>p.Art!=null).ToArray();
     }
-    internal async Task TestOpenPrefabs(){OpenPlacementPalette("Prefabs");await Task.CompletedTask;}
 }
