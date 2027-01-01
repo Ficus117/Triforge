@@ -74,10 +74,10 @@ internal static class ProjectItems
             }
             if (shot != null && NativeColors is { } colors) shot.Look = colors;
             if (Parts == null) return;
-            if (Ally != null)
+            if (Ally != null && Parts.Summon is { } summon)
             {
                 if (!Ally.IsWithLink) Ally.Join();
-                else if (!Parts.Summon.WhileEquipped) Ally.Leave();
+                else if (!summon.WhileEquipped) Ally.Leave();
             }
             if (Parts.Flair is { } flair)
             {
@@ -110,7 +110,7 @@ internal static class ProjectItems
                 if(Parts.FollowUp!=ItemStroke.None)_weapon.Strokes.Add(Parts.MakeStroke(Parts.FollowUp));
                 if(Parts.Finisher!=ItemStroke.None)_weapon.Strokes.Add(Parts.MakeStroke(Parts.Finisher));
                 if(_weapon.Strokes.Count>1)
-                    _weapon.Started=s=>{if(s.Index>=0&&s.Index<_weapon.Strokes.Count-1)s.Next=true;};
+                    _weapon.Started=s=>{if(s.Index>=0&&s.Index<_weapon.Strokes.Count-1)s.GoOn();};
                 if (Parts.Flair is { } flair)
                     _weapon.Hit = (_, foe) => ItemFlairRunner.Emit(this, flair.Impact, foe.X + 8, foe.Y + 8 - foe.Z);
             }

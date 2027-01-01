@@ -82,6 +82,7 @@ The base of every actor: what all share (place, speed, facing, body, the mods' d
 |---|---|
 | `IBehavior ActiveBehavior { get; }` | The behavior that runs it: its own, else its type's, else null (the game's own). |
 | `ILook ActiveLook { get; }` | The look it is drawn with: its own, else its type's, else null (the game's picture). |
+| `EntityMaterial ActiveMaterial { get; }` |  |
 | `double ActiveScale { get; }` | The size it is drawn at: its own [Actor.Scale](#actor), else its type's, else 1; a sprite's traits make it bigger or smaller still. |
 | `IBehavior Behavior { get; set; }` | This actor's own behavior, run every frame it is active instead of the game's (null: its type's, else the game's own). Sprites and ancillas; Link is the player's. |
 | `(int, int) Center { get; }` | The middle of its body, in world pixels. |
@@ -92,6 +93,7 @@ The base of every actor: what all share (place, speed, facing, body, the mods' d
 | `abstract bool IsAlive { get; }` | There and acting (not dying, not gone). |
 | `abstract ActorKind Kind { get; }` | What it is: an enemy, a boss, a person, a projectile, an ancilla... |
 | `ILook Look { get; set; }` | This actor's own look, drawn in the game's place (null: its type's, else the game's picture). Sprites and ancillas; Link's look is Game.Graphics.Link. |
+| `EntityMaterial Material { get; set; }` | Post-composite material just for this actor; null inherits the type's material. Sprites and ancillas, including native and custom artwork. |
 | `abstract string Name { get; }` | A name to show or to log ("Octorok", "Link", "Kakariko Village"). |
 | `PropertyBag Properties { get; }` | The mods' own data kept on this actor ([PropertyKey](#propertykey-t)). |
 | `GameEvent<ActorEventArgs> Removed { get; }` | This actor is gone (its slot freed or taken by another). |
@@ -280,6 +282,7 @@ What a kind of actor is, the same for all of them (every Octorok, every arrow): 
 | `IEnumerable<Actor> Instances { get; }` | The actors of this type there now. |
 | `abstract ActorKind Kind { get; }` | What kind of actor its actors are (an enemy, a boss, a person, a weapon...). |
 | `ILook Look { get; set; }` | The look of every actor of this type, drawn in the game's place (an actor's own comes first); null: the game's picture. |
+| `EntityMaterial Material { get; set; }` | Material inherited by actors of this type unless they have their own. |
 | `abstract string Name { get; }` | A name to show or to log; a mod's type gives its full id ("MyMod.Slime"). |
 | `PropertyBag Properties { get; }` | The mods' own data on this type. |
 | `GameEvent<ActorEventArgs> Removed { get; }` | One of this type is gone (its slot freed or taken by another). |
@@ -925,6 +928,7 @@ Where a phase is aimed.
 | `Facing` | 2 | Where the enemy looks. |
 | `Fixed` | 3 | Always the same angle. |
 | `LeadPlayer` | 4 | Where Link is going. |
+| `Feint` | 5 | Show a locked aim, then reacquire Link as the attack begins. |
 
 <a id="attackart"></a>
 ## AttackArt
@@ -949,6 +953,28 @@ What an attack looks like: pictures drawn by Triforge itself.
 | `Blade` | 9 | A blade that turns. |
 | `Rock` | 10 | A rock. |
 | `Seed` | 11 | A seed. |
+| `Arrow` | 12 |  |
+| `Bone` | 13 |  |
+| `Beam` | 14 |  |
+| `Boomerang` | 15 |  |
+| `Dust` | 16 |  |
+
+<a id="attackcue"></a>
+## AttackCue
+
+```csharp
+public enum AttackCue
+```
+
+| Value | | |
+|---|---|---|
+| `Auto` | 0 |  |
+| `Silent` | 1 |  |
+| `Slash` | 2 |  |
+| `Impact` | 3 |  |
+| `Arrow` | 4 |  |
+| `Flame` | 5 |  |
+| `Ice` | 6 |  |
 
 <a id="attackflight"></a>
 ## AttackFlight
@@ -965,6 +991,7 @@ How a shot flies.
 | `Homing` | 1 | It turns toward Link. |
 | `Returning` | 2 | It comes back to who threw it. |
 | `Zigzag` | 3 | From one side to the other. |
+| `DelayedHoming` | 4 |  |
 
 <a id="attackformation"></a>
 ## AttackFormation
@@ -982,6 +1009,9 @@ How the shots of a phase leave.
 | `Ring` | 2 | All around. |
 | `Spiral` | 3 | All around, turning a little each time. |
 | `Orbit` | 4 | Projectiles circle their owner. |
+| `Cross` | 5 | Four rotating spokes. |
+| `AlternatingFan` | 6 | Alternating fan with staggered gaps. |
+| `GapRing` | 7 | A ring with a dodge lane aimed at the target. |
 
 <a id="attackmaneuver"></a>
 ## AttackManeuver
@@ -999,6 +1029,8 @@ How an enemy moves while a phase plays ([AttackPhaseKind.Maneuver](#attackphasek
 | `Retreat` | 2 | Away from him. |
 | `Circle` | 3 | Around him. |
 | `SpeedBurst` | 4 | At him, faster and faster. |
+| `Dodge` | 5 |  |
+| `Feint` | 6 |  |
 
 <a id="attackphasekind"></a>
 ## AttackPhaseKind
@@ -2583,6 +2615,7 @@ The game's colors (15 bits: 0bbbbbgggggrrrrr) and RGBA (0xAABBGGRR).
 |---|---|
 | `static uint FromSnes(int c)` | A game color (15 bits, 0bbbbbgggggrrrrr) as opaque RGBA (0xAABBGGRR). |
 | `static uint Rgb(int r, int g, int b)` | An opaque color from its red, green, blue (0-255). |
+| `static int ShiftSnes(int word, double hue, double saturation, double contrast = 0, double light = 0)` | Adjust a BGR555 color from its original value. Hue is degrees; saturation, contrast and light are relative percentages. Saturation -100 is monochrome. A transparent/sentinel value is kept. |
 | `static int ToSnes(uint rgba)` | The nearest game color (5 bits a channel). |
 
 <a id="commandkind"></a>
@@ -4001,6 +4034,7 @@ A phase of an [EnemyAttackPlan](#enemyattackplan). Times are frames, angles degr
 | `AttackArt Art { get; set; }` | What its shots or its strike look like. |
 | `int Color { get; set; }` | Their color (0 to 4). |
 | `int Count { get; set; }` | The shots that leave together. |
+| `AttackCue Cue { get; set; }` | Native game sound cue on a strike or volley; Auto picks a fitting effect. |
 | `int Curve { get; set; }` | What they turn by. |
 | `int Damage { get; set; }` | The damage done (8: a heart). |
 | `int Duration { get; set; }` | The time it lasts. |
@@ -4011,6 +4045,8 @@ A phase of an [EnemyAttackPlan](#enemyattackplan). Times are frames, angles degr
 | `int HealthAtMost { get; set; }` | It begins only once the enemy has this much of its full health left, or less (percent: 50, half of it). 0: whatever it has. Until then the plan goes on without it. |
 | `int Interval { get; set; }` | The time between two volleys. |
 | `AttackPhaseKind Kind { get; set; }` | What it does. |
+| `int LaunchOffset { get; set; }` | Launch distance ahead of the actor, in pixels (0 keeps the old center launch). |
+| `int LeadStrength { get; set; }` | Amount of predicted target motion used for LeadPlayer, percent. |
 | `int Life { get; set; }` | The time they live. |
 | `AttackManeuver Maneuver { get; set; }` | How the enemy moves meanwhile, for a phase that is a maneuver. |
 | `MeleePattern Melee { get; set; }` | How it strikes. |
@@ -4021,11 +4057,13 @@ A phase of an [EnemyAttackPlan](#enemyattackplan). Times are frames, angles degr
 | `int Reach { get; set; }` | How far a strike reaches. |
 | `int Recovery { get; set; }` | The time the enemy rests after. |
 | `int Rotation { get; set; }` | What each volley turns by. |
+| `int SeekDelay { get; set; }` | Delay before delayed-homing starts, in frames. |
 | `bool Shielded { get; set; }` | Nothing hurts the enemy while this phase plays. |
 | `int Shot { get; set; }` | What is shot: -3 plain bullets, -1 a fireball, -2 a bone, else one of the game's ([ProjectileId](#projectileid)). |
 | `int Speed { get; set; }` | The shots' speed (16: a pixel a frame). |
 | `int SpeedVariation { get; set; }` | A maneuver is up to this much faster than its speed, another amount each time. |
 | `int Travel { get; set; }` | How far a lunge goes. |
+| `int TurnRate { get; set; }` | Maximum steering degrees per frame for seeking or returning shots. |
 | `int Width { get; set; }` | How wide a strike is. |
 | `int Windup { get; set; }` | The time it warns before. |
 
@@ -4355,6 +4393,74 @@ A text with {0}, {1}... has parts filled in when shown (a count, a name: keep th
 | `IEnumerator<EngineText> GetEnumerator()` | Walks every engine text. |
 | `void ResetAll()` | Every change of every text away. |
 | `IEnumerable<EngineText> Search(string words)` | The texts whose shown text, original or key holds these words, any case. |
+
+<a id="entitymaterial"></a>
+## EntityMaterial
+
+```csharp
+public sealed record EntityMaterial : IEquatable<EntityMaterial>
+```
+
+Applies to the final actor pictures, not to the shared game palette or surrounding scene. Engine colors remain SNES BGR555; opacity also retains the per-pixel alpha of imported images.
+
+**Constructors**
+
+| | |
+|---|---|
+| `EntityMaterial()` |  |
+
+**Properties**
+
+| | |
+|---|---|
+| `int Brightness { get; init; }` |  |
+| `int Contrast { get; init; }` |  |
+| `EntityPixelEffect Effect { get; init; }` |  |
+| `int Hue { get; init; }` |  |
+| `bool IsNeutral { get; }` |  |
+| `int Opacity { get; init; }` |  |
+| `int Saturation { get; init; }` |  |
+| `string Shader { get; init; }` |  |
+| `int Strength { get; init; }` |  |
+
+**Methods**
+
+| | |
+|---|---|
+| `EntityMaterial Clean()` |  |
+| `uint Preview(uint rgba, int tick = 0)` | Editor preview of the same material, retaining every source pixel's alpha. |
+| `uint[] PreviewPixels(uint[] pixels, int tick = 0)` |  |
+
+<a id="entitypixeleffect"></a>
+## EntityPixelEffect
+
+```csharp
+public enum EntityPixelEffect
+```
+
+Masked, non-destructive pixel effects for native and custom actor artwork.
+
+| Value | | |
+|---|---|---|
+| `None` | 0 |  |
+| `Pulse` | 1 |  |
+| `Spectral` | 2 |  |
+| `Silhouette` | 3 |  |
+
+<a id="entityshader"></a>
+## EntityShader
+
+```csharp
+public static class EntityShader
+```
+
+Bounded RGB shader expressions. No files, reflection, loops or arbitrary code execution.
+
+**Methods**
+
+| | |
+|---|---|
+| `static string Problem(string source)` |  |
 
 <a id="entrance"></a>
 ## Entrance
@@ -4749,6 +4855,55 @@ Every command an event can run (RPG Maker's event commands, in the game's terms)
 | `static List<EventCommand> Make(string op)` | A new command of a kind, with its numbers' defaults; a block with its parts. |
 | `static string Prize(int kind, int n)` | A pendant's or a crystal's name in words, as a command's line shows it. `kind`: 0: a pendant; anything else: a crystal. `n`: Its number (pendants 1-3, crystals from 1); 0: the prize of the dungeon in question. |
 | `static string Spaced(string s)` | A name in words ("OldMan": "Old Man"). |
+
+<a id="eventeffects"></a>
+## EventEffects
+
+```csharp
+public sealed class EventEffects
+```
+
+Persistent, page-local effects. No command or parallel event is needed.
+
+**Constructors**
+
+| | |
+|---|---|
+| `EventEffects()` |  |
+
+**Properties**
+
+| | |
+|---|---|
+| `bool Additive { get; set; }` |  |
+| `int Flicker { get; set; }` |  |
+| `bool InFront { get; set; }` |  |
+| `bool Light { get; set; }` |  |
+| `int LightColor { get; set; }` |  |
+| `string LoopFile { get; set; }` |  |
+| `int NearRadius { get; set; }` | Zero means always active. Otherwise light and particles activate near Link. |
+| `int OffsetX { get; set; }` |  |
+| `int OffsetY { get; set; }` |  |
+| `int ParticleColor { get; set; }` |  |
+| `int ParticleDirection { get; set; }` |  |
+| `int ParticleLife { get; set; }` |  |
+| `int ParticleRate { get; set; }` |  |
+| `EventParticleKind Particles { get; set; }` |  |
+| `int ParticleSize { get; set; }` |  |
+| `int ParticleSpeed { get; set; }` |  |
+| `int ParticleSpread { get; set; }` |  |
+| `int ParticleWidth { get; set; }` |  |
+| `int Pulse { get; set; }` |  |
+| `int Radius { get; set; }` |  |
+| `int SoundRadius { get; set; }` |  |
+| `int SoundVolume { get; set; }` |  |
+| `int Strength { get; set; }` |  |
+
+**Methods**
+
+| | |
+|---|---|
+| `static EventEffects Preset(string name)` |  |
 
 <a id="eventhub"></a>
 ## EventHub
@@ -5152,18 +5307,22 @@ A page: when it is at work (its conditions), its look, what starts it, its comma
 |---|---|
 | `EnemyCombatSettings Combat { get; set; }` | This encounter's attacks and tactics. Null inherits its enemy definition. |
 | `List<EventCommand> Commands { get; set; }` | Its commands, run first to last. |
+| `EventEffects Effects { get; set; }` |  |
 | `int EnemyVariant { get; set; }` | An Enemy Studio variant of Sprite, 0 uses its base definition. |
 | `bool FixedFacing { get; set; }` | It keeps facing the same way as it moves (RPG Maker's "Direction fix"). |
 | `bool GameBehavior { get; set; }` | Its look plays the game's own behavior (the sprite's AI: it moves, animates, fights as in the game), or is the event's own figure moved by [EventPage.Move](#eventpage) (false, the default: a person, as in RPG Maker - a soldier chosen does not attack). Drawn with its own pictures where it is not loaded. |
 | `BlowKind? HitBy { get; set; }` | What must hit it ([EventTrigger.Hit](#eventtrigger)); null: anything. |
 | `int Item { get; set; }` | Link has this item (an ItemId; -1: no condition). |
+| `EntityMaterial Material { get; set; }` | Page-local entity material. Null inherits the appearance's database material. |
 | `EventMove Move { get; set; }` | How its look moves without the game's behavior (RPG Maker's movement type): it stays, walks about at random, or comes toward Link. |
+| `string Prefab { get; set; }` |  |
 | `EventPriority Priority { get; set; }` | Under Link, like him (in his way: the default), or over him. |
 | `List<string> Route { get; set; }` | Its own route's steps ([EventMove.Route](#eventmove); `EventRoute`'s words), over and over, a blocked step skipped (null: none, not written). |
 | `string Scene { get; set; }` | The game's scene that starts it ([EventTrigger.Scene](#eventtrigger): a StoryEvent's name; GameScenes). |
 | `string SelfSwitch { get; set; }` | The event's own switch on: A, B, C or D (empty: no condition). |
 | `int Speed { get; set; }` | How fast it walks: 1 slow, 2 normal, 3 fast, 4 very fast. |
 | `int Sprite { get; set; }` | A game sprite shown at the event's place while the page is at work (a SpriteId; -1: nothing shown). |
+| `string StandingAnimation { get; set; }` | Optional standing animation: native captured motion, held pose or named database clip. Null preserves directional stepping. |
 | `bool Stepping { get; set; }` | Its steps shown even while it stands (RPG Maker's stepping animation; true by default). |
 | `int Switch1 { get; set; }` | Switch on (0: no condition). |
 | `int Switch2 { get; set; }` | A second switch that must be on too (0: no condition). |
@@ -5171,6 +5330,22 @@ A page: when it is at work (its conditions), its look, what starts it, its comma
 | `EventTrigger Trigger { get; set; }` | What starts the page's commands (by default Link facing it presses A). |
 | `int Variable { get; set; }` | Variable at least [EventPage.VariableAtLeast](#eventpage) (0: no condition). |
 | `int VariableAtLeast { get; set; }` | The least value [EventPage.Variable](#eventpage) must have for the page to be at work. |
+
+<a id="eventparticlekind"></a>
+## EventParticleKind
+
+```csharp
+public enum EventParticleKind
+```
+
+| Value | | |
+|---|---|---|
+| `None` | 0 |  |
+| `Sparkles` | 1 |  |
+| `Embers` | 2 |  |
+| `Smoke` | 3 |  |
+| `Leaves` | 4 |  |
+| `Droplets` | 5 |  |
 
 <a id="eventpriority"></a>
 ## EventPriority
@@ -9629,6 +9804,7 @@ The game's sound effects and music, and the mods' sounds.
 | `bool PlayEffectFile(ModContext ctx, string file, float pan = 0f)` | Plays a mod's sound file once (pan -1 left to 1 right), over the game's sound. False: no such file / format. |
 | `bool PlayEffectFile(ModContext ctx, string file, float pan, float volume)` | Plays a mod's sound file once at `volume` (0 .. 1; pan -1 left to 1 right). False: no such file / format. |
 | `SoundLoop PlayLoop(ModContext ctx, string file, float volume = 1f, float pan = 0f, bool once = false)` | Plays a mod's sound file on in a loop (.ogg, .mp3, .wav), fading in to `volume`, until its [SoundLoop.Stop](#soundloop) (or once to its end with `once`, its volume and pan still free to change: a bird's song moving across). Up to 24 at once among all the mods; null: no such file / format, or none left. |
+| `SoundLoop PlayLoopAt(string path, float volume = 1f, float pan = 0f, bool once = false)` | Plays a sound file anywhere (a full path) on in a loop, as [GameSound.PlayLoop](#gamesound) does a mod's; null: it cannot be played, or none is left. |
 | `void PlayMusic(MusicTrack track)` | Starts one of the game's music tracks, as the game itself does (a command: as the methods below). Any track, anywhere: the console holds one set of songs at a time (the overworld's, the rooms', the ending's), the track's own is loaded for it and the place's comes back with the next music the game starts. |
 | `void PlayMusicAfter(MusicTrack track)` | Starts a track by itself once the one heard now has ended: what follows a tune that is played once ([MusicTrack.Fanfare](#musictrack), [MusicTrack.BossBeaten](#musictrack)), also under a screen that keeps the sound of the paused game. Another music asked for meanwhile, by the game or a mod, or a state loaded: it does not come any more. |
 | `bool PlayMusicAt(string path, double? loopSeconds = null)` | Plays a music file anywhere (a full path: a game data's own music...), as [GameSound.PlayMusicFile](#gamesound) does a mod's: .ogg, .mp3, .wav or MSU-1 .pcm, looping from `loopSeconds`; false if it cannot be played. |
@@ -12791,6 +12967,52 @@ A place's name on the world map (the Place names effect): the middle of the name
 | `int X { get; init; }` | The name's middle, x (world pixels). |
 | `int Y { get; init; }` | The name's middle, y (world pixels). |
 
+<a id="mapprefabs"></a>
+## MapPrefabs
+
+```csharp
+public static class MapPrefabs
+```
+
+Original, tile-scale decorative map objects with ready-to-use effects. No game artwork is redistributed.
+
+**Properties**
+
+| | |
+|---|---|
+| `static IReadOnlyList<MapPrefabs.Entry> All { get; }` |  |
+
+**Methods**
+
+| | |
+|---|---|
+| `static MapPrefabs.Entry Find(string id)` |  |
+| `static ModImage Image(string id, int frame = 0)` | The picture of one ([Entry.Id](#mapprefabs-entry)), to draw yourself; most have two frames, 0 and 1. Null: there is no such object. |
+| `static EventPage Page(string id)` |  |
+| `static uint[] Pixels(string id, int frame = 0)` |  |
+
+<a id="mapprefabs-entry"></a>
+## MapPrefabs.Entry
+
+```csharp
+public sealed record Entry : IEquatable<MapPrefabs.Entry>
+```
+
+**Constructors**
+
+| | |
+|---|---|
+| `Entry(string Id, string Name, string Description, string Effects)` |  |
+
+**Properties**
+
+| | |
+|---|---|
+| `string Description { get; init; }` |  |
+| `string Effects { get; init; }` |  |
+| `string Id { get; init; }` |  |
+| `string Name { get; init; }` |  |
+
 <a id="mapstyle"></a>
 ## MapStyle
 
@@ -13863,6 +14085,7 @@ A picture for mods' sprites, cut into frames of the same size laid out left to r
 | `int FrameCount { get; }` | How many frames it holds. |
 | `int FrameHeight { get; }` | A frame's height, pixels. |
 | `int FrameWidth { get; }` | A frame's width, pixels. |
+| `bool HasSoftPixels { get; }` | Some of its pixels are half see-through (they show so only with a [PictureStyle](#picturestyle)). |
 | `int Height { get; }` | Its height, pixels. |
 | `int Width { get; }` | Its width, pixels. |
 
@@ -15107,7 +15330,7 @@ The overworld's map. An area is drawn from 16 x 16 pixel tiles (the game's map16
 |---|---|
 | `void AddSprite(AreaId area, int x, int y, SpriteId type)` | Puts one of the game's sprites (an overlord: (SpriteId)(0xF3 + n - 1)) at tile (x, y) of one of the game's areas (a large one's top left), loaded with the area's own as Link comes near, from the next time the area loads. Its graphics must be in the area's sprite set to look right. |
 | `int BaseTile(int x, int y)` | The tile at (x, y) of the area loaded now as its map gives it, before any mod's tile (-1: unknown, KeepBase not called before it loaded, or an area larger than 2 x 2 cells). |
-| `int GameAreaLook(AreaId area)` | Which of the game's tile sets an area draws with (its aux tile theme; the Dark World's areas also differ by their main one): two areas with the same show the same tiles alike. |
+| `int GameAreaLook(AreaId area)` | Which of the game's tile sets an area draws with (its aux tile theme; the Dark World's areas also differ by their main one): two areas with the same show the same tiles alike. The special areas (0x80+) are not in that table (the game loads theirs as Link goes in): each has its own, Zora's Domain one for its four screens. |
 | `int[,] GameAreaMap(AreaId area)` | A whole game area's map (its four screens for a large one: 64 x 64), as [OverworldMap.GameScreenMap](#overworldmap). |
 | `int[,] GameScreenMap(AreaId screen)` | The map16 tiles of one of the game's overworld screens (0-0x3F the Light World, 0x40-0x7F the Dark World, 0x80+ the special ones) as the game's map data holds them: 32 x 32 tiles (512 x 512 pixels), without the mods' tiles, without loading it (the game's memory is not touched). |
 | `int GetTile(int x, int y)` | The tile at (x, y) of the area loaded now, as the game sees it (mods' tiles included); 0-63, or up to the area's size for a mod's area larger than 2 x 2 cells. |
@@ -21502,6 +21725,7 @@ A sprite: every enemy, boss, person, pickup, prop, trap and projectile of the ga
 | `SpriteType MakerType { get; }` | The game's type of the one that made it, even when that one is gone since; null: none did. |
 | `int MaxHealth { get; }` | The most health it has had since it came: what its [Sprite.Health](#sprite) is a part of. 255 at most, as its health. |
 | `ModSpriteType ModType { get; }` | A mod's sprite type, null for the game's own. |
+| `Facing MovesTo { get; }` | The way it goes, by its speed; as it stands, the way it faces. |
 | `override string Name { get; }` | A name to show or to log ("Octorok", "Link", "Kakariko Village"). |
 | `bool NeverStaysDead { get; set; }` | It comes back every time (its death is never kept in the room). |
 | `bool NotAnEnemy { get; set; }` | It does not count as an enemy: a room's "beat every enemy" doors and chests open without it. |
@@ -21985,17 +22209,20 @@ The sprites' colors. A game sprite draws in the 8 sprite palettes (its type's, [
 |---|---|
 | `int Bgr555(int r, int g, int b)` | BGR555 (the Super Nintendo's colors) of an RGB color (0-255 each). |
 | `void Clear()` | Every sprite's own colors taken away. |
+| `void ClearHueSaturation(Sprite sprite)` | Restore this sprite's ungraded colors without removing its palette overrides. |
 | `int[] Colors(int row, int set)` | The 7 colors (1-7) of changing sprite palette `row` (0, 5 or 6) number `set` (as [SpritePalettes.OfRoomPalette](#spritepalettes) gives them), read as the game reads them (past its table, on into the next ones of the ROM); null past those. |
 | `int[] ColorsSet(SpriteId type, int palette = -1)` | The colors set for sprites of a type everywhere ([SpritePalettes.SetColors](#spritepalettes)): 1-15, BGR555, -1 where the palette's are kept. Null: none are set. |
 | `int[] ColorsSet(Sprite sprite, int palette = -1)` | The same of one sprite's own ([SpritePalettes.SetColors](#spritepalettes)); null: it has none. |
 | `int[] ColorsSet(Room room, SpriteId type, int palette = -1)` | The same set in a room ([SpritePalettes.SetRoomColors](#spritepalettes)); null: none are. |
 | `int[] ColorsSet(Area area, SpriteId type, int palette = -1)` | The same set in an overworld area ([SpritePalettes.SetAreaColors](#spritepalettes)); null: none are. |
+| `(double, double, double, double)? GradeOf(Sprite sprite)` | The color grade [SpritePalettes.SetHueSaturation](#spritepalettes) gave this sprite; null: none. |
 | `int Of(SpriteId type)` | The sprite palette (0-7) a game sprite type takes. |
 | `(int, int, int) OfAreaPalette(int palette, bool darkWorld)` | The three changing sprite palettes of an overworld area's sprite palette number (its byte of kOverworldSpritePalettes; -1: the area keeps the one shown before) in a world. |
 | `(int, int, int) OfRoomPalette(int palette)` | The three changing sprite palettes (palette 0's, 5's, 6's left half) of a room palette (header byte 1). |
 | `void SetAreaColors(Area area, SpriteId type, int palette, IReadOnlyList<int> colors)` | The same in an overworld area. |
 | `void SetColors(SpriteId type, int palette, IReadOnlyList<int> colors)` | Sprites of type `type` drawing in sprite palette `palette` (0-7; -1: their type's) in colors of their own everywhere (null: the palette's). |
 | `void SetColors(Sprite sprite, int palette, IReadOnlyList<int> colors)` | One sprite (while it lives) drawing in sprite palette `palette` (-1: its type's) in colors of its own (null: the palette's). |
+| `void SetHueSaturation(Sprite sprite, double hue, double saturation, double contrast = 0, double light = 0)` | Apply an absolute, non-accumulating color grade to a living native sprite, in every palette it draws in. Hue is degrees; saturation, contrast and light are relative percentages. The grade follows the sprite's own graphics bank and current palette overrides, not the rest of the scene. Zeroes remove the grade. Full-color custom images are not palette-indexed; they need their own image tint. |
 | `void SetRoomColors(Room room, SpriteId type, int palette, IReadOnlyList<int> colors)` | In room `room`, sprites of type `type` drawing in sprite palette `palette` (-1: their type's) in colors of their own. |
 
 <a id="spritepictures"></a>
@@ -22021,6 +22248,7 @@ Made the first time a frame is asked, between two game frames (a Frame event, a 
 |---|---|
 | `AreaId? Area { get; }` | The overworld area whose graphics and colors the pictures have: one where the game puts this sprite (the one asked with [SpritePictures.In](#spritepictures)); null when it lives only indoors ([SpritePictures.Room](#spritepictures)) or nowhere the game places it (spawned by another sprite: no pictures). |
 | `bool Exists { get; }` | The game has pictures of it (it lives in an area or a room). |
+| `bool HasMotion { get; }` | It moves in the game, so that [SpritePictures.MotionAt](#spritepictures) has pictures to give. |
 | `SpriteId Id { get; }` | The sprite. |
 | `RoomId? Room { get; }` | The room whose graphics and colors the pictures have, for a sprite the game puts in no overworld area (a Keese: a cave's); null otherwise. |
 
@@ -22032,7 +22260,11 @@ Made the first time a frame is asked, between two game frames (a Frame event, a 
 | `SpriteFrame[] Frames(int from, int to, int direction = 0, int behavior = -1)` | Frames `from` to `to` (the game's sprite_graphics), each as [SpritePictures.Frame](#spritepictures). |
 | `IActorAnimation Hold(int graphics, int direction = 0, int frames = 30, bool loop = false)` | One of its pictures (the game's sprite_graphics and direction) held for that many frames, to show on an actor of yours; null when there is none. |
 | `SpritePictures In(AreaId area)` | The same sprite as it looks in `area` (that area's graphics and colors: the game loads other ones in the Dark World...). The sprite's own area when it lives in several. |
+| `SpriteFrame MotionAt(int ticks)` | The picture the game shows at that frame of the way it moves this sprite ([SpritePictures.Play](#spritepictures)), to draw yourself; null: none at that frame. |
 | `IActorAnimation Play(bool loop = false)` | The way the game moves this sprite, picture after picture, to show on an actor of yours; null when the game has none to show. |
+| `SpriteFrame Seen(int graphics, int direction)` | The picture the game showed as it moved this sprite, with these sprite_graphics and direction; null: it did not show that one. |
+| `IActorAnimation Walk(Facing facing, bool loop = false)` | Its walk the way `facing`, to show on an actor of yours; the way the game moves it where it has no walk, null when there is nothing to show. |
+| `SpriteFrame WalkAt(Facing facing, int ticks)` | The picture of its walk at that frame (each stays 8 frames), to draw yourself. An enemy that hides or has no walk of its own gives the picture it is known by; null when it has none. |
 | `List<SpriteFrame> Walking(Facing facing)` | Its pictures facing a way as it walks (the events' people): the pictures the game showed while it moved that way (Shown), else those of its sprite_D most seen moving that way, else its first. |
 
 <a id="spritesets"></a>
@@ -22265,11 +22497,14 @@ A sprite of one's own made from one of the game's types (the GD Editor's Duplica
 | | |
 |---|---|
 | `SpriteId Base { get; }` | The game's type it is made from (its code, its pictures). |
+| `SpriteId? BehaviorType { get; set; }` | Optional native AI donor. Every ordinary enemy appearance may use a supported standalone enemy's initialized behavior. The variant retains its appearance, placement identity and stats. |
 | `IReadOnlyList<int> Colors { get; set; }` | Its 15 colours of its palette, BGR555 (null: its type's). |
 | `EnemyCombatSettings Combat { get; set; }` | Default attacks and tactics. Null inherits the base enemy's database default. |
 | `int? ContactDamage { get; set; }` | The damage it does by touching Link (0-15, the game's classes; null: its type's). |
 | `int? Health { get; set; }` | Its hit points (null: its type's). |
 | `ILook Look { get; set; }` | Its look of its own (null: the game's pictures). |
+| `EntityMaterial Material { get; set; }` |  |
+| `SpriteId NativeType { get; }` | The native type instantiated for this variant. Unsupported or missing donors use Base. |
 | `int? PrizePack { get; set; }` | Its prize pack (0-7; null: its type's). |
 | `double? Scale { get; set; }` | Its size: 1.00 the game's, 0.25 to 4 (its picture and its hit box, as [Actor.Scale](#actor); null: its type's). |
 | `int? Speed { get; set; }` | Its speed in percent of the native movement (100 the same, 200 twice; null: its type's). |
@@ -22279,16 +22514,20 @@ A sprite of one's own made from one of the game's types (the GD Editor's Duplica
 
 | | |
 |---|---|
-| `void GiveTo(Sprite actor)` | A sprite of its base type already on the map becomes this variant. |
+| `void GiveTo(Sprite actor)` | Apply to a sprite already initialized as NativeType; never change a living sprite's native memory layout. |
 | `void PlaceInArea(AreaId area, int x, int y)` | The game sprite of its base type at tile (x, y) of an area (16-pixel tiles from its top left) is this variant. |
 | `void PlaceInRoom(RoomId room, int x, int y)` | The game sprite of its base type at tile (x, y) of a room (16-pixel tiles, 0-31) is this variant. |
 | `void Register(int number)` | Gives it the number the event commands know it by ([SpriteVariant.Find](#spritevariant)). |
+| `Sprite Spawn(int x, int y, Action<Sprite> onReady = null)` | Spawn with the correct native preparation and then apply this variant's own data. |
+| `static bool CanBorrowBehavior(SpriteId appearance, SpriteId behavior)` |  |
 | `static void ClearAll()` | Every place of every variant the game's again, and no variant has a number any more. |
 | `static void ClearAreaPlace(AreaId area, int x, int y)` | The sprite at tile (x, y) of an area the game's again. |
 | `static void ClearNumbers()` | No variant has a number any more. |
 | `static void ClearRoomPlace(RoomId room, int x, int y)` | The sprite at tile (x, y) of a room the game's again. |
 | `static SpriteVariant Find(int number)` | The variant of that number; null: none. |
 | `static SpriteVariant Of(Sprite actor)` | The variant a sprite of the map is; null: none. |
+| `static bool SupportsBehaviorAppearance(SpriteId type)` | Appearance is independent of behavior. Bosses, NPCs, traps and projectiles outside the enemy catalog are not remapped through this facility. |
+| `static bool SupportsBorrowedBehavior(SpriteId type)` | Standalone enemies whose native setup does not depend on a boss room or multipart actor. |
 
 <a id="squad"></a>
 ## Squad
@@ -24986,6 +25225,7 @@ A stroke as it goes on ([ModWeapon.Swing](#modweapon)).
 |---|---|
 | `void DrawReady()` | Draws the weapon as it would be without a [WeaponStroke.Draw](#weaponstroke). |
 | `void End()` | Ends it with this frame. |
+| `void GoOn()` | The weapon's next stroke follows this one, as if the player pressed the button again. |
 
 <a id="weatherchangedargs"></a>
 ## WeatherChangedArgs

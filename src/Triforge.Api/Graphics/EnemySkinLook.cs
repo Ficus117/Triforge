@@ -32,15 +32,10 @@ internal sealed class EnemySkinLook : ILook
     public void Draw(Actor actor, int priority)
     {
         if (actor is not Sprite s) return;
-        var direction = WalkFacing(s);
+        var direction = s.MovesTo;
         if (!DrawStep(s, priority, direction, s.VelocityX == 0 && s.VelocityY == 0 ? 0 : Game.Memory.frame_counter))
             Game.Graphics.DrawGamePicture();
     }
-
-    internal static Facing WalkFacing(Sprite s) =>
-        s.VelocityX == 0 && s.VelocityY == 0 ? s.Facing
-        : Math.Abs(s.VelocityX) >= Math.Abs(s.VelocityY) ? (s.VelocityX < 0 ? Facing.Left : Facing.Right)
-        : s.VelocityY < 0 ? Facing.Up : Facing.Down;
 
     internal SpriteFrame StepFrame(Facing facing, int ticks) => _walking.TryGetValue(facing,out var frames) && frames.Count>0
         ? frames[(ticks/8)%frames.Count] : null;

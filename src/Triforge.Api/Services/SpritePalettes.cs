@@ -60,7 +60,8 @@ public sealed partial class SpritePalettes
     /// <summary>Restore this sprite's ungraded colors without removing its palette overrides.</summary>
     public void ClearHueSaturation(Sprite sprite) => SetHueSaturation(sprite,0,0);
 
-    internal (double Hue,double Saturation,double Contrast,double Light)? GradeOf(Sprite sprite) =>
+    /// <summary>The color grade <see cref="SetHueSaturation"/> gave this sprite; null: none.</summary>
+    public (double Hue,double Saturation,double Contrast,double Light)? GradeOf(Sprite sprite) =>
         _grades.TryGetValue(sprite,out var grade) ? (grade.Hue,grade.Saturation,grade.Contrast,grade.Light) : null;
 
     private ushort[][] WithGrade(int k, ushort[][] own)

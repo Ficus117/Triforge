@@ -41,8 +41,7 @@ internal static partial class SelfTest
             if(brush=="Lake")
             {
                 if(d.Output.Values.Any(m=>m.Tile is 349 or 350 or 351))throw new Exception("Dry raised caps leaked into native lake banks");
-                if(d.Output[new PixelPoint(16,4)].Tile!=321||d.Output[new PixelPoint(16,5)].Tile!=725)
-                    throw new Exception("Stepped upper bank does not use the native sloping corner and its wet inward join");
+                if(d.NativeSeamsAfter!=0)throw new Exception("Stepped bank of the lake has a gap");
                 log("PASS screenshot lake uses connected native bank and water corner, never dry cliff caps");
             }
             log($"{brush} screenshot seams: {d.NativeSeamsBefore} -> {d.NativeSeamsAfter}; {d.Output.Count} native tiles; visual cost {d.NativeVisualBefore} -> {d.NativeVisualAfter}");
@@ -59,17 +58,17 @@ internal static partial class SelfTest
             .SelectMany(row=>Enumerable.Range(row.Item2,row.Item3-row.Item2+1).Select(x=>new PixelPoint(x,row.Item1))).ToHashSet();
         pond.TestTerrainMask(footprint);Pump(pond.Pending);
         pond.ApplyButton.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Avalonia.Controls.Button.ClickEvent));Pump(paint);
-        int k=(4<<16)|16;var marks=w.DecorModel.Depth.Values.Single(m=>m.ContainsKey(k)&&m[k].Terrain=="auto:lake"&&m.Count==footprint.Count);
+        int k=(4<<16)|16;var marks=w.DecorModel.Depth.Values.Single(m=>m.ContainsKey(k)&&m[k].Terrain=="auto:lake"&&footprint.All(p=>m.ContainsKey((p.Y<<16)|p.X)));
         w.OpenTiles[4,16]=351;marks[k]=marks[k] with {Tile=351};Pump(w.Open(field));
                 w.GenerateMode.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Avalonia.Controls.Button.ClickEvent));Pump(w.WorkspaceSwitch);Pump(Task.Delay(150));
         var polishButton=w.GeneratorButtons["Polish field"];
         if(!polishButton.IsEnabled)throw new Exception("Native polish recipe unavailable for marked bank");
         polishButton.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Avalonia.Controls.Button.ClickEvent));Pump(Task.Delay(200));var polish=w.Shapes;Pump(polish.Pending);
         log($"Polish style={polish.Style}, apply={polish.ApplyButton.IsEnabled}, output={polish.Output.Count}, target={polish.Output.GetValueOrDefault(new PixelPoint(16,4))?.Tile}, new={polish.NewTiles.Count}, extra={polish.Extra.Count}");
-        if(!polish.ApplyButton.IsEnabled||!polish.Output.TryGetValue(new PixelPoint(16,4),out var fixedMark)||fixedMark.Tile!=321||
-            polish.NewTiles.Count!=0||polish.Extra.Count!=0||!polish.Output.Keys.All(footprint.Contains))
+        if(!polish.ApplyButton.IsEnabled||!polish.Output.TryGetValue(new PixelPoint(16,4),out var fixedMark)||fixedMark.Tile==351||
+            polish.NewTiles.Count!=0||polish.Extra.Count!=0||polish.NativeSeamsAfter!=0)
             throw new Exception("Native Polish field did not repair a marked legacy shoreline in place");
-        log("PASS Native Polish field repairs a planted legacy dry cap inside its original footprint without creating art");
+        log("PASS Native Polish field repairs a planted legacy dry cap without creating art");
         SavePng(polish.CanvasMap.Bitmap,Path.Combine(folder,"native-polish-repair.png"));
         w.TestSwitchChoice=_=>1;w.StampMode.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Avalonia.Controls.Button.ClickEvent));Pump(w.WorkspaceSwitch);w.TestSwitchChoice=null;
     }

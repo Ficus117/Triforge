@@ -122,7 +122,7 @@ public sealed partial class MainWindow
         private readonly record struct NativeChoice(int Tile,int Rank,bool Approximate);
         private bool _nativeApproxUsed;
         private int[] _nativeLocalIds;
-        private bool NativeWaterAvailable=>_w.LakeAvailable && _water.Contains(717);
+        private bool NativeWaterAvailable=>_w.LakeAvailable && Has(717);
 
         private Control NativeFieldControls()
         {
@@ -181,7 +181,7 @@ public sealed partial class MainWindow
                 if(shape.Count==0)return;
                 // Keep existing features out of the generator's new footprint and leave each pass transactional.
                 var before=new Dictionary<PixelPoint,DecorBook.Mark>(Output);
-                try{PlanTerrain(nativeTag:tag,nativeMask:shape);free.ExceptWith(shape);}
+                try{PlanTerrain(nativeTag:tag,nativeMask:shape);free.ExceptWith(shape);free.ExceptWith(Output.Where(o=>o.Value.Terrain!=null).Select(o=>o.Key));}
                 catch(InvalidOperationException){Output.Clear();foreach(var (k,m) in before)Output[k]=m;warnings.Add(tag[5..]+": no matching native corner in this layout");}
             }
             int profile=NativeLandscape.SelectedIndex;
@@ -205,11 +205,6 @@ public sealed partial class MainWindow
                 var cliffs=Patches(free,profile is 1 or 7?.46:.23,15,scale*1.1,.16,7,cleanupOverride:35);
                 Layer("auto:cliff",NativeFootprint(cliffs,free));
             }
-            if(NativePaths.IsChecked==true)
-            {
-                var paths=NativeTrails(free,1+2*Math.Max(0,NativeTrailWidth.SelectedIndex));
-                Layer("auto:path",paths);
-            }
             var occupied = new HashSet<PixelPoint>();
             void Scatter(List<int[,]> stamps,int probability,string tag,int salt,bool forceOne=false)
             {
@@ -217,9 +212,15 @@ public sealed partial class MainWindow
                 foreach(var p in free.OrderBy(p=>Noise(p.X,p.Y,salt)))
                 {
                     if((!forceOne || placed>0) && Noise(p.X,p.Y,salt+1)>=probability)continue;
-                    var stamp=stamps[Noise(p.X,p.Y,salt+2)%stamps.Count];
-                    var cells=(from y in Enumerable.Range(0,stamp.GetLength(0)) from x in Enumerable.Range(0,stamp.GetLength(1)) select new PixelPoint(p.X+x,p.Y+y)).ToArray();
-                    if(cells.Any(q=>!free.Contains(q)||occupied.Contains(q)))continue;
+                    int first=Noise(p.X,p.Y,salt+2);int[,] stamp=null;PixelPoint[] cells=null;
+                    // (the one that must be there: whichever of them fits)
+                    for(int i=0;i<(forceOne&&placed==0?stamps.Count:1);i++)
+                    {
+                        var s=stamps[(first+i)%stamps.Count];
+                        cells=(from y in Enumerable.Range(0,s.GetLength(0)) from x in Enumerable.Range(0,s.GetLength(1)) select new PixelPoint(p.X+x,p.Y+y)).ToArray();
+                        if(cells.All(q=>free.Contains(q)&&!occupied.Contains(q))){stamp=s;break;}
+                    }
+                    if(stamp==null)continue;
                     placed++;string key=$"native:{salt}:{_seed}:{p.X}:{p.Y}";
                     foreach(var q in cells)
                     {
@@ -228,12 +229,21 @@ public sealed partial class MainWindow
                     }
                 }
             }
+            var houses=new List<int[,]>();
             if(NativeBuildings.IsChecked==true)
             {
-                var houses=_objects.Where(k=>k.Key.StartsWith("Buildings & doors")).Select(k=>k.Value).Where(_w.AllowedBrush).Where(a=>a.Length>=9).ToList();
+                houses=_objects.Where(k=>k.Key.StartsWith("Buildings & doors")).Select(k=>k.Value).Where(_w.AllowedBrush).Where(a=>a.Length>=9).ToList();
                 if(houses.Count==0)warnings.Add("buildings: no whole native building available in this look");
-                Scatter(houses,Math.Min(240,(int)_density.Value*4),"native:building",211,true);
+                // (one house first: the paths can take the last place that is large enough)
+                Scatter(houses,0,"native:building",211,true);
+                free.ExceptWith(occupied);
             }
+            if(NativePaths.IsChecked==true)
+            {
+                var paths=NativeTrails(free,1+2*Math.Max(0,NativeTrailWidth.SelectedIndex));
+                Layer("auto:path",paths);
+            }
+            Scatter(houses,Math.Min(240,(int)_density.Value*4),"native:building",211);
             if(NativeVegetation.IsChecked==true)
             {
                 if(profile==6)

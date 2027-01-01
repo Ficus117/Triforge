@@ -16,7 +16,7 @@ internal static partial class SelfTest
         var count=w.TilesModel.Count;var types=w.TilesModel.Snapshot().Types;
         var nativeButton=w.GetVisualDescendants().OfType<ToggleButton>().Single(b=>b.Name=="NativePlusStyle");nativeButton.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));Pump(w.StyleChangeAction);Check(w.VanillaOnly&&w.NativeComposite&&nativeButton.IsChecked==true,"Native+ authoring mode distinct from strict Vanilla and accessible in the toolbar");
         int lastId=0;
-        foreach(var brush in new[]{"Lake","Cliff"})
+        foreach(var brush in new[]{"Lake","Cliff","Dirt path"})
         {
             lastId=w.MakeField("Native+ "+brush,0,40,26,44);
             var field=Find(w.Maps,MapKind.Field,lastId);w.Select(field);Pump(w.Open(field));w.SetLayer(EditLayer.Lower);
@@ -27,6 +27,13 @@ internal static partial class SelfTest
             var footprint=example.SelectMany(row=>Enumerable.Range(row.Item2,row.Item3-row.Item2+1).Select(x=>new PixelPoint(x,row.Item1))).ToHashSet();
             var oldCount=w.TilesModel.Count;
             d.TestTerrainMask(footprint);Pump(d.Pending);
+            if(brush!="Dirt path")
+            {
+                // Lakes and cliffs are shaped to the banks the game has: they close without a new tile.
+                Check(d.ApplyButton.IsEnabled&&d.NewTiles.Count==0&&d.Extra.Count==0&&d.NativeSeamsAfter==0&&footprint.All(p=>d.Output.ContainsKey(p)),"Native+ "+brush+" closes with the game's own banks");
+                SavePng(d.CanvasMap.Bitmap,Path.Combine(folder,brush+"-native-plus.png"));
+                d.Close();Pump(act);continue;
+            }
             Check(d.ApplyButton.IsEnabled&&d.NewTiles.Count>0&&d.Extra.Count==0&&d.Canopy.Count==0,"Native+ "+brush+" fills missing map16 combinations with original 8x8 squares only");
             Check(w.TilesModel.Count==oldCount&&d.Output.Keys.All(footprint.Contains),"Preview preserves map footprint and allocates nothing before Apply");
             var recipes=d.NewTiles.Select(t=>t.ToArray()).ToArray();
@@ -43,7 +50,7 @@ internal static partial class SelfTest
         var cornerField=w.MakeField("Native+ corner matrix",0,48,48,44);
         var corners=Find(w.Maps,MapKind.Field,cornerField);w.Select(corners);Pump(w.Open(corners));w.SetLayer(EditLayer.Lower);
         var neighbors=new[]{new PixelPoint(-1,-1),new(0,-1),new(1,-1),new(-1,0),new(1,0),new(-1,1),new(0,1),new(1,1)};
-        foreach(var brush in new[]{"Lake","Cliff","Dirt path"})
+        foreach(var brush in new[]{"Dirt path"})
         {
             var act=w.ShapePaint(brush);Pump(Task.Delay(150));var d=w.Shapes;Pump(d.Pending);
             for(int page=0;page<4;page++)
@@ -86,7 +93,7 @@ internal static partial class SelfTest
         oldPond.TestTerrainMask(mask);Pump(oldPond.Pending);oldPond.ApplyButton.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));Pump(oldPaint);
         w.SetAuthoringStyle(true,true);w.GenerateMode.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));Pump(w.WorkspaceSwitch);
         w.GeneratorButtons["Polish field"].RaiseEvent(new RoutedEventArgs(Button.ClickEvent));Pump(Task.Delay(150));var polish=w.Shapes;Pump(polish.Pending);
-        Check(polish.ApplyButton.IsEnabled&&polish.Extra.Count==0&&polish.Output.Keys.All(mask.Contains),"Native+ Polish replaces the old native contour without expanding the footprint");
+        Check(polish.Extra.Count==0&&polish.NewTiles.Count==0&&polish.NativeSeamsAfter==0,"Native+ Polish keeps a pond of whole native banks closed");
         SavePng(polish.CanvasMap.Bitmap,Path.Combine(folder,"native-plus-polish.png"));
         w.TestSwitchChoice=_=>1;w.StampMode.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));Pump(w.WorkspaceSwitch);w.TestSwitchChoice=null;
         var genId=w.MakeField("Native+ generator",0,48,32,44);var genField=Find(w.Maps,MapKind.Field,genId);w.Select(genField);Pump(w.Open(genField));w.SetLayer(EditLayer.Lower);

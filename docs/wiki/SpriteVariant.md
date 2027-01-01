@@ -20,11 +20,14 @@ A sprite of one's own made from one of the game's types (the GD Editor's Duplica
 | Member | What it does |
 |---|---|
 | `SpriteId Base { get; }` | The game's type it is made from (its code, its pictures). |
+| `SpriteId? BehaviorType { get; set; }` | Optional native AI donor. Every ordinary enemy appearance may use a supported standalone enemy's initialized behavior. The variant retains its appearance, placement identity and stats. |
 | `IReadOnlyList<int> Colors { get; set; }` | Its 15 colours of its palette, BGR555 (null: its type's). |
 | `EnemyCombatSettings Combat { get; set; }` | Default attacks and tactics. Null inherits the base enemy's database default. |
 | `int? ContactDamage { get; set; }` | The damage it does by touching Link (0-15, the game's classes; null: its type's). |
 | `int? Health { get; set; }` | Its hit points (null: its type's). |
 | `ILook Look { get; set; }` | Its look of its own (null: the game's pictures). |
+| `EntityMaterial Material { get; set; }` |  |
+| `SpriteId NativeType { get; }` | The native type instantiated for this variant. Unsupported or missing donors use Base. |
 | `int? PrizePack { get; set; }` | Its prize pack (0-7; null: its type's). |
 | `double? Scale { get; set; }` | Its size: 1.00 the game's, 0.25 to 4 (its picture and its hit box, as [Actor.Scale](Actor); null: its type's). |
 | `int? Speed { get; set; }` | Its speed in percent of the native movement (100 the same, 200 twice; null: its type's). |
@@ -34,19 +37,19 @@ A sprite of one's own made from one of the game's types (the GD Editor's Duplica
 
 | Member | What it does |
 |---|---|
-| `void GiveTo(Sprite actor)` | A sprite of its base type already on the map becomes this variant. |
+| `void GiveTo(Sprite actor)` | Apply to a sprite already initialized as NativeType; never change a living sprite's native memory layout. |
 | `void PlaceInArea(AreaId area, int x, int y)` | The game sprite of its base type at tile (x, y) of an area (16-pixel tiles from its top left) is this variant. |
 | `void PlaceInRoom(RoomId room, int x, int y)` | The game sprite of its base type at tile (x, y) of a room (16-pixel tiles, 0-31) is this variant. |
 | `void Register(int number)` | Gives it the number the event commands know it by ([SpriteVariant.Find](SpriteVariant)). |
+| `Sprite Spawn(int x, int y, Action<Sprite> onReady = null)` | Spawn with the correct native preparation and then apply this variant's own data. |
+| `static bool CanBorrowBehavior(SpriteId appearance, SpriteId behavior)` |  |
 | `static void ClearAll()` | Every place of every variant the game's again, and no variant has a number any more. |
 | `static void ClearAreaPlace(AreaId area, int x, int y)` | The sprite at tile (x, y) of an area the game's again. |
 | `static void ClearNumbers()` | No variant has a number any more. |
 | `static void ClearRoomPlace(RoomId room, int x, int y)` | The sprite at tile (x, y) of a room the game's again. |
 | `static SpriteVariant Find(int number)` | The variant of that number; null: none. |
 | `static SpriteVariant Of(Sprite actor)` | The variant a sprite of the map is; null: none. |
+| `static bool SupportsBehaviorAppearance(SpriteId type)` | Appearance is independent of behavior. Bosses, NPCs, traps and projectiles outside the enemy catalog are not remapped through this facility. |
+| `static bool SupportsBorrowedBehavior(SpriteId type)` | Standalone enemies whose native setup does not depend on a boss room or multipart actor. |
 
-**Types used here:** [AreaId](AreaId), [EnemyCombatSettings](EnemyCombatSettings), [ILook](ILook), [RoomId](RoomId), [Sprite](Sprite), [SpriteId](SpriteId), [Trait](Trait)
-
-### Borrow native behavior
-
-Set `BehaviorType` to a supported standalone enemy (for example, a Green Sword Soldier variant with Stalfos behavior). `Base` remains its placement and appearance type; `NativeType` is the type prepared and updated by the engine. Use `variant.Spawn(x, y)` for scripted spawning. `GiveTo` only applies to an actor already of the correct native type. Donor collisions, weapon reactions and special abilities are retained; variant stats, look, palette and authored attacks remain independent. Native behavior can be combined with traits and non-owning attack plans. All ordinary enemy appearances are eligible. Native donors are limited to supported standalone enemies; bosses and linked or special-purpose native routines are excluded.
+**Types used here:** [AreaId](AreaId), [EnemyCombatSettings](EnemyCombatSettings), [EntityMaterial](EntityMaterial), [ILook](ILook), [RoomId](RoomId), [Sprite](Sprite), [SpriteId](SpriteId), [Trait](Trait)
