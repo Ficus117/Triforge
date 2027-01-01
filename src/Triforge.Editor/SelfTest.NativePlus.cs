@@ -37,6 +37,38 @@ internal static partial class SelfTest
             Check(recipes.Select((q,i)=>Enumerable.Range(0,4).All(j=>w.TilesModel.Square(oldCount+i,j)==q[j])).All(x=>x),"Committed native combinations preserve exact original graphics words");
             Check(w.OpenTiles.Cast<int>().Any(t=>t>=oldCount&&t<w.TilesModel.Count),"The map references the new combinations");
         }
+        // Isolate every possible 8-neighbor mask into independent 3x3
+        // fixtures. Test the real brush preview, not only the word selector.
+        // Four pages avoid exhausting the small shared map16 table in one draft.
+        var cornerField=w.MakeField("Native+ corner matrix",0,48,48,44);
+        var corners=Find(w.Maps,MapKind.Field,cornerField);w.Select(corners);Pump(w.Open(corners));w.SetLayer(EditLayer.Lower);
+        var neighbors=new[]{new PixelPoint(-1,-1),new(0,-1),new(1,-1),new(-1,0),new(1,0),new(-1,1),new(0,1),new(1,1)};
+        foreach(var brush in new[]{"Lake","Cliff","Dirt path"})
+        {
+            var act=w.ShapePaint(brush);Pump(Task.Delay(150));var d=w.Shapes;Pump(d.Pending);
+            for(int page=0;page<4;page++)
+            {
+                var matrixMask=new HashSet<PixelPoint>();var centers=new List<PixelPoint>();
+                for(int i=0;i<64;i++)
+                {
+                    int bits=page*64+i;var p=new PixelPoint(4+i%8*5,4+i/8*5);
+                    centers.Add(p);matrixMask.Add(p);
+                    for(int j=0;j<8;j++)if((bits&(1<<j))!=0)matrixMask.Add(p+neighbors[j]);
+                }
+                d.TestTerrainMask(matrixMask);Pump(d.Pending);
+                Check(d.ApplyButton.IsEnabled&&d.Extra.Count==0&&matrixMask.All(d.Output.ContainsKey),
+                    $"{brush}: all painted squares retained for neighborhood masks {page*64}-{page*64+63}");
+                Check(centers.All(p=>d.Output[p].Tile>=0&&d.Output[p].Tile<w.TilesModel.Count+d.NewTiles.Count),
+                    $"{brush}: every center has an assigned valid native/composite tile");
+                Check(d.NewTiles.All(t=>t.Length==4),$"{brush}: no new bitmap artwork in corner matrix");
+                ushort Word(int tile,int q)=>tile<w.TilesModel.Count?w.TilesModel.Square(tile,q):d.NewTiles[tile-w.TilesModel.Count][q];
+                Check(centers.Select((p,i)=>(p,i)).Where(c=>page*64+c.i!=255).All(c=>Enumerable.Range(0,4).Any(q=>(Word(d.Output[c.p].Tile,q)&511)!=0xaa)),
+                    $"{brush}: no contour center disappears into an all-grass tile");
+                SavePng(d.CanvasMap.Bitmap,Path.Combine(folder,$"corner-matrix-{brush}-{page}.png"));
+            }
+            d.Close();Pump(act);
+        }
+        w.Select(Find(w.Maps,MapKind.Field,lastId));Pump(w.Open(Find(w.Maps,MapKind.Field,lastId)));
         Check(w.Save(),"Save Native+ map and recipes");
         var saved=(int[,])w.OpenTiles.Clone();int made=w.TilesModel.Count;
         var reload=new MainWindow(new GameDataChoice("Native plus test","",assets)){Width=1400,Height=860};reload.Show();Pump(reload.Ready);
