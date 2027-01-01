@@ -75,7 +75,10 @@ public sealed partial class MainWindow
         if (!_compactPalette || string.IsNullOrWhiteSpace(_search.Text))
         {
             header.Children.Add(create);
-            header.Children.Add(QuickEventBar());
+            // Browsing actual placeables is primary in this workflow. In a short
+            // scrolling dock get every category in view before template shortcuts.
+            if(_compactPalette){header.Children.Add(QuickPlacementBar());header.Children.Add(QuickEventBar());}
+            else{header.Children.Add(QuickEventBar());header.Children.Add(QuickPlacementBar());}
         }
         header.Children.Add(_eventPlacementNotice);
         header.Children.Add(tabs);

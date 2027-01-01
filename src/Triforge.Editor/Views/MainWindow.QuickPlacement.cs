@@ -42,6 +42,13 @@ public sealed partial class MainWindow
 
     private Control QuickPlacementBar()
     {
+        // Reuse the same controls when the dock rebuilds after a search, map
+        // change, or switching between its pinned and scrolling header.
+        if(_quickPlacementHost!=null)
+        {
+            if(_quickPlacementHost.Parent is Panel old)old.Children.Remove(_quickPlacementHost);
+            UpdateQuickPlacementBar();return _quickPlacementHost;
+        }
         var row = new WrapPanel { ItemSpacing=3, LineSpacing=3, VerticalAlignment=VerticalAlignment.Center };
         foreach (var (category, label, fallback) in new[] {
             ("Enemies","Enemies",Ui.Star), ("People","People",Ui.Talk),
@@ -62,7 +69,8 @@ public sealed partial class MainWindow
         _repeatPlaceButton.Click += (_,_) => { _repeatPlacement = _repeatPlaceButton.IsChecked == true; UpdateHint(); };
         ToolTip.SetTip(_repeatPlaceButton,"Off: place one sprite, event or prop, then return to Select. On: continue placing copies until you press S or Esc. Tile and room-piece Stamp brushes always repeat.");
         row.Children.Add(_repeatPlaceButton);
-        _quickPlacementHost=new Border { Background=Ui.Island2, CornerRadius=new CornerRadius(5), Padding=new Thickness(3), Child=row };
+        _quickPlacementHost=new Border { Name="EventPlacementLibrary", Background=Ui.Island2, CornerRadius=new CornerRadius(5), Padding=new Thickness(5), ClipToBounds=true,
+            Child=new StackPanel{Spacing=4,Children={new TextBlock{Text="Browse placeables",FontWeight=FontWeight.SemiBold,FontSize=12,Foreground=Ui.Muted},row}} };
         UpdateQuickPlacementBar();
         return _quickPlacementHost;
     }

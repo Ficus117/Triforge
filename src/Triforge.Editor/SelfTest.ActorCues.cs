@@ -56,7 +56,7 @@ internal static partial class SelfTest
             Check(MainWindow.CommonRecipes.Length>=8&&MainWindow.CommonRecipes.All(r=>r.Make().Count>0&&r.Make().All(c=>EventCommands.Kind(c.Op)!=null)),"common-event recipe library creates valid native commands");
             w.SetLayer(EditLayer.Lower);Settle();
             Check(!w.GetVisualDescendants().OfType<Button>().Any(b=>b.Name=="MapPrefabs"),"Standalone decorative Prefabs button removed from map toolbar");
-            Check(!FindControl<Button>(w,"QuickSpawnPlace").IsEffectivelyVisible,"Event effects stay out of the Stamp workflow");
+            Check(!w.GetVisualDescendants().OfType<Button>().Any(b=>b.Name=="QuickSpawnPlace"&&b.IsEffectivelyVisible),"Event effects stay out of the Stamp workflow");
             w.EventMode.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));Pump(w.WorkspaceSwitch);Settle();
             var placeButton=FindControl<Button>(w,"QuickSpawnPlace");
             Check(placeButton.IsEffectivelyVisible&&placeButton.IsEnabled,"Place Events exposes the existing placement palette");

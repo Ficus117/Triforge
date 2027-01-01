@@ -71,7 +71,7 @@ public sealed partial class MainWindow
                     if(Position>baseline){skip.Content="Finish";return "Placed! Select is active unless Repeat is enabled. Click the object to inspect it, or Ctrl+Z to undo.";}
                     if(_placing!=null)return "3 / 3   Click an empty tile once. The sprite returns to Select unless Repeat is on.";
                     if(PlacementPaletteWindow!=null)return "2 / 3   Search the thumbnail grid and choose a valid sprite.";
-                    return sawPicker?"Choose another thumbnail, or click Enemies to reopen the palette.":"1 / 3   Click Enemies or People on the sprite toolbar, or right-click and choose Place here / spawn.";
+                    return sawPicker?"Choose another thumbnail, or click Enemies to reopen the palette.":"1 / 3   Click Enemies or People under Browse placeables in the Events & Maps dock, or right-click and choose Place here / spawn.";
                 }
                 if (EventsOn||!CanPaint||InRoomObjects)return "Use F5 on an editable outdoor map for this practice.";
                 if(Position>baseline){skip.Content="Finish";return "Applied one edit. Ctrl+Z undoes this stroke, Ctrl+Y restores it.";}
