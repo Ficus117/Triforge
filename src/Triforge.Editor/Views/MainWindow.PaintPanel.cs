@@ -219,7 +219,7 @@ public sealed partial class MainWindow
         private readonly Dictionary<string,Action<bool>> _tints=new();
         internal readonly CheckBox _instant=new(){Content="Paint immediately",IsChecked=true};
         internal readonly Dictionary<string,ToggleButton> _quick=new();
-        internal bool NeedsReview => RoomCanvas ? RoomDirty || Drawing : Drawing || Output.Count>0 || HomeLots.Count>0;
+        internal bool NeedsReview => RoomCanvas ? RoomDirty || Drawing : Drawing || Output.Count>0 || HomeLots.Count>0 || HasDraft && !Pending.IsCompleted;
         internal bool Instant=>!RoomCanvas && _instant.IsVisible && _instant.IsChecked==true && !Refining;
         internal string MapHint=>RoomCanvas ? _roomCompare.IsChecked==true ? "Viewing the original room · Click Original again to resume painting" :
             "Drag to paint · Right-drag to reverse · Ctrl+Z undo · Enter apply · Esc cancel" :

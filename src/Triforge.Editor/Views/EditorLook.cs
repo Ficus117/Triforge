@@ -33,7 +33,7 @@ internal static class EditorLook
     public static event Action Changed;
 
     /// <summary>What the launcher said, for "The launcher's look".</summary>
-    public static string Launcher { get; private set; } = "night";
+    public static string Launcher { get; private set; } = "classic";
     public static bool LauncherMoves { get; private set; } = true;
 
     // ---------------------------------------------------------------- the colours: Classic's are the brushes' own, then night, dark, forest
@@ -106,7 +106,7 @@ internal static class EditorLook
 
     private static string Of(string night, string dark, string forest) => Now switch { "dark" => dark, "forest" => forest, _ => night };
 
-    /// <summary>What the launcher said, or nothing (an older launcher, a start by hand): its own first look.</summary>
+    /// <summary>What the launcher said, or nothing (a start by hand): Classic, its own first look.</summary>
     public static void FromLauncher(string look, string moving, string letters)
     {
         if (All.Any(a => a.Id == look)) Launcher = look;

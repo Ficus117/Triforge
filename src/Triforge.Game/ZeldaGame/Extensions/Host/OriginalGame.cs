@@ -45,6 +45,7 @@ public sealed class OriginalGame : IItemRules, IItemFlow, IEnemyRules, IPlayerHo
     public byte[] PrizeMasks => null;
     public byte[] SecretItems => null;
     public int SecretSprite(int code) => -1;
+    public int PotGives(int room, int place) => -1;
     public byte[] BushSecrets => null;
     public int SecretOutdoorMask => 8;
     public byte[] DigPrizes => null;
@@ -136,6 +137,8 @@ public sealed class OriginalGame : IItemRules, IItemFlow, IEnemyRules, IPlayerHo
     public void OnLinkRecoil(int k) { }
     public byte DamageFromFall(byte game) => game;
     public bool FairyRevives(int bottle) => true;
+    public int GetsUp(int player, bool comes, int hearts) => hearts;
+    public void DrawSpectator(int player, int x, int y, int points) { }
     public void OnShieldStopped(int k) { }
     public void DrawPartner(int player, int x, int y, ushort[] tiles) { }
     public void DrawPartnerMark(int player, int x, int y, bool small) { }

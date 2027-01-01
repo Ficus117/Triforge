@@ -151,7 +151,13 @@ internal static partial class SelfTest
         Done(library.Choose(library.Shown[0])); Done(libraryTask);
         Check(target.OpenNode.Id == 1 && target.BrushTile == BookMap.Keep(3, 198), "library chooses a source-preserving brush");
 
-        target.Width = 900; target.Height = 600; Settle(); Snap(target, Path.Combine(folder, "narrow-window.png"));
+        foreach (var (wide, high) in new[] { (1280, 720), (1366, 768), (900, 600) })
+        {
+            target.Width = wide; target.Height = high; Settle();
+            Snap(target, Path.Combine(folder, wide == 900 ? "narrow-window.png" : $"window-{wide}.png"));
+            var seen = target.MapGrid.FindAncestorOfType<ScrollViewer>().Bounds;
+            Check(seen.Height >= 130 && seen.Width >= 250, $"the map keeps its place in a window of {wide} x {high}: {seen.Width:0} x {seen.Height:0}");
+        }
         Check(target.Save(), "final project saves"); target.Close();
         var reopened = new MainWindow(new GameDataChoice("Creator feedback · reopened", "", targetAssets)) { Width = 1200, Height = 800 };
         reopened.Show(); Done(reopened.Ready); Open(reopened, MapKind.Field, 1);

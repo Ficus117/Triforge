@@ -372,6 +372,7 @@ public sealed partial class MainWindow
     /// <summary>The editor filmed (SelfTest.Film): its menus really opened, to be seen.</summary>
     internal static bool Filming;
     internal ContextMenu FilmMenu { get; private set; }
+    internal void TestMapMenu(PixelPoint c) => MapContext(c, _map.PointOf(c));
 
     /// <summary>The last menu asked for (the test's eyes), and a click on one of its lines.</summary>
     internal List<string> LastMenu { get; private set; } = new();

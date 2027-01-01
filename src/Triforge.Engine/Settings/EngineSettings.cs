@@ -27,6 +27,9 @@ public enum CounterPlace { Off, Title, Screen }
 /// <summary>The HUD's layout: the game's; the hearts at the left, the magic under them, the counters in the middle and the item at
 /// the right; the same with the counters at the picture's foot.</summary>
 public enum HudStyle { Original, HeartsLeft, CountersBelow }
+/// <summary>When the HUD is in the picture: always, as the game's; a few seconds when something of it changes or
+/// the item menu closes; or only then.</summary>
+public enum HudShown { Always, OnChange, AfterItemMenu }
 /// <summary>How the engine's menus look: metal frames over the night sky, the Dark World's clouds or a forest; or the flat browns they had before.</summary>
 public enum MenuStyle { NightSky, DarkWorld, Forest, Classic }
 /// <summary>The letters of the engine's menus: Triforge's own pixel capitals for the titles, plain ones, or the player's game's.</summary>
@@ -73,6 +76,8 @@ public sealed class DisplaySettings
     public string HeartColor { get; set; } = "";
     /// <summary>How the parts of the HUD are laid out.</summary>
     public HudStyle HudStyle { get; set; }
+    /// <summary>When the HUD is in the picture.</summary>
+    public HudShown HudShown { get; set; }
     /// <summary>The game's HUD at the sides of a wide picture, not where the 4:3 one ends.</summary>
     public bool HudAtEdges { get; set; }
     /// <summary>The HUD's pieces the player moved ("Life:R16,T15;Rupees:C-20,T15": from the left, the right or the centre, from
@@ -94,7 +99,7 @@ public sealed class DisplaySettings
     /// <summary>How the engine's menus look, once chosen in this profile's options; null: as answered in the launcher.</summary>
     public MenuStyle? MenuStyle { get; set; }
     /// <summary>What was answered to the launcher's question on the look (--menu-style), for the profiles that chose none.</summary>
-    public static MenuStyle MenuStyleAnswered { get; set; }
+    public static MenuStyle MenuStyleAnswered { get; set; } = Settings.MenuStyle.Classic;
     /// <summary>The look in effect.</summary>
     [System.Text.Json.Serialization.JsonIgnore]
     public MenuStyle MenuStyleNow => MenuStyle ?? MenuStyleAnswered;
@@ -105,6 +110,13 @@ public sealed class DisplaySettings
     /// <summary>Whether they move.</summary>
     [System.Text.Json.Serialization.JsonIgnore]
     public bool MovingMenusNow => MovingMenus ?? MovingMenusAnswered;
+    /// <summary>What lives in the moving backgrounds (stars, lightning, fireflies), once chosen in this profile's options; null: as in the launcher.</summary>
+    public bool? MenuEffects { get; set; }
+    /// <summary>Whether it does in the launcher (--menu-effects).</summary>
+    public static bool MenuEffectsAnswered { get; set; }
+    /// <summary>Whether it is there: only where the backgrounds move.</summary>
+    [System.Text.Json.Serialization.JsonIgnore]
+    public bool MenuEffectsNow => MovingMenusNow && (MenuEffects ?? MenuEffectsAnswered);
     /// <summary>The letters they are written with (the new look's only).</summary>
     public MenuLetters MenuLetters { get; set; }
     /// <summary>A phone or a tablet: which way the game is played on it.</summary>
@@ -144,9 +156,15 @@ public sealed class EffectSettings
     public int LightStrength { get; set; } = 100;
     /// <summary>With the HD lights: the lit rooms in a dim light, their torches glowing, Link's lamp lighting around him.</summary>
     public bool Ambience { get; set; }
+    /// <summary>How far Link's lamp lights with the HD lights, percent of its own reach.</summary>
+    public int LampReach { get; set; } = 100;
+    /// <summary>With the room ambience: a house's daylight comes in by the windows of the door's wall only, not by every one.</summary>
+    public bool WindowsByDoor { get; set; }
     public bool CloudShadows { get; set; }
     public bool DarkMiasma { get; set; }
     public bool Atmosphere { get; set; }
+    /// <summary>With the atmosphere: Link's lamp lights his way in the storm the story opens with.</summary>
+    public bool StormLamp { get; set; } = true;
     public bool SoftShadows { get; set; }
     /// <summary>The ice of the rooms mirrors what stands on it, and shines.</summary>
     public bool Ice { get; set; }
@@ -185,6 +203,8 @@ public sealed class AudioSettings
     public EffectSidesMode EffectSides { get; set; }
     public MsuMode Msu { get; set; }
     public string MsuPath { get; set; } = "";
+    /// <summary>The volume of the game's own music, 0-100 %: not the sound effects', nor a music pack's.</summary>
+    public int MusicVolume { get; set; } = 100;
     /// <summary>The MSU music's volume, 0-100 %.</summary>
     public int MsuVolume { get; set; } = 100;
     public bool ResumeMsu { get; set; }
@@ -242,6 +262,8 @@ public sealed class ControlSettings
     public bool InBackground { get; set; }
     /// <summary>A and B change places on the controllers, X and Y too (one with a Nintendo's letters).</summary>
     public bool SwapButtons { get; set; }
+    /// <summary>A GameSir of 8000 messages a second is read whole, with the buttons under it.</summary>
+    public bool GameSirButtons { get; set; }
     /// <summary>The player was asked where the controller's buttons are, or chose it in the options.</summary>
     public bool LayoutAsked { get; set; }
     /// <summary>1 the SNES's speed, 2 twice as fast.</summary>
@@ -317,6 +339,8 @@ public sealed class GameFileOptions
     public bool LRCycleLimit { get; set; }
     /// <summary>The items put on L, R and X shown under the one on Y (with <see cref="ItemsOnLR"/>).</summary>
     public bool ShowLRItems { get; set; }
+    /// <summary>A Y beside the item on Y, as the others have their letter (with <see cref="ShowLRItems"/>, while one of them has an item).</summary>
+    public bool ShowYLetter { get; set; }
     /// <summary>L or R kept down shows the items in a line, to choose from (with <see cref="ItemsOnLR"/>).</summary>
     public bool ItemLine { get; set; }
     public bool TurnWhileDashing { get; set; }

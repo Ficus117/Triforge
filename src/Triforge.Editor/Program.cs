@@ -41,7 +41,8 @@ public static class Program
             e.SetObserved();
             Avalonia.Threading.Dispatcher.UIThread.Post(() => MainWindow.Current?.OnError(e.Exception.InnerException ?? e.Exception));
         };
-        var data = args.Contains("--launcher") && assets != null && File.Exists(assets)
+        string menus = Arg(args, "--menucheck");   // (the right click's menus, in the real windows: SelfTest.Menus.cs)
+        var data = menus != null ? SelfTest.MenuCheckData(menus, assets) : args.Contains("--launcher") && assets != null && File.Exists(assets)
             ? new GameDataChoice(Arg(args, "--name") ?? "A Link to the Past", Arg(args, "--id") ?? "", assets)
             : null;
         return AppBuilder.Configure(() => new App(data)).UsePlatformDetect().WithInterFont().LogToTrace()
@@ -66,6 +67,7 @@ public sealed class App : Application
     {
         SystemKeys.Install();
         UiSize.Install();
+        WholeMenus.Install();
         // Fluent's controls in the launcher's colours (its "Evening"), then the editor's own look (Theme.axaml)
         var fluent = new FluentTheme();
         fluent.Palettes[Avalonia.Styling.ThemeVariant.Dark] = new ColorPaletteResources
@@ -121,6 +123,8 @@ public sealed class App : Application
             desktop.MainWindow = _data != null ? new MainWindow(_data) : UseTheLauncher();
             if (desktop.MainWindow is MainWindow editor && desktop.Args?.Contains("--item-maker") == true)
                 editor.Opened += async (_, _) => await editor.EditDatabase("Items", 0);
+            if (desktop.MainWindow is MainWindow tried && Program.Arg(desktop.Args ?? Array.Empty<string>(), "--menucheck") is { } folder)
+                tried.Opened += (_, _) => _ = SelfTest.MenuCheck(tried, folder);
         }
         base.OnFrameworkInitializationCompleted();
     }

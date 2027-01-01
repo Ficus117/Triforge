@@ -1,5 +1,8 @@
 # Achievements
 
+This page is about Triforge's own achievements. A profile may play for those of retroachievements.org in their place: see
+[RetroAchievements](RetroAchievements).
+
 An achievement is a goal the game notices by itself while you play: an item found, a dungeon won, a boss beaten without being hurt. The game only reads what happens; achievements never change how it plays.
 
 ## What there is
@@ -41,7 +44,8 @@ An achievement is *clean* when it was earned with none of these since the game f
 
 - a state loaded: a save state (`F1` … `F10`), a replay, or the resume of **Autosave**;
 - the game run faster than the console: the turbo key, or **Game speed** x2;
-- **Debug mode**.
+- **Debug mode**;
+- a change made with the launcher's [save editor](Saves-and-Backups#editing-a-game-file), whenever that was: an edited file stays so.
 
 An achievement found already done when the game file opened is not clean either.
 

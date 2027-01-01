@@ -61,7 +61,13 @@ public sealed partial class MainWindow
         return a is {Terrain:KitTerrain,Stamp:not null} && z?.Terrain==KitTerrain && z.Stamp==a.Stamp?r:null;
     }
     private KitPiece KitSelected()=>_selTiles is {} r && _selEvents.Count==0 && _selItems.Count==0 && KitAt(new(r.X,r.Y)) is {} piece && piece.Bounds==r?piece:null;
-    private bool KitIntersect(PixelRect r)=>CanKit && KitMarks().Any(m=>m.Value.Terrain==KitTerrain && KitContains(r,new PixelPoint(m.Key&65535,m.Key>>16)));
+    private bool KitIntersect(PixelRect r)
+    {
+        if(!CanKit)return false;
+        var t=Painted;   // (a mark whose tile was drawn over since is worth nothing)
+        return KitMarks().Any(m=>m.Value.Terrain==KitTerrain && new PixelPoint(m.Key&65535,m.Key>>16) is var p && KitContains(r,p) &&
+            p.Y<t.GetLength(0) && p.X<t.GetLength(1) && t[p.Y,p.X]==m.Value.Tile);
+    }
     private bool SelectKit(PixelPoint p)
     {
         if(KitAt(p) is not {} piece)return false;

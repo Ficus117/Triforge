@@ -261,7 +261,7 @@ public sealed partial class MainWindow
                 Head("Preview  ·  "+_width+" × "+_height) } };
             Content=new DockPanel { Margin=new Thickness(18), Children={ Docked(left,Dock.Left), Docked(bar,Dock.Top),canvas } };
             }
-            CanvasMap.CellPressed+=(p,r)=>{ if(Polishing)return; ShowEdited(); _dragging=true; if(Building)_lotId=Guid.NewGuid().ToString("N"); if(Generating && _whole.IsChecked==true)_drawnArea.IsChecked=true; _regionErase=r; _subtract=r && !BlendingRegions && !Hills && !Building && !Furnishing; _before=new(_mask); _anchor=_last=p; _generation++; ApplyButton.IsEnabled=false; Stroke(p); };
+            CanvasMap.CellPressed+=(p,r)=>{ if(Polishing)return; if(Instant && _actorInWay && Output.Count==0){_mask.Clear();_undo.Clear();} ShowEdited(); _dragging=true; if(Building)_lotId=Guid.NewGuid().ToString("N"); if(Generating && _whole.IsChecked==true)_drawnArea.IsChecked=true; _regionErase=r; _subtract=r && !BlendingRegions && !Hills && !Building && !Furnishing; _before=new(_mask); _anchor=_last=p; _generation++; ApplyButton.IsEnabled=false; Stroke(p); };
             CanvasMap.CellDragged+=p=>{ if (_dragging) Stroke(p); };
             CanvasMap.CellReleased+=p=>{ if(!_dragging)return; Stroke(p); _dragging=false; if(Furnishing)RecordFurniture();else if(Building)CommitStructure();else if(Hills)CommitHills();else if(BlendingRegions)CommitRegions();else _undo.Push(_before); var overlay=CanvasMap.Overlay; CanvasMap.Overlay=null; (overlay as IDisposable)?.Dispose(); Refresh(); };
             TerraceHeight.SelectedIndex=2;
@@ -453,7 +453,7 @@ public sealed partial class MainWindow
         {
             ClearLotWarning();
             ClearedBrushCells=0; _clearingBlocked.Clear();
-            BlockedCells.Clear();PlacementReason=null;
+            BlockedCells.Clear();PlacementReason=null;_actorInWay=false;
             _trail.Clear();
             _extraTypes.Clear(); _wavePic=null; ApplyButton.IsEnabled=false; NewTiles.Clear(); TerrainPictures.Clear(); Extra.Clear(); Canopy.Clear(); _variants.Clear(); Output.Clear(); Batches=new(); Structural=false; _nativeApproxUsed=false; NativeSeamsBefore=NativeSeamsAfter=0; NativeVisualBefore=NativeVisualAfter=0;
             _count.Text=Inline?"Drag on the map to begin.":"Draw on the preview to begin.";

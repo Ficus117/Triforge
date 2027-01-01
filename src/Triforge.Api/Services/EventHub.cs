@@ -115,6 +115,11 @@ public sealed partial class EventHub
         /// in it (one put during RoomEntered on a door's way is cleared with the old room's).
         /// </summary>
         public GameEvent<RoomArgs> RoomReady { get; } = new("World.RoomReady");
+        /// <summary>
+        /// Link opens a pot, or lifts a block, of a room: the handler may choose what comes out (<see cref="PotOpeningArgs"/>). Every pot is told,
+        /// those the game hides nothing in too, each time it is opened.
+        /// </summary>
+        public GameEvent<PotOpeningArgs> PotOpening { get; } = new("World.PotOpening");
         /// <summary>A wave of a fight starts (<see cref="WaveSet"/>), any mod's.</summary>
         public GameEvent<WaveArgs> WaveStarted { get; } = new("World.WaveStarted");
         /// <summary>A wave of a fight is beaten.</summary>
@@ -234,6 +239,20 @@ public sealed partial class EventHub
         public GameEvent<DamageArgs> Damaging { get; } = new("Player.Damaging");
         /// <summary>Link got health back.</summary>
         public GameEvent<HealthArgs> Healed { get; } = new("Player.Healed");
+        /// <summary>
+        /// Raised when Link's health is about to change, up or down, whoever changes it: a hit, a fall, a heart picked up, a potion, a fairy,
+        /// a new container, or a mod, by any way it has. Change <see cref="HealthChangingArgs.Change"/>, or set
+        /// <see cref="HealthChangingArgs.Cancel"/>: it does not happen. Hearts are told as they are given, once, not one by one as the game fills
+        /// them. A hit and a fall come after <see cref="Damaging"/> and <see cref="FallHurting"/>, which say what hurts. Not raised as he falls for
+        /// good, comes back from it, nor as a game file or a state is loaded.
+        /// <code>
+        /// Game.Events.Player.HealthChanging.Subscribe(e =>      // what is lost is lost, whatever heals him
+        /// {
+        ///     if (e.IsHealing) e.Change = e.NewHearts;          // (a new container still brings its own heart, full)
+        /// });
+        /// </code>
+        /// </summary>
+        public GameEvent<HealthChangingArgs> HealthChanging { get; } = new("Player.HealthChanging");
         /// <summary>Link fell: the game over sequence starts.</summary>
         public GameEvent<FrameArgs> Died { get; } = new("Player.Died");
         /// <summary>Link received an item (chest, gift, pick-up shown over his head).</summary>
@@ -288,6 +307,16 @@ public sealed partial class EventHub
         /// <see cref="RevivingArgs.Cancel"/> she stays in it, and the next bottle's fairy is asked, if any.
         /// </summary>
         public GameEvent<RevivingArgs> Reviving { get; } = new("Player.Reviving");
+        /// <summary>
+        /// With several players in one file: raised at once as one of them is about to stand among the others, five seconds after their last
+        /// heart, or sooner when all go to another place; and as somebody comes into the game. With
+        /// <see cref="GettingUpArgs.StaysOut"/> they do not: they watch the others until the end of the game
+        /// (<see cref="LinkPlayer.IsSpectator"/>). Never raised for a player alone, nor when nobody stands any more: that is the game's own end.
+        /// <code>
+        /// Game.Events.Player.GettingUp.Subscribe(e => { if (!e.IsNew) e.StaysOut = true; });   // who falls is out
+        /// </code>
+        /// </summary>
+        public GameEvent<GettingUpArgs> GettingUp { get; } = new("Player.GettingUp");
         /// <summary>Raised at once when Link's shield stops a projectile (an arrow, a fireball, a beam...): it.</summary>
         public GameEvent<SpriteArgs> ShieldStopped { get; } = new("Player.ShieldStopped");
         /// <summary>Raised at once when Link running (the Pegasus Boots) runs into something and is thrown back.</summary>
@@ -459,6 +488,45 @@ public readonly record struct StartingPointArgs(int Point);
 /// <param name="MaxHealth">His health capacity.</param>
 public readonly record struct HealthArgs(int Amount, int Health, int MaxHealth);
 
+/// <summary>Link's health about to change (<see cref="EventHub.PlayerEvents.HealthChanging"/>), in eighths of a heart (8 = one heart).</summary>
+public sealed class HealthChangingArgs
+{
+    private readonly int _asked;
+
+    internal HealthChangingArgs(int health, int change, bool byMod, int newHearts, bool all, bool waitedFor) =>
+        (Health, Change, _asked, IsByMod, NewHearts, FillsAll, IsWaitedFor) = (health, change, change, byMod, newHearts, all, waitedFor);
+
+    /// <summary>His health before it.</summary>
+    public int Health { get; }
+
+    /// <summary>
+    /// What he is given (above 0) or loses (below 0); change it. Given: as the game gives it, which may be more than he has room for
+    /// (8 a heart, 56 a fairy); all that he misses when it fills him up (<see cref="FillsAll"/>).
+    /// </summary>
+    public int Change { get; set; }
+
+    /// <summary>True: it does not happen, he keeps the health he had.</summary>
+    public bool Cancel { get; set; }
+
+    /// <summary>He is given health; else he loses some.</summary>
+    public bool IsHealing => _asked > 0;
+
+    /// <summary>A mod does it, not the game.</summary>
+    public bool IsByMod { get; }
+
+    /// <summary>It gives him all his hearts, however many he has: a potion, a great fairy, a fairy's pond, a boss beaten.</summary>
+    public bool FillsAll { get; }
+
+    /// <summary>How much of it is the heart that a new container brings, full.</summary>
+    public int NewHearts { get; }
+
+    /// <summary>
+    /// The game waits for full hearts before it goes on (a boss beaten, a potion drunk, the great fairy). Canceled or made less, his
+    /// hearts fill all the same for that scene, and he has his own again after it.
+    /// </summary>
+    public bool IsWaitedFor { get; }
+}
+
 /// <summary>Damage about to be dealt (health units: eighths of a heart for Link); handlers may change it.</summary>
 public sealed class DamageArgs
 {
@@ -576,6 +644,9 @@ public enum ItemSourceKind
 public readonly record struct ItemSource(ItemSourceKind Kind, int ChestIndex, SpriteId? SpriteType, Sprite Sprite, Room Room,
                                          Area Area, Dungeon Dungeon)
 {
+    /// <summary>The pot it came out of, when a mod had put it there (<see cref="PotOpeningArgs.IsFind"/>).</summary>
+    public RoomPot? Pot { get; init; }
+
     // the source as Link stands now: sprite slot k (or -1)
     internal static ItemSource Here(ItemSourceKind kind, int chest, int k)
     {
@@ -584,7 +655,10 @@ public readonly record struct ItemSource(ItemSourceKind Kind, int ChestIndex, Sp
         return new ItemSource(kind, chest, k >= 0 ? (SpriteId)Triforge.ZeldaGame.Ram.sprite_type[k] : null, k >= 0 ? ActorTable.At(k) : null,
                               indoors ? WorldRegistry.Instance.Rooms[Triforge.ZeldaGame.RoomStore.Here] : null,
                               indoors ? null : WorldRegistry.Instance.Areas[(AreaId)Triforge.ZeldaGame.Ram.overworld_screen_index],
-                              palace == 0xff || palace >> 1 >= 14 ? null : DungeonRegistry.Instance[(DungeonId)(palace >> 1)]);   // (a mod's dungeon: none)
+                              palace == 0xff || palace >> 1 >= 14 ? null : DungeonRegistry.Instance[(DungeonId)(palace >> 1)])   // (a mod's dungeon: none)
+        {
+            Pot = Triforge.ZeldaGame.PotFinds.At(k) is >= 0 and var at ? RoomPot.Of(Triforge.ZeldaGame.RoomStore.Here, at) : null,
+        };
     }
 }
 
@@ -801,8 +875,39 @@ public sealed class PickingUpArgs
     public Room Room { get; set; }
     /// <summary>The overworld area Link is in (outdoors), else null. It can be set as the room can.</summary>
     public Area Area { get; set; }
+    /// <summary>The pot it came out of, when a mod had put it there (<see cref="PotOpeningArgs.IsFind"/>): picked up, it does nothing of its own.</summary>
+    public RoomPot? Pot { get; internal set; }
     /// <summary>An item to give over Link's head instead of the pick-up's effect; null (default): none.</summary>
     public ReceiptId? GiveItem { get; set; }
+}
+
+/// <summary>A pot (or a block that is lifted) of a room, at tile (x, y) (8-pixel tiles, 0-63).</summary>
+/// <param name="Room">The room it is in.</param>
+/// <param name="X">Its place, x (8-pixel tiles, 0-63).</param>
+/// <param name="Y">Its place, y; 64 more (64-127) on the lower one of a room's two levels.</param>
+public readonly record struct RoomPot(RoomId Room, int X, int Y)
+{
+    /// <summary>A pot from the room and the place the game stores (the one a <see cref="RoomSecret"/> has).</summary>
+    public static RoomPot Of(int room, int place) => new((RoomId)room, place / 2 % 64, (place & 0x3fff) / 128);
+}
+
+/// <summary>A pot Link opens, lifted or broken: <see cref="EventHub.WorldEvents.PotOpening"/>.</summary>
+public sealed class PotOpeningArgs
+{
+    internal PotOpeningArgs() { }
+
+    /// <summary>The pot.</summary>
+    public RoomPot Pot { get; internal set; }
+    /// <summary>What the game hides there comes out (null, the default), or this.</summary>
+    public RoomSecretKind? Secret { get; set; }
+    /// <summary>A sprite that comes out instead (a red rupee, ten arrows, an enemy...); null (default): none.</summary>
+    public SpriteId? Sprite { get; set; }
+    /// <summary>
+    /// Something a mod gives comes out instead and stays there until Link picks it up: what it looks like is asked of
+    /// <see cref="ItemLooks.Standing"/> or <see cref="ItemLooks.StandingPicture"/>, and <see cref="EventHub.SpriteEvents.PickingUp"/> tells
+    /// that he takes it; both say the pot it came from.
+    /// </summary>
+    public bool IsFind { get; set; }
 }
 
 /// <summary>An item about to be given to Link: <see cref="EventHub.PlayerEvents.ItemGiving"/>.</summary>

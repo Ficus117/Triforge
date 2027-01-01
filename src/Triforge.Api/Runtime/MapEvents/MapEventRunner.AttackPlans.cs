@@ -139,7 +139,7 @@ internal sealed partial class MapEventRunner
                     session.PartX += sim.MoveX; session.PartY += sim.MoveY;
                     int dx = (int)session.PartX, dy = (int)session.PartY;
                     session.PartX -= dx; session.PartY -= dy;
-                    int bx=actor.X,by=actor.Y;var parts=actor.PixelParts;
+                    int bx=actor.X,by=actor.Y;var parts=EnemyWalkPresentation.PartsOf(actor);
                     if (dx != 0 || dy != 0) actor.Push(dx, dy, intoPits: false);
                     if(session.ManeuverWalking)session.ManeuverWalk.Observe(actor,bx,by,parts);
                     var center = actor.Center; sim.AlignOrigin(center.X, center.Y);

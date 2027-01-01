@@ -55,6 +55,10 @@ public sealed partial class MainWindow
         AddHandler(KeyDownEvent,(_,e)=>{
             if(e.Key!=Key.Tab || e.KeyModifiers.AsCtrl()!=KeyModifiers.None || Typing(e.Source))return;
             if(!PlanOn && _open?.Kind!=MapKind.Room)return;
+            if(!PlanOn && !MapCatalog.FloorOf.ContainsKey(_open.Id))
+            {
+                _state.Text="This room is on no dungeon's floor (a house, a cave). The Dungeon Overview tab shows the dungeons.";e.Handled=true;return;
+            }
             TogglePlan();e.Handled=true;
         },RoutingStrategies.Tunnel);
         Closed+=(_,_)=>ReleaseAtlas();

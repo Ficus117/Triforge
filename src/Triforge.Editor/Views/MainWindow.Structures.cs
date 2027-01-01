@@ -251,7 +251,7 @@ public sealed partial class MainWindow
                     bool replacing=_known.GetValueOrDefault(p)?.Design!=null;
                     if(ClearSite.IsChecked==true && !replacing)
                     {
-                        if(!PrepareSite(p,site,natural,upper,blocked,p.Y==h.Front+1 || KeepGround.IsChecked==true,replaceBrush:true))return Reject("A protected object or terrain feature occupies the site.");
+                        if(!PrepareSite(p,site,natural,upper,blocked,p.Y==h.Front+1,replaceBrush:true))return Reject("A protected object or terrain feature occupies the site.");
                         ClearToPlainGround(site);
                         m=site.Floors.GetValueOrDefault(p,m);
                     }

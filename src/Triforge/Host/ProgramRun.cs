@@ -40,12 +40,16 @@ internal static class ProgramRun
                 Engine.Settings.DisplaySettings.MenuStyleAnswered = args[++i] switch
                 {
                     "dark" => Engine.Settings.MenuStyle.DarkWorld, "forest" => Engine.Settings.MenuStyle.Forest,
-                    "classic" => Engine.Settings.MenuStyle.Classic, _ => Engine.Settings.MenuStyle.NightSky,
+                    "night" => Engine.Settings.MenuStyle.NightSky, _ => Engine.Settings.MenuStyle.Classic,
                 };
             else if (args[i] == "--moving-menus")   // (on or off, as in the launcher)
                 Engine.Settings.DisplaySettings.MovingMenusAnswered = args[++i] == "on";
+            else if (args[i] == "--menu-effects")
+                Engine.Settings.DisplaySettings.MenuEffectsAnswered = args[++i] == "on";
             else if (args[i] == "--shared-profile")
                 SharedProfile.Player = args[++i];
+            else if (Retro.RetroPlay.Argument(args[i], args[i + 1]))   // (RetroAchievements, chosen in the launcher)
+                i++;
             else if (args[i] == "--assets")
                 GameFolders.UseAssets(args[++i]);
             else if (args[i] == "--build")

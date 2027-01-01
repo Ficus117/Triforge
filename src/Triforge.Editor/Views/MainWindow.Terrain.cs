@@ -75,6 +75,7 @@ public sealed partial class MainWindow
             if(!erasing && terrainTag!="auto:path" && nativeMask==null && !Refining && (nativeMask??_mask).Any(events.Contains))
             {
                 BlockedCells.UnionWith(_mask.Where(events.Contains));
+                _actorInWay=true;
                 PlacementReason="Water or cliffs would cover an event or player start. Move the highlighted event or draw around it.";
                 return;
             }

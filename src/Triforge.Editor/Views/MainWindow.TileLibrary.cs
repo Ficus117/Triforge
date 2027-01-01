@@ -34,6 +34,7 @@ public sealed partial class MainWindow
         private List<(int Look, List<MapObject> Stamps)> _sources;
         private List<TileSection> _families;
         private int _version, _page;
+        private readonly Button _previous, _next;
         internal Task Pending = Task.CompletedTask;
         internal sealed record Entry(int Look, string Label, int[,] Tiles, bool Expanded = false);
         internal List<Entry> Shown = new();
@@ -46,7 +47,7 @@ public sealed partial class MainWindow
             Category.ItemsSource = owner.VanillaOnly || picking!=null ? new[] { "Vanilla tiles & stamps", "Vanilla stamps", "Vanilla tiles" } :
                 new[] { "Vanilla tiles & stamps", "Vanilla stamps", "Vanilla tiles", "Expanded · current map" };
             Category.SelectedIndex = 0;
-            var previous = new Button { Content = "Previous" }; var next = new Button { Content = "Next" };
+            var previous = _previous = new Button { Content = "Previous", IsEnabled = false }; var next = _next = new Button { Content = "Next", IsEnabled = false };
             previous.Click += (_, _) => { _page = Math.Max(0, _page - 1); Refresh(); };
             next.Click += (_, _) => { _page++; Refresh(); };
             var close = new Button { Content = "Close", IsCancel = true }; close.Click += (_, _) => Close();
@@ -115,7 +116,7 @@ public sealed partial class MainWindow
         {
             int version = ++_version; await Task.Delay(90); if (version != _version) return;
             var entries = Find().Skip(_page * 48).Take(49).ToList();
-            bool more = entries.Count > 48; Shown = entries.Take(48).ToList(); _results.Children.Clear();
+            bool more = entries.Count > 48; (_previous.IsEnabled, _next.IsEnabled) = (_page > 0, more); Shown = entries.Take(48).ToList(); _results.Children.Clear();
             foreach (var entry in Shown)
             {
                 var pixels = entry.Expanded ? entry.Tiles.Cast<int>().ToDictionary(t => t, t => _owner.PictureOf(t)) :

@@ -98,6 +98,7 @@ public sealed partial class MainWindow
             foreach(var button in _modeColors.Keys)
                 if(button.Content is StackPanel panel&&panel.Children.LastOrDefault() is TextBlock label)label.IsVisible=!compact;
             LimitDock(); Avalonia.Threading.Dispatcher.UIThread.Post(()=>{UpdateQuickPlacementBar();RefreshStampLayout();ApplyEventListDockLayout();if(StampWorkshopActive){ArrangeStampOptions();if(_stampBottom)FitStampDock();}}); };
+        _contextBar.SizeChanged += (_,_) => { if(StampWorkshopActive&&_stampBottom) FitStampDock(); };
         _inspectDock.PropertyChanged += (_,e) => { if(e.Property==IsVisibleProperty) LimitDock(); };
         ToolTip.SetTip(LibraryLayout,"Show the asset library beside the map; active options remain above it.");
         ToolTip.SetTip(CanvasLayout,"More room for the map: your brushes in a bar below it");

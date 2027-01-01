@@ -21,6 +21,8 @@ internal sealed class EnemyWalkPresentation : ILook
     internal Facing Direction => _facing;
     internal int Ticks => _moving ? _ticks : 0;
     internal SpriteFrame Frame => _native.StepFrame(_facing,Ticks);
+    /// <summary>Where the actor is inside its pixel, to be given to Observe once it has moved.</summary>
+    internal static (byte X,byte Y,byte Z) PartsOf(Actor actor)=>actor.PixelParts;
     internal void Observe(Actor actor,int x,int y,(byte X,byte Y,byte Z) parts)
     {
         if(!actor.Exists)return;

@@ -82,7 +82,7 @@ internal static class GameSettings
 
     private static readonly string[] kOnOff = { "Off", "On" };
     private static readonly int[] kOpacities = { 10, 20, 30, 40, 50, 60, 70, 80, 90, 100 }, kSizes = { 70, 80, 90, 100, 110, 120, 130 },
-        kHudSizes = { 50, 60, 75, 90, 100, 110, 125, 150, 175 }, kBrightness = Steps(50, 150, 10), kLight = { 25, 50, 75, 100 }, kVolumes = Steps(0, 100, 5),
+        kHudSizes = { 50, 60, 75, 90, 100, 110, 125, 150, 175 }, kBrightness = Steps(50, 150, 10), kLight = { 25, 50, 75, 100 }, kLamp = { 50, 75, 100, 125, 150, 175, 200 }, kVolumes = Steps(0, 100, 5),
         kDeadzones = { 10, 20, 30, 40, 50 };
 
     public const string GameFileTab = "GAME FILE";
@@ -129,7 +129,7 @@ internal static class GameSettings
     private static readonly (string Tab, string Group, string[] Keys)[] kGroups =
     {
         (GameFileTab, "This game file", new[] { "PlayTime", "Achievements", "WonGame" }),
-        (GameFileTab, "Items and buttons", new[] { "ItemSwitchLR", "ItemLine", "ItemSwitchLRLimit", "ShowLRItems", "TurnWhileDashing", "CollectItemsWithSword",
+        (GameFileTab, "Items and buttons", new[] { "ItemSwitchLR", "ItemLine", "ItemSwitchLRLimit", "ShowLRItems", "ShowYLetter", "TurnWhileDashing", "CollectItemsWithSword",
             "BreakPotsWithSword", "BreakPotsWithFirstSword", "SwordCutsWide", "KeepBetterItems", "MailsInOrder", "LeftHanded", "MoreActiveBombs", "CarryMoreRupees", "CancelBirdTravel", "AutomaticTranslation" }),
         (GameFileTab, "The world", new[] { "OpenWorld", "MapFog", "MirrorToDarkworld", "MushroomOnce", "PondBigGifts", "BirdOnSpectacleRock" }),
         (GameFileTab, "A mirrored world", new[] { "MirroredLightWorld", "MirroredDarkWorld", "MirroredDungeons" }),
@@ -141,18 +141,18 @@ internal static class GameSettings
         ("VIDEO", "The screen", new[] { "Fullscreen", "WindowSize", "Orientation", "SecondScreen", "SwapScreens", "HudOnPanel", "FillScreen", "RenderLines", "FpsLimit", "MotionSmoothing", "VSync" }),
         ("VIDEO", "How much you see", new[] { "ExtendedAspectRatio", "ExtendY", "WideCamera", "ConsoleEnemies" }),
         ("VIDEO", "The picture", new[] { "Filter", "ScreenEffect", "Brightness", "LinkHairColor", "LinkClothes" }),
-        ("VIDEO", "The HUD and the menus", new[] { "HudStyle", "HudSize", "LargeNumbers", "HeartColor", "HudAtEdges", "HudLayout", "MenuStyle", "MovingMenus", "MenuLetters", "MenuTextSize" }),
+        ("VIDEO", "The HUD and the menus", new[] { "HudShown", "HudStyle", "HudSize", "LargeNumbers", "HeartColor", "HudAtEdges", "HudLayout", "MenuStyle", "MovingMenus", "MenuEffects", "MenuLetters", "MenuTextSize" }),
         ("VIDEO", "Counters", new[] { "ShowPlayTime", "ShowFps", "ShowUps" }),
         ("HD EFFECTS", "The map", new[] { "WorldMap", "MapNames", "EnhancedMode7" }),
         ("HD EFFECTS", "Water", new[] { "EnhWater", "EnhWaterSurface", "EnhWaterStyle", "EnhWaterFoam", "EnhWaterMist", "EnhReflections",
             "EnhSkyReflection", "EnhWaterGlints", "EnhCaustics" }),
-        ("HD EFFECTS", "Light and sky", new[] { "EnhLights", "LightStrength", "EnhAmbience", "EnhGlow", "EnhIce", "EnhCloudShadows", "EnhAtmosphere", "EnhShadows", "EnhDarkMiasma" }),
+        ("HD EFFECTS", "Light and sky", new[] { "EnhLights", "LightStrength", "LampReach", "EnhAmbience", "WindowsByDoor", "EnhGlow", "EnhIce", "EnhCloudShadows", "EnhAtmosphere", "StormLamp", "EnhShadows", "EnhDarkMiasma" }),
         ("HD EFFECTS", "Sprites", new[] { "NoSpriteLimits" }),
-        ("AUDIO", "Sound", new[] { "Volume", "MusicPackVolume", "Music", "SoundEffects", "EffectSides" }),
+        ("AUDIO", "Sound", new[] { "Volume", "MusicVolume", "MusicPackVolume", "Music", "SoundEffects", "EffectSides" }),
         ("AUDIO", "Quality", new[] { "AudioFrequency" }),
         ("CONTROLS", "Buttons", new[] { "Buttons", "KeyboardHalves" }),
         ("CONTROLS", "Speed", new[] { "GameSpeed", "TurboKey", "TurboSpeed" }),
-        ("CONTROLS", "Controller", new[] { "PadLayout", "SwapButtons", "StickAsDpad", "Deadzone", "ControllerInBackground", "Vibration" }),
+        ("CONTROLS", "Controller", new[] { "PadLayout", "SwapButtons", "StickAsDpad", "Deadzone", "ControllerInBackground", "Vibration", "GameSirButtons" }),
         ("SYSTEM", "The game", new[] { "Autosave", "SkipIntroOnKeypress", "BugLog", "DebugMenu" }),
         ("SYSTEM", "Comfort", new[] { "DimFlashes" }),
         ("SYSTEM", "This device", new[] { "SpeedTest", "Benchmark" }),
@@ -360,6 +360,16 @@ internal static class GameSettings
         return s;
     }
 
+    private static Setting MenuEffects()
+    {
+        var s = Toggle("VIDEO", "MenuEffects", "Additional effects in cards", () => G.Display.MenuEffects ?? DisplaySettings.MenuEffectsAnswered, v => G.Display.MenuEffects = v,
+            "What lives in the moving backgrounds of the menus: twinkling stars in Night sky, distant lightning in Dark World, fireflies in Forest. It needs Moving backgrounds.", original: -1);
+        s.IsDependent = true;
+        s.Applies = () => G.Display.MenuStyleNow != MenuStyle.Classic && G.Display.MovingMenusNow;
+        s.Needs = () => G.Display.MenuStyleNow != MenuStyle.Classic ? EngineTexts.OptionsNeedsLine.Format(EngineTexts.Label(All.Find(x => x.Key == "MovingMenus"))) : EngineTexts.OptionsNeedsNewMenus;
+        return s;
+    }
+
     private static Setting Pick<T>(string tab, string key, string label, string[] choices, T[] values, Func<T> get,
                                    Action<T> set, string help, int original = -1) => new Setting
     {
@@ -398,6 +408,8 @@ internal static class GameSettings
             "With Items on L and R turned on, the L and R buttons only cycle through the first four items of the menu instead of all of them."),
         FileOption("ShowLRItems", "Show the items on L and R", 0, o => o.ShowLRItems, (o, v) => o.ShowLRItems = v,
             "With Items on L and R turned on, the items you put on L, R and X are shown at the top of the screen, under the one on Y."),
+        FileOption("ShowYLetter", "A Y beside the first item", 0, o => o.ShowYLetter, (o, v) => o.ShowYLetter = v,
+            "With Show the items on L and R turned on, the item on Y has its letter too, like the others. It shows while another button has an item."),
         FileOption("TurnWhileDashing", "Turn while dashing", Features.kFeatures0_TurnWhileDashing, o => o.TurnWhileDashing, (o, v) => o.TurnWhileDashing = v,
             "Lets Link change direction while dashing with the Pegasus Boots. In the original game, a dash always goes straight until it hits something or is stopped."),
         MirrorToDarkWorld(),
@@ -446,7 +458,7 @@ internal static class GameSettings
             "Once Link has the Book of Mudora, press A to read the ancient Hylian texts, whatever item he has equipped. It works just as if he used the book: the Desert Palace opens, and the tablets of Ether and Bombos give their magic if he has the Master Sword. In the original game, the book must be equipped."),
         FileOption("LeftHanded", "Left-handed Link", Features.kFeatures0_LeftHanded, o => o.LeftHanded, (o, v) => o.LeftHanded = v,
             "Link always holds his sword and items in his left hand, and his shield on his right arm. In the original game, he swaps hands when he faces right. With the sword held out to the right, his shield now blocks from below instead of from above."),
-        Kept(FileOption("Achievements", "Achievements", 0, o => o.Achievements, (o, v) => o.Achievements = v,
+        WithoutRetro(FileOption("Achievements", "Achievements", 0, o => o.Achievements, (o, v) => o.Achievements = v,
             "Achievements are unlocked as this game file is played: the game's own and those of the mods. Each game file has its own. Off, nothing is unlocked and nothing pops up. They are listed in the pause menu.")),
         new Setting
         {
@@ -507,6 +519,9 @@ internal static class GameSettings
             "With a wide or taller screen, the view stays inside the current area at its edges, so no black band shows. Link is then off center near the edges."),
         Toggle("VIDEO", "ConsoleEnemies", "Enemies as on the console", () => G.Display.ConsoleEnemies, v => G.Display.ConsoleEnemies = v,
             "With a wide or taller screen, the enemies wake up and move only once they are where the original 4:3 picture would show them, for those who know the game's timing by heart. Some then appear inside the picture instead of walking in from its edge."),
+        Pick("VIDEO", "HudShown", "Show the HUD", new[] { "Always", "When it changes", "After the item menu" }, new[] { HudShown.Always, HudShown.OnChange, HudShown.AfterItemMenu },
+            () => G.Display.HudShown, v => { G.Display.HudShown = v; HudPlaces.Redraw(); },
+            "The hearts, the magic, the item and the counters. \"When it changes\" shows them for a few seconds when Link is hurt or healed, or when he gets or uses something, then leaves the picture to the game. \"After the item menu\" shows them only for a few seconds once that menu is closed: open it and close it to see them. Both also spare a screen that keeps the trace of what never moves."),
         Pick("VIDEO", "HudStyle", "HUD layout", new[] { "Original", "Hearts on the left", "Counters at the bottom" }, new[] { HudStyle.Original, HudStyle.HeartsLeft, HudStyle.CountersBelow },
             () => G.Display.HudStyle, v => { G.Display.HudStyle = v; HudPlaces.Redraw(); },
             "\"Hearts on the left\" puts the hearts at the top left with the magic lying under them, the counters in the middle and the item at the right, as in A Link to the Past Redux. \"Counters at the bottom\" is the same with the counters at the bottom left, as in Parallel Worlds and in later Zelda games. What you moved yourself with Move the HUD stays where you put it."),
@@ -535,6 +550,7 @@ internal static class GameSettings
             () => G.Display.MenuStyleNow, v => G.Display.MenuStyle = v,
             "How the engine's menus look: the pause menu, the options, the achievements and the mods' pages. Night sky, Dark World and Forest each have their own frames and backgrounds. Classic: flat browns."),
         MovingMenus(),
+        MenuEffects(),
         MenuLetters(),
         Pick("VIDEO", "MenuTextSize", "Menu text size", new[] { "Normal", "Large", "Larger" }, new[] { 100, 115, 130 },
             () => G.Display.MenuTextSize >= 130 ? 130 : G.Display.MenuTextSize >= 115 ? 115 : 100, v => G.Display.MenuTextSize = v,
@@ -548,7 +564,7 @@ internal static class GameSettings
         // ---- TOUCH: the buttons over the game (a phone, a tablet) ----
         Pick("TOUCH", "TouchButtons", "Buttons on the screen", new[] { "Auto", "Always", "Never" },
             new[] { TouchButtons.Auto, TouchButtons.Always, TouchButtons.Never }, () => G.Touch.Buttons, v => G.Touch.Buttons = v,
-            "The Super Nintendo's buttons drawn over the game. Auto hides them while a controller is connected. With Never, the system's Back opens the pause menu."),
+            "The Super Nintendo's buttons drawn over the game. Auto hides them on a TV, and while a controller is connected. With Never, the system's Back opens the pause menu."),
         Percent("TOUCH", "TouchOpacity", "Opacity", kOpacities, () => Nearest(kOpacities, G.Touch.Opacity), v => G.Touch.Opacity = v,
             "How much the buttons hide the game under them: 10% lets almost everything through, 100% is solid."),
         Percent("TOUCH", "TouchSize", "Button size", kSizes, () => Nearest(kSizes, G.Touch.Size), v => G.Touch.Size = v,
@@ -601,8 +617,13 @@ internal static class GameSettings
             "Enhancement. Torches, flames and fire glow softly. In dark rooms, the lantern casts a smooth flickering light around Link, toward where he looks, instead of the hard cone."),
         Percent("HD EFFECTS", "LightStrength", "Light strength", kLight, () => Nearest(kLight, G.Effects.LightStrength), v => G.Effects.LightStrength = v,
             "With HD lights, how strong the glow of the flames is and how much they color what is around them. Less keeps the room closer to its own colors."),
+        Percent("HD EFFECTS", "LampReach", "Lamp's reach", kLamp, () => Nearest(kLamp, G.Effects.LampReach), v => G.Effects.LampReach = v,
+            "With HD lights, how far Link's lamp lights in front of him: in the dark rooms, in the storm and in a mod's nights. 100% is as it has always been.", original: 2),
         Toggle("HD EFFECTS", "EnhAmbience", "Room ambience", () => G.Effects.Ambience, v => G.Effects.Ambience = v,
             "Enhancement. With HD lights, the lit rooms are in a dim light: their torches glow, Link's lamp lights around him, and the more torches burn, the brighter the room. The dark rooms stay as the game has them."),
+        Pick("HD EFFECTS", "WindowsByDoor", "Light of the windows", new[] { "Every window", "The door's side" }, new[] { false, true },
+            () => G.Effects.WindowsByDoor, v => G.Effects.WindowsByDoor = v,
+            "With the room ambience, the daylight comes into the houses by their windows. The door's side: only by those of the wall the door is on, as if the sun were on that side.", original: 0),
         Pick("HD EFFECTS", "EnhGlow", "Soft glow", new[] { "Off", "Soft", "Strong" }, new[] { SoftGlow.Off, SoftGlow.Soft, SoftGlow.Strong },
             () => G.Effects.Glow, v => G.Effects.Glow = v,
             "Enhancement. What is bright spreads a soft light around it: flames, magic, the sun on the water, a pale wall in full day. The pixels stay sharp.", original: 0),
@@ -614,6 +635,8 @@ internal static class GameSettings
             "Enhancement. In the Dark World, a purple haze creeps over the ground, and dim sparks of dark magic drift up into the air."),
         Toggle("HD EFFECTS", "EnhAtmosphere", "Atmosphere", () => G.Effects.Atmosphere, v => G.Effects.Atmosphere = v,
             "Enhancement. Mist floats in the Lost Woods. Fine rain falls during the storm, and the Dark World looks colder."),
+        Toggle("HD EFFECTS", "StormLamp", "Lamp in the storm", () => G.Effects.StormLamp, v => G.Effects.StormLamp = v,
+            "Link's lamp lights the way in front of him outdoors, in the storm at the start of the story. Off: the night is still there, without this light. The dark rooms keep theirs."),
         Toggle("HD EFFECTS", "EnhShadows", "Soft shadows", () => G.Effects.SoftShadows, v => G.Effects.SoftShadows = v,
             "Enhancement. Enemies and people that have no shadow of their own get a soft shadow on the ground under their feet."),
         NoSpriteLimit(),
@@ -629,6 +652,8 @@ internal static class GameSettings
 
         Percent("AUDIO", "Volume", "Volume", kVolumes, () => Nearest(kVolumes, G.Audio.Volume), v => G.Audio.Volume = v,
             "How loud the whole sound plays, music and sound effects together.", original: kVolumes.Length - 1),
+        Percent("AUDIO", "MusicVolume", "Music volume", kVolumes, () => Nearest(kVolumes, G.Audio.MusicVolume), v => G.Audio.MusicVolume = v,
+            "How loud the game's own music plays, beside its sound effects. A music pack has its own volume, below.", original: kVolumes.Length - 1),
         Percent("AUDIO", "MusicPackVolume", "Music pack volume", kVolumes, () => Nearest(kVolumes, G.Audio.MsuVolume), v => G.Audio.MsuVolume = v,
             "How loud a music pack plays beside the game's own sound. Turn it down if the pack covers the sword and the enemies. The music and sounds of other mods follow it too.", original: kVolumes.Length - 1),
         Restart(Pick("AUDIO", "AudioFrequency", "Sound quality", new[] { "32000 Hz", "44100 Hz", "48000 Hz" }, new[] { 32000, 44100, 48000 },
@@ -658,6 +683,8 @@ internal static class GameSettings
         Toggle("CONTROLS", "Vibration", "Vibration", () => G.Controls.Vibration, v => G.Controls.Vibration = v,
             Input.TouchPad.Exists ? "The controller or the phone shakes when a mod asks for it, such as a fish biting. The game itself has no vibration."
                 : "The controller shakes when a mod asks for it, such as a fish biting. The game itself has no vibration.", original: -1),
+        Toggle("CONTROLS", "GameSirButtons", "GameSir's extra buttons", () => G.Controls.GameSirButtons, v => G.Controls.GameSirButtons = v,
+            "For a GameSir G7 Pro 8K or Tarantula 8K, by cable or with its dongle: Share and the buttons under it can then be chosen in Change buttons. Other controllers' extra buttons need nothing."),
 
         // ---- SYSTEM ----
         Toggle("SYSTEM", "Autosave", "Autosave", () => G.System.Autosave, v => G.System.Autosave = v,
@@ -727,11 +754,17 @@ internal static class GameSettings
         switch (s.Key)
         {
             case "ItemSwitchLRLimit" or "ShowLRItems" or "ItemLine": Parent("ItemSwitchLR"); break;
+            case "ShowYLetter": Parent("ShowLRItems"); break;
             case "BreakPotsWithFirstSword": Parent("BreakPotsWithSword"); break;
             case "EnhWaterSurface" or "EnhWaterMist" or "EnhReflections" or "EnhSkyReflection" or "EnhWaterGlints" or "EnhCaustics":
                 Parent("EnhWater"); break;
             case "EnhWaterFoam" or "EnhWaterStyle": Parent("EnhWater", "EnhWaterSurface"); break;
-            case "EnhAmbience" or "LightStrength": Parent("EnhLights"); break;
+            case "EnhAmbience" or "LightStrength" or "LampReach": Parent("EnhLights"); break;
+            case "WindowsByDoor": Parent("EnhLights", "EnhAmbience"); break;
+            case "StormLamp":
+                Parent("EnhAtmosphere");
+                s.Applies = () => On("EnhAtmosphere") || Hd.SkyFx.HideGameRain;   // (a mod's own storm)
+                break;
             case "TurboSpeed" when !Input.TouchPad.Exists: Parent("TurboKey"); break;
             case "TurboSpeed" when !Input.TouchPad.Has(nameof(Input.Shortcut.Turbo)): Parent("TouchFast"); break;
             case "MotionSmoothing":
@@ -942,6 +975,14 @@ internal static class GameSettings
     };
 
     // A choice the original game has no say in (not a way of playing): a reset to the original keeps it.
+    // Triforge's own achievements: at rest while the profile has RetroAchievements.
+    private static Setting WithoutRetro(Setting s)
+    {
+        s.Applies = () => !Retro.RetroPlay.Chosen;
+        s.Needs = () => EngineTexts.RetroInstead.Text;
+        return Kept(s);
+    }
+
     private static Setting Kept(Setting s)
     {
         s.Original = -1;

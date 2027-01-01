@@ -1055,6 +1055,15 @@ internal static class HdScene
         }
     }
 
+    /// <summary>The middle of Link in the picture, in the game's pixels (0 to 256 across its own width, more at the sides); null: not in a room nor outdoors.</summary>
+    public static Microsoft.Xna.Framework.Vector2? LinkInPicture()
+    {
+        if (ZeldaRtl.Env.ppu is not { } ppu || !InWorld())
+            return null;
+        var link = LinkShown;
+        return new(link.X - BG2HOFS_copy2 - ppu.viewShiftX + 8, link.Y - link.Z - BG2VOFS_copy2 + ppu.viewShiftY + 12);
+    }
+
     /// <summary>The other players' lamps: their places in the picture, and where each one faces.</summary>
     public static readonly List<(float X, float Y, int Face)> OtherLamps = new();
 
@@ -1076,7 +1085,7 @@ internal static class HdScene
                 OtherLamps.Add((LightX + Partners.X(i) - link.X, LightY + Partners.Y(i) - link.Y, Partners.Of(i, 0x2F) >> 1 & 3));
         // Link's light is his lamp's cone only: none without the lamp (LightR2 its length), and only where it is dark
         LightR1 = 0;
-        LightR2 = lamp ? 88 : 0;
+        LightR2 = lamp ? 88 * LampReach : 0;
         LightStrength = lamp ? 1f : 0f;
         Windows.Clear();
         Glass.Clear();
@@ -1094,7 +1103,7 @@ internal static class HdScene
             LightR2 = 0;
             WindowLight = 0.46f + 1.3f * Lightning;
             ReadRoom();
-            foreach (var w in s_roomWindows)
+            foreach (var w in SunnyWindows)
                 if (Windows.Count < kMaxWindows)
                     Windows.Add((w.X - WorldLeft, w.Y - WorldTop, w.Dx, w.Dy));
             FindGlass(ppu);
@@ -1110,7 +1119,7 @@ internal static class HdScene
             {
                 ReadRoom();
                 var (lean, straight) = System.MathF.SinCos(WindowLean * System.MathF.PI / 180);
-                foreach (var w in s_roomWindows)
+                foreach (var w in SunnyWindows)
                     if (Windows.Count < kMaxWindows)
                     {
                         Windows.Add((w.X - WorldLeft, w.Y - WorldTop, w.Dx * straight + (w.Dx == 0 ? lean : 0), w.Dy * straight + (w.Dx == 0 ? 0 : lean)));
@@ -1121,6 +1130,14 @@ internal static class HdScene
             }
         }
     }
+
+    /// <summary>How far Link's lamp lights (the player's option), 1: as far as its own.</summary>
+    public static float LampReach => System.Math.Clamp(Engine.Settings.SettingsStore.General.Effects.LampReach, 25, 300) / 100f;
+
+    // The windows the light comes in by: every one, or those of the door's wall (every one again where that wall has none).
+    private static List<(int X, int Y, int Dx, int Dy)> SunnyWindows =>
+        Engine.Settings.SettingsStore.General.Effects.WindowsByDoor && s_doorWindows.Count != 0 ? s_doorWindows : s_roomWindows;
+    private static readonly List<(int X, int Y, int Dx, int Dy)> s_doorWindows = new();
 
     private static float ShareOf((int X, int Y, int Dx, int Dy) w)
     {
@@ -1307,6 +1324,9 @@ internal static class HdScene
         catch (System.Exception) { s_roomWindows.Clear(); s_roomChests.Clear(); }
         // a row of windows goes on behind a door drawn over it: no light comes in there
         s_roomWindows.RemoveAll(w => doorsAt.Exists(o => System.Math.Abs(w.X - x0 - (o.X + 2) * 8) < 24 && System.Math.Abs(w.Y - y0 - (o.Y + 2) * 8) < 24));
+        // those of a door's wall: the houses' way out is at their foot, each part of the room (32 x 32 tiles) its own walls
+        s_doorWindows.Clear();
+        s_doorWindows.AddRange(s_roomWindows.FindAll(w => w.Dy < 0 && doorsAt.Exists(o => (o.Y & 31) >= 24 && o.Y >> 5 == w.Y - y0 >> 8)));
         Diagnostics.GameLog.LogOnce($"windows{room:x}", $"HD daylight: room {room:x4}, {s_roomWindows.Count} window(s): " + string.Join(" ", s_roomWindows.ConvertAll(w => $"({w.X & 511},{w.Y & 511} {w.Dx},{w.Dy})")));
     }
 

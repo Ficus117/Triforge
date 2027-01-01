@@ -234,14 +234,21 @@ public sealed partial class MainWindow
                 }
             }
             var occupied=new HashSet<PixelPoint>();
-            var anchors=new List<(PixelPoint Point,int W,int H)>();
+            var planted=new bool[_height,_width];   // (what a new plant keeps its distance from: looked at around it only, a big field has thousands)
             if(!NativeBuild && marks!=null)
                 foreach(var (key,m) in marks)
                 {
                     var p=new PixelPoint(key&65535,key>>16);
                     if((uint)p.X<_width && (uint)p.Y<_height && m.Foot>0 && t[p.Y,p.X]==m.Tile &&
-                        (protect || !cells.Contains(p)))anchors.Add((p,1,1));
+                        (protect || !cells.Contains(p)))planted[p.Y,p.X]=true;
                 }
+            bool PlantedNear(PixelPoint p,int w,int h,int gap)
+            {
+                for(int y=Math.Max(0,p.Y-gap);y<Math.Min(_height,p.Y+h+gap);y++)
+                    for(int x=Math.Max(0,p.X-gap);x<Math.Min(_width,p.X+w+gap);x++)
+                        if(planted[y,x])return true;
+                return false;
+            }
             void Scatter(List<int[,]> choices,int probability)
             {
                 if(choices.Count==0)return;
@@ -255,7 +262,7 @@ public sealed partial class MainWindow
                     var backdrop=backdrops[a];
                     int h=a.GetLength(0),w=a.GetLength(1);
                     int gap=(int)ScatterGap.Value;
-                    if(!NativeBuild && anchors.Any(b=>p.X<b.Point.X+b.W+gap && p.X+w+gap>b.Point.X && p.Y<b.Point.Y+b.H+gap && p.Y+h+gap>b.Point.Y))continue;
+                    if(!NativeBuild && PlantedNear(p,w,h,gap))continue;
                     if(!NativeBuild && !single && ScatterLayout.SelectedIndex==0 && Noise(p.X/7,p.Y/7,131)>6200 && Noise(p.X,p.Y,132)>1800)continue;
                     if(p.X+w>_width || p.Y+h>_height)continue;
                     bool fits=true;
@@ -286,7 +293,7 @@ public sealed partial class MainWindow
                             if(a[sy,sx]>=0 && !spacing.CanPlace(new(p.X+sx,p.Y+sy),stone,a.Length>2)){fits=false;break;}
                         if(!fits)continue;
                     }
-                    anchors.Add((p,w,h));
+                    for(int y=0;y<h;y++)for(int x=0;x<w;x++)planted[p.Y+y,p.X+x]=true;
                     string stamp=Guid.NewGuid().ToString("N");
                     for(int y=0;y<h;y++)for(int x=0;x<w;x++)if(a[y,x]>=0)
                     {

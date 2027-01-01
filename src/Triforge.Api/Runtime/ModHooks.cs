@@ -92,6 +92,9 @@ internal static partial class ModHooks
 
     // A state was loaded or put back: at once, before the next frame runs, the mods' sprites and data of that moment
     // (withMods: the state had them), or those of its game file as last saved.
+    // (the game takes it from a byte: more than he has would wrap round and give him hearts)
+    private static int NoMoreThanHis(int amount) => System.Math.Clamp(amount, 0, ZeldaGame.ExtStats.On ? 0xa0 : System.Math.Clamp((int)link_health_current, 1, 0xa0));
+
     private static void StateReplaced(bool withMods)
     {
         ItemEffectRunner.Clear();
@@ -104,6 +107,7 @@ internal static partial class ModHooks
             RoomPlayRunner.PutBack(null);
             ScoreRunner.PutBack(null);
             HealthRunner.PutBack(null);
+            HealthWatch.PutBack(null);
             ShopRunner.PutBack(null);
             PerkRunner.PutBack(null);
             WeaponRunner.PutBack(null);
@@ -247,7 +251,7 @@ internal static partial class ModHooks
         ModHost.Player.LinkDamage = dmg =>
         {
             if (!EventHub.Instance.Player.Damaging.HasHandlers && !TraitRunner.Any && !PerkRunner.Any)
-                return dmg;
+                return (byte)HealthWatch.Hurting(dmg);
             var (by, frame, maker, makerType) = s_linkHitBy;
             var attacker = frame >= s_frame - 1 ? ActorTable.At(by) : null;
             var a = new DamageArgs { Amount = dmg, Attacker = attacker, Shooter = attacker == null && frame >= s_frame - 1 && maker >= 0 && sprite_type[maker] == makerType ? ActorTable.At(maker) : null };
@@ -259,8 +263,7 @@ internal static partial class ModHooks
             PerkRunner.Hurt(a);
             if (!a.Cancel)
                 TraitRunner.Inflict(a.Attacker ?? a.Shooter, Game.Link);
-            // (more than he has would wrap round to full hearts)
-            return a.Cancel ? (byte)0 : (byte)System.Math.Clamp(a.Amount, 0, ZeldaGame.ExtStats.On ? 0xa0 : System.Math.Clamp((int)link_health_current, 1, 0xa0));
+            return a.Cancel ? (byte)0 : (byte)HealthWatch.Hurting(NoMoreThanHis(a.Amount));
         };
         ModHost.Enemies.SpriteDamage = (k, dmg) =>
         {
@@ -367,10 +370,10 @@ internal static partial class ModHooks
         ModHost.Player.LinkFall = game =>
         {
             if (!EventHub.Instance.Player.FallHurting.HasHandlers)
-                return game;
+                return (byte)HealthWatch.Hurting(game);
             var a = new FallArgs { Amount = game };
             EventHub.Instance.Player.FallHurting.Raise(a);
-            return (byte)System.Math.Clamp(a.Amount, 0, 0xa0);
+            return (byte)HealthWatch.Hurting(NoMoreThanHis(a.Amount));
         };
         ModHost.Player.FairyComes = bottle =>
         {
@@ -379,6 +382,14 @@ internal static partial class ModHooks
             var a = new RevivingArgs(bottle + 1);
             EventHub.Instance.Player.Reviving.Raise(a);
             return !a.Cancel;
+        };
+        ModHost.Player.Stands = (player, comes, hearts) =>
+        {
+            if (!EventHub.Instance.Player.GettingUp.HasHandlers)
+                return hearts;
+            var a = new GettingUpArgs(GamePlayers.Instance.LinkOf(player), comes, hearts);
+            EventHub.Instance.Player.GettingUp.Raise(a);
+            return a.StaysOut ? 0 : System.Math.Max(a.Health, 1);
         };
         ModHost.Player.ShieldStopped = k =>
         {
@@ -466,12 +477,21 @@ internal static partial class ModHooks
             EventHub.Instance.World.WhirlpoolEntering.Raise(a);
             return a.Cancel;
         };
+        ModHost.Items.PotOpening = (room, place) =>
+        {
+            if (!EventHub.Instance.World.PotOpening.HasHandlers)
+                return -1;
+            var a = new PotOpeningArgs { Pot = RoomPot.Of(room, place) };
+            EventHub.Instance.World.PotOpening.Raise(a);
+            return a.IsFind ? PotFinds.Find : a.Sprite is { } sprite ? PotFinds.OfSprite + System.Math.Clamp((int)sprite, 0, 0xff)
+                : a.Secret is { } secret ? System.Math.Clamp((int)secret, 0, 22) : -1;
+        };
         ModHost.ItemFlow.PickingUp = k =>
         {
             if (!EventHub.Instance.Sprites.PickingUp.HasHandlers)
                 return -1;
             var here = ItemSource.Here(ItemSourceKind.Sprite, -1, k);
-            var a = new PickingUpArgs { Sprite = here.Sprite, Type = here.SpriteType.Value, Room = here.Room, Area = here.Area };
+            var a = new PickingUpArgs { Sprite = here.Sprite, Type = here.SpriteType.Value, Room = here.Room, Area = here.Area, Pot = here.Pot };
             EventHub.Instance.Sprites.PickingUp.Raise(a);
             return a.GiveItem is { } give ? System.Math.Clamp((int)give, 0, 0x4b) : -1;
         };
@@ -534,19 +554,30 @@ internal static partial class ModHooks
         inputs = ItemUsing(inputs, 0, s_prevButtons);
         OthersBeforeFrame();
         inputs = GameCutscenes.Instance.Inputs(inputs);
-        inputs = PerkRunner.Inputs(inputs);
-        inputs = WeaponRunner.Inputs(inputs);
-        inputs = CompanionRunner.Inputs(inputs);
+        inputs = WithoutModsButtons(inputs, 0);
+        for (int i = 1; i < ZeldaGame.Partners.Count; i++)
+            ZeldaGame.Partners.Hold(i, WithoutModsButtons(GameCutscenes.Instance.HoldsOthers ? ZeldaGame.Partners.Held(i) & ~kButtons : ZeldaGame.Partners.Held(i), i));
         s_prevButtons = (Buttons)(inputs & kButtons);
         LightRegistry.Instance.NewFrame();
         EventHub.Instance.Frame.Starting.Raise(new FrameArgs(s_frame));
         inputs = PlayerControllers.WithoutJoining(inputs);
         TakenButtons = s_prevButtons = (Buttons)(inputs & kButtons);
+        HealthWatch.Look(byMod: true);   // (what the mods did since the last frame: their screens, their menus, its buttons)
         LinkBonusHealth.Instance.Apply();
         LinkWornGear.Instance.BeforeFrame();
         LinkLimits.Instance.BeforeFrame();
         (ZeldaGame.Sprite.AskedForA, ZeldaGame.Sprite.WareTouched, GamePeople.Asked) = (-1, -1, null);   // (told again by the sprites of this frame)
         return inputs;
+    }
+
+    // A Link's buttons for the coming frame, without those the perks' cards, the mods' weapons and the companions took.
+    private static int WithoutModsButtons(int inputs, int link)
+    {
+        int player = ZeldaGame.Partners.On ? Engine.Play.Worlds.PlayerOf(link) : Engine.Play.Worlds.PlayerHere;
+        inputs = PerkRunner.Inputs(inputs, player, first: link == 0);
+        if (!ZeldaGame.Partners.IsSpectator(link))
+            inputs = WeaponRunner.Inputs(inputs, link);
+        return CompanionRunner.Inputs(inputs, player);
     }
 
     /// <summary>The first player's buttons as the game takes them this frame.</summary>
@@ -656,6 +687,7 @@ internal static partial class ModHooks
                 GameCutscenes.Instance.Reset();
                 ExtZoom.Reset();
                 LetGo();
+                GamePlayers.Instance.StayTogether = false;
                 EventHub.Instance.Game.Reset.Raise(f);
             }
             else if (module == 0x12)
@@ -728,6 +760,7 @@ internal static partial class ModHooks
         }
 
         // Link
+        HealthWatch.Look(byMod: false);
         if (module >= 0x06)
         {
             int health = PlayerCharacter.Instance.Health, max = PlayerCharacter.Instance.MaxHealth;
@@ -833,6 +866,7 @@ internal static partial class ModHooks
         MapEventRunner.Instance.AfterFrame();   // the game data's events with commands
         WorldBook.AfterFrame();                 // the game data's own maps: their music and weather
         TextRegistry.Instance.AfterFrame();
+        HealthWatch.Look(byMod: true);
         Snapshot();
         GraphicsRegistry.Instance.RunParticles();
         GraphicsRegistry.Instance.SortForDrawing();

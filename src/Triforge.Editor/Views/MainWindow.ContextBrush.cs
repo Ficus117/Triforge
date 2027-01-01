@@ -27,7 +27,7 @@ public sealed partial class MainWindow
                 }
                 int from = t >= BookMap.KeptBase ? BookMap.KeptLook(t) : sourceLook & 127;
                 int tile = BookMap.GameTile(t);
-                if (field != null || key < 128 && from != (look & 127)) ids[t] = BookMap.Keep(from, tile);
+                if (from != (look & 127) && (field != null || key < 128)) ids[t] = BookMap.Keep(from, tile);
                 else if (PixelDigest(SurfaceRecipe.LocalTile(from, tile)) == PixelDigest(SurfaceRecipe.LocalTile(look & 127, tile))) ids[t] = tile;
                 else throw new InvalidOperationException("That native map cannot retain this brush's source appearance. Use a project map or a local brush.");
             }

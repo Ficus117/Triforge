@@ -58,7 +58,7 @@ public sealed partial class MainWindow
             "This selection is missing source appearance references. Copy it again.");
     }
 
-    private void ValidatePortableTarget(SelectionPacket p)
+    private void ValidatePortableTarget(SelectionPacket p, bool ours)
     {
         if (p.Tiles == null) return;
         RequireClipboard(!VanillaOnly || p.Tiles.All(NativeAuthoringTile), "This selection contains expanded tiles. Switch to Expanded to paste it; existing artwork is retained.");
@@ -75,13 +75,13 @@ public sealed partial class MainWindow
             foreach (var s in p.Sources)
             {
                 if (s.Recipe != null)
-                    RequireClipboard(PixelDigest(s.Recipe.Render(SurfaceRecipe.LocalTile)) == s.Appearance,
+                    RequireClipboard(ours || PixelDigest(s.Recipe.Render(SurfaceRecipe.LocalTile)) == s.Appearance,
                         "A surface's local game sources differ. No tiles were pasted.");
                 else
                 {
                     int tile = BookMap.GameTile(s.Tile);
                     RequireClipboard(tile < _tiles.Count && (!VanillaOnly || NativeAuthoringTile(tile)) &&
-                        _tiles.Types(tile).SequenceEqual(s.Types) && NativeDigest(s.Look, tile) == s.Appearance,
+                        (ours || _tiles.Types(tile).SequenceEqual(s.Types) && NativeDigest(s.Look, tile) == s.Appearance),
                         "A source tile's artwork or collision differs in this project. No tiles were pasted.");
                     // Special native scenes do not have ordinary overworld coordinates.
                     if (_open.Kind == MapKind.Area && _open.Id >= 128 && !UpperPainting)
@@ -99,8 +99,9 @@ public sealed partial class MainWindow
         var surfaces = p.Sources.Where(s => s.Recipe != null).ToList();
         if (surfaces.Count > 0)
         {
-            // Copy-on-write: other maps sharing the old set keep their tile indices and appearance.
+            // Other maps sharing the old set keep their tile indices and appearance: a set of its own then, and only when something is missing.
             var old = SurfaceSet;
+            int had = old?.Surfaces.Count ?? 0;
             var recipes = old?.Surfaces.ToList() ?? new();
             var types = Enumerable.Range(0, recipes.Count).Select(i => old.Types?.ElementAtOrDefault(i) ?? 0).ToList();
             foreach (var s in surfaces)
@@ -109,17 +110,20 @@ public sealed partial class MainWindow
                 if (index < 0 || types[index] != s.Types[0]) { index = recipes.Count; recipes.Add(s.Recipe); types.Add(s.Types[0]); }
                 mapped[s.Tile] = BookMap.OwnBase + index;
             }
-            _project.Tilesets ??= new();
-            int id = _project.Tilesets.Select(s => s.Id).DefaultIfEmpty(0).Max() + 1;
-            var set = new BookTileset { Id = id, Name = "Copied surfaces · " + _open.Name, Surfaces = recipes, Types = types.ToArray() };
-            _project.Tilesets.Add(set);
-            _project.Map(_open.Id).Tileset = id;
+            if (old == null || recipes.Count > had && _project.Maps.Any(m => m.Id != _open.Id && m.Tileset == old.Id))
+            {
+                _project.Tilesets ??= new();
+                int id = _project.Tilesets.Select(s => s.Id).DefaultIfEmpty(0).Max() + 1;
+                _project.Tilesets.Add(new BookTileset { Id = id, Name = "Copied surfaces · " + _open.Name, Surfaces = recipes, Types = types.ToArray() });
+                _project.Map(_open.Id).Tileset = id;
+            }
+            else if (recipes.Count > had) { old.Surfaces = recipes; old.Types = types.ToArray(); }
             var drawn = await GameEngine.Run(() => SurfaceRecipe.RenderAll(recipes, SurfaceRecipe.LocalTile));
             for (int i = 0; i < drawn.Count; i++) _openPicture.TilePictures[BookMap.OwnBase + i] = drawn[i];
             _drawn.Remove((MapKind.Field, _open.Id));
         }
-        foreach (var s in p.Sources.Where(s => s.Recipe == null))
-            mapped[s.Tile] = _open.Kind == MapKind.Area && !UpperPainting && (s.Look == (LookArea & 127) || _open.Id >= 128)
+        foreach (var s in p.Sources.Where(s => s.Recipe == null))   // (the same look as the map's: its own tile, that the tools know and that follows its look)
+            mapped[s.Tile] = s.Look == (LookArea & 127) || _open.Kind == MapKind.Area && !UpperPainting && _open.Id >= 128
                 ? BookMap.GameTile(s.Tile) : BookMap.Keep(s.Look, BookMap.GameTile(s.Tile));
         var native = mapped.Values.Where(t => t >= BookMap.KeptBase).ToArray();
         if (native.Length > 0) AddPictures(await GameEngine.Run(() => GameEngine.PicturesOf(native, LookArea & 127)));

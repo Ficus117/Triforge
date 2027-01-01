@@ -62,8 +62,12 @@ internal sealed class WorldBook
 
     public bool IsEmpty => !VanillaTilesOnly && Maps.Count == 0 && Folders.Count == 0 && Start == null && Name == null && !Scenes && (AreaUppers == null || AreaUppers.Count == 0) && (AreaLooks == null || AreaLooks.Count == 0) && (AreaLayers == null || AreaLayers.Count == 0) && (NumberedLayers == null || NumberedLayers.Count == 0);
 
+    /// <summary>A project of the launcher's, or one that has maps of its own: not a game data where only a preference or a few tiles were kept.</summary>
+    [JsonIgnore] public bool IsProject => Name != null || Maps.Count > 0 || Folders.Count > 0 || Start != null || Scenes;
+
     /// <summary>A game area's upper layer (null when it has none).</summary>
     public BookUpper AreaUpper(int area) => AreaUppers?.FirstOrDefault(u => u.Area == area);
+    /// <summary>A game area's tiles that keep another area's look (null when it has none).</summary>
     public BookUpper AreaLook(int area) => AreaLooks?.FirstOrDefault(u => u.Area == area);
     public BookAreaLayers AreaLayerStack(int area)=>AreaLayers?.FirstOrDefault(a=>a.Area==area);
     public static List<BookLayerDefinition> DefaultLayers()=>new()
@@ -179,6 +183,7 @@ internal sealed class WorldBook
                 if (ts.Surfaces != null) sets[ts.Id] = (SurfaceRecipe.Image(ts.Surfaces), ts.Types ?? Array.Empty<int>());
                 else if (ts.Picture is { Length: > 0 } p && File.Exists(Path.Combine(folder, p)))
                     sets[ts.Id] = (BlendArt.Is(p) ? BlendArt.Image(File.ReadAllBytes(Path.Combine(folder, p))) : ModImage.Load(Path.Combine(folder, p), 16, 16), ts.Types ?? Array.Empty<int>());
+                else Game.Log.Warning("World", $"Tileset {ts.Id} ({ts.Name}): its picture {ts.Picture} is not beside the game data. The maps show their ground in place of its tiles; in the GD Editor: Database, Tilesets, Re-import.");
             }
             catch (Exception e) { Game.Log.Error("World", $"Tileset {ts.Id} ({ts.Name}): " + e.Message); }
         foreach (var m in book.Maps)
@@ -394,6 +399,8 @@ internal sealed class BookTileset
 
     public const string Folder = "zelda3_tilesets";
     public static string PictureOf(int id) => $"{Folder}/{id}.png";
+    /// <summary>Its picture taken again (the n-th one): a name of its own, for Undo to find each.</summary>
+    public static string PictureOf(int id, int n) => $"{Folder}/{id}-{n}.png";
     /// <summary>What the painting tools blended for a map, kept without the game's pictures.</summary>
     public static string BlendOf(int map, int id) => $"{Folder}/blend-{map}-{id}{BlendArt.Extension}";
 }

@@ -90,7 +90,7 @@ internal static class EventWorld
         }
         else if (map.StartsWith("area:") && id is >= 0 and < 128)
         {
-            width = height = OverworldMap.IsLarge((AreaId)id) ? 64 : 32;
+            width = height = Game.World.Areas[(AreaId)id].IsLarge ? 64 : 32;
             look = Game.World.Overworld.GameAreaLook((AreaId)id);
         }
         else return null;

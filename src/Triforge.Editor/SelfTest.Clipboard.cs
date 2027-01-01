@@ -233,10 +233,32 @@ internal static partial class SelfTest
         foreign = JsonNode.Parse(ownPayload); foreign["Project"] = new string('F', 64);
         Rejected("same numeric tileset in another project rejected", foreign.ToJsonString());
         target.SetTilesetType(set, 0, 1); Settle();
-        Rejected("changed tileset definition rejected", ownPayload);
+        Rejected("changed tileset definition rejected", ownPayload + " ");   // (as from another window: not the text this one wrote)
+        clipboard = ownPayload; target.OpenTiles[8, 8] = 0; journal = target.JournalAt;
+        Done(target.PasteSelectionFromClipboard(new PixelPoint(8, 8)));
+        Check("what this window copied is pasted here whatever was changed since", target.OpenTiles[8, 8] == BookMap.OwnBase && target.JournalAt == journal + 1, target.ClipboardStatus);
         target.SetTilesetType(set, 0, 0); Settle();
-        Png.Write(png, Enumerable.Repeat(0xffaa7722u, 256).ToArray(), 16, 16);
-        Rejected("changed tileset artwork rejected using only its digest", ownPayload);
+        Png.Write(target.TilesetFile(target.World.Tilesets.First(t => t.Id == set)), Enumerable.Repeat(0xffaa7722u, 256).ToArray(), 16, 16);   // (the editor's own copy: the picture imported is not read again)
+        Rejected("changed tileset artwork rejected using only its digest", ownPayload + " ");
+
+        // The map's own tiles stay plain ones, at the map's edge a duplicate is cut, and the upper layer is undone like the lower one.
+        for (int y = 0; y < 2; y++) for (int x = 0; x < 2; x++) target.OpenTiles[y, x] = 0x34;
+        target.TestChooseTiles(new PixelRect(0, 0, 2, 2)); Done(target.CopySelectionToClipboard());
+        Done(target.PasteSelectionFromClipboard(new PixelPoint(4, 4)));
+        Check("the map's own tile pasted stays its own", target.OpenTiles[4, 4] == 0x34, $"{target.OpenTiles[4, 4]} {target.ClipboardStatus}");
+        for (int y = 14; y < 16; y++) for (int x = 14; x < 16; x++) target.OpenTiles[y, x] = 0x34;
+        target.OpenTiles[15, 15] = 0x35;
+        target.TestChooseTiles(new PixelRect(14, 14, 2, 2)); journal = target.JournalAt; Done(target.DuplicateSelection());
+        Check("a duplicate at the edge keeps what fits", target.OpenTiles[15, 15] == 0x34 && target.JournalAt == journal + 1, target.ClipboardStatus);
+        target.SetLayer(EditLayer.Upper); Settle();
+        target.OpenUpper[3, 3] = 0x34; var above = (int[,])target.OpenUpper.Clone(); var below = (int[,])target.OpenTiles.Clone();
+        target.TestChooseTiles(new PixelRect(3, 3, 1, 1)); Done(target.MoveSelection(2, 0)); Settle();
+        Check("upper tiles moved on their layer", target.OpenUpper[3, 3] == -1 && target.OpenUpper[3, 5] == 0x34 && Same(below, target.OpenTiles), target.ClipboardStatus);
+        Done(target.UndoStep(true)); Settle(); Check("their move undone", Same(above, target.OpenUpper) && Same(below, target.OpenTiles));
+        target.TestChooseTiles(new PixelRect(3, 3, 1, 1)); target.DeleteSelection(); Settle();
+        Check("upper tiles deleted", target.OpenUpper[3, 3] == -1 && Same(below, target.OpenTiles), target.ClipboardStatus);
+        Done(target.UndoStep(true)); Settle(); Check("their deletion undone", Same(above, target.OpenUpper));
+        target.SetLayer(EditLayer.Lower);
 
         Check("no pending journal sessions remain", source.OpenSessions.Length == 0 && target.OpenSessions.Length == 0);
         log($"PASS clipboard: {checks} checks. Injected transport; native OS interoperability is a separate manual check.");

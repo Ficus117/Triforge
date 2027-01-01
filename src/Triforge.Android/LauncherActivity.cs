@@ -175,7 +175,7 @@ public sealed class LauncherActivity : Activity, ILauncherWindow
     private void Bottom(int pixels, bool typing)
     {
         _room = string.Create(System.Globalization.CultureInfo.InvariantCulture,
-            $"document.documentElement.style.setProperty('--sb','{pixels / Resources!.DisplayMetrics!.Density:0.#}px');document.documentElement.classList.toggle('typing',{(typing ? "true" : "false")});");
+            $"(h=>{{if(h){{h.style.setProperty('--sb','{pixels / Resources!.DisplayMetrics!.Density:0.#}px');h.classList.toggle('typing',{(typing ? "true" : "false")})}}}})(document.documentElement);");   // (no page yet as the app opens)
         _web?.EvaluateJavascript(_room, null);
     }
 
@@ -343,7 +343,7 @@ public sealed class LauncherActivity : Activity, ILauncherWindow
     {
         foreach (char c in Path.GetInvalidFileNameChars())
             name = name.Replace(c, '_');
-        var ask = new Intent(Intent.ActionCreateDocument).AddCategory(Intent.CategoryOpenable)!.SetType(name.EndsWith(".zip", StringComparison.OrdinalIgnoreCase) ? "application/zip" : "text/plain")!.PutExtra(Intent.ExtraTitle, name);
+        var ask = new Intent(Intent.ActionCreateDocument).AddCategory(Intent.CategoryOpenable)!.SetType(name.EndsWith(".zip", StringComparison.OrdinalIgnoreCase) ? "application/zip" : name.EndsWith(".srm", StringComparison.OrdinalIgnoreCase) ? "application/octet-stream" : "text/plain")!.PutExtra(Intent.ExtraTitle, name);
         if (Ask(ask, kSave)?.Data is not { } uri)
             return null;
         string folder = Path.Combine(CacheDir!.AbsolutePath, "saved");

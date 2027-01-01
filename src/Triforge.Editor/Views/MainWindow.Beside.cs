@@ -374,6 +374,38 @@ public sealed partial class MainWindow
             }
         if (!changed) return;
         _drawn.Remove(DrawnKey(st.Area));
+        BesideLive(st.Area);
+    }
+
+    // the neighbour as it is being painted: drawn again as often as the game can, never kept (the stroke's end draws the one kept)
+    private bool _besideDrawing, _besideAgain;
+    private async void BesideLive(int area)
+    {
+        if (_besideDrawing) { _besideAgain = true; return; }
+        _besideDrawing = true;
+        try
+        {
+            do
+            {
+                _besideAgain = false;
+                int request = _besideRequest;
+                var tiles = (int[,])_work[area].Clone();
+                var mp = IsFieldKey(area) ? await GameEngine.Area(_project.Map(area - FieldBase).Look, tiles, OwnOf(area - FieldBase)) : await GameEngine.Area(area, tiles);
+                if (request != _besideRequest || _besideArea != area) return;
+                var pic = FullNeighborView ? await BesideComposite(area, mp) : mp.Picture;
+                if (request != _besideRequest || _besideArea != area) return;
+                foreach (var st in _strips.Where(x => x.Area == area && x.From.Right <= pic.Width && x.From.Bottom <= pic.Height))
+                {
+                    var old = st.Img.Source;
+                    st.Img.Source = Bitmaps.Crop(pic, st.From.X, st.From.Y, st.From.Width, st.From.Height);
+                    (old as IDisposable)?.Dispose();
+                }
+                await Task.Delay(30);
+            }
+            while (_besideAgain && _besideArea == area);
+        }
+        catch { /* the stroke's end draws it, and says what is wrong */ }
+        finally { _besideDrawing = false; }
     }
 
     // the neighbour's stroke kept: its tiles into the game data's maps, one step to undo

@@ -196,8 +196,8 @@ public sealed partial class MainWindow
         ("Drawing (the lower and upper layers)", new[]
         {
             ("B / P", "The pencil"), ("R / O / G / E", "Rectangle, ellipse, fill, eraser"), ("S / V / A", "Inspect a tile or object. Drag to select a region."),
-            ("Right-drag", "Sample tiles while drawing"), ("Shift + click", "A straight line"),
-            ("Right-click", "Open actions in a room or in Inspect"), ("Alt + click", "Use a room piece as the brush"),
+            ("Right-drag", "Take the tiles under the mouse as the brush"), ("Shift + click", "A straight line"),
+            ("Right-click", "The menu: what can be done on this tile"), ("Alt + click", "Use a room piece as the brush"),
         }),
         ("The events (F7)", new[]
         {
@@ -208,9 +208,9 @@ public sealed partial class MainWindow
         ("Seeing", new[]
         {
             ("F / Ctrl+0", "The whole map in the window"), ("+ / - / Ctrl+1...4", "Zoom"), ("Ctrl+G", "The grid"), ("Middle drag / Space + drag", "Move the view"), ("H", "Hide or show the marks"), ("K", "Where the doors lead (the links)"),
-            ("C", "An area's tile types / a room's walls and floors"), ("L", "A room's layers"), ("N", "The areas beside"), ("Ctrl + arrows", "The map beside, in that way"), ("Alt + Left", "Back to the map before"),
+            ("C", "An area's tile types / a room's walls and floors"), ("L", "A room's layers"), ("N", "The maps around, whole: click one to paint on it"), ("Ctrl + arrows", "The map beside, in that way"), ("Alt + Left", "Back to the map before"),
         }),
-        ("Windows", new[] { ("F4", "Show or hide the inspector"), ("M", "The map's details"), ("Ctrl+O", "Go to a map"), ("Tab", "A dungeon's floor plan (a room open)") }),
+        ("Windows", new[] { ("F4", "Show or hide the inspector"), ("M", "The map's details"), ("Ctrl+O", "Go to a map"), ("Tab", "Only the map, the panels hidden / in a dungeon's room: the Dungeon Overview") }),
         ("Everything", new[]
         {
             ("Ctrl+Z / Ctrl+Y", "Undo, redo (Ctrl+Shift+Z too)"), ("Ctrl+S / Ctrl+Shift+S", "Save, save as a new game data"), ("F9", "Test play: a new game, Link on his start tile"), ("F8", "The database"),

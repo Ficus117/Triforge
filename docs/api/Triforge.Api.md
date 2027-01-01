@@ -926,6 +926,46 @@ Where a phase is aimed.
 | `Fixed` | 3 | Always the same angle. |
 | `LeadPlayer` | 4 | Where Link is going. |
 
+<a id="attackart"></a>
+## AttackArt
+
+```csharp
+public enum AttackArt
+```
+
+What an attack looks like: pictures drawn by Triforge itself.
+
+| Value | | |
+|---|---|---|
+| `Auto` | 0 | The one that goes with the phase. |
+| `Slash` | 1 | A blade's stroke. |
+| `Bite` | 2 | Two jaws that close. |
+| `Claw` | 3 | Three claw marks. |
+| `Impact` | 4 | A blow that lands. |
+| `Spark` | 5 | Sparks. |
+| `Fire` | 6 | A flame. |
+| `Ice` | 7 | A piece of ice. |
+| `Orb` | 8 | A ball of light. |
+| `Blade` | 9 | A blade that turns. |
+| `Rock` | 10 | A rock. |
+| `Seed` | 11 | A seed. |
+
+<a id="attackflight"></a>
+## AttackFlight
+
+```csharp
+public enum AttackFlight
+```
+
+How a shot flies.
+
+| Value | | |
+|---|---|---|
+| `Ballistic` | 0 | Straight ahead. |
+| `Homing` | 1 | It turns toward Link. |
+| `Returning` | 2 | It comes back to who threw it. |
+| `Zigzag` | 3 | From one side to the other. |
+
 <a id="attackformation"></a>
 ## AttackFormation
 
@@ -941,6 +981,24 @@ How the shots of a phase leave.
 | `Fan` | 1 | Spread over an arc. |
 | `Ring` | 2 | All around. |
 | `Spiral` | 3 | All around, turning a little each time. |
+| `Orbit` | 4 | Projectiles circle their owner. |
+
+<a id="attackmaneuver"></a>
+## AttackManeuver
+
+```csharp
+public enum AttackManeuver
+```
+
+How an enemy moves while a phase plays ([AttackPhaseKind.Maneuver](#attackphasekind)).
+
+| Value | | |
+|---|---|---|
+| `Rush` | 0 | Straight at Link. |
+| `Flank` | 1 | To his side. |
+| `Retreat` | 2 | Away from him. |
+| `Circle` | 3 | Around him. |
+| `SpeedBurst` | 4 | At him, faster and faster. |
 
 <a id="attackphasekind"></a>
 ## AttackPhaseKind
@@ -956,6 +1014,7 @@ What a phase of an attack is.
 | `Projectiles` | 0 | It shoots. |
 | `Melee` | 1 | It strikes near itself. |
 | `Rest` | 2 | It waits. |
+| `Maneuver` | 3 | Temporary movement while the normal AI is retained. |
 
 <a id="backgroundsheetid"></a>
 ## BackgroundSheetId
@@ -2154,6 +2213,7 @@ A bottle (1-4): what it holds.
 | | |
 |---|---|
 | `bool Equip()` | Puts it on Y (it must hold something), as [Item.Equip](#item); false when it cannot be. |
+| `bool Equip(Buttons button)` | Puts it on Y, X, L or R, as [Item.Equip](#item): each bottle may be on a button of its own. |
 | `bool Hold(ModContext mod, string what, string name)` | Puts something of the mod's in this empty bottle: the game leaves it alone (nothing else goes in), shows it taken in the item menu under `name` (two words of eight letters at most), and using it on Y raises [PlayerEvents.BottleUsing](#eventhub-playerevents). Kept with the game file; without the mod the bottle is empty again. False when the bottle is not empty (or Link has no such bottle). `mod`: The mod. `what`: What it is, the mod's own word for it ([Bottle.Holds](#bottle)). `name`: Its name on the item menu. |
 | `string Holds(ModContext mod)` | What `mod` put in it ([Bottle.Hold](#bottle)), or null. |
 | `override string ToString()` | The bottle's number and what it holds, for logs. |
@@ -3299,6 +3359,7 @@ One cutscene runs at a time; starting one while another runs queues it after.
 | `void Start()` | Runs the cutscene from its first step (after the one running, if any); it can be run again later. |
 | `Cutscene Then(Action<Cutscene> steps)` | Steps chosen only when it comes there: by what the player did, who is with him, what was answered. |
 | `Cutscene Together(params Action<Cutscene>[] parts)` | Several parts at the same time, each with steps of its own; it goes on once all of them are over. `var (tobias, mira) = (ctx.AddCompanion("tobias", "Tobias"), ctx.AddCompanion("mira", "Mira")); new Cutscene().Together( a => a.Walk(tobias, 600, 400).Emote(tobias, SceneEmote.Surprise), b => b.Wait(20).Walk(mira, 640, 400).Say("There he is!"), c => c.CameraTo(620, 380));` |
+| `Cutscene Victory(int frames = 75)` | Link's victory, as the game plays it at a dungeon's end, wherever he is: its tune, his hearts and his magic filled up, his turn with the sword, and the sword held up for so many frames. All the players' Links do it, nothing hurts them and the enemies stand still. It waits until he is free (a text read to its end, a jump over, what he carries put down). A rabbit, or Link in deep water, only turns to us. When the game plays its own just then (a boss's prize taken, Agahnim beaten), that one is it: there are never two. The sword is still up in the steps that follow at once: a page opened there shows over it, its music going on ([UiScreen.KeepsSound](Triforge.Presentation.Ui.md#uiscreen)). `new Cutscene().Victory().Say("The island is safe again.").Start();` `frames`: For how long the sword is up (75). |
 | `Cutscene Wait(int frames)` | Waits `frames` frames (60 a second). |
 | `Cutscene WaitUntil(Func<bool> condition)` | Waits until a condition holds (checked every frame). |
 | `Cutscene Walk(int x, int y)` | Link walks to world point (x, y) (his top left), the game's way; he stops if he cannot go on. |
@@ -3937,24 +3998,31 @@ A phase of an [EnemyAttackPlan](#enemyattackplan). Times are frames, angles degr
 | `AttackAim Aim { get; set; }` | Where it is aimed. |
 | `int Angle { get; set; }` | Its angle, or what is added to its aim. |
 | `int Arc { get; set; }` | The arc of a fan or of a stroke. |
+| `AttackArt Art { get; set; }` | What its shots or its strike look like. |
 | `int Color { get; set; }` | Their color (0 to 4). |
 | `int Count { get; set; }` | The shots that leave together. |
 | `int Curve { get; set; }` | What they turn by. |
 | `int Damage { get; set; }` | The damage done (8: a heart). |
 | `int Duration { get; set; }` | The time it lasts. |
+| `AttackFlight Flight { get; set; }` | How its shots fly. |
 | `AttackFormation Formation { get; set; }` | How its shots leave. |
 | `int Frames { get; }` | All of its time. |
 | `int Interval { get; set; }` | The time between two volleys. |
 | `AttackPhaseKind Kind { get; set; }` | What it does. |
 | `int Life { get; set; }` | The time they live. |
+| `AttackManeuver Maneuver { get; set; }` | How the enemy moves meanwhile, for a phase that is a maneuver. |
 | `MeleePattern Melee { get; set; }` | How it strikes. |
 | `string Name { get; set; }` | Its name. |
+| `int OrbitRadius { get; set; }` | How far from the enemy its shots turn ([AttackFormation.Orbit](#attackformation)). |
+| `int OrbitSpeed { get; set; }` | How fast they turn; the other way below 0. |
 | `int Radius { get; set; }` | Their size. |
 | `int Reach { get; set; }` | How far a strike reaches. |
 | `int Recovery { get; set; }` | The time the enemy rests after. |
 | `int Rotation { get; set; }` | What each volley turns by. |
+| `bool Shielded { get; set; }` | Nothing hurts the enemy while this phase plays. |
 | `int Shot { get; set; }` | What is shot: -3 plain bullets, -1 a fireball, -2 a bone, else one of the game's ([ProjectileId](#projectileid)). |
 | `int Speed { get; set; }` | The shots' speed (16: a pixel a frame). |
+| `int SpeedVariation { get; set; }` | A maneuver is up to this much faster than its speed, another amount each time. |
 | `int Travel { get; set; }` | How far a lunge goes. |
 | `int Width { get; set; }` | How wide a strike is. |
 | `int Windup { get; set; }` | The time it warns before. |
@@ -4838,7 +4906,9 @@ The hero.
 | `GameEvent<FrameArgs> Died { get; }` | Link fell: the game over sequence starts. |
 | `GameEvent<FallArgs> FallHurting { get; }` | Raised at once as Link comes back from a pit he fell in, about to lose a heart ([PlayerEvents.Damaging](#eventhub-playerevents) is not raised for it): change [FallArgs.Amount](#fallargs). |
 | `GameEvent<GearArgs> GearChanged { get; }` | While Link wore a lesser piece by choice (Game.Link.Wear), the game changed it: a better one given (he wears it), the sword left with the smiths, or the piece worn lost ([GearArgs.Lost](#gearargs): a like like ate it; he wears his best again). |
+| `GameEvent<GettingUpArgs> GettingUp { get; }` | With several players in one file: raised at once as one of them is about to stand among the others, five seconds after their last heart, or sooner when all go to another place; and as somebody comes into the game. With [GettingUpArgs.StaysOut](#gettingupargs) they do not: they watch the others until the end of the game ([LinkPlayer.IsSpectator](#linkplayer)). Never raised for a player alone, nor when nobody stands any more: that is the game's own end. `Game.Events.Player.GettingUp.Subscribe(e => { if (!e.IsNew) e.StaysOut = true; }); // who falls is out` |
 | `GameEvent<HealthArgs> Healed { get; }` | Link got health back. |
+| `GameEvent<HealthChangingArgs> HealthChanging { get; }` | Raised when Link's health is about to change, up or down, whoever changes it: a hit, a fall, a heart picked up, a potion, a fairy, a new container, or a mod, by any way it has. Change [HealthChangingArgs.Change](#healthchangingargs), or set [HealthChangingArgs.Cancel](#healthchangingargs): it does not happen. Hearts are told as they are given, once, not one by one as the game fills them. A hit and a fall come after [PlayerEvents.Damaging](#eventhub-playerevents) and [PlayerEvents.FallHurting](#eventhub-playerevents), which say what hurts. Not raised as he falls for good, comes back from it, nor as a game file or a state is loaded. `Game.Events.Player.HealthChanging.Subscribe(e => // what is lost is lost, whatever heals him { if (e.IsHealing) e.Change = e.NewHearts; // (a new container still brings its own heart, full) });` |
 | `GameEvent<ItemGivingArgs> ItemGiving { get; }` | Raised at once (during the frame) when the game is about to give Link an item (a chest, a person, a heart piece, a boss's heart, a prize...): [ItemGivingArgs.Source](#itemgivingargs) tells where from, and [ItemGivingArgs.Item](#itemgivingargs) may be changed to give another one (shown over his head, with its text). |
 | `GameEvent<ItemArgs> ItemReceived { get; }` | Link received an item (chest, gift, pick-up shown over his head). |
 | `GameEvent<ItemUsingArgs> ItemUsing { get; }` | Raised before the frame when the player presses Y to use the item on Y, or X, L, R for the ones put there in the item menu, Link free to use it (playing, not already using one): set [ItemUsingArgs.Cancel](#itemusingargs) and the game does not see that button this frame. |
@@ -5017,6 +5087,7 @@ Where Link is.
 | `GameEvent<GroupArgs> GroupChanged { get; }` | One of the spots that share a name went on or off ([SpotGroup](#spotgroup)). |
 | `GameEvent<MapOpeningArgs> MapOpening { get; }` | Raised at once when the player presses X for the map outdoors, before the game's map (or a mod world's own map screen) opens: set [MapOpeningArgs.Cancel](#mapopeningargs) to keep it from opening and show something else instead (a mod's screen, another map...). |
 | `GameEvent<PegArgs> PegPounded { get; }` | Raised at once when a peg is driven in, by Link's hammer or by a [Tool](#tool): where. |
+| `GameEvent<PotOpeningArgs> PotOpening { get; }` | Link opens a pot, or lifts a block, of a room: the handler may choose what comes out ([PotOpeningArgs](#potopeningargs)). Every pot is told, those the game hides nothing in too, each time it is opened. |
 | `GameEvent<PuzzleArgs> PuzzleSolved { get; }` | A puzzle ([PuzzleRegistry](#puzzleregistry)) is solved. |
 | `GameEvent<PuzzleArgs> PuzzleUndone { get; }` | A puzzle that was solved no longer is. |
 | `GameEvent<RoomArgs> RoomChanged { get; }` | The room Link is in is another one: raised with [WorldEvents.RoomEntered](#eventhub-worldevents), and when he walks from a part to another of rooms joined into one ([RoomRegistry.SetBigRoom](#roomregistry)), which are one room to enter. |
@@ -5112,6 +5183,45 @@ Where an event's look is drawn and met, from Link: under him (a rug: never in hi
 | `Same` | 0 |  |
 | `Below` | 1 |  |
 | `Above` | 2 |  |
+
+<a id="eventtilestamp"></a>
+## EventTileStamp
+
+```csharp
+public sealed record EventTileStamp : IEquatable<EventTileStamp>
+```
+
+A self-contained snapshot of a named native ground stamp. Transparent cells are -1. Commands keep the snapshot, so renaming an editor object or painting its source can't alter the event.
+
+**Constructors**
+
+| | |
+|---|---|
+| `EventTileStamp(string Name, int Look, int[][] Tiles)` | A self-contained snapshot of a named native ground stamp. Transparent cells are -1. Commands keep the snapshot, so renaming an editor object or painting its source can't alter the event. |
+
+**Properties**
+
+| | |
+|---|---|
+| `int Height { get; }` | Its tiles from top to bottom. |
+| `int Look { get; init; }` |  |
+| `string Name { get; init; }` |  |
+| `int[][] Tiles { get; init; }` |  |
+| `int Width { get; }` | Its tiles from left to right. |
+
+**Fields**
+
+| | |
+|---|---|
+| `public const int MaxSide` | The most tiles on a side. |
+
+**Methods**
+
+| | |
+|---|---|
+| `string Encode()` | As the event's command keeps it. |
+| `bool Valid(int maxTile)` | Whether it can be put down: its rows of the same length, its tiles below `maxTile`. |
+| `static EventTileStamp Decode(string text)` | What a command keeps, read again; null when it is not one. |
 
 <a id="eventtrigger"></a>
 ## EventTrigger
@@ -6246,6 +6356,7 @@ The game's data, open to mods. Two kinds: [GameData.Assets](#gamedata): the 165 
 | `GameData.GameAssets Assets { get; }` | The blocks of zelda3_assets.dat. |
 | `string AssetsFile { get; }` | The game data played: its zelda3_assets.dat (full path). |
 | `JsonDefinitions Definitions { get; }` | The mods' content described in JSON (their Data/*.json files). |
+| `string Fingerprint { get; }` | A print of the game data played: the same everywhere for the same one, another as soon as anything in it was changed (another version of the game, the GD Editor). Sixteen characters. |
 | `string Folder { get; }` | The folder of the game data played (where its project's files lie beside it). |
 | `GameData.GameTables Tables { get; }` | The tables of the game's code (static arrays named k...). |
 
@@ -8976,6 +9087,7 @@ The mods running with this one, the mod itself included. A mod that builds on an
 | | |
 |---|---|
 | `IReadOnlyList<Mod> All { get; }` | Every mod running, in the order they loaded. |
+| `IReadOnlyList<ModFingerprint> Fingerprints { get; }` | What runs now, mod by mod, with a print of its code: the same everywhere for the same file of the mod, another one as soon as its code is not the same. To keep with a score, a race, a challenge: what it was played with. The game data has its own ([GameData.Fingerprint](#gamedata)), and [Game.Version](#game) is the game's. `var mods = Game.Mods.Fingerprints; // List of (Id, Name, Version, Code) context.FileData.Set("PlayedWith", mods); // kept with the game file... bool same = mods.SequenceEqual(context.FileData.Get<List<ModFingerprint>>("PlayedWith")); // ...and compared another day` |
 
 **Methods**
 
@@ -9235,6 +9347,7 @@ A Link is seen where both play the same place; the picture is the one the game d
 | `int Count { get; }` | How many players are in the session. |
 | `LinkPlayer Current { get; }` | The one `Game.Link` is now: the one an event is about, and the one the game follows the rest of the time. |
 | `IReadOnlyList<PlayerElsewhere> Elsewhere { get; }` | The other players of this file who are somewhere else in the world, each playing on in a place of their own: another area, another dungeon, the other world. Those in the same place as [GamePlayers.Current](#gameplayers) are in [GamePlayers.Links](#gameplayers), never here. For what is shown (a map, a card), never for what the game does: each device knows a little sooner or later where the others are. `int mapX = 40, mapY = 24; // where your own map is on the screen foreach (var far in Game.Players.Elsewhere) Game.Graphics.DrawScreen(far.Head, 0, mapX + far.MapX / 16 - 8, mapY + far.MapY / 16 - 8);` |
+| `bool HaveViews { get; }` | Each player of this device has a view of their own now: a split screen. What a mod draws with `Game.Ui.Hud.Add` shows once, over the whole window; with [HudDrawings.AddFixed](#huddrawings), in each view. |
 | `bool IsRemote { get; }` | The server is another game's: joined to it. |
 | `bool IsServer { get; }` | This game is the server (as Minecraft's): playing alone, or hosting. Joined to another's game, the server is there ([GamePlayers.IsRemote](#gameplayers)). The mods' server parts run where it is ([Mod.LoadServer](#mod)). |
 | `GameEvent<Player> Joined { get; }` | A player came into the session. |
@@ -9243,6 +9356,7 @@ A Link is seen where both play the same place; the picture is the one the game d
 | `Player Me { get; }` | This PC's player (null outside a session). |
 | `NetSession Session { get; }` | The session the players are in (the network's own). |
 | `bool ShowsLinks { get; set; }` | This PC's Link is sent to the others (his place, the picture the game drew of him) and theirs drawn here where they play the same place, in their colors, their names over them. |
+| `bool StayTogether { get; set; }` | On several devices each player goes where they like, in a game of their own until they meet again, and what a mod counts there is counted on that device alone. True: a rule of the game played keeps them together, whoever takes a door takes everybody along, as around one screen; so the whole team's figures are the same everywhere. Set it as the file starts, by what is the same on every device; it is false again once the game is back to the title. |
 
 **Methods**
 
@@ -9513,6 +9627,7 @@ The game's sound effects and music, and the mods' sounds.
 | `bool PlayEffectFile(ModContext ctx, string file, float pan, float volume)` | Plays a mod's sound file once at `volume` (0 .. 1; pan -1 left to 1 right). False: no such file / format. |
 | `SoundLoop PlayLoop(ModContext ctx, string file, float volume = 1f, float pan = 0f, bool once = false)` | Plays a mod's sound file on in a loop (.ogg, .mp3, .wav), fading in to `volume`, until its [SoundLoop.Stop](#soundloop) (or once to its end with `once`, its volume and pan still free to change: a bird's song moving across). Up to 24 at once among all the mods; null: no such file / format, or none left. |
 | `void PlayMusic(MusicTrack track)` | Starts one of the game's music tracks, as the game itself does (a command: as the methods below). Any track, anywhere: the console holds one set of songs at a time (the overworld's, the rooms', the ending's), the track's own is loaded for it and the place's comes back with the next music the game starts. |
+| `void PlayMusicAfter(MusicTrack track)` | Starts a track by itself once the one heard now has ended: what follows a tune that is played once ([MusicTrack.Fanfare](#musictrack), [MusicTrack.BossBeaten](#musictrack)), also under a screen that keeps the sound of the paused game. Another music asked for meanwhile, by the game or a mod, or a state loaded: it does not come any more. |
 | `bool PlayMusicAt(string path, double? loopSeconds = null)` | Plays a music file anywhere (a full path: a game data's own music...), as [GameSound.PlayMusicFile](#gamesound) does a mod's: .ogg, .mp3, .wav or MSU-1 .pcm, looping from `loopSeconds`; false if it cannot be played. |
 | `bool PlayMusicFile(ModContext ctx, string file, double? loopSeconds = null)` | Plays the mod's own music: a file of the mod (path in its folder, e.g. "Content/theme.ogg"): .ogg, .mp3, .wav (any rate, mono or stereo) or MSU-1 .pcm. It loops from `loopSeconds` (null: the file's own loop point, the start for most; negative: plays once). The game's music pauses and comes back with [GameSound.StopMusic](#gamesound). False if the file does not exist or its format is unknown (a file that turns out unreadable is logged and stays silent). |
 | `bool PreviewMusic(string file)` | Plays a music file now, looping, over the paused game (to hear a pack's track in a menu). False: unreadable. |
@@ -9579,6 +9694,7 @@ The main story's rules, starting points and ending: what the game decides from i
 | `bool RuleHolds(StoryRule rule)` | The rule's answer now (the mod's condition, else the game's). |
 | `void SetRule(StoryRule rule, Func<bool> condition)` | Answers a story rule with the mod's own condition, asked each time the game needs it (keep it quick); null gives it back to the game. |
 | `void ShowNpc(StoryNpc npc)` | A story character hidden by [GameStory.HideNpc](#gamestory) appears again. |
+| `void StartAgain()` | Link begins again from his starting point, as when he goes on after a fall: the spawn menu if it is offered, else [GameStory.StartingPoint](#gamestory), its room loaded anew with the story as it is now. What he has and his health stay as they are, no fall is counted, nothing is saved. For a mod that changes the story once a game file has begun (after a choice on its screen), or that sends Link home. An achievement of the game's that the change alone fulfills ([GameStory.Progress](#gamestory) set to Zelda's rescue...) is not given to the player. |
 | `void TakeOver(StoryEvent e)` | The mod writes the story state of this event itself (from [StoryEvents.Happened](#eventhub-storyevents)): the game no longer does ([GameStory.GiveBack](#gamestory) gives it back to the game). |
 
 <a id="gametime"></a>
@@ -9748,6 +9864,24 @@ A piece worn by choice changed by the game: [PlayerEvents.GearChanged](#eventhub
 | `Equipment Equipment { get; }` | The piece of equipment changed. |
 | `bool Lost { get; }` | The piece worn was lost (not a better one given). |
 | `int Previous { get; }` | The level worn before. |
+
+<a id="gettingupargs"></a>
+## GettingUpArgs
+
+```csharp
+public sealed class GettingUpArgs
+```
+
+With several players in one file, one of them is about to stand among the others: [PlayerEvents.GettingUp](#eventhub-playerevents).
+
+**Properties**
+
+| | |
+|---|---|
+| `int Health { get; set; }` | The health they stand with, in eighths of a heart: three hearts for one who fell, those of the first player (three at least) for one who comes in. |
+| `bool IsNew { get; }` | They have just come into the game; false: they lost their last heart, five seconds ago or less. |
+| `LinkPlayer Player { get; }` | The one it is about: `Game.Link` is them meanwhile. |
+| `bool StaysOut { get; set; }` | True: they do not stand, they watch the others from now on ([LinkPlayer.IsSpectator](#linkplayer)). |
 
 <a id="ghosttrack"></a>
 ## GhostTrack
@@ -10165,6 +10299,28 @@ boss.Parts.Add(BarPart.Name());
 | `void Remove()` | Takes them away for good. |
 | `override string ToString()` | Their full id. |
 
+<a id="healthchangingargs"></a>
+## HealthChangingArgs
+
+```csharp
+public sealed class HealthChangingArgs
+```
+
+Link's health about to change ([PlayerEvents.HealthChanging](#eventhub-playerevents)), in eighths of a heart (8 = one heart).
+
+**Properties**
+
+| | |
+|---|---|
+| `bool Cancel { get; set; }` | True: it does not happen, he keeps the health he had. |
+| `int Change { get; set; }` | What he is given (above 0) or loses (below 0); change it. Given: as the game gives it, which may be more than he has room for (8 a heart, 56 a fairy); all that he misses when it fills him up ([HealthChangingArgs.FillsAll](#healthchangingargs)). |
+| `bool FillsAll { get; }` | It gives him all his hearts, however many he has: a potion, a great fairy, a fairy's pond, a boss beaten. |
+| `int Health { get; }` | His health before it. |
+| `bool IsByMod { get; }` | A mod does it, not the game. |
+| `bool IsHealing { get; }` | He is given health; else he loses some. |
+| `bool IsWaitedFor { get; }` | The game waits for full hearts before it goes on (a boss beaten, a potion drunk, the great fairy). Canceled or made less, his hearts fill all the same for that scene, and he has his own again after it. |
+| `int NewHearts { get; }` | How much of it is the heart that a new container brings, full. |
+
 <a id="heartcolor"></a>
 ## HeartColor
 
@@ -10342,6 +10498,7 @@ Drawings in HD over the game's picture while the game runs (notifications, track
 | `void AddFixed(Action<UiPainter> draw)` | The same for what is no part of the HUD, that the player does not move: a mark on something in the world, a darkness, a message in the middle. Several players on a split screen: called for each view, the painter's window being that view, and [WorldRegistry.View](#worldregistry) what it shows. |
 | `ModHudPart AddPart(string id, string name, int x, int y, int width, int height)` | A part the mod adds to the HUD, that the player can move as the game's own (the options' Move the HUD): what the mod draws in that box with [GraphicsRegistry.DrawHud](#graphicsregistry), at the same place as ever, shows where the player put it. Made once, as the mod loads; [ModHudPart.Shown](#modhudpart) says when it is there. `id`: Its name in the player's settings, never another one after: letters, digits, dots ("MyMod.Clock"). `name`: Its name as the player reads it. `x`: Its left as the mod draws it, the game's pixels. `y`: Its top. `width`: Its width. `height`: Its height. |
 | `void AddUnder(Action<UiPainter> draw)` | Draws in HD into the game's picture itself: over the world and all its HD effects, under the game's HUD, its texts, its menus and what the mods draw with [GraphicsRegistry.DrawHud](#graphicsregistry), which stay as they are. For what belongs to the place Link is in: a darkness with lights in it, a fog, a mark on the ground. It fades out and in with the game's picture, stays under the black round Link as a door closes on him, and shows while a screen is open. Not called over the maps (a dungeon's, or the world's, which it leaves softly as that map opens), and never moved by the player. Many colors at once: [UiPainter.Veil](Triforge.Presentation.Ui.md#uipainter). Where things are: [WorldRegistry.PointOn](#worldregistry). `using Microsoft.Xna.Framework; Game.Ui.Hud.AddUnder(p => // indoors, dark but around Link { if (!Game.World.IsIndoors) return; int w = p.GameView.Width / 16, h = p.GameView.Height / 16; var dark = new Color[w * h]; var (x, y) = Game.Link.ShownAt; var light = Game.World.PointOn(p, x + 8, y + 12); for (int i = 0; i < dark.Length; i++) { var at = new Vector2(i % w + 0.5f, i / w + 0.5f) * 16; dark[i] = Color.Black * Math.Clamp(Vector2.Distance(at, light) / (60 * p.GameScale) - 0.3f, 0, 0.8f); } p.Veil(w, h, dark, p.GameView); });` |
+| `ModImage Digits(string text)` | A line written as the HUD's own counters are (the rupees, the bombs, the arrows): the game's slanted digits in their colors now, with the two dots of an hour; another sign is in the game's letters. 8 pixels a digit. Made once for a text, then drawn with [GraphicsRegistry.DrawHud](#graphicsregistry). (ModApi 14.47) `text`: What it says: "12", "08:30". `var hour = Game.Ui.Hud.Digits("08:30"); Game.Graphics.DrawHud(hour, 0, 100, 33);` |
 | `void HideNumber(HudPart part, bool hidden)` | The number of a counter (rupees, bombs, arrows, keys) or the word over the hearts ([HudPart.Life](#hudpart)) left blank while its picture stays: a mod draws its own there ([HudDrawings.NumberAt](#huddrawings), [GraphicsRegistry.DrawHud](#graphicsregistry)). |
 | `(int, int) NumberAt(HudPart part)` | Where the number of a counter begins now (rupees, bombs, arrows, keys), or the word over the hearts, for [GraphicsRegistry.DrawHud](#graphicsregistry): 8 pixels a digit; it moves right when Link carries a thousand rupees. |
 | `Box PlaceOf(HudPart part)` | Where a part of the game's HUD shows now, in the game's pixels ([UiPainter.GamePoint](Triforge.Presentation.Ui.md#uipainter); the wide sides are below 0 and past 256): where the game has it, where the HUD spread over a wide screen has it, or where the player put it, at the HUD's [HudDrawings.Size](#huddrawings). Empty while it is hidden. What a mod draws with [GraphicsRegistry.DrawHud](#graphicsregistry) on a part goes with it by itself; what it draws in HD beside one starts from here. |
@@ -10775,6 +10932,7 @@ Game.Items[Equipment.Sword].Level = 3;   // the tempered sword, seen at once
 | | |
 |---|---|
 | `bool Equip()` | Puts it on Y (a Y item Link has; the bottles: [Bottle.Equip](#bottle)) as the item menu does when it closes on it, the HUD redrawn; a mod's item on Y goes back to the game's. False (nothing changes) when it cannot be. Call it while Link walks around (Game.World.IsPlaying) or from a screen over the paused game. |
+| `bool Equip(Buttons button)` | Puts it on a button: Y, as [Item.Equip](#item); X, L or R, as the item menu does while that button is held, when the player has the option "Items on L and R" ([ItemRegistry.HaveButtons](#itemregistry)). False (nothing changes) when it cannot be. `if (Game.Items.HaveButtons) Game.Items[ItemId.Hookshot].Equip(Buttons.L); // L throws the hookshot, whatever is on Y` |
 | `void Give(int level = -1)` | Link gets it (at that level: the next one by default), at once. |
 | `ModImage IconAt(int level, bool fromGameData = false)` | Its picture at a level, whether Link has it or not (the Book of Mudora on a table, a shop's wares...), 16 x 16. `fromGameData`: drawn from the game's own data (its HUD graphics and colors as the game loads them) whatever the screen shows now, for a screen where the HUD's graphics are not loaded (the file select, a mod's screen before play). |
 | `void Take()` | Link loses it. |
@@ -10976,7 +11134,7 @@ The game's Y items, in the item menu's order (its HUD item numbers 1-20): `Game.
 public sealed class ItemLooks
 ```
 
-A game sprite lying there that gives an item when Link touches it (a heart piece, a boss's heart container, a key, the library's book, the mushroom, the witch's powder, what the catfish and King Zora throw) shown as the item it will give (the randomizers': the item a mod gives instead, Game.Events.Player.ItemGiving).
+A game sprite lying there that gives an item when Link touches it (a heart piece, a boss's heart container, a key, the library's book, the mushroom, the witch's powder, what the catfish and King Zora throw, what a mod put in a pot: [PotOpeningArgs.IsFind](#potopeningargs)) shown as the item it will give (the randomizers': the item a mod gives instead, Game.Events.Player.ItemGiving).
 
 **Properties**
 
@@ -11084,6 +11242,7 @@ Link's items and equipment ([Game.Items](#game)), by kind or by name.
 | `Item Equipped { get; }` | The game's Y item on Y now, or null (none, or a mod's: [ModItemRegistry.Equipped](#moditemregistry)). |
 | `Bottle EquippedBottle { get; }` | The bottle on Y now, or null. |
 | `ItemFunctions Functions { get; }` | How strong the items are (the randomizers' "item functionality"). |
+| `bool HaveButtons { get; }` | X, L and R use an item each, beside Y's: the player's option "Items on L and R". |
 | `ModImage HeartPieceIcon { get; }` | The item menu's heart, with the pieces of heart held now (Game.Link.HeartPieces, 0-3). 16 x 16. |
 | `Inventory Inventory { get; }` | The inventory's pages: the game's item menu and the mods'. |
 | `Item this[ItemId item] { get; }` | A Y item. |
@@ -11103,6 +11262,8 @@ Link's items and equipment ([Game.Items](#game)), by kind or by name.
 | | |
 |---|---|
 | `ModImage DigitIcon(int digit)` | A digit of the HUD's counters (rupees, bombs, arrows, keys), 0-9. 8 x 8. |
+| `Bottle EquippedBottleOn(Buttons button)` | The bottle on a button (Y, X, L or R), or null. |
+| `Item EquippedOn(Buttons button)` | The game's Y item on a button (Y, X, L or R), or null; a bottle: the Bottle, and [ItemRegistry.EquippedBottleOn](#itemregistry) says which. |
 | `IEnumerator<Item> GetEnumerator()` | The Y items, then the equipment. |
 | `ModImage HeartIcon(HeartColor color = HeartColor.Red, bool full = true, bool fromGameData = false)` | One of Link's hearts as at the top of the screen, whole or empty, in the color asked. 8 x 8. `color`: Its color; the red one is in the color the player chose in the options (Heart color), if any. `full`: Whole; else empty. `fromGameData`: In the colors of the game's own data, whatever the screen shows now. |
 | `string HeldPictureOf(ReceiptId item)` | The picture file of an item set with [ItemRegistry.SetHeldPicture](#itemregistry), or null. |
@@ -11115,6 +11276,7 @@ Link's items and equipment ([Game.Items](#game)), by kind or by name.
 | `ModImage RupeePicture(SpriteId type = SpriteId.GreenRupee)` | A rupee as the game draws it lying on the ground (8 x 16): green, blue (5) or red (20), from the sprite graphics and colors loaded now (outdoors and in rooms they always are). |
 | `void SetGift(SpriteId giver, ReceiptId gift, ReceiptId instead)` | What a person (or any sprite: the old man, the smithy, the shop's potion...) gives Link instead of one of the game's gifts: when the sprite of type `giver` hands `gift` over, Link receives `instead`. Chests are not gifts (their content: the room's [RoomChest](#roomchest)). |
 | `void SetHeldPicture(ReceiptId item, string path)` | The picture Link holds up when he receives one of the game's items, a picture file given by its full path (a mod's: [ModContext.PathOf](#modcontext); PNG, any size, drawn 16 pixels high in true colors). For every game file. |
+| `void Unequip(Buttons button)` | Takes the item off X, L or R (the one on Y stays: Y always has one). |
 
 <a id="itemsource"></a>
 ## ItemSource
@@ -11139,6 +11301,7 @@ Where an item comes from: the kind, which chest of the room (0: the room's first
 | `int ChestIndex { get; init; }` | Which chest of the room (-1: not a chest). |
 | `Dungeon Dungeon { get; init; }` | The dungeon, else null. |
 | `ItemSourceKind Kind { get; init; }` | What gives it. |
+| `RoomPot? Pot { get; init; }` | The pot it came out of, when a mod had put it there ([PotOpeningArgs.IsFind](#potopeningargs)). |
 | `Room Room { get; init; }` | The room (indoors), else null. |
 | `Sprite Sprite { get; init; }` | The sprite (null: not a sprite). |
 | `SpriteId? SpriteType { get; init; }` | The sprite's type (null: not a sprite). |
@@ -11536,7 +11699,7 @@ Link's look: the game's, a .zspr file's, a mod's sheet and palettes ([LinkSprite
 |---|---|
 | `void Apply(LinkSprite sprite)` | Gives Link this look at once (the game's tiles and palettes are replaced). |
 | `void ApplyColors(ModImage sheet)` | Link drawn with true colors (any of 32768 a pixel, transparent where the picture is) instead of his palette: a picture of [LinkGraphics.ColorSheetWidth](#linkgraphics) x [LinkGraphics.ColorSheetHeight](#linkgraphics) laid out like the game's sheet (the tile at byte offset t * 32 of the sheet is at x = t % 16 * 8, y = t / 16 * 8). Same poses and animations as the game's; the game's own sheet (or the [LinkGraphics.Apply](#linkgraphics)-ed one) still gives the shapes the game checks. [LinkGraphics.ColorSheet](#linkgraphics) makes one from a look to start from. |
-| `void ApplyItemColors(ModImage sheet)` | Link's sword, shield and the items he holds or uses (hammer, rods, net, lamp, bow, hookshot...) in true colors: a picture of [LinkGraphics.ItemSheetWidth](#linkgraphics) x [LinkGraphics.ItemSheetHeight](#linkgraphics) laid out like the game's graphics of them in its memory (the tile at offset t * 32 at x = t % 16 * 8, y = t / 16 * 8; the sword in the first 1.5 rows, the shield next, then the items). The game loads the graphics of the sword and shield Link has: give a sheet for each (see `Game.Items[Equipment.Sword].Level`) when they change. [LinkGraphics.ItemColorSheet](#linkgraphics) makes one from what the game has now. |
+| `void ApplyItemColors(ModImage sheet)` | Link's sword, shield and the items he holds or uses (hammer, rods, net, lamp, bow, hookshot...) in true colors: a picture of [LinkGraphics.ItemSheetWidth](#linkgraphics) x [LinkGraphics.ItemSheetHeight](#linkgraphics) laid out like the game's graphics of them in its memory (the tile at offset t * 32 at x = t % 16 * 8, y = t / 16 * 8; the sword in the first 1.5 rows, the shield next, then the items). The game loads the graphics of the sword and shield Link has: give a sheet for each (see `Game.Items[Equipment.Sword].Level`) when they change. [LinkGraphics.ItemColorSheet](#linkgraphics) makes one from what the game has now. A tile left as [LinkGraphics.ItemColorSheet](#linkgraphics) gave it stays the game's own: the item out of a chest, Zelda or an item in hand keep the picture and the colors the game gives them. |
 | `void ClearColors()` | Link's palette again (after [LinkGraphics.ApplyColors](#linkgraphics)). |
 | `void ClearItemColors()` | The game's colors again for the sword, shield and items (after [LinkGraphics.ApplyItemColors](#linkgraphics)). |
 | `ModImage ColorSheet(LinkSprite sprite, MailColor mail = MailColor.Green)` | A look as a true color sheet (with the colors of one of its mails), to repaint and give to [LinkGraphics.ApplyColors](#linkgraphics). |
@@ -11614,7 +11777,7 @@ red.Attacks.Add(CompanionAttack.Sword());
 public sealed class LinkMove
 ```
 
-A move of a mod's own for Link ([ModContext.AddMove](#modcontext)): a jump, a roll, a climb, a glide. It starts with its [LinkMove.Control](#linkmove) or [LinkMove.Start](#linkmove), when he is on his feet with his hands free, and has him frame after frame until it ends. [LinkMove.Moving](#linkmove) says how fast he goes and in which pose; the game keeps him out of walls. On the ground, pits, water, doors and ledges take him as when he walks; in the air he goes over what [LinkMove.Over](#linkmove) says. His sword and items wait until it is over. Its speeds, height, pose and [LinkMove.Untouchable](#linkmove) are nothing again at each start.
+A move of a mod's own for Link ([ModContext.AddMove](#modcontext)): a jump, a roll, a climb, a glide. It starts with its [LinkMove.Control](#linkmove) or [LinkMove.Start](#linkmove), when he is on his feet with his hands free, and has him frame after frame until it ends. [LinkMove.Moving](#linkmove) says how fast he goes and in which pose; the game keeps him out of walls. On the ground, pits, water, doors and ledges take him as when he walks; in the air he goes over what [LinkMove.Over](#linkmove) says. His sword and items wait until it is over. Its speeds, height, pose and [LinkMove.Untouchable](#linkmove) are nothing again at each start. With several players each Link makes his own: what it says of itself is that of [Game.Link](#game), the one it has in its handlers.
 
 ```csharp
 // a roll, twice as fast as he walks, that nothing harms
@@ -11628,7 +11791,7 @@ roll.Moving = m => { if (m.Frame == 16) m.End(); };
 | | |
 |---|---|
 | `Func<bool> CanStart { get; set; }` | May it start now, besides what every move needs (an item owned, magic left)? Null: always. |
-| `ModControl Control { get; set; }` | What the player presses for it ([ModContext.AddControl](#modcontext)); null: only [LinkMove.Start](#linkmove) starts it. |
+| `ModControl Control { get; set; }` | What the first player presses for it ([ModContext.AddControl](#modcontext)); null: only [LinkMove.Start](#linkmove) starts it. |
 | `Action<LinkMove, LinkMoveEnd> Ended { get; set; }` | It is over, and how. He is the game's again. |
 | `bool EndsOnLanding { get; set; }` | Back on the ground from the air, it is over (true at first). False: [LinkMove.IsLanding](#linkmove) tells, and the mod ends it. |
 | `int Frame { get; }` | How many frames it has run: 0 in [LinkMove.Started](#linkmove) and at the first. |
@@ -11744,12 +11907,14 @@ One of the Links of the file being played ([GamePlayers.Links](#gameplayers)). E
 | `Buttons Held { get; }` | The buttons they hold, as the game has them this frame. To take a button before the game does: [InputEvents.Read](#eventhub-inputevents) and [InputEvents.ReadOther](#eventhub-inputevents). |
 | `Box HitBox { get; }` | Their body, 16 x 16 at their feet. |
 | `bool IsCurrent { get; }` | `Game.Link` is this one now. |
-| `bool IsDown { get; }` | They lost their last heart: they lie there five seconds, then come back beside another one. The game is over when all of them do. |
+| `bool IsDown { get; }` | They lost their last heart: they lie there five seconds, then come back beside another one ([PlayerEvents.GettingUp](#eventhub-playerevents)), or they are out and watch ([LinkPlayer.IsSpectator](#linkplayer)). The game is over when nobody stands any more. |
 | `bool IsPlaying { get; }` | They are in the game (a player may come and go at any time). |
+| `bool IsSpectator { get; }` | They are out until the end of the game, and watch the others: no Link of theirs in the world, nothing they can touch. Their view goes with one of those who stand ([LinkPlayer.Watched](#linkplayer); L and R: another one) or where they look with the cross, and they can show a place to all (Y). [LinkPlayer.X](#linkplayer) and [LinkPlayer.Y](#linkplayer) are then the place they see. [LinkPlayer.IsDown](#linkplayer) is true as well. |
 | `int Magic { get; }` | Their magic (a full meter: 128, or `Game.Link.Limits.MaxMagic`). |
 | `string Name { get; }` | The name they go by, playing on several devices of the same network: the one they wrote, else their device's. Empty when nobody is on another device: around one screen nobody gives a name, the players know each other by their [LinkPlayer.Color](#linkplayer). For what is shown, never for what the game does: a player may change it at any time. |
 | `int Number { get; }` | The player's number, from 1. |
 | `Room Room { get; }` | The room they are in: the place's, or in a big room of a mod's the part of it under their feet. Null: outdoors. |
+| `LinkPlayer Watched { get; }` | The one a spectator's view goes with; null when they do not watch anybody: they play, or they look around by themselves. |
 | `int X { get; }` | Their place along x in world pixels: the left of their 16 x 16 body. |
 | `int Y { get; }` | Their place along y in world pixels: the top of their 16 x 16 body. |
 
@@ -11759,7 +11924,9 @@ One of the Links of the file being played ([GamePlayers.Links](#gameplayers)). E
 |---|---|
 | `double DistanceTo(int x, int y)` | How far they are from a place of the world, in pixels, from the middle of their body. |
 | `void Do(Action<PlayerCharacter> what)` | Does something to this one: `Game.Link` is them until `what` is over, with everything it can do (heal, hurt, push, move, what they hold...). Not for what takes everybody elsewhere: another room, a scene. `Game.Players.Nearest(1200, 640).Do(link => link.Heal(8));` |
+| `void GetUp(int health = 24)` | They stand again at once, spectator or not, beside the nearest of the others. Nothing happens to one who stands already. `health`: with so much health, in eighths of a heart |
 | `override string ToString()` | The player's number and color, for logs. |
+| `void Watch()` | They are out from now on, whatever hearts they have left: a spectator until the end of the game, or until [LinkPlayer.GetUp](#linkplayer). Nothing happens when nobody else stands. |
 
 <a id="linkshown"></a>
 ## LinkShown
@@ -11896,6 +12063,62 @@ The game's player states (what Link is doing), for Game.Link.State.
 | `TempBunny` | 28 |  |
 | `PullForRupees` | 29 |  |
 | `SpinAttackMotion` | 30 |  |
+
+<a id="localpage"></a>
+## LocalPage
+
+```csharp
+public sealed class LocalPage
+```
+
+An address of this computer where a mod shows pages ([LocalPages.Open](#localpages)). Its functions may be used from any thread.
+
+**Properties**
+
+| | |
+|---|---|
+| `string Address { get; }` | Its address on this computer, with no stroke at its end: "http://localhost:8377". |
+| `string HomeAddress { get; }` | Its address for a device of the home (the same as [LocalPage.Address](#localpage) when it is not open to them, or when this computer has no network). |
+| `bool IsOpen { get; }` | It is open. |
+| `bool IsToTheHome { get; }` | The devices of the home may open it too. |
+| `int Listeners { get; }` | How many pages listen now. |
+| `int Port { get; }` | Its number. |
+
+**Methods**
+
+| | |
+|---|---|
+| `void Close()` | Closes it: its pages do not change any more. |
+| `bool IsHeard(string what = "")` | Someone listens to that ("": to anything): what nobody sees need not be made. |
+| `void Put(string path, string kind, byte[] what)` | What an address of it gives: a page, a script, a picture... `path`: "/" for the first page, "/board.js"... What follows a "?" is the page's own, and not looked at. `kind`: "text/html", "text/javascript", "image/png", "font/ttf"... `what`: Its bytes. |
+| `void Put(string path, string kind, string what)` | The same with a text. |
+| `void Say(string what, string text)` | Tells the pages something new: those that listen to it get it at once (`new WebSocket(`ws://${location.host}/live?what=NAME`).onmessage`, several names with several `what=`), those opened later get the last one as they open. What they get: the name, a line break, the text. A page that is slow gets the newest only. Closed (the game was left), a page tries again by itself a second later if it wants to be there when the game comes back. `what`: Its name: a page may listen to one thing and not to another. `text`: What is said, on one line (JSON...). |
+
+<a id="localpages"></a>
+## LocalPages
+
+```csharp
+public sealed class LocalPages
+```
+
+Pages a mod shows in a browser of this computer (`Game.Ui.LocalPages`): what a streaming program's "Browser source" shows over the game, a tracker on the second screen, or on a phone of the home when the player opens it to them. Nothing is sent anywhere else, and a page only shows: what comes from it is never read. ```csharp
+var page = Game.Ui.LocalPages.Open(8377);
+page.Put("/", "text/html", """
+    <p id="count"></p>
+    <script>
+      // what it hears: the name, a line break, what was said
+      new WebSocket(`ws://${location.host}/live?what=rupees`).onmessage = e => count.textContent = e.data.split('\n')[1];
+    </script>
+    """);
+// every page open shows it
+Game.Events.Frame.Ended.Subscribe(_ => page.Say("rupees", Game.Link.Rupees.ToString()));
+```
+
+**Methods**
+
+| | |
+|---|---|
+| `LocalPage Open(int port, bool toTheHome = false)` | Opens an address on this computer, `http://localhost:port/`. Null when another program has that number, or its next ones, already. `port`: Its number, 1024 to 65535: the same each time, for the player gives it to their streaming program once. `toTheHome`: The devices of the home may open it too. Only when the player asked for it: their system may then ask them whether to allow it. |
 
 <a id="look"></a>
 ## Look
@@ -12611,6 +12834,8 @@ How a melee phase strikes.
 | `Thrust` | 1 | Straight ahead. |
 | `Lunge` | 2 | The enemy jumps forward with it. |
 | `Slam` | 3 | All around, on the ground. |
+| `Bite` | 4 | Two jaws close just in front of it. |
+| `Claw` | 5 | Claws, in front of it and a little to the sides. |
 
 <a id="memoryarray-t"></a>
 ## MemoryArray&lt;T&gt;
@@ -13521,7 +13746,9 @@ A mod's data for the game file played (saves/mods/ModId/fileN.json), written whe
 |---|---|
 | `int File { get; }` | Game file played (1-3), 0 before one is picked. |
 | `bool IsNewFile { get; }` | The game file played is a new one, played for the first time (named on the file select, or made with what was won in another). |
+| `bool IsOwn { get; }` | False in a game that is not this player's own: a replay watched, a game joined from this device. The mod plays its part in it as everywhere (or the two would not be the same game any more); nothing of it is written here, and nothing of it is to be counted for this player. |
 | `string SavedVersion { get; }` | The version of this mod the game file played was last saved with ("1.2.0"), null when unknown (a new file, a file saved before this was recorded, or by a game without the mod): to convert the data an older version kept. |
+| `bool WasPlayedWithout { get; }` | The game file was played without this mod since the mod last kept something in it: turned off for a while, or every mod was. To ask as the file starts (`Game.Events.Game.FileStarted`). Always false for a file the mod kept nothing in. |
 
 **Methods**
 
@@ -13529,6 +13756,30 @@ A mod's data for the game file played (saves/mods/ModId/fileN.json), written whe
 |---|---|
 | `T GetOf<T>(int file, string key, T fallback = null)` | The value under `key` of game file 1-3 as last written (by the game saving it, or [ModFileData.Save](#modfiledata)), or `fallback`: to show something of each file on the file select. |
 | `void Save()` | Writes the mod's data of the game file played now, without waiting for the game to save it: for a choice that is not progress (a look, a preference of that file). All the mod's values of the file are written. |
+
+<a id="modfingerprint"></a>
+## ModFingerprint
+
+```csharp
+public sealed record ModFingerprint : IEquatable<ModFingerprint>
+```
+
+A mod that runs, and the print of its code ([GameMods.Fingerprints](#gamemods)). `Id`: Its [Mod.Id](#mod). `Name`: Its name. `Version`: Its version. `Code`: Sixteen characters of its code's SHA-256.
+
+**Constructors**
+
+| | |
+|---|---|
+| `ModFingerprint(string Id, string Name, string Version, string Code)` | A mod that runs, and the print of its code ([GameMods.Fingerprints](#gamemods)). `Id`: Its [Mod.Id](#mod). `Name`: Its name. `Version`: Its version. `Code`: Sixteen characters of its code's SHA-256. |
+
+**Properties**
+
+| | |
+|---|---|
+| `string Code { get; init; }` | Sixteen characters of its code's SHA-256. |
+| `string Id { get; init; }` | Its [Mod.Id](#mod). |
+| `string Name { get; init; }` | Its name. |
+| `string Version { get; init; }` | Its version. |
 
 <a id="modhdscreen"></a>
 ## ModHdScreen
@@ -13730,6 +13981,7 @@ ctx.AddMenu("Settings", () => new ModMenu("My mod")
 | `ModMenu Button(string label, Action press, string help = null, Func<bool> enabled = null)` | A button: A / Enter / a click runs the action. |
 | `ModMenu Choice(string label, string[] choices, Func<int> get, Action<int> set, string help = null, Func<bool> enabled = null)` | One of several choices, taken in a list that opens under the line (A / Enter / a click). |
 | `ModMenu Choice<T>(string label, (T, string)[] choices, Func<T> get, Action<T> set, string help = null, Func<bool> enabled = null)` | One of several values, each shown by its name (an enum's members, a season or none...), taken in a list that opens under the line; a value that is none of them shows as the first. As `.Choice("Clock", new[] { (ClockKind.H24, "24 hours"), (ClockKind.H12, "12 hours") }, () => Clock, v => Clock = v)`. |
+| `ModMenu Choice<T>(string label, (T, string, string)[] choices, Func<T> get, Action<T> set, string help = null, Func<bool> enabled = null)` | The same, each choice with what it does: shown beside the list as the player goes through it, then under the line's own `help` for the one in use. A choice whose help is null shows the line's. `string pace = "calm"; ctx.AddMenu("Pace", () => new ModMenu("My mod") .Choice("Pace", new[] { ("calm", "Calm", "Enemies keep their distance. A good way to discover the game."), ("wild", "Wild", "They run at you as soon as they see you."), }, () => pace, v => pace = v, "How the enemies behave."));` |
 | `void Close()` | Closes the page, open; the one it was opened from is there again. |
 | `ModMenu Entry(string label, Func<string> value = null, string help = null, Func<bool> enabled = null)` | A line to read, chosen like the others to show its `help` beside it, that does nothing (a list of things: a journal's pages, a collection): its label, and at its right `value` when given (read each time: "x3", "Day 4"). |
 | `ModMenu Header(string text)` | A section title. |
@@ -14100,6 +14352,70 @@ spear.Equip();
 | `void PutAway()` | Takes it off its button. |
 | `bool Strike(WeaponStroke stroke = null)` | Strikes at the coming frame, without a button: the next stroke, or one of its own or any other's. False: he cannot now. |
 | `override string ToString()` | Its full id. |
+
+<a id="modwindow"></a>
+## ModWindow
+
+```csharp
+public sealed class ModWindow
+```
+
+A window a mod opened ([ModWindows.Open](#modwindows)). Used from the game's own thread.
+
+**Properties**
+
+| | |
+|---|---|
+| `bool IsOpen { get; }` | It is there: the player did not close it. |
+| `Rectangle Place { get; set; }` | Where what it shows is on the desktop, and its size (pixels): to keep with the mod's settings, and open it there the next time. |
+
+**Events**
+
+| | |
+|---|---|
+| `event Action<int, int, bool> Clicked` | A click in it, where (in its pixels), and whether it is the right button. |
+| `event Action Closed` | It is closed, by the player or by the mod. |
+| `event Action<int, int> Resized` | The player made it larger or smaller: its new width and height. Draw at that size again (until then, its picture is stretched). |
+
+**Methods**
+
+| | |
+|---|---|
+| `void Close()` | Closes it. |
+| `void Show(uint[] pixels, int width, int height, Rectangle? part = null)` | Shows a picture in it, all of it or only the part that changed. `pixels`: 0xAABBGGRR, row by row; what is see-through is black. `width`: The picture's width, which is a row of the array. `height`: The picture's height. `part`: What changed since the last one; null: everything. |
+
+<a id="modwindows"></a>
+## ModWindows
+
+```csharp
+public sealed class ModWindows
+```
+
+The windows a mod opens beside the game's (`Game.Ui.Windows`), on a computer: a tracker on the second screen, something a streaming program takes apart from the game. A mod shows pixels in it; the player moves it, makes it larger or closes it as any window. ```csharp
+var window = Game.Ui.Windows.Open("My tracker", 400, 300);
+void Draw(int width, int height)
+{
+    var pixels = new uint[width * height];
+    Array.Fill(pixels, 0xff2a1a10);
+    window.Show(pixels, width, height);
+}
+window.Resized += Draw;
+window.Clicked += (x, y, right) => context.Log($"clicked at {x}, {y}");
+Draw(400, 300);
+```
+
+**Properties**
+
+| | |
+|---|---|
+| `IReadOnlyList<ModWindow> All { get; }` | The windows open now. |
+| `bool AreSupported { get; }` | A window can be opened here: on a computer, not on a phone nor a handheld's one screen. |
+
+**Methods**
+
+| | |
+|---|---|
+| `ModWindow Open(string title, int width, int height, Point? at = null, bool onTop = false)` | Opens one. Null where none can be ([ModWindows.AreSupported](#modwindows)), or when the system refuses. `title`: Its title, which the streaming programs show in their list of windows. `width`: The width of what it shows, pixels. `height`: The height of what it shows, pixels. `at`: Where its picture's top left is on the desktop (where the player left it: [ModWindow.Place](#modwindow)); null, or a place no screen has: the system chooses. `onTop`: It stays over the other windows. |
 
 <a id="modworld"></a>
 ## ModWorld
@@ -15802,6 +16118,7 @@ Link picking up a sprite: [SpriteEvents.PickingUp](#eventhub-spriteevents).
 |---|---|
 | `Area Area { get; set; }` | The overworld area Link is in (outdoors), else null. It can be set as the room can. |
 | `ReceiptId? GiveItem { get; set; }` | An item to give over Link's head instead of the pick-up's effect; null (default): none. |
+| `RoomPot? Pot { get; }` | The pot it came out of, when a mod had put it there ([PotOpeningArgs.IsFind](#potopeningargs)): picked up, it does nothing of its own. |
 | `Room Room { get; set; }` | The room Link is in (indoors), else null. A mod whose room stands for another one may say so here, for the handlers after its own ([HandlerOrder.First](#handlerorder) puts it before the others). |
 | `Sprite Sprite { get; }` | The sprite picked up. |
 | `SpriteId Type { get; }` | Its type: a heart, rupees, bombs, magic, arrows, a fairy, a small key, a big key, a shield, or the key Link dashed out of a torch. |
@@ -15855,6 +16172,62 @@ public sealed class PickupType : SpriteType
 ```
 
 A sprite type of the game whose sprites are things Link picks up ([ActorKind.Pickup](#actorkind)).
+
+<a id="picturescene"></a>
+## PictureScene
+
+```csharp
+public abstract class PictureScene
+```
+
+A scene the game's picture is a part of ([PictureStage.Show](#picturestage)): it says where that picture goes in the window, and draws what is around it or over it: a tracker beside the game, a frame, the room of a streamer's camera. ```csharp
+using Microsoft.Xna.Framework;
+using Triforge.Presentation.Ui;
+
+class Column : PictureScene   // the game at the right, a column of 300 pixels at the left
+{
+    public override Rectangle GamePlace(int width, int height) => new(300, 0, width - 300, height);
+    public override void Draw(UiPainter p) => p.Text("Hello", 20, 20, UiTheme.Gold);
+
+    public static void ShowIt() => Game.Ui.Stage.Show(new Column());
+}
+```
+
+**Properties**
+
+| | |
+|---|---|
+| `virtual bool TakesShape { get; }` | The game's picture takes the shape of its place, seeing more or less of the world at the left and the right, so that it fills it. False: it keeps the shape the player chose, in the middle of its place. Never beyond what the widest screens show, nor in a game played together (the host's shape is everybody's). |
+
+**Methods**
+
+| | |
+|---|---|
+| `abstract void Draw(UiPainter painter)` | Draws the scene, over the game's picture and under everything else (the mods' drawings of the HUD, the menus), once a picture, the game paused too. What is outside the game's place is black until it is drawn. What throws is written in the mods' log, and the scene goes away. |
+| `abstract Rectangle GamePlace(int width, int height)` | Where the game's picture goes in a window of that size, in pixels. Asked at each picture: a quick answer. Too small a place, or none: the whole window. |
+
+<a id="picturestage"></a>
+## PictureStage
+
+```csharp
+public sealed class PictureStage
+```
+
+The window around the game's picture (`Game.Ui.Stage`): a mod's scene with the game's picture in it. One at a time.
+
+**Properties**
+
+| | |
+|---|---|
+| `PictureScene Scene { get; }` | The scene shown, null when there is none. |
+
+**Methods**
+
+| | |
+|---|---|
+| `void Hide()` | The game's picture has the whole window again. |
+| `void Hide(PictureScene scene)` | Hides that one, unless another has its place already. |
+| `void Show(PictureScene scene)` | Shows a scene, in the place of another one. |
 
 <a id="picturestyle"></a>
 ## PictureStyle
@@ -16296,6 +16669,24 @@ The pictures of one of Link's poses in a [LinkBody](#linkbody), and when they ar
 | `int[] Times { get; set; }` | How many of the game's frames (60 a second) each is shown, the last number for the rest; null: in step with the game's own pictures of the pose, so that a swing ends when the game's does. |
 | `bool? Walks { get; set; }` | Only while he walks (true) or stands (false); null: both. (The game's pose for both is [BodyPose.Walking](#bodypose).) |
 | `Func<LinkShown, bool> When { get; set; }` | Anything else asked for them; null: nothing. |
+
+<a id="potopeningargs"></a>
+## PotOpeningArgs
+
+```csharp
+public sealed class PotOpeningArgs
+```
+
+A pot Link opens, lifted or broken: [WorldEvents.PotOpening](#eventhub-worldevents).
+
+**Properties**
+
+| | |
+|---|---|
+| `bool IsFind { get; set; }` | Something a mod gives comes out instead and stays there until Link picks it up: what it looks like is asked of [ItemLooks.Standing](#itemlooks) or [ItemLooks.StandingPicture](#itemlooks), and [SpriteEvents.PickingUp](#eventhub-spriteevents) tells that he takes it; both say the pot it came from. |
+| `RoomPot Pot { get; }` | The pot. |
+| `RoomSecretKind? Secret { get; set; }` | What the game hides there comes out (null, the default), or this. |
+| `SpriteId? Sprite { get; set; }` | A sprite that comes out instead (a red rupee, ten arrows, an enemy...); null (default): none. |
 
 <a id="precipitation"></a>
 ## Precipitation
@@ -17415,6 +17806,7 @@ A room of a building, a cave or a dungeon: what the game loads for it (its [Room
 | `PlaceKind Kind { get; }` | Always [PlaceKind.Room](#placekind). |
 | `string Name { get; }` | Its [RoomId](#roomid)'s name for a room that has one; else "room" and its number. |
 | `RoomDefinition Original { get; }` | The game's own room (a copy). |
+| `IReadOnlyList<RoomPot> Pots { get; }` | The pots, and the blocks that are lifted (a big one counts once), still standing in the room while Link is in it: what he lifted, broke or blew up since he came in is not there any more. Empty for a room he is not in. |
 | `PropertyBag Properties { get; }` | The mods' own data on this object, by key (see [PropertyKey](#propertykey-t)). |
 | `Scoring Scoring { get; set; }` | How the room is scored, one with [Room.Types](#room): counted from its start until it is won; null: it is not. |
 | `RoomId? ShowsWhatIsPutIn { get; set; }` | The room whose things put there by mods show in this mod's room too, for a room that is another one under a number of its own, such as a copy of it in a joined floor: the tiles, looks and pictures of [WorldRegistry.Tiles](#worldregistry), the Tiled maps, the spots and the puzzles, at the same places. What is there already comes along, and so does what is put there later. Only that: chests, keys, doors, flags and saves stay this room's own. [Room.StandsFor](#room) does this by itself, and shares those too. Null: only its own. `var mine = Game.World.Rooms[(RoomId)0x240]; mine.Set(Game.World.Rooms[RoomId.Sanctuary].Original); mine.ShowsWhatIsPutIn = RoomId.Sanctuary;` |
@@ -18625,6 +19017,35 @@ A way out of a room anywhere in its walls (any room size: see [RoomDefinition.Bo
 | `RoomId ToRoom { get; init; }` | The room it leads to. |
 | `int ToX { get; init; }` | Where Link stands there, x (room pixels, his top left). |
 | `int ToY { get; init; }` | Where Link stands there, y. |
+
+<a id="roompot"></a>
+## RoomPot
+
+```csharp
+public struct RoomPot : IEquatable<RoomPot>
+```
+
+A pot (or a block that is lifted) of a room, at tile (x, y) (8-pixel tiles, 0-63). `Room`: The room it is in. `X`: Its place, x (8-pixel tiles, 0-63). `Y`: Its place, y; 64 more (64-127) on the lower one of a room's two levels.
+
+**Constructors**
+
+| | |
+|---|---|
+| `RoomPot(RoomId Room, int X, int Y)` | A pot (or a block that is lifted) of a room, at tile (x, y) (8-pixel tiles, 0-63). `Room`: The room it is in. `X`: Its place, x (8-pixel tiles, 0-63). `Y`: Its place, y; 64 more (64-127) on the lower one of a room's two levels. |
+
+**Properties**
+
+| | |
+|---|---|
+| `RoomId Room { get; init; }` | The room it is in. |
+| `int X { get; init; }` | Its place, x (8-pixel tiles, 0-63). |
+| `int Y { get; init; }` | Its place, y; 64 more (64-127) on the lower one of a room's two levels. |
+
+**Methods**
+
+| | |
+|---|---|
+| `static RoomPot Of(int room, int place)` | A pot from the room and the place the game stores (the one a [RoomSecret](#roomsecret) has). |
 
 <a id="roomquarters"></a>
 ## RoomQuarters
@@ -23786,10 +24207,13 @@ What a mod shows over the game ([Game.Ui](#game)): its screens, its HD drawings 
 | `GameOverScreen GameOver { get; }` | The game over: its choice, a screen of one's own over it. |
 | `HudDrawings Hud { get; }` | Drawings in HD over the game's picture while it runs. |
 | `Inspector Inspector { get; }` | The inspector (Ctrl+I in the debug mode): the actors, Link, the place, the texts, the graphics, the data. |
+| `LocalPages LocalPages { get; }` | Pages a mod shows in a browser of this computer: for a streaming program, a second screen. |
 | `LowerScreen LowerScreen { get; }` | The lower screen of a device that has two: its pages, its hearts and counters. |
 | `Notifications Notifications { get; }` | Notification cards in HD under the hearts. |
 | `ModScreens Screens { get; }` | The mods' screens: the one shown, opening one. |
+| `PictureStage Stage { get; }` | The window around the game's picture: a scene of a mod's with the game's picture in it. |
 | `TitleScreen Title { get; }` | The game's title screen: shown, waiting for the player, kept up, left for the file select. |
+| `ModWindows Windows { get; }` | The windows a mod opens beside the game's, on a computer. |
 
 **Methods**
 
@@ -24686,7 +25110,7 @@ Rules of the two worlds a mod may turn around. Off by default.
 | `bool FloodgateStays { get; set; }` | Drained once, the floodgate stays so: Link walking into another area or the flute's travel no longer brings its water back. |
 | `bool FollowerAnyDoor { get; set; }` | The frog and the smith follow Link through any door (the game: not into the caves of several doors). |
 | `bool Inverted { get; set; }` | The inverted world as z3randomizer plays it: Link's home is the dark world (the light one makes him a bunny without the Moon Pearl), the mirror takes him from the light world to the dark one and leaves its portal there, the flute's duck flies in the dark world (set free at the village's weathervane), no barrier at the castle, no hole on the pyramid (Agahnim 2's opens in the castle's court), no rocks the game puts by hand in the light world, Turtle Rock's pegs solved, the tower's seal broken at the castle's door. The mod gives the world its tables and tiles itself. |
-| `Func<bool, bool> LampLights { get; set; }` | A dark room shows the lamp's cone of light: asked as Link enters it and as a torch goes out, the game's answer given (with the lamp; a torch that goes out always leaves it). |
+| `Func<bool, bool> LampLights { get; set; }` | A dark room shows the lamp's cone of light: asked as Link enters it and as a torch goes out, the game's answer given (with the lamp; a torch that goes out always leaves it). Outdoors, in the storm the story opens with: asked at each picture, for the light in front of Link, Triforge's own "Atmosphere" or a mod's sky drawing that night (false takes it away; `Game.World.IsIndoors` tells the two apart). |
 | `Func<bool, bool> MantleMoves { get; set; }` | The mantle behind the castle's throne gives way to Link's push: asked as he pushes, the game's answer given (Zelda with him, and the lamp). |
 | `bool MenuAfterBoss { get; set; }` | The menu opens again once a boss's heart is taken, before its dungeon's prize falls. |
 | `IReadOnlyCollection<(int, int)> MirrorBlocks { get; }` | The tiles blocked by [WorldRules.BlockMirror](#worldrules). |

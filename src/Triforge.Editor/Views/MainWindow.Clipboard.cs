@@ -62,6 +62,14 @@ public sealed partial class MainWindow
     internal void TestClipboardChooseEvent(MapEvent e) => ChooseOnly(e);
     internal Task ClipboardCommand { get; private set; } = Task.CompletedTask;
     private bool _clipboardBusy, _clipboardApplying;
+    private string _clipboardWritten;   // what this window copied last: pasted here again, nothing to compare
+    private static bool ClipboardCarries(object source) => source switch
+    {
+        OverworldSprite or OverworldSecret or OverworldDoor => true,
+        ScriptEvent _ => true,
+        RmSprite s => !s.IsKeyDrop,
+        _ => false,
+    };
     internal string ClipboardStatus => _state.Text;
 
     private void CopyToClipboard() => QueueSelectionCopy(cut: false);
@@ -115,11 +123,19 @@ public sealed partial class MainWindow
             int request = _request; long position = Position;
             var evs = _selEvents.ToArray(); var items = _selItems.ToArray(); var tiles = _selTiles;
             bool upper = UpperPainting;
+            bool piece = KitSelected() != null;
+            if (cut && !piece && tiles is { } region && KitIntersect(region))
+            { _state.Text = "Choose each construction piece to cut it, or detach it first."; return false; }
             if (!CopySelection()) return false;
+            // what has no copy (the way out of a map, a mark of the game): the rest is copied, and it is said; nothing of it is cut
+            string left = string.Join(", ", evs.Where(e => e.Source == null).Select(e => e.Kind).Concat(_clip.Events.Where(e => !ClipboardCarries(e.Source)).Select(e => e.Kind))
+                .Distinct().Select(k => kEventLook[k].Name.ToLowerInvariant()));
+            RequireClipboard(!cut || left == "", $"This has no copy: {left}. Take it out of the selection to cut the rest.");
+            _clip.Events.RemoveAll(e => !ClipboardCarries(e.Source));
+            RequireClipboard(_clip.Tiles != null || _clip.Events.Count + _clip.Objects.Count + _clip.Places.Count + _clip.Doors.Count > 0, $"This has no copy: {left}.");
             var packet = EncodeSelection(_clip, upper);
             string json = JsonSerializer.Serialize(packet, ClipboardJson);
             DecodeSelection(json); // the same structural limits apply to outgoing selections
-            RequireClipboard(_selEvents.All(e => e.Source != null), "This selection contains a non-copyable map marker.");
             if (TestClipboardWrite != null) await TestClipboardWrite(json);
             else
             {
@@ -127,16 +143,17 @@ public sealed partial class MainWindow
                 await clipboard.SetValueAsync(SelectionFormat, json);
                 await clipboard.FlushAsync();
             }
+            _clipboardWritten = json;
             if (cut)
             {
                 if (request != _request || position != Position || upper != UpperPainting || tiles != _selTiles ||
                     !evs.SequenceEqual(_selEvents) || !items.SequenceEqual(_selItems) || _gate.CurrentCount == 0 || PaintingOnMap || _painting)
                 { _state.Text = "Copied to the clipboard; Cut was cancelled because the selection or map changed."; return true; }
                 _clipboardApplying = true; IsEnabled = false;
-                await CutClipboardSelection(upper);
+                if (piece) RemoveKit(false); else await CutClipboardSelection(upper);
                 _state.Text = "Cut to the system clipboard. Undo restores the selection.";
             }
-            else _state.Text = "Copied to the system clipboard with source appearances. Ctrl+V in another editor; images stay in your local game data.";
+            else _state.Text = "Copied to the system clipboard with source appearances. Ctrl+V in another editor; images stay in your local game data." + (left == "" ? "" : $" (not copied: {left})");
             return true;
         }
         catch (Exception e)
@@ -192,7 +209,7 @@ public sealed partial class MainWindow
             _clipboardApplying = true; IsEnabled = false;
             if (_gate.CurrentCount == 0 || PaintingOnMap || _painting)
                 throw new InvalidOperationException("Finish the current edit, then paste again.");
-            await PasteClip(clip, at, "Paste ", packet);
+            await PasteClip(clip, at, "Paste ", packet, ours: json == _clipboardWritten && packet.Project == ClipboardProject);
         }
         catch (Exception e) { _state.Text = "Cannot paste: " + e.Message; }
         finally { if (_clipboardApplying) IsEnabled = true; _clipboardApplying = false; _clipboardBusy = false; }
@@ -391,11 +408,12 @@ public sealed partial class MainWindow
         return (p, clip);
     }
 
-    private void ValidateClipboardTarget(SelectionPacket p, Clip clip, PixelPoint at)
+    // ours: copied by this very window; what was changed in it since (a map made, a switch named) is no reason to refuse
+    private void ValidateClipboardTarget(SelectionPacket p, Clip clip, PixelPoint at, bool ours)
     {
         RequireClipboard(_open != null && !_after && !_typesView && !_mirrorView, "Open the target map in its normal view first.");
-        ValidatePortableTarget(p);
-        if (p.References != null)
+        ValidatePortableTarget(p, ours);
+        if (p.References != null && !ours)
         {
             RequireClipboard(p.Game == ClipboardGame(), "The game data or tile definitions differ between these windows. Use matching saved game data for events and room pieces.");
             RequireClipboard(p.Project == ClipboardProject && p.References == ClipboardReferences(),
@@ -412,8 +430,8 @@ public sealed partial class MainWindow
                 RequireClipboard(BookMap.GameTile(t) < _tiles.Count, "A referenced game tile is missing in this window.");
             if (p.Tiles.Any(t => IsOwnClipboardTile(t) && !p.Sources.Any(s => s.Tile == t)))
             {
-                RequireClipboard(p.Game == ClipboardGame() && p.Project == ClipboardProject && _open.Kind == MapKind.Field && _project.Map(_open.Id)?.Tileset == p.Tileset &&
-                    p.TilesetReference == ClipboardTileset(p.Tileset),
+                RequireClipboard(_open.Kind == MapKind.Field && _project.Map(_open.Id)?.Tileset == p.Tileset &&
+                    (ours || p.Game == ClipboardGame() && p.Project == ClipboardProject && p.TilesetReference == ClipboardTileset(p.Tileset)),
                     "Project tiles require the same project and an unchanged matching tileset. Tile numbers alone are not interchangeable.");
                 var own = OwnOf(_open.Id);
                 RequireClipboard(own != null && p.Tiles.Where(IsOwnClipboardTile).All(t => t - BookMap.OwnBase < own.Pictures.Count),

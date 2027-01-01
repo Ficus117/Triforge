@@ -68,14 +68,73 @@ public enum MeleePattern
     Lunge,
     /// <summary>All around, on the ground.</summary>
     Slam,
+    /// <summary>Two jaws close just in front of it.</summary>
     Bite,
+    /// <summary>Claws, in front of it and a little to the sides.</summary>
     Claw,
 }
 
-public enum AttackArt { Auto, Slash, Bite, Claw, Impact, Spark, Fire, Ice, Orb, Blade, Rock, Seed, Arrow, Bone, Beam, Boomerang, Dust }
-public enum AttackManeuver { Rush, Flank, Retreat, Circle, SpeedBurst, Dodge, Feint }
+/// <summary>What an attack looks like: pictures drawn by Triforge itself.</summary>
+public enum AttackArt
+{
+    /// <summary>The one that goes with the phase.</summary>
+    Auto,
+    /// <summary>A blade's stroke.</summary>
+    Slash,
+    /// <summary>Two jaws that close.</summary>
+    Bite,
+    /// <summary>Three claw marks.</summary>
+    Claw,
+    /// <summary>A blow that lands.</summary>
+    Impact,
+    /// <summary>Sparks.</summary>
+    Spark,
+    /// <summary>A flame.</summary>
+    Fire,
+    /// <summary>A piece of ice.</summary>
+    Ice,
+    /// <summary>A ball of light.</summary>
+    Orb,
+    /// <summary>A blade that turns.</summary>
+    Blade,
+    /// <summary>A rock.</summary>
+    Rock,
+    /// <summary>A seed.</summary>
+    Seed,
+    Arrow, Bone, Beam, Boomerang, Dust,
+}
+
+/// <summary>How an enemy moves while a phase plays (<see cref="AttackPhaseKind.Maneuver"/>).</summary>
+public enum AttackManeuver
+{
+    /// <summary>Straight at Link.</summary>
+    Rush,
+    /// <summary>To his side.</summary>
+    Flank,
+    /// <summary>Away from him.</summary>
+    Retreat,
+    /// <summary>Around him.</summary>
+    Circle,
+    /// <summary>At him, faster and faster.</summary>
+    SpeedBurst,
+    Dodge, Feint,
+}
+
+/// <summary>How a shot flies.</summary>
+public enum AttackFlight
+{
+    /// <summary>Straight ahead.</summary>
+    Ballistic,
+    /// <summary>It turns toward Link.</summary>
+    Homing,
+    /// <summary>It comes back to who threw it.</summary>
+    Returning,
+    /// <summary>From one side to the other.</summary>
+    Zigzag,
+    DelayedHoming,
+}
+
 public enum AttackCue { Auto, Silent, Slash, Impact, Arrow, Flame, Ice }
-public enum AttackFlight { Ballistic, Homing, Returning, Zigzag, DelayedHoming }
 
 /// <summary>
 /// An attack made of phases played one after the other: shots, strikes, rests. Given to an enemy by its type, its variant or its place
@@ -220,15 +279,22 @@ public sealed class EnemyAttackPhase
     public int Width { get; set; } = 12;
     /// <summary>How far a lunge goes.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.Never)] public int Travel { get; set; } = 64;
+    /// <summary>What its shots or its strike look like.</summary>
     public AttackArt Art { get; set; }
     /// <summary>Native game sound cue on a strike or volley; Auto picks a fitting effect.</summary>
     public AttackCue Cue { get; set; }
+    /// <summary>How its shots fly.</summary>
     public AttackFlight Flight { get; set; }
+    /// <summary>How the enemy moves meanwhile, for a phase that is a maneuver.</summary>
     public AttackManeuver Maneuver { get; set; }
+    /// <summary>A maneuver is up to this much faster than its speed, another amount each time.</summary>
     public int SpeedVariation { get; set; }
+    /// <summary>Nothing hurts the enemy while this phase plays.</summary>
     public bool Shielded { get; set; }
+    /// <summary>How far from the enemy its shots turn (<see cref="AttackFormation.Orbit"/>).</summary>
     public int OrbitRadius { get; set; } = 32;
-    public int OrbitSpeed { get; set; } = 4;
+    /// <summary>How fast they turn; the other way below 0.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.Never)] public int OrbitSpeed { get; set; } = 4;
     /// <summary>Maximum steering degrees per frame for seeking or returning shots.</summary>
     public int TurnRate { get; set; } = 6;
     /// <summary>Delay before delayed-homing starts, in frames.</summary>

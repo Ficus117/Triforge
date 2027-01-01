@@ -292,8 +292,9 @@ public sealed partial class MainWindow
             MenuItem Item(string title,Action action){var item=new MenuItem{Header=title};item.Click+=(_,_)=>action();return item;}
             menu.Items.Add(Item("Edit this map",()=>Edit(sheet)));
             menu.Items.Add(Item("Sample this tile",()=>{SetWorldMode(3);if(BeginWorldTiles(point,false))FinishWorldTiles();}));
-            menu.Items.Add(Item("Stamp here",()=>{SetWorldMode(1);if(BeginWorldTiles(point,false))FinishWorldTiles();}));
-            menu.Items.Add(Item("Erase here",()=>{SetWorldMode(2);if(BeginWorldTiles(point,false))FinishWorldTiles();}));
+            void Once(int mode){int was=DirectMode;SetWorldMode(mode);if(BeginWorldTiles(point,false))FinishWorldTiles();SetWorldMode(was);}   // (one tile: the next click is the mode's again)
+            menu.Items.Add(Item("Stamp here",()=>Once(1)));
+            menu.Items.Add(Item("Erase here",()=>Once(2)));
             menu.Items.Add(Item("Choose tile / stamp…",()=>BrushPreview=ChooseWorldBrush()));
             menu.Open(View);
             var local=new PixelPoint(point.X-(int)sheet.Box.X,point.Y-(int)sheet.Box.Y);

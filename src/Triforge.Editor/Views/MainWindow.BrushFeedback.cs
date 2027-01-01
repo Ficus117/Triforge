@@ -23,6 +23,7 @@ public sealed partial class MainWindow
         private TextBlock _smallLabel,_largeLabel,_gapLabel;
         internal readonly HashSet<PixelPoint> BlockedCells=new();
         internal string PlacementReason;
+        private bool _actorInWay;   // (refused for an event or the start: clearing the scenery would not help)
         private Button _placementFix;
         internal Button DiscardDraft;
         private readonly Dictionary<string,Button> _nativeCards=new();
@@ -168,7 +169,7 @@ public sealed partial class MainWindow
                 (CanvasMap.Overlay as IDisposable)?.Dispose();CanvasMap.Overlay=Bitmaps.From(overlay);_lotWarning=true;
             }
             if(ClearedBrushCells>0 && Output.Count>0)_count.Text+=$"\n{ClearedBrushCells} old scenery cells cleared (same undo step).";
-            if(_placementFix!=null)_placementFix.IsVisible=PlacementReason!=null && ClearSite.IsChecked!=true && (ObjectBrush || AutoTerrain || Building);
+            if(_placementFix!=null)_placementFix.IsVisible=PlacementReason!=null && !_actorInWay && ClearSite.IsChecked!=true && (ObjectBrush || AutoTerrain || Building);
             if(DiscardDraft!=null)DiscardDraft.IsEnabled=HasDraft || PlacementReason!=null;
             if(Inline)UpdatePaintPanel();
         }

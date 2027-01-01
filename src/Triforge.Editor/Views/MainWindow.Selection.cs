@@ -68,6 +68,7 @@ public sealed partial class MainWindow
         _selEvents.Clear();
         _selItems.Clear();
         _selTiles = null;
+        if (_kitStretch != null) { _kitStretch = null; _kitStretchTo = null; _map.Floating = null; _map.Band = null; }   // (Esc while a construction is pulled: as it was)
         SyncChosen();
     }
 
@@ -328,17 +329,18 @@ public sealed partial class MainWindow
             // the tiles: lifted, their place given the ground, put down further
             if (_selTiles is { } t && CanMoveTiles)
             {
-                var tiles = _work[OpenKey];
+                bool upper = UpperPainting;
+                var tiles = Painted;
                 int w = tiles.GetLength(1), h = tiles.GetLength(0);
                 var moved = new PixelRect(Math.Clamp(t.X + dx, 0, w - t.Width), Math.Clamp(t.Y + dy, 0, h - t.Height), t.Width, t.Height);
                 var lifted = new int[t.Height, t.Width];
                 for (int y = 0; y < t.Height; y++) for (int x = 0; x < t.Width; x++) lifted[y, x] = tiles[t.Y + y, t.X + x];
-                int g = GroundOf(OpenKey);
+                int g = upper ? -1 : GroundOf(OpenKey);   // (the upper layer: nothing left there)
                 var changes = new List<(int, int, int)>();
                 for (int y = 0; y < t.Height; y++) for (int x = 0; x < t.Width; x++) changes.Add((t.X + x, t.Y + y, g));
                 for (int y = 0; y < t.Height; y++) for (int x = 0; x < t.Width; x++) changes.Add((moved.X + x, moved.Y + y, lifted[y, x]));
                 Apply(changes);
-                if (!TilesIntoGame(step)) return;
+                if (!upper && !TilesIntoGame(step)) return;
                 _selTiles = moved;
             }
             // the events, by 16-pixel cells (a room's: half the room's cells)
@@ -407,7 +409,7 @@ public sealed partial class MainWindow
             if (_selTiles is { } t && CanMoveTiles)
             {
                 EraseTiles(Enumerable.Range(0, t.Width * t.Height).Select(i => new PixelPoint(t.X + i % t.Width, t.Y + i / t.Width)));
-                if (!TilesIntoGame(step)) return;
+                if (!UpperPainting && !TilesIntoGame(step)) return;
             }
             foreach (var ev in _selEvents.ToList()) DeleteNow(ev);
             if (InRoomObjects && _selItems.Count > 0)
@@ -501,20 +503,22 @@ public sealed partial class MainWindow
         foreach (var e in _selEvents) { xs.Add(room ? e.X * 2 : e.X); ys.Add(room ? e.Y * 2 : e.Y); }
         foreach (var i in _selItems) { xs.Add(i.X / 8); ys.Add(i.Y / 8); }
         int step = room ? 2 : 1;
-        await Paste(new PixelPoint(xs.Min() + step, ys.Min() + step), "Duplicate ");
+        // (in this very window: nothing to compare; what goes over the map's edge is left out, what cannot be doubled is said)
+        try { await PasteClip(_clip, new PixelPoint(xs.Min() + step, ys.Min() + step), "Duplicate "); }
+        catch (Exception e) { _state.Text = "Could not duplicate the selection: " + e.Message; }
     }
 
     /// <summary>What was copied put with its top left on a cell of the map open (the map's cells); the things put chosen.</summary>
     public Task Paste(PixelPoint at, string label = "Paste ") => PasteClip(_clip, at, label, _clip == null ? null : EncodeSelection(_clip, UpperPainting));
 
-    private async Task PasteClip(Clip clip, PixelPoint at, string label, SelectionPacket packet = null)
+    private async Task PasteClip(Clip clip, PixelPoint at, string label, SelectionPacket packet = null, bool ours = false)
     {
         if (clip == null || _open == null) { _state.Text = "Nothing copied yet."; return; }
         await _gate.WaitAsync();
         Step step = null;
         try
         {
-            if (packet != null) ValidateClipboardTarget(packet, clip, at);
+            if (packet != null) ValidateClipboardTarget(packet, clip, at, ours);
             bool room = InRoomObjects, area = _open.Kind == MapKind.Area;
             var parts = ChoiceParts().Select(p => UpperPainting && p == $"tiles:{OpenKey}" ? AuthoredUpperPart : p);
             if (packet?.Sources.Any(s => s.Recipe != null) == true) parts = parts.Append("world");
@@ -534,7 +538,8 @@ public sealed partial class MainWindow
                     for (int y = 0; y < clip.Tiles.GetLength(0); y++)
                         for (int x = 0; x < clip.Tiles.GetLength(1); x++)
                             if (x0 + x >= 0 && y0 + y >= 0 && x0 + x < w && y0 + y < h && (put[y, x] >= 0 || UpperPainting)) changes.Add((x0 + x, y0 + y, put[y, x]));
-                    if (UpperPainting) ApplyAuthoredUpper(changes); else Apply(changes);
+                    if (UpperPainting) { ApplyAuthoredUpper(changes); ShowUpperView(); }
+                    else Apply(changes);
                     if (!UpperPainting)
                     {
                         if (packet != null) { TestClipboardBeforeStore?.Invoke(); StoreTiles(OpenKey, _work[OpenKey]); }

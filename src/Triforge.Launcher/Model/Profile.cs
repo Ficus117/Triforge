@@ -39,6 +39,11 @@ public sealed class Profile
     public string RomBefore { get; set; }
     /// <summary>Its patches, the first one above the others (GameData.PatchList); null: none.</summary>
     public List<GameData.PatchItem> Patches { get; set; }
+    /// <summary>Whose achievements it has: null, Triforge's own; "retro", RetroAchievements (Model/RetroAchievements).</summary>
+    public string Achievements { get; set; }
+    /// <summary>RetroAchievements count with mods on too (the player's own choice: they are made for the game without any).</summary>
+    public bool? RetroWithMods { get; set; }
+
     /// <summary>
     /// The mods kept at a version the player asked for by its number (mod id, version): no update is offered for
     /// them, "Update all" leaves them (the version a multiplayer server plays).
@@ -161,6 +166,7 @@ public sealed class Profile
             Id = Path.GetFileName(folder), Folder = folder,
             Name = string.IsNullOrWhiteSpace(p.Name) ? Path.GetFileName(folder) : p.Name, Notes = p.Notes ?? "",
             LastPlayed = p.LastPlayed, Cover = p.Cover, Rom = p.Rom, RomBefore = p.RomBefore, Patches = GameData.Read(p.Patches), Kept = p.Kept, Skipped = p.Skipped, Without = p.Without,
+            Achievements = p.Achievements, RetroWithMods = p.RetroWithMods,
         };
     }
 

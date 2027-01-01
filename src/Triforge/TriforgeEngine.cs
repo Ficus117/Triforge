@@ -59,6 +59,7 @@ public sealed class TriforgeEngine : Game
     private ShaderPipeline _shaders;
     private SplitScreen _split;   // (several players on this computer)
     private Overlays _overlays;
+    private StageHost _stage;   // a mod's scene around the game's picture
     private ModStartup _mods;
     private bool _exitConfirmed;
     private readonly DevPanelSession _panel;   // the dev panel's (--panel), or null
@@ -123,6 +124,7 @@ public sealed class TriforgeEngine : Game
         Engine.Settings.SettingsStore.Applied += _runner.ApplySettings;
         Presentation.Ui.UiScreens.Host = new Modding.ModUiHost();
         Presentation.Ui.AchievementToast.Install();   // the card of an achievement unlocked (with or without mods)
+        Presentation.Ui.SpectatorSigns.Install();     // whom a player who is out watches, and their buttons
         Presentation.Ui.QuickNote.Install();
         Presentation.Ui.FileSelectTimes.Install();    // the time played on each game file, on the file select
     }
@@ -143,6 +145,9 @@ public sealed class TriforgeEngine : Game
         _shaders = new ShaderPipeline(GraphicsDevice, Content, _spriteBatch, _hd);
         _split = new SplitScreen(GraphicsDevice, Content, _spriteBatch);
         _overlays = new Overlays(GraphicsDevice, _spriteBatch, _pixel);
+        _stage = new StageHost(ApplyLiveSettings);
+        SideWindows.Install();
+        Presentation.Ui.HdPicture.Send = TextureUpload.Send;
 
         _audio.Start(Config.Instance);
 
@@ -183,6 +188,7 @@ public sealed class TriforgeEngine : Game
             case "layout": Presentation.Ui.PadLayoutScreen.Show(); break;
         }
         _saves.Load();
+        Retro.RetroPlay.Start(System.Linq.Enumerable.Any(Modding.ModLoader.Loaded));
         _panel?.Started();
         Presentation.Ui.PlayersScreen.Map = () => new Host.Panel.PlayersMapScreen();
         Recorder.Init();   // TF_REC (the trailer's rushes): every picture of the TF_SHOT run, in lockstep
@@ -210,6 +216,17 @@ public sealed class TriforgeEngine : Game
         new(benchmark, options, GraphicsDevice, _display, _audio.Lock, ApplyLiveSettings, () => _scenes?.Making != true, tried);
     private long _drawing;   // when the picture was begun (the speed test's, a benchmark's)
     private uint? _speedAt = uint.TryParse(LaunchArgs.Get("TF_SPEEDTEST")?.Split(',')[0], out uint frame) ? frame : null;
+
+    private bool _remoteTold;
+
+    // A TV and its remote alone: the game's first steps say what is missing, once.
+    private void TellRemote()
+    {
+        if (_remoteTold || !Presentation.Input.TvRemote.InHand || Ram.main_module_index is not (7 or 9) || Ram.submodule_index != 0 || Ram.INIDISP_copy != 15 || Presentation.Ui.UiScreens.IsOpen || Api.ModScreens.Instance.IsOpen || ReplayPlayer.Active)
+            return;
+        _remoteTold = true;
+        Presentation.Ui.UiScreens.Open(new Presentation.Ui.ConfirmScreen(new(Presentation.Ui.EngineTexts.RemoteOnly, Presentation.Ui.EngineTexts.RemoteOnlyText, Array.Empty<(string, string)>(), null, "OK"), () => { }));
+    }
 
     // Escape: the pause menu (HD), saving, resetting and quitting through the game's own paths.
     // ask: "Reset" / "Quit" opens it on that question (Ctrl+R, closing the window).
@@ -276,11 +293,14 @@ public sealed class TriforgeEngine : Game
         BugLog.Alive();
         bool scriptedKeys = _testRun.HoldKeys(_runner.FrameCount);
         Presentation.Input.SteamPads.Update();
+        Presentation.Input.GameSirPads.Update();
         Presentation.Input.PlayerKeys.Update();
         Presentation.Input.TouchPad.Update(GraphicsDevice.Viewport.Width, GraphicsDevice.Viewport.Height, needed: _mods.Loading);
         _panel?.Update();
         if (_display.Turned(GraphicsDevice.Viewport))
             ApplyLiveSettings();
+        SideWindows.Update();
+        _stage.Update(GraphicsDevice.Viewport, _display.SnesHeight);
         _sidePanel.Update(GraphicsDevice.Viewport, _display.SnesWidth, _display.SnesHeight);
         if (_mods.Loading)
         {
@@ -315,13 +335,17 @@ public sealed class TriforgeEngine : Game
             if (ask == "Hud") Presentation.Ui.UiScreens.Open(new Presentation.Ui.HudLayoutScreen());
             else if (ask == "Touch") Presentation.Ui.UiScreens.Open(new Presentation.Ui.TouchLayoutScreen());
             else if (ask == "Buttons") Presentation.Ui.ButtonsScreen.Show();
+            else if (ask == "Describe") DescribeScreen.Try();
             else OpenPauseMenu(ask);
         }
         _input.Update(IsActive || scriptedKeys, _testRun.Active ? _testRun.HeldButtons(_runner.FrameCount) : 0);
         _lan.Update();
         ReplayPlayer.Update(IsActive || scriptedKeys);
         if (!_testRun.Active && !HiddenRun.Active || LaunchArgs.Has("TF_BUGTELL"))   // (a run nobody sees would wait for its answer for ever)
+        {
             ReportBug.TellOnce();
+            TellRemote();
+        }
         if (!_testRun.Active && !HiddenRun.Active && !ReplayPlayer.Active || LaunchArgs.Has("TF_PADASK"))
             Presentation.Ui.PadLayoutScreen.AskOnce();
         if (Presentation.Input.Party.Missing >= 0 && !Presentation.Ui.UiScreens.IsOpen && !Api.ModScreens.Instance.IsOpen && !ReplayPlayer.Active)
@@ -417,6 +441,7 @@ public sealed class TriforgeEngine : Game
 
     private void PausedByScreen()
     {
+        Retro.RetroPlay.WhilePaused();
         _input.ScreenOpen();
         _clock.Hold();
         _clock.Speed = 1;
@@ -434,6 +459,7 @@ public sealed class TriforgeEngine : Game
 
         if (_input.Paused)
         {
+            Retro.RetroPlay.WhilePaused();
             _clock.Hold();
             Thread.Sleep(10);
             return;
@@ -620,6 +646,7 @@ public sealed class TriforgeEngine : Game
                 }
             }
 
+            StageHost.Draw(GraphicsDevice, _spriteBatch, picture, w, h);
             _sidePanel.Show(GraphicsDevice, _spriteBatch);
             TrialStamp.Draw(_spriteBatch, GraphicsDevice, SidePanel.Playing);
 
@@ -763,7 +790,10 @@ public sealed class TriforgeEngine : Game
         _saves.SaveOnExit();
         GameSettings.SaveIfChanged();   // (the window closed with the options open)
         Engine.Achievements.AchievementBook.Flush();   // the game file's time played and achievements written
+        Retro.RetroPlay.Stop();
         Modding.ModLoader.UnloadAll();
+        Api.LocalPages.Instance.CloseAll();   // (what a mod left open)
+        SideWindows.CloseAll();
         BugLog.Closed();
         GameLog.Close();
         DevPanelLink.Stop();

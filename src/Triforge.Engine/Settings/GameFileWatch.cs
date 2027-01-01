@@ -87,10 +87,16 @@ public sealed class GameFileEvents : IGameEvents
         Play.Rewind.Forget();
         GameFileWatch.StateLoaded();
         Achievements.AchievementBook.StateLoaded();
+        Retro.RetroPlay.StateLoaded(file);
         _inner.OnStateLoaded(file);
     }
 
-    public void OnStateSaved(string file) => _inner.OnStateSaved(file);
+    public void OnStateSaved(string file)
+    {
+        Retro.RetroPlay.StateSaved(file);
+        _inner.OnStateSaved(file);
+    }
+
     // A state kept in memory: the game file whose options apply and what GameFileWatch has seen, exactly (a save
     // state's file only tells the game file it holds), the layers above's part, then the places Link has been to.
     public byte[] CaptureState()
@@ -138,6 +144,7 @@ public sealed class GameFileEvents : IGameEvents
         else
             GameFileWatch.StateLoaded();
         Achievements.AchievementBook.StateLoaded();
+        Retro.RetroPlay.StateLoaded(null);
         _inner.OnStateRestored(inner);
     }
 

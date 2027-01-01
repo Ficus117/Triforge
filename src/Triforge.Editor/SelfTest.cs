@@ -68,7 +68,7 @@ internal static partial class SelfTest
                     File.WriteAllText(Path.Combine(dir, Modding.WorldBook.FileName), kOneField.Replace("KIND", "Empty"));
                 if (Environment.GetCommandLineArgs().Contains("--tilesfrom") || Environment.GetCommandLineArgs().Contains("--secrets"))   // (beside the game's maps)
                     File.WriteAllText(Path.Combine(dir, Modding.WorldBook.FileName), kOneField.Replace("KIND", "Game"));
-                if (Environment.GetCommandLineArgs().Any(a => a is "--learning-gallery-blank" or "--arrange" or "--campaignstudio" or "--eventworkflow" or "--eventdraft" or "--inventorydungeon-blank" or "--placementtools-blank" or "--itemeffects-blank" or "--roompaint-blank" or "--roomfinish-blank"))
+                if (Environment.GetCommandLineArgs().Any(a => a is "--learning-gallery-blank" or "--arrange" or "--corrections" or "--campaignstudio" or "--eventworkflow" or "--eventdraft" or "--inventorydungeon-blank" or "--placementtools-blank" or "--itemeffects-blank" or "--roompaint-blank" or "--roomfinish-blank"))
                     File.WriteAllText(Path.Combine(dir, Modding.WorldBook.FileName), kOneField.Replace("KIND", "Empty"));
             }
             if (Environment.GetCommandLineArgs().Contains("--layers"))
@@ -89,6 +89,7 @@ internal static partial class SelfTest
                 w.Close();
                 return 0;
             }
+            if (Environment.GetCommandLineArgs().Contains("--pagescroll")) { PageScroll(w, folder, Log); w.Close(); return 0; }
             if (Environment.GetCommandLineArgs().Contains("--full-neighbors")) { FullNeighborTest(w,folder,assets,Log); w.Close(); return 0; }
             Log($"game up in {sw.ElapsedMilliseconds} ms");
             foreach (var root in w.Maps[0].Children)
@@ -338,6 +339,7 @@ internal static partial class SelfTest
             if (Environment.GetCommandLineArgs().Contains("--tools9")) Tools9(w, folder, Log);
             if (Environment.GetCommandLineArgs().Contains("--finish10")) Finish10(w, folder, Log);
             if (Environment.GetCommandLineArgs().Contains("--uisize")) UiSizes(w, folder, Log);
+            if (Environment.GetCommandLineArgs().Contains("--menus")) Menus(w, folder, Log);
             if (Environment.GetCommandLineArgs().Contains("--sheetnames")) SheetNames(w, folder, Log);
             if (Environment.GetCommandLineArgs().Contains("--fix11")) Fix11(w, folder, Log);
             if (Environment.GetCommandLineArgs().Contains("--bosses")) Bosses(w, folder, Log);
@@ -388,6 +390,7 @@ internal static partial class SelfTest
             if (Environment.GetCommandLineArgs().Contains("--map-ux")) MapUxTest(w,folder,Log);
             if (Environment.GetCommandLineArgs().Contains("--eventroutes")) EventRouteEditorTest(w, folder, Log);
             if (Environment.GetCommandLineArgs().Contains("--eventtransfers")) EventTransferEditorTest(w, folder, Log);
+            if (Environment.GetCommandLineArgs().Contains("--corrections")) CorrectionsTest(w, folder, Log);
             if (Environment.GetCommandLineArgs().Any(a => a is "--placementtools" or "--placementtools-blank")) PlacementToolsTest(w, folder, Log);
             if (Environment.GetCommandLineArgs().Any(a => a is "--roompaint" or "--roompaint-blank")) RoomPaintTest(w, folder, Log);
             if (Environment.GetCommandLineArgs().Contains("--nativecarve")) RoomPaintTest(w, folder, Log, originals:true);
