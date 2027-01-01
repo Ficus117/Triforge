@@ -344,7 +344,7 @@ public sealed partial class MainWindow
             EventWindow.Row("Movement", move), routeRow, EventWindow.Row("Speed", speed), EventWindow.Row("Priority", priority), through, stepping, fixedFacing } };
     }
 
-    private Control EventMaterialPanel(EventWindow w,EventPage page)
+    private Control EventMaterialPanel(EventWindow w,EventPage page,bool placed=false)
     {
         var panel=new StackPanel{Spacing=7};
         var img=new Image{Name="EventMaterialPreview",Width=96,Height=96,Stretch=Stretch.Uniform};
@@ -355,12 +355,12 @@ public sealed partial class MainWindow
         async void Refresh()
         {
             int id=++request;
-            var bitmap=await PageSpritePreview(page);
+            var bitmap=placed ? await ReadSpritePreview(page.Sprite,page.EnemyVariant,_spritePreviewGeneration,page.Material??new EntityMaterial(),false) : await PageSpritePreview(page);
             if(id==request)img.Source=bitmap;
         }
-        var inherited=VariantOf(page.EnemyVariant)?.Material;
+        var inherited=placed?null:VariantOf(page.EnemyVariant)?.Material;
         EntityMaterial Current()=>page.Material??inherited??new EntityMaterial();
-        panel.Children.Add(w.Check("Override material for this page",page.Material!=null,v=>
+        panel.Children.Add(w.Check(placed?"Override material for this placement":"Override material for this page",page.Material!=null,v=>
         {page.Material=v?Current():null;w.Rebuild();}));
         if(page.Material==null){panel.Children.Add(EventWindow.Note("Enable to change this event without changing its enemy or NPC definition."));Refresh();return panel;}
         void Change(EntityMaterial m){page.Material=m.Clean();Refresh();}
@@ -387,7 +387,7 @@ public sealed partial class MainWindow
         void Validate(){var error=EntityShader.Problem(shader.Text);validity.Text=error??"Use r, g, b, time (0–1), sin, cos, mix, clamp. Example: rgb(b, g, r)";apply.IsEnabled=error==null;}
         shader.TextChanged+=(_,_)=>Validate();Validate();
         panel.Children.Add(new Expander{Header="Optional pixel shader",IsExpanded=!string.IsNullOrWhiteSpace(Current().Shader),Content=new StackPanel{Spacing=6,Children={shader,validity,apply}}});
-        panel.Children.Add(EventWindow.Action("Reset to inherited material",()=>{page.Material=null;w.Rebuild();}));
+        panel.Children.Add(EventWindow.Action(placed?"Clear this placement material":"Reset to inherited material",()=>{page.Material=null;w.Rebuild();}));
         panel.Children.Add(EventWindow.Note("Still preview. Test draft shows time-based effects in motion."));
         Refresh();return panel;
     }

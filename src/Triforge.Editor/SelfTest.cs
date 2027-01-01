@@ -319,6 +319,7 @@ internal static partial class SelfTest
             if (Environment.GetCommandLineArgs().Contains("--enemyactions")) EnemyActionsTest(w, folder, Log);
             if (Environment.GetCommandLineArgs().Contains("--enemyplans")) EnemyAttackPlansTest(w, folder, Log);
             if (Environment.GetCommandLineArgs().Contains("--enemywalking")) EnemyWalkingTest(folder, Log);
+            if (Environment.GetCommandLineArgs().Contains("--quickmaterial")) QuickNativeMaterialTest(w,folder,Log);
             if (Environment.GetCommandLineArgs().Contains("--enemycombatlibrary")) EnemyCombatLibraryTest(w, folder, assets, Log);
             if (Environment.GetCommandLineArgs().Contains("--enemyintegration")) EnemyIntegrationTest(w, folder, assets, Log);
             if (Environment.GetCommandLineArgs().Contains("--spritepreviews")) SpritePreviewsTest(w, folder, Log);

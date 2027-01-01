@@ -12,6 +12,41 @@ namespace Triforge.Editor;
 
 internal static partial class SelfTest
 {
+    private static void QuickNativeMaterialTest(MainWindow w,string folder,Action<string> log)
+    {
+        void Settle()=>Pump(Task.Delay(120));
+        void Check(bool ok,string name){if(!ok)throw new InvalidOperationException(name);log("PASS Native material: "+name);}
+        var map=Find(w.Maps,MapKind.Area,0x2c);
+        Pump(w.Open(map));Pump(w.EnterMapEvents());Settle();
+        // Choose a free cell, add a real native sprite rather than a scripted event.
+        var free=Enumerable.Range(5,20).Select(x=>new PixelPoint(x,8)).First(c=>!w.OpenEvents.Any(e=>e.X==c.X&&e.Y==c.Y));
+        w.TestAdd(EventKind.Sprite,free);Settle();Pump(w.Open(map));Settle();
+        var original=w.OpenEvents.Single(e=>e.X==free.X&&e.Y==free.Y&&e.Source is OverworldSprite);
+        var old=(OverworldSprite)original.Source;
+        w.TestChooseCell(free);w.ShowTab(SideTab.Edit);Settle();
+        var button=w.GetVisualDescendants().OfType<Button>().Single(b=>b.Name=="MapEventMaterial"&&b.IsEffectivelyVisible);
+        w.TestMaterialWindow=win=>{
+            win.Show();Settle();
+            var check=win.GetVisualDescendants().OfType<CheckBox>().Single(c=>c.Content as string=="Override material for this placement");
+            check.IsChecked=true;Settle();
+            win.GetVisualDescendants().OfType<NumericUpDown>().Single(c=>c.Name=="EventMaterialOpacity").Value=43;
+            Settle();win.TestOk();
+        };
+        button.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));Settle();
+        for(int i=0;i<30&&!w.OpenEvents.Any(e=>e.X==free.X&&e.Y==free.Y&&e.Source is OverworldSprite{Variant:>0});i++)Settle();
+        w.TestMaterialWindow=null;
+        var added=w.OpenEvents.Single(e=>e.X==free.X&&e.Y==free.Y&&e.Source is OverworldSprite);
+        var placed=(OverworldSprite)added.Source;
+        Check(placed.Type==old.Type&&placed.Variant>0&&w.SpritesModel.Variants.Single(v=>v.Variant==placed.Variant).Material is {Opacity:43},
+            "native sidebar uses a private variant without conversion to scripted event");
+        Check(w.SpritesModel.All.Single(v=>v.Id==old.Type).Material==null,"original enemy definition untouched");
+        Pump(w.UndoStep(true));Settle();
+        Check(w.OpenEvents.Any(e=>e.X==free.X&&e.Y==free.Y&&e.Source is OverworldSprite{Variant:0})&&w.SpritesModel.Variants.All(v=>v.Variant!=placed.Variant),"one undo removes both placement assignment and private variant");
+        Pump(w.UndoStep(false));Settle();
+        Check(w.Save()&&Triforge.Modding.GameDatabase.Read(w.DataPath).Variants[placed.Variant.ToString()].Material is {Opacity:43},"native placement material persists through save");
+        Snap(w,Path.Combine(folder,"map-native-material.png"));
+    }
+
     private static void EventWorkflowTest(MainWindow w, string folder, Action<string> log)
     {
         int count = 0;
@@ -128,6 +163,18 @@ internal static partial class SelfTest
         Pump(w.EditEvent(w.OpenEvents.Single(e=>e.Source is ScriptRef r&&r.Id==personId)));Settle();w.TestEventWindow=null;
         Check(w.Save()&&EventBook.Beside(w.DataPath).Events.Single(e=>e.Id==personId).Pages[0].Material is {Opacity:35,Shader:"rgb(b,g,r)"}
             && EventBook.Beside(w.DataPath).Events.Single(e=>e.Id==id).Pages.All(p=>p.Material==null),"event material persists without altering another event");
+        // The new top-level action is visible without opening the full event editor.
+        Click(Rows().Single(b=>b.Tag is MapEvent{Source:ScriptRef r}&&r.Id==personId));
+        var quickMaterial=FindControl<Button>("MapEventMaterial");
+        bool opened=false;
+        w.TestMaterialWindow=win=>{
+            opened=true;win.Show();Settle();
+            win.GetVisualDescendants().OfType<NumericUpDown>().Single(c=>c.Name=="EventMaterialOpacity").Value=68;
+            Settle();win.TestOk();
+        };
+        Click(quickMaterial);Settle();w.TestMaterialWindow=null;
+        Check(opened&&w.BookModel.Events.Single(e=>e.Id==personId).Pages[0].Material is {Opacity:68},"sidebar material action edits without opening event commands");
+        Pump(w.UndoStep(true));Settle();Check(w.BookModel.Events.Single(e=>e.Id==personId).Pages[0].Material is {Opacity:35},"sidebar material undo restores prior settings");
         Snap(w, Path.Combine(folder, "map-event-workflow.png"));
         log($"Event workflow: {count} passed");
     }
