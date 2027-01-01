@@ -77,6 +77,12 @@ internal static partial class SelfTest
             Check(Copy().BehaviorType == null && Tuned(), "undo native AI donor");
             Pump(win.Redo()); Settle();
             Check(Copy().BehaviorType == (int)Triforge.Api.EnemyId.Stalfos && Tuned(), "redo native AI donor");
+            Check(model.All.Where(s => s.Kind == Triforge.Api.ActorKind.Enemy)
+                .All(s => Triforge.Api.SpriteVariant.CanBorrowBehavior((Triforge.Api.SpriteId)s.Id,(Triforge.Api.SpriteId)Triforge.Api.EnemyId.Stalfos)),
+                "every ordinary enemy in database can use Stalfos behavior");
+            Check(Triforge.Api.SpriteVariant.CanBorrowBehavior(Triforge.Api.SpriteId.Raven,Triforge.Api.SpriteId.Buzzblob)
+                && Triforge.Api.SpriteVariant.CanBorrowBehavior(Triforge.Api.SpriteId.Raven,Triforge.Api.SpriteId.Wizzrobe),
+                "non-soldier appearance and expanded native donor choices");
             Pump(win.ChooseSprite(Copy())); Settle(); win.TestDetailTab("Enemy Studio"); Settle();
             Snap(win, Path.Combine(folder, "enemy-studio.png"));
             Field<CheckBox>("Trait_fire").IsChecked = true; Settle();

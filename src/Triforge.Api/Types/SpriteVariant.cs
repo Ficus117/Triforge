@@ -17,8 +17,8 @@ public sealed class SpriteVariant
 
     /// <summary>The game's type it is made from (its code, its pictures).</summary>
     public SpriteId Base { get; }
-    /// <summary>Optional native AI donor. Only supported standalone enemies can borrow each other's
-    /// initialized game behavior. The variant retains its appearance, placement identity and stats.</summary>
+    /// <summary>Optional native AI donor. Every ordinary enemy appearance may use a supported standalone
+    /// enemy's initialized behavior. The variant retains its appearance, placement identity and stats.</summary>
     public SpriteId? BehaviorType { get; set; }
 
     /// <summary>The native type instantiated for this variant. Unsupported or missing donors use Base.</summary>
@@ -32,9 +32,17 @@ public sealed class SpriteVariant
         EnemyId.GreenKnifeSoldier or EnemyId.Rat or EnemyId.Rope or EnemyId.Keese or
         EnemyId.Stalfos or EnemyId.GreenStalfos or EnemyId.YellowStalfos or
         EnemyId.Gibdo or EnemyId.BlueZazak or EnemyId.RedZazak or EnemyId.Pengator or
-        EnemyId.WalkingZora or EnemyId.Lynel or EnemyId.Tektite;
+        EnemyId.WalkingZora or EnemyId.Lynel or EnemyId.Tektite or
+        EnemyId.Raven or EnemyId.Vulture or EnemyId.Buzzblob or EnemyId.Snapdragon or
+        EnemyId.Hinox or EnemyId.MiniHelmasaur or EnemyId.MiniMoldorm or EnemyId.Ropa or
+        EnemyId.HardhatBeetle or EnemyId.Popo or EnemyId.Popo2 or EnemyId.Crab or
+        EnemyId.Kodongo or EnemyId.Terrorpin or EnemyId.Blob or EnemyId.Wizzrobe;
+
+    /// <summary>Appearance is independent of behavior. Bosses, NPCs, traps and projectiles
+    /// outside the enemy catalog are not remapped through this facility.</summary>
+    public static bool SupportsBehaviorAppearance(SpriteId type) => Enum.IsDefined((EnemyId)type);
     public static bool CanBorrowBehavior(SpriteId appearance, SpriteId behavior) =>
-        SupportsBorrowedBehavior(appearance) && SupportsBorrowedBehavior(behavior);
+        SupportsBehaviorAppearance(appearance) && SupportsBorrowedBehavior(behavior);
 
     /// <summary>Spawn with the correct native preparation and then apply this variant's own data.</summary>
     public Sprite Spawn(int x, int y, Action<Sprite> onReady = null) =>

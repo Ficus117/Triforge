@@ -19,7 +19,14 @@ internal sealed class EnemySkinLook : ILook
     internal EnemySkinLook(SpriteId source)
     {
         _source = source;
-        foreach (var facing in Enum.GetValues<Facing>()) _walking[facing] = Game.Sprites[source].Pictures.Walking(facing);
+        var native = Game.Sprites[source].Pictures;
+        foreach (var facing in Enum.GetValues<Facing>()) _walking[facing] = native.Walking(facing);
+        // Some native enemies are hidden, child sprites, or have no four-way walking animation.
+        // Keep the appearance using their real featured/reference pose, never the AI donor's pixels.
+        if (_walking.Values.Any(frames => frames.Count == 0) &&
+            SpritePlacementArt.Reference(source, Game.World.IsIndoors)?.Frame is { } fallback)
+            foreach (var facing in Enum.GetValues<Facing>())
+                if (_walking[facing].Count == 0) _walking[facing].Add(fallback);
     }
 
     public void Draw(Actor actor, int priority)

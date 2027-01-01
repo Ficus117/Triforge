@@ -45,7 +45,8 @@ public sealed partial class DatabaseWindow
             HorizontalAlignment = HorizontalAlignment.Stretch, SelectedIndex = Math.Max(0, Array.IndexOf(ids,entry.BehaviorType)) };
         var status = new TextBlock { Foreground = Ui.Muted, TextWrapping = TextWrapping.Wrap };
         void Describe() => status.Text = pick.SelectedIndex <= 0
-            ? "Uses its original AI. Deliberately limited to standalone enemies; bosses and linked sprites keep their own setup."
+            ? donors.Length > 0 ? "Uses its original AI. Any ordinary enemy appearance can borrow a supported native behavior. Boss AI is excluded."
+                : "This actor is not an ordinary enemy; it keeps its original native setup."
             : $"Looks like {entry.OriginalName}; runs {donors[pick.SelectedIndex-1].Name}'s native movement and attacks. Health, contact damage, drops, palette and size still belong to this variant. Native collision and special abilities come from the donor.";
         pick.SelectionChanged += (_,_) =>
         {

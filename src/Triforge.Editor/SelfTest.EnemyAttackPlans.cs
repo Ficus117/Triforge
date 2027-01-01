@@ -439,6 +439,24 @@ internal static partial class SelfTest
             SpriteVariant.ClearAreaPlace((AreaId)area,placeX,placeY);
             fromMap?.Remove(); Frame(2);
 
+            // Previously excluded appearances really instantiate the donor and retain their own source pictures.
+            foreach (var (appearance,donor) in new[] {
+                (SpriteId.Raven,SpriteId.Stalfos), (SpriteId.Buzzblob,SpriteId.GreenSwordSoldier),
+                (SpriteId.Poe,SpriteId.Wizzrobe), (SpriteId.Hinox,SpriteId.Keese),
+                (SpriteId.Octorok,SpriteId.Buzzblob), (SpriteId.GreenSwordSoldier,SpriteId.Raven),
+                (SpriteId.Gibdo,SpriteId.Kodongo) })
+            {
+                var mix = new SpriteVariant(appearance) { BehaviorType=donor, Health=60 };
+                var actual = mix.Spawn(Game.Link.X+32, Game.Link.Y+16, a=>a.Floor=Game.Link.Floor);
+                Frame(8);
+                Check(actual is {IsAlive:true} && actual.GameType==donor && SpriteVariant.Of(actual)==mix
+                    && actual.ActiveLook is EnemySkinLook skin && skin.Source==appearance && skin.HasPictures,
+                    $"{appearance} can borrow {donor} while retaining its real appearance");
+                Frame(24);
+                Check(actual.Exists && actual.GameType==donor,$"{appearance} with {donor} AI runs safely");
+                actual?.Remove(); Frame(2);
+            }
+
         }
         finally { Game.Actors.AreHeld = false; runner.Use(new EventBook()); ZeldaRtl.RestoreState(snapshot); }
         return results;
