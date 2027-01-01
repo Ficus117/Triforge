@@ -384,7 +384,7 @@ public sealed partial class MainWindow
                 legend.Text=Requests==null?"Pink diamond · central clearing     White · other clearings     Gold · roads\nFollow roads to cross between maps. Scenery is placed when you create the world.":
                     "V  Village     C  Cave     D  Dungeon     E  Enemies\nClick a map to edit population for its biome. Crowded maps may skip sites to keep routes open.";
                 status.Text=Requests==null?$"Central map  ·  {Shown.Name(Shown.Home)}":PlannedSummary();
-                if(Plan.Geography.Landform==5){legend.Text="Open ocean. Small island clearings, real deep water and shores; sea crossings require flippers.";}
+                if(Plan.Geography.Landform==5){legend.Text="Open ocean. Large explorable islands, smaller outlying islets and navigable sea lanes; crossings require flippers.";}
                 else if(WalkEdges.IsChecked==true)
                 {
                     legend.Text=legend.Text.Replace("Follow roads to cross between maps. ","");

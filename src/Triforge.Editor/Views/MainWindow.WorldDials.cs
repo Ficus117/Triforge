@@ -138,8 +138,8 @@ public sealed partial class MainWindow
             terrain.Children.Add(_landReport);
             terrain.Children.Add(_landform);
             _islandDensity=Dial(terrain,"Island density","IslandDensity",45);
-            _islandSize=Dial(terrain,"Island size","IslandSize",38);
-            _islandSpacing=Dial(terrain,"Island spacing","IslandSpacing",65);
+            _islandSize=Dial(terrain,"Island size","IslandSize",68);
+            _islandSpacing=Dial(terrain,"Island spacing","IslandSpacing",50);
             void OceanDials(){foreach(var d in new[]{_islandDensity,_islandSize,_islandSpacing})d.IsEnabled=_landform.SelectedIndex==5;}
             OceanDials();_landform.SelectionChanged+=(_,_)=>{OceanDials();Later();};
             _contrast=Dial(terrain,"Regional contrast","Contrast",75);

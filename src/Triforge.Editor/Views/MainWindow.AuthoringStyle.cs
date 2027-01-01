@@ -101,8 +101,8 @@ public sealed partial class MainWindow
 
         internal readonly ComboBox NativeLandscape=Options("Mixed countryside","Mountain country","Coast and lakes","Wetland","Settlement","Ocean islands");
         internal readonly Slider NativeIslandDensity=new(){Minimum=0,Maximum=100,Value=45,IsSnapToTickEnabled=true,TickFrequency=1};
-        internal readonly Slider NativeIslandSize=new(){Minimum=0,Maximum=100,Value=38,IsSnapToTickEnabled=true,TickFrequency=1};
-        internal readonly Slider NativeIslandSpacing=new(){Minimum=0,Maximum=100,Value=65,IsSnapToTickEnabled=true,TickFrequency=1};
+        internal readonly Slider NativeIslandSize=new(){Minimum=0,Maximum=100,Value=68,IsSnapToTickEnabled=true,TickFrequency=1};
+        internal readonly Slider NativeIslandSpacing=new(){Minimum=0,Maximum=100,Value=50,IsSnapToTickEnabled=true,TickFrequency=1};
         private StackPanel _nativeOceanControls;
         internal readonly CheckBox NativeWater=new(){Content="Lake and coast",IsChecked=true};
         internal readonly CheckBox NativeCliffs=new(){Content="Cliffs",IsChecked=true};
@@ -177,7 +177,7 @@ public sealed partial class MainWindow
             {
                 var water=Patches(free,profile is 2 or 3?.34:.20,582,scale,.12,7,cleanupOverride:40);
                 if(profile==5){var oceanStart=_w._project.Start is {Room:null} home && home.Map==_w._open.Id?new PixelPoint(home.X,home.Y):(PixelPoint?)null;
-                    var ocean=OceanIslands(_width,_height,_seed,(int)NativeIslandDensity.Value,(int)NativeIslandSize.Value,(int)NativeIslandSpacing.Value,82,56,oceanStart);
+                    var ocean=OceanIslands(_width,_height,_seed,(int)NativeIslandDensity.Value,(int)NativeIslandSize.Value,(int)NativeIslandSpacing.Value,68,65,oceanStart);
                     water=free.Where(p=>ocean.Heights[p.Y,p.X]<=0 && !reserved.Any(q=>Math.Abs(q.X-p.X)<=2&&Math.Abs(q.Y-p.Y)<=2)).ToHashSet();}
                 if(profile==2)
                 {

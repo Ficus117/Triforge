@@ -27,12 +27,38 @@ internal static partial class SelfTest
         choice.SelectedIndex=5;Settle();
         var plan=dialog.Plan;Check(plan.Geography.Landform==5,"ocean landform selected through the real world window");
         double sea=plan.Water.Count/(double)(plan.Width*plan.Height);
-        Check(sea>.75&&sea<.98&&plan.Road.Count==0&&plan.Links.Count==0,"ocean has scattered land, no artificial connecting causeways");
+        Check(sea>.52&&sea<.86&&plan.Road.Count==0&&plan.Links.Count==0,"ocean has ample land and deep water, no artificial connecting causeways");
         Check(plan.Hubs.All(p=>!plan.Water.Contains(p)&&plan.Reserve.Contains(p)),"each region has a dry protected starting clearing");
         var again=MainWindow.OceanIslands(128,128,12345,45,38,65,82,56);
         var wider=MainWindow.OceanIslands(128,128,12345,45,80,65,82,56);
         var crowded=MainWindow.OceanIslands(128,128,12345,95,38,10,82,56);
         Check(wider.Heights.Cast<double>().Count(z=>z>0)>again.Heights.Cast<double>().Count(z=>z>0)&&crowded.IslandCount>again.IslandCount,"island size, density and spacing change the generated layout");
+        int Largest(MainWindow.OceanRegion o)
+        {
+            int height=o.Heights.GetLength(0),width=o.Heights.GetLength(1),largest=0;
+            var seen=new bool[height,width];
+            for(int y=0;y<height;y++)for(int x=0;x<width;x++)
+            {
+                if(seen[y,x]||o.Heights[y,x]<=0)continue;
+                int count=0;var queue=new Queue<PixelPoint>();queue.Enqueue(new(x,y));seen[y,x]=true;
+                while(queue.TryDequeue(out var p))
+                {
+                    count++;
+                    foreach(var q in new[]{new PixelPoint(p.X+1,p.Y),new PixelPoint(p.X-1,p.Y),new PixelPoint(p.X,p.Y+1),new PixelPoint(p.X,p.Y-1)})
+                    {
+                        if(q.X<0||q.Y<0||q.X>=width||q.Y>=height||seen[q.Y,q.X]||o.Heights[q.Y,q.X]<=0)continue;
+                        seen[q.Y,q.X]=true;queue.Enqueue(q);
+                    }
+                }
+                largest=Math.Max(largest,count);
+            }
+            return largest;
+        }
+        var giant=MainWindow.OceanIslands(128,128,12345,35,100,50,68,68);
+        var defaultIsland=MainWindow.OceanIslands(128,128,12345,45,68,50,68,68);
+        log($"Largest contiguous island: small {Largest(again)}, default {Largest(defaultIsland)}, max {Largest(giant)} tiles");
+        Check(Largest(defaultIsland)>2800&&Largest(giant)>4500&&Largest(giant)>Largest(again)*2,"128 tile regions have substantial explorable landmasses and meaningful size range");
+        Check(Enumerable.Range(1,5).All(seed=>Largest(MainWindow.OceanIslands(128,128,seed,45,68,50,68,68))>2600),"large main islands across five different seeds");
         var twin=MainWindow.OceanIslands(128,128,12345,45,38,65,82,56);
         Check(again.Heights.Cast<double>().SequenceEqual(twin.Heights.Cast<double>()),"same seed and controls regenerate identical islands");
         // Save screenshot of real world overview, then create directly from exactly that preview.
