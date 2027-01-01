@@ -188,12 +188,13 @@ public sealed partial class MainWindow
                     id=PathBlend(p,route,under,road);
                 else if(nativeBank)
                 {
-                    var list=NativeChoices(words,tag);
+                    var list=NativeShapeChoices(words,tag,p,route);
                     id=list[0].Tile;
                     _nativeApproxUsed|=list[0].Approximate;
                     // Full grass at the top of a cliff is never turned into a
                     // wall to satisfy a neighboring seam.
-                    if(list.Length>1&&list[0].Approximate&&!words.All(w=>w==0x08aa))nativeChoices[p]=list;
+                    // Even a whole exact piece can need a different native corner next to a diagonal step.
+                    if(list.Length>1&&!words.All(w=>w==0x08aa))nativeChoices[p]=list;
                 }
                 else id=Tile(words);
                 // Some looks share the graphics but have no example of the

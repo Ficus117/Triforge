@@ -455,7 +455,7 @@ public sealed partial class MainWindow
             ClearedBrushCells=0; _clearingBlocked.Clear();
             BlockedCells.Clear();PlacementReason=null;
             _trail.Clear();
-            _extraTypes.Clear(); _wavePic=null; ApplyButton.IsEnabled=false; NewTiles.Clear(); TerrainPictures.Clear(); Extra.Clear(); Canopy.Clear(); _variants.Clear(); Output.Clear(); Batches=new(); Structural=false; _nativeApproxUsed=false; NativeSeamsBefore=NativeSeamsAfter=0;
+            _extraTypes.Clear(); _wavePic=null; ApplyButton.IsEnabled=false; NewTiles.Clear(); TerrainPictures.Clear(); Extra.Clear(); Canopy.Clear(); _variants.Clear(); Output.Clear(); Batches=new(); Structural=false; _nativeApproxUsed=false; NativeSeamsBefore=NativeSeamsAfter=0; NativeVisualBefore=NativeVisualAfter=0;
             _count.Text=Inline?"Drag on the map to begin.":"Draw on the preview to begin.";
             var pic=_original;
             try
@@ -559,7 +559,7 @@ public sealed partial class MainWindow
                             {
                                 if(!Polishing && !AutoTerrain && _protect.IsChecked!=true)PlanTerrain(true);
                                 if(!Polishing && ClearSite.IsChecked!=true)ResolveScenery();
-                                if(CustomField) ContactDetails();
+                                if(CustomField && !(Polishing && _w.VanillaOnly)) ContactDetails();
                                 if(_trail.Count>0)PaintHills(_trail);
                             }
                         }

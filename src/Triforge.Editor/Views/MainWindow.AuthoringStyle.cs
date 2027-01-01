@@ -460,7 +460,20 @@ public sealed partial class MainWindow
             }
             if(candidates.Count==0)throw new InvalidOperationException("No compatible native tile fits this corner. Adjust the shape or use Expanded.");
             if(bank && cleanCandidates.Count>0)candidates=cleanCandidates;
-            return _nativeCorners[key]=candidates.OrderByDescending(c=>c.Rank).ThenBy(c=>c.Tile).Take(bank?26:18).ToArray();
+            if(bank)
+            {
+                NativeReferencePairs();
+                var authored=terrainTag=="auto:lake"?_nativeLakeTiles:_nativeDryTiles;
+                // Favor matching pieces from the same real shoreline/ledge family,
+                // rather than inserting a dark raised-cliff cap into a wet lake bank.
+                // Keep whole flat floor where the recipe calls for it.
+                if(authored.Count>0 && !words.All(w=>w==0x08aa))
+                {
+                    var local=candidates.Where(c=>authored.Contains(c.Tile)).ToList();
+                    if(local.Count>0)candidates=local;
+                }
+            }
+            return _nativeCorners[key]=candidates.OrderByDescending(c=>c.Rank).ThenBy(c=>c.Tile).Take(bank?42:18).ToArray();
         }
 
     }
