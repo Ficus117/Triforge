@@ -348,7 +348,7 @@ public sealed class TestRun
     /// <summary>The picture drawn on the window, as a PNG.</summary>
     public static void SavePicture(GraphicsDevice gd, string path)
     {
-        int vw = gd.PresentationParameters.BackBufferWidth, vh = gd.PresentationParameters.BackBufferHeight;
+        var (vw, vh) = WindowPicture.Size(gd);
         var data = new Color[vw * vh];
         WindowPicture.Read(gd, data);
         Directory.CreateDirectory(Path.GetDirectoryName(path));

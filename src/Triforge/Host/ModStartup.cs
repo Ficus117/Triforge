@@ -106,7 +106,7 @@ public sealed class ModStartup
         _shotAt = now;
         try
         {
-            int w = _gd.PresentationParameters.BackBufferWidth, h = _gd.PresentationParameters.BackBufferHeight;
+            var (w, h) = WindowPicture.Size(_gd);
             var data = new Color[w * h];
             WindowPicture.Read(_gd, data);
             using var tex = new Texture2D(_gd, w, h);

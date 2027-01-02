@@ -695,7 +695,7 @@ internal static partial class UiScreens
             s_prevMenu = menu;
         }
         s_bindings = Input.InputBindings.Changes;
-        var mouse = Input.InputDevice.ScriptedMouse?.Invoke() ?? (active ? Mouse.GetState() : s_prevMouse);
+        var mouse = Input.InputDevice.ScriptedMouse?.Invoke() ?? (active ? WindowPicture.OnPicture(Mouse.GetState()) : s_prevMouse);
         bool K(Keys k) => kb.IsKeyDown(k) && !s_prevKb.IsKeyDown(k);
         bool Held(Input.SnesButton b) => (bits & 1 << Input.InputBindings.Bit[(int)b]) != 0;
         int Way(Keys k, Input.SnesButton b) => kb.IsKeyDown(k) || Held(b) ? 1 : 0;

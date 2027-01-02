@@ -4964,6 +4964,14 @@ msgid "Your game's data is not the same as on {0}."
 msgstr ""
 
 #. the game
+msgid "Turn off the patch {0}, or turn it on on {1} too: both need the same patches."
+msgstr ""
+
+#. the game
+msgid "The patch {0} is on on {1}: turn it on here too, or off there."
+msgstr ""
+
+#. the game
 msgid "The file {0} is only here."
 msgstr ""
 

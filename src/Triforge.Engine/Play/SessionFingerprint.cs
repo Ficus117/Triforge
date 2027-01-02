@@ -164,6 +164,22 @@ public sealed class SessionFingerprint
         return null;
     }
 
+    /// <summary>The names of the patches the game data was made with (the launcher's card of it, beside it); none: empty.</summary>
+    public static List<string> Patches()
+    {
+        string card = Path.Combine(Path.GetDirectoryName(GameFolders.AssetsFile) ?? "", "rom.json");
+        try
+        {
+            if (File.Exists(card) && JsonSerializer.Deserialize<Card>(File.ReadAllText(card)) is { Patch.Names: { } names })
+                return names.Where(n => !string.IsNullOrWhiteSpace(n)).ToList();
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException) { }
+        return new();
+    }
+
+    private sealed record Card(CardPatch Patch);
+    private sealed record CardPatch(List<string> Names);
+
     private static IEnumerable<(string Name, string File)> Counted()
     {
         string file = GameFolders.AssetsFile, dir = Path.GetDirectoryName(file);

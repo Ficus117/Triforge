@@ -178,7 +178,7 @@ Nothing chooses for you: a new profile starts as before. The window, the FPS lim
 | Option | Choices | Default | What it does |
 |---|---|---|---|
 | Fullscreen | Off, On | Off | Shows the game on the whole screen. |
-| Resolution | Auto, then each display mode of the main screen (640x480 and above) | Auto | The size of the game's window: Auto makes it as large as the screen comfortably allows. In fullscreen Auto keeps the screen as it is and a resolution switches the screen to it. |
+| Resolution | Auto, then each display mode of the main screen (640x480 and above) | Auto | The size of the game's window: Auto makes it as large as the screen comfortably allows. In fullscreen Auto keeps the screen as it is and a resolution switches the screen to it; one of another shape than the screen's (2560x1440 on a wide 3440x1440 screen) is shown in its middle, never stretched. |
 | Fill screen | Off, On | Off | Scales the picture to fill the window or the screen. Off keeps every pixel the same size, which can leave black borders. |
 | Render resolution | Full, 1440p, 1080p, 720p, 540p | Full | How finely the filters, the HD effects and the drawn world maps are made before the picture is enlarged to the screen. Lower is faster and saves a battery. Without them it changes nothing. The menus stay sharp. |
 | FPS limit | 30, 50, 60, 90, 120, 144, 160, Max | 60 | Most pictures shown per second. The game always runs at its normal speed of sixty frames per second. A limit above what the screen can show follows the screen. Max draws as fast as the computer can; with **VSync** it follows the screen too. |
