@@ -1,11 +1,26 @@
 {
  "latest": {
-  "version": "1.15.1",
+  "version": "1.15.2",
   "date": "2027-01-02",
   "url": "https://github.com/Lejiww/Triforge/releases/latest",
-  "notes": "Dress Link your way, with your own drawings on his shields, and a lot for the GD Editor."
+  "notes": "An urgent correction: a phone and a computer join each other again."
  },
  "items": [
+  {
+   "date": "2027-01-02",
+   "kind": "Release",
+   "title": "Triforge 1.15.2",
+   "link": "https://github.com/Lejiww/Triforge/releases/latest",
+   "lead": "A phone and a computer join each other again. An urgent correction.",
+   "better": [
+    "On the network, everyone needs the same version of Triforge: update every device to 1.15.2 before you play together."
+   ],
+   "fixed": [
+    "Playing together on several devices: a phone and a computer that have the same game join each other again. Since 1.14.0, one refused the other with Your game's data is not the same. The computer's launcher makes a small picture for its home page, a phone makes none, and that picture was compared too."
+   ],
+   "thanks": "Thank you to RudyXP5, who told us which file it was.",
+   "text": "A phone and a computer join each other again. An urgent correction. Playing together on several devices: a phone and a computer that have the same game join each other again. Since 1.14.0, one refused the other with Your game's data is not the same. The computer's launcher makes a small picture for its home page, a phone makes none, and that picture was compared too. On the network, everyone needs the same version of Triforge: update every device to 1.15.2 before you play together. Thank you to RudyXP5, who told us which file it was."
+  },
   {
    "date": "2027-01-02",
    "kind": "Release",

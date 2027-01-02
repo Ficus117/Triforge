@@ -19,6 +19,8 @@ one() {
   cp -r "$B"/*.dll "$B"/Triforge.exe "$B"/Triforge.runtimeconfig.json "$B"/Triforge.deps.json "$B"/Content "$B"/runtimes "$T/" 2>/dev/null
   cp -r "${TF_ASSETS:-$R/src/Triforge/bin/Debug/net9.0/Assets}" "$T/"
   [ "$mods" = mods ] && cp -r "$out/mods.all"/* "$T/Mods/"
+  # (what the launcher keeps beside the game's data, on one device only: a phone films no title. It is the same game; 1.14.0 to 1.15.1 refused it)
+  [ "$name" = beside/guest ] && for i in title-scene.bin title.tfclip rom.json rom.sfc original.sfc; do echo "$i $RANDOM" > "$T/Assets/$i"; done
   cp "$U/saves/sram.dat" "$T/saves/"; for i in 1 2 3; do cp "$U/saves/file$i.json" "$T/saves/" 2>/dev/null; done
   python tools/settings_edit.py "$U/settings.json" "$T/settings.json" display.resolution=1280x720 display.showFps=off display.showPlayTime=off audio.enabled=false \
     system.autosave=false system.skipIntro=true controls.stickAsDpad=true "effects.*=false" display.filter= display.screenEffect= $set > /dev/null
@@ -77,4 +79,4 @@ SMOOTH="display.motionSmoothing=true display.fpsLimit=120"
 BAD="TF_LANLAG=20,60,8"   # each message 20 to 60 ms late, 8 in 100 lost
 pair plain 1 none "" & pair badwifi 2 none "" $BAD & pair hd120 3 none "$HD $SMOOTH" & wait
 pair mods 1 mods "" & pair mods_badwifi 2 mods "$HD $SMOOTH" $BAD & wait
-cutoff cut 4 & GUESTS=3 pair three 5 none "" & wait
+cutoff cut 4 & GUESTS=3 pair three 5 none "" & pair beside 6 none "" & wait

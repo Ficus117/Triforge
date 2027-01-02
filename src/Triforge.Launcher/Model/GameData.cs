@@ -47,6 +47,7 @@ public static partial class GameData
         internal string OwnSaves => Hack?.OwnSaves;
         internal RomVersion Hack => RomVersions.Hacks.FirstOrDefault(v => v.Language == Language);
 
+        // (a file added here that is no part of the game: named in SessionFingerprint's s_beside too, or two devices that have the same game refuse each other)
         internal string Folder => Path.Combine(RomsFolder, Sha1);
         internal string DataPath => Path.Combine(Folder, GameDataBuilder.FileName);
         internal string RomPath => Path.Combine(Folder, "rom.sfc");

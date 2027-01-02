@@ -144,9 +144,9 @@ public sealed class SessionFingerprint
         return s_code = Convert.ToHexString(h.GetHashAndReset())[..16];
     }
 
-    // What lies beside the game data and changes nothing in it: the launcher's card of it (the day it was added...), the player's own file it was
-    // made of, the pictures of its title. Not the same on two devices that have the same game.
-    private static readonly string[] s_beside = { "rom.json", "rom.sfc", "title.tfclip" };
+    // What the launcher keeps beside the game data and changes nothing in it (GameData.Entry there): its card (the day it was added...), the player's own
+    // files it was made of, the pictures of its title and the scene of the home page (a phone films none). Not the same on two devices that have the same game.
+    private static readonly string[] s_beside = { "rom.json", "rom.sfc", "original.sfc", "title.tfclip", "title-scene.bin" };
 
     /// <summary>The files of the game data that count, each with the start of its hash ("data.json 1a2b3c4d"): what tells two players which one is not the same. The first ones only, when there are very many.</summary>
     public static List<string> DataFiles() => Counted().Take(400).Select(f => $"{f.Name} {HashFile(f.File)[..8]}").ToList();
